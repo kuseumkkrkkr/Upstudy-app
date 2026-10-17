@@ -105,6 +105,18 @@ def validate_activity(value):
             raise ValueError('activity: polygon sides must be bounded integers 3..12')
         text(value.get('correct_feedback'))
         text(value.get('incorrect_feedback'))
+    elif kind == 'triangleConstruction':
+        fields(value, common + ' triangle correct_feedback incorrect_feedback')
+        triangle = value.get('triangle')
+        fields(triangle, 'min_side max_side initial_a initial_b initial_c')
+        minimum, maximum = triangle.get('min_side'), triangle.get('max_side')
+        sides = [triangle.get(name) for name in ('initial_a', 'initial_b', 'initial_c')]
+        if (type(minimum) is not int or type(maximum) is not int
+                or minimum < 1 or maximum > 10 or minimum > maximum
+                or any(type(side) is not int or not minimum <= side <= maximum for side in sides)):
+            raise ValueError('activity: triangle sides must be bounded integers 1..10')
+        text(value.get('correct_feedback'))
+        text(value.get('incorrect_feedback'))
     elif kind in ('coordinatePoint', 'coordinateWalk'):
         fields(value, common + ' x y' + (' duration_ms' if kind == 'coordinateWalk' else ''))
         if kind == 'coordinateWalk' and (type(value.get('duration_ms')) is not int or value['duration_ms'] != 1500):

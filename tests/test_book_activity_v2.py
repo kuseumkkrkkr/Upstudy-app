@@ -25,6 +25,10 @@ def test_registered_activities_and_lossless_migration():
                        u_length=3, v_length=4, angle_deg=60),
                   dict(id='poly', kind='polygonAngleExplorer', prompt='Explore polygon angles',
                        hints=['Split it into triangles'], polygon=dict(min_sides=3, max_sides=12, initial_sides=6),
+                       correct_feedback='Correct', incorrect_feedback='Try again'),
+                  dict(id='tri', kind='triangleConstruction', prompt='Construct a triangle',
+                       hints=['Compare sums'], triangle=dict(min_side=1, max_side=10,
+                       initial_a=4, initial_b=5, initial_c=7),
                        correct_feedback='Correct', incorrect_feedback='Try again')]:
         assert validate_book(book(value)) == book(value)
     original = dict(title='V1', chapters=[dict(title='Keep', sections=[dict(title='Original', paragraphs=['Preserved'])])])
@@ -115,5 +119,19 @@ def test_vector_inner_product_is_registered_and_bounded(change):
 def test_polygon_explorer_bounds_are_registered_and_bounded(polygon):
     value = dict(id='poly', kind='polygonAngleExplorer', prompt='Explore polygon angles',
                  hints=[], polygon=polygon, correct_feedback='Correct', incorrect_feedback='Try again')
+    with pytest.raises(ValueError):
+        validate_activity(value)
+
+
+@pytest.mark.parametrize('triangle', [
+    dict(min_side=0, max_side=10, initial_a=4, initial_b=5, initial_c=7),
+    dict(min_side=1, max_side=11, initial_a=4, initial_b=5, initial_c=7),
+    dict(min_side=2, max_side=10, initial_a=1, initial_b=5, initial_c=7),
+    dict(min_side=True, max_side=10, initial_a=4, initial_b=5, initial_c=7),
+    dict(min_side=1, max_side=10, initial_a=4, initial_b=5),
+])
+def test_triangle_construction_bounds_are_registered_and_bounded(triangle):
+    value = dict(id='tri', kind='triangleConstruction', prompt='Construct', hints=[],
+                 triangle=triangle, correct_feedback='Correct', incorrect_feedback='Retry')
     with pytest.raises(ValueError):
         validate_activity(value)
