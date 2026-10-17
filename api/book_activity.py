@@ -92,6 +92,19 @@ def validate_activity(value):
                 raise ValueError('activity: invalid sample counts')
         else:
             raise ValueError('activity: unsupported estimation mode')
+    elif kind == 'polygonAngleExplorer':
+        fields(value, common + ' polygon correct_feedback incorrect_feedback')
+        polygon = value.get('polygon')
+        fields(polygon, 'min_sides max_sides initial_sides')
+        minimum, maximum, initial = (
+            polygon.get('min_sides'), polygon.get('max_sides'), polygon.get('initial_sides')
+        )
+        if (type(minimum) is not int or type(maximum) is not int
+                or type(initial) is not int or minimum < 3 or maximum > 12
+                or minimum > initial or initial > maximum):
+            raise ValueError('activity: polygon sides must be bounded integers 3..12')
+        text(value.get('correct_feedback'))
+        text(value.get('incorrect_feedback'))
     elif kind in ('coordinatePoint', 'coordinateWalk'):
         fields(value, common + ' x y' + (' duration_ms' if kind == 'coordinateWalk' else ''))
         if kind == 'coordinateWalk' and (type(value.get('duration_ms')) is not int or value['duration_ms'] != 1500):

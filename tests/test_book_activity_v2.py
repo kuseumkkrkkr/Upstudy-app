@@ -22,7 +22,10 @@ def test_registered_activities_and_lossless_migration():
                   dict(id='v', kind='vectorOperation', prompt='Explore', operation='scalar',
                        ux=1, uy=-1, vx=2, vy=1, alpha=.5),
                   dict(id='ip', kind='vectorInnerProduct', prompt='Explore',
-                       u_length=3, v_length=4, angle_deg=60)]:
+                       u_length=3, v_length=4, angle_deg=60),
+                  dict(id='poly', kind='polygonAngleExplorer', prompt='Explore polygon angles',
+                       hints=['Split it into triangles'], polygon=dict(min_sides=3, max_sides=12, initial_sides=6),
+                       correct_feedback='Correct', incorrect_feedback='Try again')]:
         assert validate_book(book(value)) == book(value)
     original = dict(title='V1', chapters=[dict(title='Keep', sections=[dict(title='Original', paragraphs=['Preserved'])])])
     frozen = copy.deepcopy(original)
@@ -49,6 +52,36 @@ def test_versions_and_duplicate_activity_ids_rejected():
         validate_book(value)
 
 
+def test_candidate_metadata_and_semester_status_are_preserved():
+    value = book(quiz())
+    value.update({
+        'schema_version': 2,
+        'candidate_standard_codes': ['9수04-01'],
+        'grade_semester_status': 'semester candidate; official semester assignment pending',
+        'metadata': {
+            'candidate_only': True,
+            'source_bookdata': '중학수학1-2_2022개정_통합시범/source.json',
+            'external_interactive_assets': ['중학수학1-2_2022개정_통합시범/polygon.html'],
+            'official_code_existence': 'verified_in_2022_math_standards.json',
+            'candidate_code_to_content_mapping': 'pending_review',
+            'full_scope_review': 'pending',
+            'teacher_review_status': 'pending',
+            'math_review_status': 'pending_independent_review',
+            'rights_status': 'pending_project_clearance',
+            'publication_eligibility': 'not_eligible',
+        },
+    })
+    assert validate_book(value) == value
+
+
+@pytest.mark.parametrize('asset', ['/absolute/file.html', '../file.html', 'folder/../file.html', 'https://example.org/a.html'])
+def test_candidate_external_assets_reject_unsafe_paths(asset):
+    value = book(quiz())
+    value['metadata'] = {'external_interactive_assets': [asset]}
+    with pytest.raises(ValueError, match='safe relative path'):
+        validate_book(value)
+
+
 @pytest.mark.parametrize('p,x', [(0, 0), (4, 0), (2, 5), (float('inf'), 0)])
 def test_geometry_is_bounded(p, x):
     with pytest.raises(ValueError):
@@ -71,3 +104,16 @@ def test_vector_inner_product_is_registered_and_bounded(change):
                  u_length=3, v_length=4, angle_deg=60)
     with pytest.raises(ValueError):
         validate_activity(dict(value, **change))
+
+
+@pytest.mark.parametrize('polygon', [
+    dict(min_sides=2, max_sides=12, initial_sides=6),
+    dict(min_sides=3, max_sides=13, initial_sides=6),
+    dict(min_sides=3, max_sides=8, initial_sides=9),
+    dict(min_sides=True, max_sides=12, initial_sides=6),
+])
+def test_polygon_explorer_bounds_are_registered_and_bounded(polygon):
+    value = dict(id='poly', kind='polygonAngleExplorer', prompt='Explore polygon angles',
+                 hints=[], polygon=polygon, correct_feedback='Correct', incorrect_feedback='Try again')
+    with pytest.raises(ValueError):
+        validate_activity(value)

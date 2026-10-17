@@ -196,7 +196,7 @@ def validate_image(source):
 
 
 def validate_book(book):
-    object_fields(book, 'schema_version title subtitle category tags cover_color curriculum_version standard_codes candidate_standard_codes chapters', 'book')
+    object_fields(book, 'schema_version title subtitle category tags cover_color curriculum_version standard_codes candidate_standard_codes grade_semester_status metadata chapters', 'book')
     version = book.get('schema_version', 1)
     if type(version) is not int or version not in (1, 2):
         raise ValueError('book.schema_version: only V1 and V2 are supported')
@@ -209,6 +209,26 @@ def validate_book(book):
     strings(book.get('tags', []), 'book.tags', 64, 80)
     strings(book.get('standard_codes', []), 'book.standard_codes', 32, 80)
     strings(book.get('candidate_standard_codes', []), 'book.candidate_standard_codes', 32, 80)
+    if 'grade_semester_status' in book:
+        text(book['grade_semester_status'], 'book.grade_semester_status', 120)
+    if 'metadata' in book:
+        metadata = book['metadata']
+        object_fields(metadata, 'candidate_only source_bookdata external_interactive_assets official_code_existence candidate_code_to_content_mapping full_scope_review teacher_review_status math_review_status rights_status publication_eligibility', 'book.metadata')
+        if 'candidate_only' in metadata and type(metadata['candidate_only']) is not bool:
+            raise ValueError('book.metadata.candidate_only: boolean required')
+        for field in ('source_bookdata', 'official_code_existence', 'candidate_code_to_content_mapping',
+                      'full_scope_review', 'teacher_review_status', 'math_review_status',
+                      'rights_status', 'publication_eligibility'):
+            if field in metadata:
+                text(metadata[field], 'book.metadata.' + field, 240)
+        if 'external_interactive_assets' in metadata:
+            assets = sequence(metadata['external_interactive_assets'], 'book.metadata.external_interactive_assets', 32)
+            for asset in assets:
+                text(asset, 'book.metadata.external_interactive_assets[]', 240)
+                if (not asset or asset.startswith(('/', '\\')) or ':' in asset
+                        or any(part in ('', '.', '..') for part in asset.replace('\\', '/').split('/'))
+                        or any(ord(char) < 32 for char in asset)):
+                    raise ValueError('book.metadata.external_interactive_assets: safe relative path required')
     if 'cover_color' in book and book['cover_color'] is not None:
         value = book['cover_color']
         if type(value) is not int or not 0 <= value <= 4294967295:
