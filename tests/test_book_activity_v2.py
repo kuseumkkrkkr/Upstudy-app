@@ -29,7 +29,15 @@ def test_registered_activities_and_lossless_migration():
                   dict(id='tri', kind='triangleConstruction', prompt='Construct a triangle',
                        hints=['Compare sums'], triangle=dict(min_side=1, max_side=10,
                        initial_a=4, initial_b=5, initial_c=7),
-                       correct_feedback='Correct', incorrect_feedback='Try again')]:
+                       correct_feedback='Correct', incorrect_feedback='Try again'),
+                  dict(id='line', kind='numberLine', prompt='Place a number', hints=[],
+                       number_line=dict(min=-2, max=2, step=.25, initial=-.5)),
+                  dict(id='builder', kind='setBuilder', prompt='Select a set', hints=[],
+                       set_builder=dict(universe=['0', '1', '2'], correct_elements=['2']),
+                       correct_feedback='Correct', incorrect_feedback='Retry'),
+                  dict(id='venn', kind='vennDiagram', prompt='Select regions', hints=[],
+                       venn_diagram=dict(correct_regions=['a_only', 'intersection']),
+                       correct_feedback='Correct', incorrect_feedback='Retry')]:
         assert validate_book(book(value)) == book(value)
     original = dict(title='V1', chapters=[dict(title='Keep', sections=[dict(title='Original', paragraphs=['Preserved'])])])
     frozen = copy.deepcopy(original)
@@ -133,5 +141,19 @@ def test_polygon_explorer_bounds_are_registered_and_bounded(polygon):
 def test_triangle_construction_bounds_are_registered_and_bounded(triangle):
     value = dict(id='tri', kind='triangleConstruction', prompt='Construct', hints=[],
                  triangle=triangle, correct_feedback='Correct', incorrect_feedback='Retry')
+    with pytest.raises(ValueError):
+        validate_activity(value)
+
+
+@pytest.mark.parametrize('kind,key,payload', [
+    ('numberLine', 'number_line', dict(min=-2, max=2, step=.3, initial=0)),
+    ('setBuilder', 'set_builder', dict(universe=['1', '1'], correct_elements=['1'])),
+    ('vennDiagram', 'venn_diagram', dict(correct_regions=['a_only', 'invalid'])),
+])
+def test_supported_textbook_activities_reject_invalid_bounded_configs(kind, key, payload):
+    value = dict(id='bounded', kind=kind, prompt='Explore', hints=[])
+    value[key] = payload
+    if kind != 'numberLine':
+        value.update(correct_feedback='Correct', incorrect_feedback='Retry')
     with pytest.raises(ValueError):
         validate_activity(value)

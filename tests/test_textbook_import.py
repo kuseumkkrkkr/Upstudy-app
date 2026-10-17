@@ -37,6 +37,12 @@ def test_exact_source_and_known_structure_are_preserved():
     payload = body()
     book, digest = parse_import(payload['source'], payload['sha256'])
     assert book == draft() and digest == payload['sha256']
+    example = draft()
+    example['chapters'][0]['pages'][0]['blocks'].append(
+        {'type': 'example', 'title': 'Worked example', 'text': 'A bounded example.'})
+    serialized = json.dumps(example, ensure_ascii=False)
+    imported, _ = parse_import(serialized, hashlib.sha256(serialized.encode()).hexdigest())
+    assert imported['chapters'][0]['pages'][0]['blocks'][-1] == example['chapters'][0]['pages'][0]['blocks'][-1]
     with pytest.raises(ValueError, match='SHA-256'):
         parse_import(payload['source'] + ' ', payload['sha256'])
     unsupported = draft()
@@ -73,6 +79,59 @@ def test_candidate_provenance_metadata_is_preserved_with_a_strict_allowlist():
     unsupported['unreviewed_custom_payload'] = {'ignored': True}
     with pytest.raises(ValueError, match='unsupported fields'):
         validate_book(unsupported)
+
+
+def test_current_bookdata_review_metadata_and_unit_annotations_round_trip():
+    candidate = draft()
+    candidate.update({
+        'standard_code': '12기하02-04',
+        'standard_codes': [f'12기하{i:02d}-01' for i in range(1, 42)],
+        'standard_coverage': 'partial_candidate',
+        'teacher_review_status': 'pending',
+        'units': [{'title': '도형', 'chapterTitles': ['Chapter']}],
+        'metadata': {
+            'edition_status': 'editorial_split_candidate',
+            'status': 'partial_candidate',
+            'source_basis': 'official criteria',
+            'rights_review': 'pending',
+            'teacher_and_independent_math_review': 'pending',
+            'supplement_only': True,
+            'source_files': ['source.json'],
+            'source_module_count': 1,
+            'source_page_counts': {'source.json': 3},
+            'external_interactive_assets': [
+                {'path': 'demo/activity.html', 'compatibility_status': 'preserved'},
+            ],
+        },
+    })
+    candidate['chapters'][0].update({
+        'unit': '01', 'unit_name': '도형', 'title_code': '01-01',
+        'candidate_alignment': 'pending_review', 'source_title': 'Source',
+    })
+    candidate['chapters'][0]['pages'][0]['blocks'][0]['graph']['items'][0]['sourceExpression'] = 'x*x/(4*p)'
+    imported, _ = parse_import(json.dumps(candidate, ensure_ascii=False),
+                               hashlib.sha256(json.dumps(candidate, ensure_ascii=False).encode()).hexdigest())
+    assert imported == candidate
+
+
+def test_omitted_schema_version_promotes_only_registered_v2_activities():
+    legacy = draft()
+    legacy['chapters'][0]['pages'][0]['blocks'].append({
+        'type': 'activity', 'activity': {
+            'id': 'quiz', 'kind': 'quiz', 'prompt': 'One?', 'answer': 1,
+            'correct_feedback': 'Yes', 'incorrect_feedback': 'Retry',
+        },
+    })
+    source = json.dumps(legacy, ensure_ascii=False)
+    imported, digest = parse_import(source, hashlib.sha256(source.encode()).hexdigest())
+    assert digest == hashlib.sha256(source.encode()).hexdigest()
+    assert imported['schema_version'] == 2
+    assert imported['chapters'][0]['pages'][0]['blocks'][-1] == legacy['chapters'][0]['pages'][0]['blocks'][-1]
+
+    explicit_v1 = {**legacy, 'schema_version': 1}
+    source = json.dumps(explicit_v1, ensure_ascii=False)
+    with pytest.raises(ValueError, match='requires schema_version 2'):
+        parse_import(source, hashlib.sha256(source.encode()).hexdigest())
 
 
 def test_import_sha256_is_canonical_across_lf_and_crlf():

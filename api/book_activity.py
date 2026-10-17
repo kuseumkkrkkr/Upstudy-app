@@ -92,6 +92,44 @@ def validate_activity(value):
                 raise ValueError('activity: invalid sample counts')
         else:
             raise ValueError('activity: unsupported estimation mode')
+    elif kind == 'numberLine':
+        fields(value, common + ' number_line')
+        line = value.get('number_line')
+        fields(line, 'min max step initial')
+        low, high, step, initial = (line.get(name) for name in ('min', 'max', 'step', 'initial'))
+        for item in (low, high, step, initial):
+            number(item)
+        divisions = (high - low) / step if step > 0 else 0
+        offset = (initial - low) / step if step > 0 else -1
+        if (low >= high or not 0 < step <= high - low or not low <= initial <= high
+                or not 1 <= divisions <= 1000 or not math.isclose(divisions, round(divisions), abs_tol=1e-9)
+                or not math.isclose(offset, round(offset), abs_tol=1e-9)):
+            raise ValueError('activity: invalid bounded number line')
+    elif kind == 'setBuilder':
+        fields(value, common + ' set_builder correct_feedback incorrect_feedback')
+        config = value.get('set_builder')
+        fields(config, 'universe correct_elements')
+        universe, correct = config.get('universe'), config.get('correct_elements')
+        if (not isinstance(universe, list) or not 1 <= len(universe) <= 16
+                or any(not isinstance(item, str) or not item or len(item) > 80 for item in universe)
+                or len(set(universe)) != len(universe)
+                or not isinstance(correct, list) or not 1 <= len(correct) <= len(universe)
+                or any(item not in universe for item in correct) or len(set(correct)) != len(correct)):
+            raise ValueError('activity: invalid set-builder universe or answer')
+        text(value.get('correct_feedback'))
+        text(value.get('incorrect_feedback'))
+    elif kind == 'vennDiagram':
+        fields(value, common + ' venn_diagram correct_feedback incorrect_feedback')
+        config = value.get('venn_diagram')
+        fields(config, 'correct_regions')
+        regions = config.get('correct_regions')
+        allowed_regions = {'a_only', 'intersection', 'b_only', 'outside'}
+        if (not isinstance(regions, list) or not 1 <= len(regions) <= 4
+                or any(not isinstance(region, str) or region not in allowed_regions for region in regions)
+                or len(set(regions)) != len(regions)):
+            raise ValueError('activity: invalid Venn regions')
+        text(value.get('correct_feedback'))
+        text(value.get('incorrect_feedback'))
     elif kind == 'polygonAngleExplorer':
         fields(value, common + ' polygon correct_feedback incorrect_feedback')
         polygon = value.get('polygon')
