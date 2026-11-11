@@ -26,6 +26,8 @@ import jwt
 from api.question_bank import (
     get_question as _get_canonical_question,
     get_question_by_codebase_seed as _get_canonical_question_by_seed,
+    library_page as _question_library_page,
+    library_tags as _question_library_tags,
 )
 from api import content_admin
 from api import public_textbooks
@@ -5331,6 +5333,23 @@ def list_quests(
     question = _find_vercel_question(normalized_id) if normalized_id else None
     items = [question] if question is not None else []
     return {"quests": items, "items": items, "total": len(items)}
+
+
+@app.get("/quests/library/tags")
+def list_question_library_tags(_user_id: str = Depends(_current_user)) -> dict[str, Any]:
+    """인증된 학생에게 문제 스냅샷의 실제 태그와 개수를 제공한다."""
+    return {"items": _question_library_tags()}
+
+
+@app.get("/quests/library")
+def list_question_library(
+    tag: str = Query(default="", max_length=80),
+    offset: int = Query(default=0, ge=0, le=100000),
+    limit: int = Query(default=20, ge=1, le=50),
+    _user_id: str = Depends(_current_user),
+) -> dict[str, Any]:
+    """인증된 학생에게 정답을 제외한 문항 목록을 페이지 단위로 제공한다."""
+    return _question_library_page(tag.strip().lstrip("#"), offset, limit)
 
 
 @app.get("/quests/generation-tags")

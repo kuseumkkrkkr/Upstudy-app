@@ -191,3 +191,46 @@ def get_question_by_codebase_seed(codebase_id: int, seed: int) -> dict[str, Any]
         return None
     cached = _cached_question_by_codebase_seed(codebase_id, seed)
     return copy.deepcopy(cached) if cached is not None else None
+
+
+@lru_cache(maxsize=1)
+def _library_index():
+    """문항 ID와 태그 인덱스를 스냅샷에서 한 번 구성해 반복 전수 조회를 피한다."""
+    items = []
+    tag_indexes = {}
+    with sqlite3.connect(_database_uri(), uri=True) as connection:
+        rows = connection.execute(
+            """SELECT d.quest_id, d.quest_title, d.question_type, i.hash_tag
+               FROM quest_data d JOIN quest_info i USING (quest_id)
+               ORDER BY d.quest_id"""
+        )
+        for quest_id, title, kind, raw_tags in rows:
+            tags = _json(raw_tags, [])
+            if not isinstance(tags, list):
+                tags = []
+            clean_tags = tuple(sorted({t.strip().lstrip("#") for t in tags
+                                       if isinstance(t, str) and t.strip().lstrip("#")}))
+            position = len(items)
+            items.append((quest_id, title, kind, clean_tags))
+            for tag in clean_tags:
+                tag_indexes.setdefault(tag, []).append(position)
+    return tuple(items), {tag: tuple(positions) for tag, positions in tag_indexes.items()}
+
+
+def library_tags():
+    """실제 스냅샷에 연결된 태그와 문항 수를 반환한다."""
+    _, tags = _library_index()
+    return [{"tag": tag, "count": len(positions)}
+            for tag, positions in sorted(tags.items())]
+
+
+def library_page(tag, offset, limit):
+    """정확히 일치하는 태그의 제한된 문항 목록을 반환한다."""
+    items, tags = _library_index()
+    selected = tags.get(tag, ()) if tag else range(len(items))
+    page = selected[offset:offset + limit]
+    result = [{"quest_id": items[i][0], "title": _content(items[i][1]),
+               "question_type": items[i][2], "tags": list(items[i][3])} for i in page]
+    next_offset = offset + len(result)
+    return {"items": result, "total": len(selected),
+            "next_offset": next_offset if next_offset < len(selected) else None}
