@@ -33,3 +33,31 @@ def test_question_library_paginates_without_answers():
             assert client.get("/quests/library").json()["total"] == 3111
     finally:
         index.app.dependency_overrides.pop(index._current_user, None)
+
+
+
+def test_concurrent_cold_requests_build_index_once(monkeypatch):
+    """동시 첫 요청이 스냅샷 전체를 반복해서 읽지 않는다."""
+    import concurrent.futures
+    import sqlite3
+    import threading
+    from api import question_bank
+
+    real_connect = sqlite3.connect
+    count = 0
+    lock = threading.Lock()
+
+    def counted_connect(*args, **kwargs):
+        nonlocal count
+        with lock:
+            count += 1
+        return real_connect(*args, **kwargs)
+
+    monkeypatch.setattr(question_bank, "_LIBRARY_INDEX", None)
+    monkeypatch.setattr(question_bank, "_database_uri",
+                        lambda: question_bank._DATABASE.as_uri() + "?mode=ro&immutable=1")
+    monkeypatch.setattr(question_bank.sqlite3, "connect", counted_connect)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        totals = list(pool.map(lambda _: question_bank.library_page("", 0, 1)["total"], range(32)))
+    assert totals == [3111] * 32
+    assert count == 1

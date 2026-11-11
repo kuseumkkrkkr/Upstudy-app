@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import threading
 import copy
 from functools import lru_cache
 from pathlib import Path
@@ -193,28 +194,38 @@ def get_question_by_codebase_seed(codebase_id: int, seed: int) -> dict[str, Any]
     return copy.deepcopy(cached) if cached is not None else None
 
 
-@lru_cache(maxsize=1)
+_LIBRARY_INDEX = None
+_LIBRARY_LOCK = threading.Lock()
+
+
 def _library_index():
-    """문항 ID와 태그 인덱스를 스냅샷에서 한 번 구성해 반복 전수 조회를 피한다."""
-    items = []
-    tag_indexes = {}
-    with sqlite3.connect(_database_uri(), uri=True) as connection:
-        rows = connection.execute(
-            """SELECT d.quest_id, d.quest_title, d.question_type, i.hash_tag
-               FROM quest_data d JOIN quest_info i USING (quest_id)
-               ORDER BY d.quest_id"""
-        )
-        for quest_id, title, kind, raw_tags in rows:
-            tags = _json(raw_tags, [])
-            if not isinstance(tags, list):
-                tags = []
-            clean_tags = tuple(sorted({t.strip().lstrip("#") for t in tags
-                                       if isinstance(t, str) and t.strip().lstrip("#")}))
-            position = len(items)
-            items.append((quest_id, title, kind, clean_tags))
-            for tag in clean_tags:
-                tag_indexes.setdefault(tag, []).append(position)
-    return tuple(items), {tag: tuple(positions) for tag, positions in tag_indexes.items()}
+    """최초 동시 요청을 하나로 모아 읽기 전용 태그 인덱스를 구성한다."""
+    global _LIBRARY_INDEX
+    if _LIBRARY_INDEX is None:
+        with _LIBRARY_LOCK:
+            if _LIBRARY_INDEX is None:
+                items = []
+                tag_indexes = {}
+                with sqlite3.connect(_database_uri(), uri=True) as connection:
+                    rows = connection.execute(
+                        """SELECT d.quest_id, d.quest_title, d.question_type, i.hash_tag
+                           FROM quest_data d JOIN quest_info i USING (quest_id)
+                           ORDER BY d.quest_id"""
+                    )
+                    for quest_id, title, kind, raw_tags in rows:
+                        tags = _json(raw_tags, [])
+                        if not isinstance(tags, list):
+                            tags = []
+                        clean_tags = tuple(sorted({t.strip().lstrip("#") for t in tags
+                            if isinstance(t, str) and t.strip().lstrip("#")}))
+                        position = len(items)
+                        items.append((quest_id, title, kind, clean_tags))
+                        for tag in clean_tags:
+                            tag_indexes.setdefault(tag, []).append(position)
+                _LIBRARY_INDEX = (tuple(items), {
+                    tag: tuple(positions) for tag, positions in tag_indexes.items()
+                })
+    return _LIBRARY_INDEX
 
 
 def library_tags():
