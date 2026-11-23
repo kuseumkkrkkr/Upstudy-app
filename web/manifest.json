@@ -1,11 +1,11 @@
 {
-    "name": "s11",
-    "short_name": "s11",
+    "name": "LearningMate",
+    "short_name": "LearningMate",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "수학 문제은행과 체험형 교재",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

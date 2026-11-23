@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:s11/sessions/student_dashboard/session/main_student_page.dart';
+import 'package:s11/app/student_feature_flags.dart';
+import 'package:s11/app/learningmate_early_access_page.dart';
 import 'package:s11/sessions/auth/session/signup_flow.dart';
 import 'package:s11/sessions/auth/ui/widgets/auth_design.dart';
 
@@ -64,7 +66,9 @@ class _BuildpageCopyCopyWidgetState extends State<BuildpageCopyCopyWidget>
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (_) => MainStudentPage(username: widget.draft.displayName),
+        builder: (_) => StudentFeatureFlags.earlyAccess
+            ? const LearningMateEarlyAccessPage()
+            : MainStudentPage(username: widget.draft.displayName),
       ),
       (route) => false,
     );

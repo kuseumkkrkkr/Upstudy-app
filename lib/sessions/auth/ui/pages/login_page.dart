@@ -6,6 +6,8 @@ import 'package:s11/shared/services/api/auth_service.dart';
 import 'package:s11/shared/services/api/student_facing_api_error.dart';
 import 'package:s11/shared/services/auth/kakao_login_service.dart';
 import 'package:s11/sessions/student_dashboard/session/main_student_page.dart';
+import 'package:s11/app/student_feature_flags.dart';
+import 'package:s11/app/learningmate_early_access_page.dart';
 import 'package:s11/sessions/auth/ui/pages/signup_page.dart';
 import 'package:s11/sessions/auth/ui/widgets/auth_design.dart';
 
@@ -89,7 +91,9 @@ class _LoginPageState extends State<LoginPage> {
           settings: RouteSettings(
             name: StudentRouteRegistry.byId('home')!.route,
           ),
-          builder: (_) => MainStudentPage(username: _idController.text.trim()),
+          builder: (_) => StudentFeatureFlags.earlyAccess
+              ? const LearningMateEarlyAccessPage()
+              : MainStudentPage(username: _idController.text.trim()),
         ),
         (route) => false,
       );
@@ -132,7 +136,9 @@ class _LoginPageState extends State<LoginPage> {
           settings: RouteSettings(
             name: StudentRouteRegistry.byId('home')!.route,
           ),
-          builder: (_) => MainStudentPage(username: result.displayName),
+          builder: (_) => StudentFeatureFlags.earlyAccess
+              ? const LearningMateEarlyAccessPage()
+              : MainStudentPage(username: result.displayName),
         ),
         (route) => false,
       );

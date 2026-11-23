@@ -1,3 +1,4 @@
+import 'package:s11/app/student_feature_flags.dart';
 import 'dart:convert';
 import 'dart:ui';
 import 'dart:async';
@@ -3312,6 +3313,12 @@ class _BookWidgetState extends State<BookWidget> {
       ApiClient.instance.sessionChanges.value == generation;
 
   void _askAboutCurrentPage() {
+    if (StudentFeatureFlags.earlyAccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI 튜터는 준비 중입니다.')),
+      );
+      return;
+    }
     if (_readerPages.isEmpty) return;
     final epoch = ApiClient.instance.sessionChanges.value;
     final book = _currentBook;

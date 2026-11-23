@@ -5,6 +5,8 @@ import 'package:s11/app/student_route_registry.dart';
 import 'package:s11/shared/services/api/auth_service.dart';
 import 'package:s11/shared/services/api/student_facing_api_error.dart';
 import 'package:s11/sessions/student_dashboard/session/main_student_page.dart';
+import 'package:s11/app/student_feature_flags.dart';
+import 'package:s11/app/learningmate_early_access_page.dart';
 
 const _signupMobileBreakpoint = 780.0;
 
@@ -109,8 +111,9 @@ class _SignupPageState extends State<SignupPage> {
           settings: RouteSettings(
             name: StudentRouteRegistry.byId('home')!.route,
           ),
-          builder: (_) =>
-              MainStudentPage(username: _nameController.text.trim()),
+          builder: (_) => StudentFeatureFlags.earlyAccess
+              ? const LearningMateEarlyAccessPage()
+              : MainStudentPage(username: _nameController.text.trim()),
         ),
       );
     } catch (error) {

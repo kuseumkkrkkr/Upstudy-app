@@ -37,6 +37,7 @@ import 'package:s11/features/textbook/session/textbook_editor_page.dart'
 import 'package:s11/features/student_services/student_services_demo_page.dart';
 import 'package:s11/features/course_runtime/course_runtime_page.dart';
 import 'package:s11/app/student_feature_flags.dart';
+import 'package:s11/app/learningmate_early_access_page.dart';
 
 /// Central route constants and route table for the AIFlow app.
 class AppRoutes {
@@ -120,7 +121,11 @@ Map<String, WidgetBuilder> appRoutes() {
   WidgetBuilder authedStudentDashboard() {
     return (_) {
       final hasSession = ApiClient.instance.hasAuthenticatedSession;
-      return hasSession ? const MainStudentPage() : const LandingPage();
+      return hasSession
+          ? (StudentFeatureFlags.earlyAccess
+                ? const LearningMateEarlyAccessPage()
+                : const MainStudentPage())
+          : const LandingPage();
     };
   }
 
@@ -140,7 +145,7 @@ Map<String, WidgetBuilder> appRoutes() {
     };
   }
 
-  return {
+  final routes = <String, WidgetBuilder>{
     // Auth
     AppRoutes.login: (_) => const LoginPage(),
     AppRoutes.signup: (_) => const SignupPage(),
@@ -215,6 +220,23 @@ Map<String, WidgetBuilder> appRoutes() {
       child: const StudentStoreDemoPage(),
     ),
   };
+  if (!StudentFeatureFlags.earlyAccess) return routes;
+  const allowed = {
+    AppRoutes.landing,
+    AppRoutes.login,
+    AppRoutes.signup,
+    AppRoutes.signupLegacy,
+    AppRoutes.app,
+    AppRoutes.studentDashboard,
+  };
+  return routes.map(
+    (name, builder) => MapEntry(
+      name,
+      allowed.contains(name)
+          ? builder
+          : (_) => const _EarlyAccessUnavailablePage(),
+    ),
+  );
 }
 
 /// [onGenerateRoute] handler for pages that require constructor arguments.
@@ -222,6 +244,18 @@ Map<String, WidgetBuilder> appRoutes() {
 /// Falls back to `null` for unknown routes so that [MaterialApp] can show
 /// the default [_unknownRoute] builder or the user can handle it upstream.
 Route<dynamic>? onGenerateAppRoute(RouteSettings settings) {
+  final earlyPath = Uri.tryParse(settings.name ?? '')?.path;
+  if (StudentFeatureFlags.earlyAccess &&
+      !{
+        AppRoutes.solveWorkspace,
+        AppRoutes.flowView,
+        AppRoutes.solutionView,
+      }.contains(earlyPath)) {
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => const _EarlyAccessUnavailablePage(),
+    );
+  }
   if (Uri.tryParse(settings.name ?? '')?.path == AppRoutes.solveWorkspace) {
     final config = settings.arguments;
     if (config is! ProblemSolveConfig ||
@@ -761,5 +795,16 @@ Route<dynamic> _badArgumentsRoute(
         ),
       ),
     ),
+  );
+}
+
+/// 사전 개방에 포함되지 않은 명명 경로를 안내한다.
+class _EarlyAccessUnavailablePage extends StatelessWidget {
+  const _EarlyAccessUnavailablePage();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('LearningMate')),
+    body: const Center(child: Text('이 기능은 준비 중입니다.')),
   );
 }

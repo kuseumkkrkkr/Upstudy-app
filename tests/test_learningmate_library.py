@@ -61,3 +61,34 @@ def test_concurrent_cold_requests_build_index_once(monkeypatch):
         totals = list(pool.map(lambda _: question_bank.library_page("", 0, 1)["total"], range(32)))
     assert totals == [3111] * 32
     assert count == 1
+
+
+
+def test_unsupported_answers_require_self_check_instead_of_false_grading(monkeypatch):
+    """기호형 정답은 자동 오답을 내지 않고 직접 확인으로 분류한다."""
+    import pytest
+    from fastapi import HTTPException
+
+    quest = {"header": {"quest_id": "symbolic"},
+             "data": {"quest_answer": {"blocks": [{"type": "latex", "content": "x+1"}]},
+                      "question_type": "short_answer", "quest_options": []}, "solves": []}
+    monkeypatch.setattr(index, "_get_canonical_question", lambda _: quest.copy())
+    monkeypatch.setattr(index, "_find_vercel_question", lambda _: quest)
+    assert index.get_question_library_item(quest_id="symbolic", _user_id="student")["grading_mode"] == "self_check"
+    with pytest.raises(HTTPException) as error:
+        index.grade_variant_solve(index.VariantGradeRequest(quest_id="symbolic", user_answer="x+1"), user_id="student")
+    assert error.value.status_code == 422
+    assert error.value.detail == "unsupported_answer_format"
+    assert "grading_mode" not in quest
+
+
+def test_numeric_and_valid_choice_answers_have_automatic_grading_mode():
+    """숫자형과 유효한 객관식은 기존 자동 채점 경로를 유지한다."""
+    assert index._question_supports_automatic_grading(
+        {"data": {"quest_answer": {"blocks": [{"content": "-12.5"}]}}})
+    assert index._question_supports_automatic_grading(
+        {"data": {"question_type": "mcq", "quest_options": ["1", "2"],
+                  "choice_answer_index": 1}})
+    assert not index._question_supports_automatic_grading(
+        {"data": {"question_type": "mcq", "quest_options": None,
+                  "choice_answer_index": 1}})

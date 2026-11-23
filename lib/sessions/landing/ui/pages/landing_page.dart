@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:s11/app/student_feature_flags.dart';
 import 'package:s11/sessions/auth/ui/pages/login_page.dart';
 import 'package:s11/sessions/auth/ui/pages/signup_page.dart';
 import 'package:s11/sessions/auth/ui/widgets/auth_design.dart';
@@ -45,6 +46,12 @@ class _LandingPageState extends State<LandingPage> {
   /// 필요한 변수는 현재 Navigator입니다.
   /// 작동 원리는 HTML 기준 학생 튜토리얼을 정식 화면으로 여는 것입니다.
   void _goToAbout(BuildContext context) {
+    if (StudentFeatureFlags.earlyAccess) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('수학 문제은행과 체험형 교재를 사전 개방합니다.'),
+      ));
+      return;
+    }
     Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => const StudentTutorialPage()));
@@ -208,7 +215,7 @@ class _LandingStory extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _DarkLinkButton(label: 'AIFlow 알아보기', onPressed: onAbout),
+              _DarkLinkButton(label: StudentFeatureFlags.earlyAccess ? 'LearningMate 알아보기' : 'AIFlow 알아보기', onPressed: onAbout),
               _DarkLinkButton(label: '도입 문의', onPressed: onContact),
             ],
           ),
@@ -289,7 +296,7 @@ class _LandingEntry extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'AIFlow 시작하기',
+              StudentFeatureFlags.earlyAccess ? 'LearningMate 시작하기' : 'AIFlow 시작하기',
               style: TextStyle(
                 color: AuthDesignTokens.ink,
                 fontSize: 44,
@@ -360,7 +367,7 @@ class _LandingBrand extends StatelessWidget {
       ),
       const SizedBox(width: 11),
       Text(
-        'AIFlow',
+        StudentFeatureFlags.earlyAccess ? 'LearningMate' : 'AIFlow',
         style: TextStyle(
           color: light ? Colors.white : AuthDesignTokens.ink,
           fontSize: 18,

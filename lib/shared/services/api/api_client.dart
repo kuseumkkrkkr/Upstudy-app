@@ -2528,6 +2528,41 @@ class ApiClient {
     return res.data ?? const <Map<String, dynamic>>[];
   }
 
+  /// 필요한 변수는 현재 로그인 세션이다.
+  /// 작동 원리: 서버 스냅샷의 실제 문제 태그와 문항 수를 가져온다.
+  Future<List<Map<String, dynamic>>> listQuestionLibraryTags() async {
+    final response = await _get<List<Map<String, dynamic>>>(
+      '/quests/library/tags',
+      parser: (value) {
+        final map = Map<String, dynamic>.from(value as Map);
+        return (map['items'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList(growable: false);
+      },
+    );
+    return response.data ?? const [];
+  }
+
+  /// 필요한 변수는 정확한 태그와 페이지 시작 위치다.
+  /// 작동 원리: 서버에서 제한된 문제 목록을 받아 정답 없이 표시한다.
+  Future<Map<String, dynamic>> listQuestionLibrary({
+    String tag = '',
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    final response = await _get<Map<String, dynamic>>(
+      '/quests/library',
+      query: {
+        if (tag.isNotEmpty) 'tag': tag,
+        'offset': '$offset',
+        'limit': '$limit',
+      },
+      parser: (value) => Map<String, dynamic>.from(value as Map),
+    );
+    return response.data ?? const {};
+  }
+
   /// 필요한 변수는 마켓 검색·필터와 페이지 위치다.
   /// 작동 원리는 서버가 조건에 맞는 소량의 목록만 반환하게 해 전체 마켓 원장을 내려받지 않는 것이다.
   Future<MarketplaceListingPage> listMarketplaceListings({
@@ -2576,6 +2611,17 @@ class ApiClient {
       cacheTtl: const Duration(minutes: 1),
     );
     return response.data ?? const MarketplaceListingPage(items: [], total: 0);
+  }
+
+  /// 필요한 변수는 공유 스냅샷의 문제 ID다.
+  /// 작동 원리: 문항과 이 문항이 지원하는 채점 방식을 함께 확인한다.
+  Future<Map<String, dynamic>> getQuestionLibraryItem(String id) async {
+    final response = await _get<Map<String, dynamic>>(
+      '/quests/library/item',
+      query: {'quest_id': id},
+      parser: (value) => Map<String, dynamic>.from(value as Map),
+    );
+    return response.data ?? const {};
   }
 
   /// 필요한 변수는 로그인 사용자의 보유 마켓 자료다.

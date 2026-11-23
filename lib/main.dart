@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
 import 'package:s11/app/router.dart';
+import 'package:s11/app/student_feature_flags.dart';
 import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/auth/auth_storage.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
@@ -93,9 +94,10 @@ class AIFlowApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'AIFlow',
+      title: StudentFeatureFlags.earlyAccess ? 'LearningMate' : 'AIFlow',
       theme: _studentDensityTheme(),
-      builder: (context, child) => StudentMobileReadability(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) =>
+          StudentMobileReadability(child: child ?? const SizedBox.shrink()),
       initialRoute: initialToken.isNotEmpty
           ? AppRoutes.studentDashboard
           : AppRoutes.landing,

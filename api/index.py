@@ -3651,6 +3651,24 @@ def _variant_normalize_numeric_answer(value: Any) -> str | None:
     return f"-{normalized}" if negative else normalized
 
 
+def _question_supports_automatic_grading(quest: dict[str, Any]) -> bool:
+    """현재 채점기의 입력·정답 형식만 자동 채점 대상으로 표시한다."""
+    data = quest.get("data") if isinstance(quest.get("data"), dict) else {}
+    options = data.get("quest_options")
+    is_mcq = (isinstance(options, list) and bool(options)) or str(
+        data.get("question_type") or ""
+    ).lower() in {"multiple_choice", "mcq"}
+    if not is_mcq:
+        return _variant_normalize_numeric_answer(data.get("quest_answer")) is not None
+    metadata = data.get("mcq_conversion") if isinstance(data.get("mcq_conversion"), dict) else {}
+    answer_index = data.get("choice_answer_index")
+    if answer_index is None:
+        answer_index = data.get("correct_choice_index")
+    if answer_index is None:
+        answer_index = metadata.get("answer_index")
+    return isinstance(options, list) and type(answer_index) is int and 0 <= answer_index < len(options)
+
+
 def _variant_flow_step_count(value: Any) -> int:
     if isinstance(value, list):
         return sum(_variant_flow_step_count(item) for item in value)
@@ -3685,7 +3703,8 @@ def grade_variant_solve(
     if is_mcq:
         try:
             if (
-                answer_index is None
+                not isinstance(options, list)
+                or answer_index is None
                 or isinstance(answer_index, bool)
                 or not isinstance(answer_index, int)
                 or answer_index < 0
@@ -3701,11 +3720,10 @@ def grade_variant_solve(
             answer_correct = False
         answer_reason = "normal" if answer_correct else "incorrect_choice"
     else:
-        answer_correct = (
-            _variant_normalize_numeric_answer(data.get("quest_answer")) is not None
-            and _variant_normalize_numeric_answer(payload.user_answer)
-            == _variant_normalize_numeric_answer(data.get("quest_answer"))
-        )
+        expected_answer = _variant_normalize_numeric_answer(data.get("quest_answer"))
+        if expected_answer is None:
+            raise HTTPException(status_code=422, detail="unsupported_answer_format")
+        answer_correct = _variant_normalize_numeric_answer(payload.user_answer) == expected_answer
         answer_reason = "normal" if answer_correct else "incorrect_numeric_answer"
 
     flow_count = _variant_flow_step_count(quest.get("solves"))
@@ -5333,6 +5351,21 @@ def list_quests(
     question = _find_vercel_question(normalized_id) if normalized_id else None
     items = [question] if question is not None else []
     return {"quests": items, "items": items, "total": len(items)}
+
+
+@app.get("/quests/library/item")
+def get_question_library_item(
+    quest_id: str = Query(min_length=1, max_length=200),
+    _user_id: str = Depends(_current_user),
+) -> dict[str, Any]:
+    """공유 스냅샷의 실제 문항과 지원되는 채점 방식을 반환한다."""
+    question = _get_canonical_question(quest_id.strip())
+    if question is None:
+        raise HTTPException(status_code=404, detail="question_not_found")
+    question["grading_mode"] = (
+        "automatic" if _question_supports_automatic_grading(question) else "self_check"
+    )
+    return question
 
 
 @app.get("/quests/library/tags")

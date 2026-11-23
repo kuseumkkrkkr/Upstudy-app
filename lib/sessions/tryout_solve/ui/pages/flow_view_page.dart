@@ -1,3 +1,4 @@
+import 'package:s11/app/student_feature_flags.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -687,6 +688,9 @@ class _FlowViewPageState extends State<FlowViewPage> {
     return StudentHtmlShell(
       key: const ValueKey('flow-overview-root'),
       title: '풀이 흐름',
+      showHeaderActions: !StudentFeatureFlags.earlyAccess,
+      showHeaderNotifications: !StudentFeatureFlags.earlyAccess,
+      showBottomNavigation: !StudentFeatureFlags.earlyAccess,
       railWidth: width > 1040 ? 84 : 72,
       reserveContextTrack: width > 1040,
       onMenu: _returnToPreviousPage,
@@ -1433,6 +1437,12 @@ class _FlowViewPageState extends State<FlowViewPage> {
     List<ContentBlock> answerBlocks,
     dynamic allFormulas,
   ) async {
+    if (StudentFeatureFlags.earlyAccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI 튜터는 준비 중입니다.')),
+      );
+      return;
+    }
     final contextMap = {
       'quest_title': _blocksToPlainText(questTitleBlocks),
       'answer_riddle': _blocksToPlainText(answerBlocks),
@@ -1652,6 +1662,12 @@ class _FlowViewPageState extends State<FlowViewPage> {
   /// 필요한 변수는 Flow 노드에 연결된 개념 태그다.
   /// 작동 원리는 태그 하나로 구성한 기본 개념교재를 열어 선택한 개념의 첫 지면부터 바로 읽게 하는 것이다.
   void _openConceptTextbook(String tag) {
+    if (StudentFeatureFlags.earlyAccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('공개 교재는 교재 자료실에서 확인해 주세요.')),
+      );
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BookWidget(book: buildConceptBook([tag])),
