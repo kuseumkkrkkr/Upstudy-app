@@ -41,6 +41,23 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/backend/')) return env.ASSETS.fetch(request);
+
+    // Only an explicitly configured preview may reach the incomplete D1 API.
+    // Unlike the FastAPI origin, the service accepts the full /backend/* path.
+    if (env.API_MODE === 'd1-preview') {
+      if (typeof env.D1_API?.fetch !== 'function') return error(503, 'D1 미리보기 연결을 확인해 주세요.');
+      try {
+        const headers = new Headers(request.headers);
+        for (const name of ['cookie', 'host', 'x-forwarded-host', 'x-forwarded-for']) headers.delete(name);
+        const resp = await env.D1_API.fetch(new Request(request, {headers, redirect: 'manual'}));
+        const result = new Response(resp.body, resp);
+        result.headers.delete('set-cookie');
+        result.headers.set('Cache-Control', 'private, no-store');
+        return result;
+      } catch {
+        return error(502, 'D1 미리보기에 연결할 수 없습니다.');
+      }
+    }
     if (!env.API_ORIGIN) return error(503, '학습 서버 연결을 설정해 주세요.');
     try {
       const upstream = new URL(env.API_ORIGIN);

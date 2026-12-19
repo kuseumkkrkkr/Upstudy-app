@@ -51,3 +51,19 @@ Cloudflare 주소·계정별 요청 제한 바인딩이 없으면 로그인과 �
    처리하지 않는다. `/catalog` 계약은 기존 교재 API 전체와 동등하지 않다.
 3. 검토 승인 교재만 원문과 사용권을 확인해 적재하고, 실제 관리자 계정은 안전한
    초기 설정을 통해 생성한다. 기존 PostgreSQL과 웹 배포는 유지한다.
+
+### Pages와 연결하는 격리 프리뷰
+
+Pages의 **Preview 환경에만** `API_MODE=d1-preview` 변수와
+`D1_API` 서비스 바인딩을 설정한다. 바인딩 대상은 별도 합성 D1에 연결된
+`aiflow-d1-api-preview` Worker다. 이 경우 Worker는 `/backend/*` 전체 경로를
+받는다. `API_ORIGIN`만 교체하는 방식은 기존 FastAPI 규칙이 접두사를
+제거하므로 사용할 수 없다. 바인딩이 없거나 오류가 나면 FastAPI로
+자동 대체하지 않는다. `API_MODE`가 설정되지 않으면 기존 경로를 그대로 사용한다.
+정적 앱과 운영 환경의 기존 설정은 유지한다.
+
+프리뷰 검증에서 `/backend/health/live`는 200,
+`/backend/health/ready`는 `database: d1`, `production_ready: false`와 함께
+503이어야 한다. 기존 FastAPI OpenAPI 기준 검사는 이 프리뷰에 적용하지 않는다.
+현재 API는 Bearer 토큰을 사용한다. Pages 프록시는 쿠키를 전달하지 않으므로,
+쿠키 기반 인증을 나중에 추가할 경우 콜백과 세션 전달을 별도로 설계·검증한다.
