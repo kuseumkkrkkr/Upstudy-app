@@ -1,6 +1,16 @@
 # AIFlow · Cloudflare Pages
 
 학생은 `/`, 교사는 `/teacher/`로 접속한다. 각 앱은 Flutter 기본 해시 라우팅을 유지한다. 두 앱의 CanvasKit 파일은 한 벌만 배포한다.
+## 브랜치와 릴리스
+
+- `main`은 운영용, `develop`은 통합·미리보기용이다. `develop`에서 `work/<주제>`를 만들어 PR로 합친다. 운영 긴급 수정은 `main`에서 `fix/<주제>`를 만든 뒤 수정 내용을 `develop`에도 반영한다.
+- 미리보기 검증 후 `main`에서 `git merge --ff-only origin/develop`을 실행하고 push한다. 분기됐다면 먼저 `main`을 `develop`에 병합하고 다시 검증한다. push 자체는 Cloudflare 운영 배포를 실행하지 않는다.
+- 기존 feature와 main의 이력을 통합했다. hotfix와 LearningMate 작업 및 ocrversion1의 독자 변경은 운영에 포함하지 않는다.
+- Flutter 3.50.3, Node 24, Python 3.11 이상과 깨끗한 Git 작업 트리에서 `bash scripts/pages.sh package`를 실행하면 선별 테스트와 두 웹 빌드를 수행한다.
+- Cloudflare에서 **Direct Upload** 프로젝트를 한 번 생성한다. 아래 프로젝트 설정 1단계를 참고한다. Pages 편집 권한의 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, 공개 HTTPS 원점 `API_ORIGIN`을 환경 변수로 제공한다. 프로젝트 이름이 다르면 `PAGES_PROJECT`도 지정한다.
+- `develop`에서 `bash scripts/pages.sh preview`, `main`에서 `bash scripts/pages.sh production`을 실행한다. 각 환경의 API 주소를 분리한다. 자동 배포 스크립트는 지정한 주소를 Worker 코드에 고정하므로 대시보드의 API_ORIGIN보다 우선한다. 배포 전후에 /health/ready와 /openapi.json의 학생·교사 로그인 경로를 검사한다. 업로드 후 점검이 실패하면 Pages에서 직전 정상 배포로 롤백한다.
+- DB 이관은 웹 배포에 포함하지 않는다. 채팅도 PostgreSQL로 통합하려면 기존 서버 마이그레이션에 이어 `omj/migrations/postgres/010_serverchat.sql`을 적용하고 기존 SQLite 데이터의 백업·이관·대조 후 서버에만 `DATABASE_URL`, `OMJ_CHAT_BACKEND=postgres`를 지정한다. 기본은 SQLite다. LLM과 JWT 키는 서버에서만 관리한다.
+
 
 ## 빌드 선택
 

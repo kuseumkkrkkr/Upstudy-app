@@ -45,14 +45,13 @@ def main(branch):
     # Bind only a public HTTPS address, keeping secrets out of the upload.
     worker = SITE / '_worker.js'
     original = worker.read_text()
-    marker = 'async fetch(request, env) {'
-    if original.count(marker) != 1:
-        raise SystemExit('Unexpected Worker entry point')
-    worker.write_text(original.replace(marker, marker + '\n    env = {...env, API_ORIGIN: ' + json.dumps(origin) + '};'))
+    if original.count('env.API_ORIGIN') != 2:
+        raise SystemExit('Unexpected Worker configuration')
+    worker.write_text(original.replace('env.API_ORIGIN', json.dumps(origin)))
     try:
         output = subprocess.check_output(
             ['npx', '--yes', 'wrangler@4.176.0', 'pages', 'deploy', '.', '--project-name', project,
-             '--branch', branch, '--commit-dirty=true'], cwd=SITE, text=True,
+             '--branch', branch, '--commit-dirty=false'], cwd=SITE, text=True,
             env={**os.environ, 'NO_COLOR': '1', 'CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV': 'false'})
     finally:
         worker.write_text(original)
