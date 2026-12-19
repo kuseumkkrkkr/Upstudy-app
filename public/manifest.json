@@ -1,11 +1,11 @@
 {
-    "name": "s11",
-    "short_name": "s11",
+    "name": "AIFlow 학생",
+    "short_name": "AIFlow 학생",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#111113",
+    "theme_color": "#111113",
+    "description": "수학 문제 풀이와 필기, 복습 기록을 한곳에서 관리하세요.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

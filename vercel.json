@@ -2,13 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "functions": {
-    "api/index.py": { "maxDuration": 30 }
+    "api/index.py": {
+      "maxDuration": 30
+    }
   },
   "headers": [
     {
-      "source": "/(index.html|flutter_bootstrap.js|flutter_service_worker.js|main.dart.js)",
+      "source": "/(teacher/)?(index.html|flutter_bootstrap.js|flutter_service_worker.js|main.dart.js)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        }
       ]
     }
   ],
@@ -17,11 +22,24 @@
       "src": "/health/level-test",
       "dest": "https://aiflow-ocr-canary.vercel.app/health/level-test"
     },
-    { "handle": "filesystem" },
+    {
+      "src": "/teacher/?",
+      "dest": "/teacher/index.html"
+    },
+    {
+      "src": "/teacher/canvaskit/(.*)",
+      "dest": "/canvaskit/$1"
+    },
+    {
+      "handle": "filesystem"
+    },
     {
       "src": "/(health|auth|user|account|rating|arena|weakness|history|courses|academy|challenges|marketplace|analysis|social|textbooks|quests|exams|serverchat|level-tests|api)(/.*)?",
       "dest": "/api/index.py"
     },
-    { "src": "/(.*)", "dest": "/index.html" }
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }

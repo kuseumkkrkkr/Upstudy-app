@@ -1,0 +1,35 @@
+{
+    "name": "AIFlow 선생님",
+    "short_name": "AIFlow 선생님",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#111113",
+    "theme_color": "#111113",
+    "description": "수업과 과제, 학생별 학습 기록을 관리하세요.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

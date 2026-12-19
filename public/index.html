@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,21 +18,39 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="수학 문제 풀이와 필기, 복습 기록을 한곳에서 관리하세요.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="s11">
+  <meta name="apple-mobile-web-app-title" content="AIFlow 학생">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>s11</title>
+  <title>AIFlow 학생</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eff3f9">
+  <style>
+    body { margin:0; background:#eff3f9; }
+    #startup { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:16px; color:#15243b; font:700 24px system-ui,sans-serif }
+    #startup progress { accent-color:#3159cd; width:135px; height:6px }
+    #startup button { border:0; background:#3159cd; color:white; border-radius:12px; padding:14px 20px; cursor:pointer }
+  </style>
 </head>
 <body>
+  <div id="startup" role="status">AIFlow<progress aria-label="앱 불러오는 중"></progress>
+    <button hidden onclick="location.reload()">다시 불러오기</button>
+  </div>
+  <script>
+    const startup = document.getElementById('startup');
+    const retry = setTimeout(() => { startup.querySelector('button').hidden = false; }, 15000);
+    window.addEventListener('flutter-first-frame', () => {
+      clearTimeout(retry);
+      startup.remove();
+    }, {once:true});
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
