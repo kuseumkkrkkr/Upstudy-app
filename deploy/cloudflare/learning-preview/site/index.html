@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AIFlow 학습 미리보기</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./ui.js" type="module"></script>
+<header><div><strong>AIFlow</strong><a href="/">학생 앱</a><a href="/teacher/">교사 앱</a></div></header>
+<main>
+<section id="intro"><p class="kicker">학습 미리보기</p><h1>수학 코스</h1><p>예제 문제를 풀고, 답을 확인해 보세요. 진행률은 이 브라우저에만 저장됩니다.</p></section>
+<div id="notice" role="status" aria-live="polite">코스를 불러오는 중입니다.</div>
+<section id="catalog" aria-label="코스 목록"></section>
+<section id="lesson" hidden>
+<button type="button" id="back">코스 목록</button><h2 id="topic" tabindex="-1"></h2>
+<label for="progress" id="progress-label"></label><progress id="progress"></progress>
+<nav id="steps" aria-label="코스 문제"></nav>
+<article>
+<p id="unit" class="kicker"></p><h3 id="prompt" tabindex="-1"></h3><p id="formula" class="formula"></p>
+<form id="check">
+<label for="answer">정답 (정수)</label>
+<div class="entry"><input type="text" id="answer" autocomplete="off" maxlength="9" inputmode="text" required>
+<button id="grade" type="submit">제출</button></div>
+</form>
+<p id="result" role="status" aria-live="polite"></p>
+<button id="next" type="button" hidden>다음 문제</button>
+</article>
+</section>
+</main></html>
