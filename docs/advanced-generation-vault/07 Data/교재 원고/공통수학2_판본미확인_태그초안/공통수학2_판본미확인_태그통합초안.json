@@ -1,0 +1,277 @@
+{
+  "title": "공통수학2 · 판본 미확인 태그 통합 초안",
+  "tags": [
+    "공통수학2",
+    "판본 미확인",
+    "태그 기반 부분 초안"
+  ],
+  "chapters": [
+    {
+      "title": "유리함수 · 점근선",
+      "pages": [
+        {
+          "title": "점근선 · 원본 태그 경로",
+          "template": "opening",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "공통수학2 · 유리함수 · 점근선 · 시범 · 판본 대조 전"
+            },
+            {
+              "type": "paragraph",
+              "text": "분권 상태: 판본 미확인. 원본 판본과 기준 대조 상태를 초안 메타데이터에 유지합니다."
+            }
+          ],
+          "id": "remaining-공통수학2_판본미확인_태그초안-01-01-001"
+        },
+        {
+          "id": "remaining-공통수학2_판본미확인_태그초안-01-01-002",
+          "template": "opening",
+          "title": "분모가 0이 되는 곳은 어디일까?",
+          "kicker": "그래프를 보기 전 예측",
+          "blocks": [
+            {
+              "type": "lead",
+              "title": "오늘의 질문",
+              "text": "y=2/(x−1)−3에서 x=1을 넣으면 어떤 일이 생길까? 그래프가 가까워질 직선도 예측해 보자."
+            },
+            {
+              "type": "thinking",
+              "title": "먼저 생각하기",
+              "text": "분모를 0으로 만드는 x와, 분수 항이 0에 가까워지는 상황을 각각 구분해 보자."
+            }
+          ]
+        },
+        {
+          "id": "remaining-공통수학2_판본미확인_태그초안-01-01-003",
+          "template": "experiment",
+          "title": "점근선을 움직여 보기",
+          "kicker": "a≠0, x≠h",
+          "blocks": [
+            {
+              "type": "lead",
+              "title": "실험 안내",
+              "text": "a는 0이 아닌 값으로 고르고 h와 k를 움직인다. 그래프에서 분모가 0인 위치와 멀리서 가까워지는 높이를 따로 관찰한다."
+            },
+            {
+              "type": "graph",
+              "title": "유리함수 그래프",
+              "text": "예시 y=2/(x−1)−3의 정의역에서 x=1을 제외한다. 수직점근선은 x=1, 수평점근선은 y=−3이다. 조작형 원고는 함께 제공하는 HTML 시범을 참조한다.",
+              "graph": {
+                "items": [
+                  {
+                    "id": "rational-example",
+                    "type": "function",
+                    "label": "y=2/(x−1)−3",
+                    "colorHex": "#2457C5",
+                    "enabled": true,
+                    "expression": "2/(x-1)-3"
+                  }
+                ],
+                "settings": {
+                  "showAxes": true,
+                  "showGrid": true,
+                  "lockViewport": true,
+                  "degreeMode": false,
+                  "viewport": {
+                    "left": -5,
+                    "right": 5,
+                    "top": 6,
+                    "bottom": -6
+                  }
+                }
+              }
+            },
+            {
+              "type": "question",
+              "title": "도구 퀴즈",
+              "text": "a=2, h=1, k=−3일 때 제외되는 x와 두 점근선은 무엇인가?"
+            },
+            {
+              "type": "verification",
+              "title": "확인",
+              "text": "x=1은 분모를 0으로 만들므로 제외된다. 점근선은 x=1과 y=−3이다."
+            },
+            {
+              "type": "misconception",
+              "title": "점근선과 교점 혼동",
+              "text": "그래프가 y=−3에 가까워진다는 사실만으로 그 직선과 만난다고 결론 내리지 않는다. 식에 대입해 교점 가능성을 확인한다."
+            }
+          ]
+        },
+        {
+          "id": "remaining-공통수학2_판본미확인_태그초안-01-01-004",
+          "template": "practice",
+          "title": "식의 이동과 정의역 설명하기",
+          "kicker": "h와 k의 역할을 분리",
+          "blocks": [
+            {
+              "type": "question",
+              "title": "연습",
+              "text": "y=−1/(x+2)+4의 정의역에서 제외되는 값과 점근선을 구하라."
+            },
+            {
+              "type": "thinking",
+              "title": "Socratic 질문",
+              "text": "x+2를 0으로 만드는 x는 무엇인가? 식의 바깥에 더해진 4는 그래프가 가까워지는 높이에 어떤 영향을 줄까?"
+            },
+            {
+              "type": "hint",
+              "title": "힌트",
+              "text": "x+2=x−(−2)로 보고 h를 찾는다. k는 분수 항 전체를 위아래로 옮기는 값이다."
+            },
+            {
+              "type": "answer",
+              "title": "정답 확인",
+              "text": "x=−2를 제외한다. 수직점근선은 x=−2, 수평점근선은 y=4이다."
+            },
+            {
+              "type": "checklist",
+              "title": "마무리",
+              "items": [
+                "분모가 0인 x값을 정의역에서 제외한다.",
+                "x=h와 y=k를 각각 수직·수평 점근선으로 구분한다."
+              ]
+            }
+          ]
+        }
+      ],
+      "source_file": "공통수학2_유리함수_BookData_시범.json",
+      "source_tags": [
+        "공통수학2",
+        "유리함수",
+        "점근선",
+        "시범",
+        "판본 대조 전"
+      ],
+      "candidate_standard_codes": []
+    },
+    {
+      "title": "집합 · 포함관계와 벤다이어그램",
+      "pages": [
+        {
+          "title": "포함관계와 벤다이어그램 · 원본 태그 경로",
+          "template": "opening",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "공통수학2 · 집합 · 포함관계 · 벤다이어그램 · 시범 · 교사 검수 전"
+            },
+            {
+              "type": "paragraph",
+              "text": "분권 상태: 판본 미확인. 원본 판본과 기준 대조 상태를 초안 메타데이터에 유지합니다."
+            }
+          ],
+          "id": "remaining-공통수학2_판본미확인_태그초안-02-02-001"
+        },
+        {
+          "id": "remaining-공통수학2_판본미확인_태그초안-02-02-002",
+          "template": "opening",
+          "title": "두 활동을 모두 하는 사람은 누구일까?",
+          "kicker": "공통과 전체를 구별",
+          "blocks": [
+            {
+              "type": "lead",
+              "title": "상황",
+              "text": "A는 농구를 좋아하는 사람, B는 축구를 좋아하는 사람의 집합이라고 생각해 보세요."
+            },
+            {
+              "type": "thinking",
+              "title": "먼저 예측",
+              "text": "두 활동을 모두 좋아하는 사람과 하나 이상 좋아하는 사람은 각각 어느 영역에 있을까요?"
+            }
+          ]
+        },
+        {
+          "id": "remaining-공통수학2_판본미확인_태그초안-02-02-003",
+          "template": "experiment",
+          "title": "벤 다이어그램 원소 배치 조작",
+          "kicker": "원소를 A/B 집합에 넣고 빼기",
+          "blocks": [
+            {
+              "type": "lead",
+              "title": "조작 방법",
+              "text": "각 원소의 A/B 포함 여부를 바꾸고 교집합·합집합·차집합·여집합을 비교하세요."
+            },
+            {
+              "type": "question",
+              "title": "도구 퀴즈",
+              "text": "A={1,2,3}, B={2,3,4}일 때 A⊆B일까요? 포함되지 않는 원소를 찾아 이유를 말해 보세요."
+            },
+            {
+              "type": "hint",
+              "title": "힌트",
+              "text": "A의 원소를 하나씩 확인하고, B에 없는 원소가 있는지 찾아보세요."
+            },
+            {
+              "type": "answer",
+              "title": "확인",
+              "text": "A⊆B는 거짓입니다. 1은 A에 있지만 B에는 없으므로 반례입니다."
+            },
+            {
+              "type": "misconception",
+              "title": "자주 하는 실수",
+              "text": "여집합은 전체집합을 기준으로 정합니다. 또 A⊆B는 원의 그림 크기만 보지 말고 모든 원소를 확인합니다."
+            }
+          ]
+        },
+        {
+          "id": "remaining-공통수학2_판본미확인_태그초안-02-02-004",
+          "template": "practice",
+          "title": "연산 결과와 포함관계를 원소로 설명",
+          "kicker": "목록·그림·기호 연결",
+          "blocks": [
+            {
+              "type": "question",
+              "title": "연습",
+              "text": "U={a,b,c,d}, A={a,c}, B={b,c}일 때 A∩B, A∪B, A\\B, Aᶜ를 구하세요."
+            },
+            {
+              "type": "thinking",
+              "title": "Socratic 질문",
+              "text": "Aᶜ를 구할 때 전체집합 U를 바꾸면 결과도 바뀔까요? 어떤 원소가 기준에 따라 달라지나요?"
+            },
+            {
+              "type": "hint",
+              "title": "힌트",
+              "text": "공통 원소, 한쪽 이상에 속하는 원소, A에만 있는 원소, U에서 A를 뺀 원소를 차례로 적으세요."
+            },
+            {
+              "type": "answer",
+              "title": "정답",
+              "text": "A∩B={c}, A∪B={a,b,c}, A\\B={a}, Aᶜ={b,d}입니다."
+            },
+            {
+              "type": "checklist",
+              "title": "마무리",
+              "items": [
+                "교집합은 두 집합에 모두 속한다.",
+                "합집합은 적어도 한 집합에 속한다.",
+                "여집합은 전체집합을 기준으로 한다.",
+                "포함관계의 반례는 누락된 원소 하나면 된다."
+              ]
+            }
+          ]
+        }
+      ],
+      "source_file": "공통수학2_집합과명제_BookData_시범.json",
+      "source_tags": [
+        "공통수학2",
+        "집합",
+        "포함관계",
+        "벤다이어그램",
+        "시범",
+        "교사 검수 전"
+      ],
+      "candidate_standard_codes": []
+    }
+  ],
+  "metadata": {
+    "status": "partial_draft",
+    "edition_status": "판본 미확인",
+    "source_files": [
+      "공통수학2_유리함수_BookData_시범.json",
+      "공통수학2_집합과명제_BookData_시범.json"
+    ]
+  }
+}

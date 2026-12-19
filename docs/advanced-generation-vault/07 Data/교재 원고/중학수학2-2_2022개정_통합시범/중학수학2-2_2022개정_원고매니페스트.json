@@ -1,0 +1,53 @@
+{
+  "target": "중학수학 2-2 개념서 · 2022 개정 후보 시범",
+  "status": "candidate_partial_draft",
+  "semester_assignment": "editorial_candidate_not_officially_confirmed",
+  "standards": [
+    "9수03-15",
+    "9수03-17",
+    "9수04-05",
+    "9수04-06"
+  ],
+  "bookdata_file": "중학수학2-2_2022개정_측정과가능성_BookData_V2_시범.json",
+  "bookdata_sha256": "79D5FB92C1450C6A4C01B2E7F3DDD0DC43C31BF49413F8D03A8FEE9F4FBB6083",
+  "activity_kinds": [
+    "discreteExperiment",
+    "quiz"
+  ],
+  "runtime_import_status": "passed",
+  "runtime_validator_head": "06790094dcfbe226b3106e0ebf371b26dd9f0f59",
+  "curriculum_review": "official_hwp_table_mapped; teacher_review_pending",
+  "teacher_review": "pending",
+  "standard_source_url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458",
+  "source_hwp_sha256": "AAB8EED59ECF244223D04AFAD75F4CF5AC5085FADCFC3CF52C2F6D54DDFC7856",
+  "source_archive_sha256": "B37A372A90D6D00BB3985888BBB41CAAE7A35F28877DC243A6F4B28861C53146",
+  "content_rights": "newly authored draft; publication rights decision pending",
+  "publication_eligibility": "not_eligible",
+  "math_review": "examples checked manually; independent teacher review pending",
+  "features": [
+    {
+      "standard": "9수03-15",
+      "html": "중학수학2-2_2022개정_피타고라스정리_체험형_시범.html",
+      "type": "pythagorean",
+      "runtime": "standalone source asset; not app-integrated"
+    },
+    {
+      "standard": "9수03-17",
+      "html": "중학수학2-2_2022개정_삼각비비율_체험형_시범.html",
+      "type": "trig",
+      "runtime": "standalone source asset; not app-integrated"
+    },
+    {
+      "standard": "9수04-05",
+      "html": "중학수학2-2_2022개정_경우의수세기_체험형_시범.html",
+      "type": "counting",
+      "runtime": "standalone source asset; not app-integrated"
+    },
+    {
+      "standard": "9수04-06",
+      "html": "중학수학2-2_2022개정_확률실험_체험형_시범.html",
+      "type": "probability",
+      "runtime": "native discreteExperiment covers dice outcomes and relative frequency; HTML remains a separate source reference with partial feature parity"
+    }
+  ]
+}

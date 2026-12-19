@@ -1,0 +1,24 @@
+{
+  "bookdata_file": "확률과통계_2022개정_기본확률1단원_Batch4_BookData_V2_시범.json",
+  "bookdata_sha256": "C70D4EA232E313B020C13923E0969260B4B762725D8B3A935F4DACD0F32A47E2",
+  "candidate_code_references": [
+    "12확통02-01"
+  ],
+  "candidate_code_reference_type": "official_hwp_criterion_table",
+  "module_count": 1,
+  "page_count": 5,
+  "native_activity_count": 1,
+  "native_activity_kinds": [
+    "quiz"
+  ],
+  "example_data_status": "synthetic_original_examples; no commercial text, problem, illustration, or dataset copied",
+  "curriculum_review_status": "official_code_and_criterion_verified; semester_and_full_scope_pending",
+  "math_review_status": "candidate_content_mapped_pending_teacher_review",
+  "math_arithmetic_check_status": "pass_for_listed_examples_only",
+  "teacher_review_status": "pending",
+  "rights_status": "newly_authored; publication_rights_decision_pending",
+  "integration_status": "not_merged_into_master_book",
+  "publication_eligibility": "not_eligible",
+  "runtime_import_status": "passed",
+  "runtime_validator_head": "fc7d4eeece54494af0313b8a0985d4069f8a3ee5"
+}

@@ -1,0 +1,25 @@
+{
+  "bookdata_file": "확률과통계_2022개정_확률누락3단원_BookData_V2_시범.json",
+  "bookdata_sha256": "F200146B72392D11DD51A1BE5D1091AF783DCAA0C33C4EFE11A69AA7E6CB2399",
+  "candidate_code_references": [
+    "12확통02-02",
+    "12확통02-03",
+    "12확통02-04"
+  ],
+  "candidate_code_reference_type": "official_hwp_criterion_table",
+  "module_count": 3,
+  "page_count": 15,
+  "native_activity_count": 3,
+  "native_activity_kinds": [
+    "quiz"
+  ],
+  "curriculum_review_status": "official_codes_mapped; semester_and_full_scope_pending",
+  "math_review_status": "pending_full_review",
+  "math_arithmetic_check_status": "pass_for_listed_examples_only",
+  "teacher_review_status": "pending",
+  "rights_status": "newly_authored; publication_rights_decision_pending",
+  "integration_status": "not_merged_into_master_book",
+  "publication_eligibility": "not_eligible",
+  "runtime_import_status": "passed",
+  "runtime_validator_head": "fc7d4eeece54494af0313b8a0985d4069f8a3ee5"
+}
