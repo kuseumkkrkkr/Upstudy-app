@@ -6,6 +6,8 @@ import base64
 import hashlib
 
 import json
+from html import escape as escape_html
+from pathlib import Path
 
 import os
 import random
@@ -3136,6 +3138,8 @@ def _require_admin_payload(
 ) -> Dict[str, Any]:
     if str(auth_payload.get("role") or "").strip().lower() != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
+    if len(os.getenv("OMJ_JWT_SECRET", "").strip()) < 32:
+        raise HTTPException(status_code=503, detail="Admin authentication not configured")
     return auth_payload
 
 
@@ -6624,262 +6628,44 @@ async def admin_seed_run(
 
 
 
+_ADMIN_NO_STORE = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; "
+        "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+    ),
+}
+
+
+@app.get("/admin", include_in_schema=False)
+def admin_portal() -> Response:
+    """Serve the sign-in shell only; no protected data is rendered before sign-in."""
+    html = Path(__file__).resolve().parent / "assets" / "admin" / "portal.html"
+    return Response(html.read_text(encoding="utf-8"), media_type="text/html", headers=_ADMIN_NO_STORE)
+
+
+@app.get("/admin/portal.js", include_in_schema=False)
+def admin_portal_script() -> Response:
+    script = Path(__file__).resolve().parent / "assets" / "admin" / "portal.js"
+    return Response(script.read_text(encoding="utf-8"), media_type="text/javascript", headers=_ADMIN_NO_STORE)
+
+
 def _render_admin_codebases(rows: List[Dict[str, Any]]) -> str:
-
-    header = """
-
-    <html><head><meta charset="utf-8"><title>Codebase Admin</title>
-
-    <style>
-
-      body { font-family: Arial, sans-serif; padding: 20px; }
-
-      table { border-collapse: collapse; width: 100%; }
-
-      th, td { border: 1px solid #ddd; padding: 8px; font-size: 13px; }
-
-      th { background: #f3f3f3; text-align: left; }
-
-      .ok { color: #0b7a2b; font-weight: 600; }
-
-      .warning { color: #b36b00; font-weight: 600; }
-
-      .disabled { color: #b00020; font-weight: 600; }
-
-      .meta { color: #666; font-size: 12px; }
-
-      .actions a { margin-right: 8px; }
-
-      #diffModal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; }
-
-      #diffBox { background: #fff; padding: 16px; width: 90%; max-width: 1000px; max-height: 80vh; overflow: auto; border-radius: 8px; }
-
-      #diffBox pre { white-space: pre-wrap; font-size: 12px; }
-
-    </style></head><body>
-
-    """
-
-    controls = f"""
-
-    <h2>Seed Validator</h2>
-
-    <div class="meta">enabled: {_SEED_VALIDATOR_ENABLED} | interval: {_SEED_VALIDATOR_INTERVAL}s | batch: {_SEED_VALIDATOR_BATCH} | attempts: {_SEED_VALIDATOR_ATTEMPTS} | max_successes: {_SEED_VALIDATOR_MAX_SUCCESSES}</div>
-
-    <div style="margin:8px 0;">
-
-      <a href="/admin/seed/toggle?enabled=1">Enable</a> |
-
-      <a href="/admin/seed/toggle?enabled=0">Disable</a> |
-
-      <a href="/admin/seed/run">Run Once</a>
-
-    </div>
-
-    <script>
-
-      async function runValidate(codebaseId) {{
-
-        const input = prompt('검??????????, '10');
-
-        if (!input) return;
-
-        const attempts = parseInt(input, 10);
-
-        if (!attempts || attempts < 1) {{
-
-          alert('?????????????');
-
-          return;
-
-        }}
-
-        const url = `/admin/seed/validate?codebase_id=${{codebaseId}}&attempts=${{attempts}}`;
-
-        const res = await fetch(url, {{ method: 'POST' }});
-
-        const payload = await res.json();
-
-        if (!res.ok) {{
-
-          alert(payload.detail || '검????);
-
-          return;
-
-        }}
-
-        alert(`검??? attempts=${{payload.attempts}} successes=${{payload.successes}} cached=${{payload.cached_seeds}}`);
-
-        location.reload();
-
-      }}
-
-      async function deleteCodebase(codebaseId) {{
-
-        if (!confirm(`코드베이??#${{codebaseId}} ??????`)) return;
-
-        const url = `/admin/codebases/delete?codebase_id=${{codebaseId}}`;
-
-        const res = await fetch(url, {{ method: 'POST' }});
-
-        const payload = await res.json();
-
-        if (!res.ok) {{
-
-          alert(payload.detail || '?? ???);
-
-          return;
-
-        }}
-
-        location.reload();
-
-      }}
-
-      async function repairCodebase(codebaseId) {{
-
-        const url = `/admin/codebases/repair?codebase_id=${{codebaseId}}`;
-
-        const res = await fetch(url, {{ method: 'POST' }});
-
-        const payload = await res.json();
-
-        if (!res.ok) {{
-
-          alert(payload.detail || '??????);
-
-          return;
-
-        }}
-
-        showDiff(payload.diff || '', payload.error_message || '');
-
-      }}
-
-      function showDiff(diffText, errorMessage) {{
-
-        const modal = document.getElementById('diffModal');
-
-        const diff = document.getElementById('diffContent');
-
-        const err = document.getElementById('diffError');
-
-        err.textContent = errorMessage ? `?? ${errorMessage}` : '';
-
-        diff.textContent = diffText || '(diff ???';
-
-        modal.style.display = 'flex';
-
-      }}
-
-      function closeDiff() {{
-
-        const modal = document.getElementById('diffModal');
-
-        modal.style.display = 'none';
-
-      }}
-
-      function refreshPage() {{
-
-        location.reload();
-
-      }}
-
-    </script>
-
-    <h2>Codebases</h2>
-
-    <table>
-
-      <tr>
-
-        <th>ID</th><th>Name</th><th>Status</th><th>Attempts</th><th>Successes</th><th>Success %</th><th>Cached Seeds</th><th>Difficulty</th><th>Tags</th><th>Created</th><th>Actions</th>
-
-      </tr>
-
-    """
-
-    rows_html = []
-
-    for row in rows:
-
-        status = row.get("status", "")
-
-        rate = row.get("success_rate")
-
-        rate_text = f"{rate:.1f}" if isinstance(rate, (int, float)) else "-"
-
-        tags = ", ".join(row.get("tags") or [])
-
-        entry_id = row.get("id")
-
-        actions = ""
-
-        if entry_id is not None:
-
-          actions = (
-
-            f"<span class='actions'>"
-
-            f"<a href='#' onclick='runValidate({entry_id});return false;'>Validate</a>"
-
-            f"<a href='#' onclick='deleteCodebase({entry_id});return false;'>Delete</a>"
-
-            f"<a href='#' onclick='repairCodebase({entry_id});return false;'>Repair</a>"
-
-            f"</span>"
-
-          )
-
-        rows_html.append(
-
-            f"<tr><td>{row.get('id')}</td><td>{row.get('name')}</td><td class='{status}'>{status}</td>"
-
-            f"<td>{row.get('attempts')}</td><td>{row.get('successes')}</td><td>{rate_text}</td>"
-
-            f"<td>{row.get('cached_seeds')}</td><td>{row.get('difficulty')}</td><td>{tags}</td><td>{row.get('created_at')}</td><td>{actions}</td></tr>"
-
-        )
-
-    footer = """
-
-    </table>
-
-    <div id="diffModal" onclick="closeDiff()">
-
-      <div id="diffBox" onclick="event.stopPropagation()">
-
-        <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:8px;">
-
-          <strong>Repair Diff</strong>
-
-          <div>
-
-            <button onclick="refreshPage()">????</button>
-
-            <button onclick="closeDiff()">??</button>
-
-          </div>
-
-        </div>
-
-        <div id="diffError" class="meta" style="margin-bottom:8px;"></div>
-
-        <pre id="diffContent"></pre>
-
-      </div>
-
-    </div>
-
-    </body></html>
-
-    """
-
-    return header + controls + "\n".join(rows_html) + footer
-
-
-
+    fields = ("id", "name", "status", "difficulty", "attempts", "successes")
+    head = ("번호", "이름", "상태", "난이도", "시도", "성공")
+    columns = "".join(f"<th>{escape_html(label)}</th>" for label in head)
+    body = "".join(
+        "<tr>" + "".join(
+            f"<td>{escape_html(str(row.get(key, '')))}</td>" for key in fields
+        ) + "</tr>"
+        for row in rows
+    )
+    return (
+        "<!doctype html><html lang='ko'><meta charset='utf-8'>"
+        "<title>AIFlow 문제 생성 관리</title><h1>문제 생성 관리</h1>"
+        f"<table><thead><tr>{columns}</tr></thead><tbody>{body}</tbody></table></html>"
+    )
 
 
 @app.get("/admin/codebases")
@@ -6888,11 +6674,11 @@ def admin_codebases(
     _admin: Dict[str, Any] = Depends(_require_admin_payload),
 ) -> Response:
 
-    rows = list_codebase_stats(auto_delete_disabled=True)
+    rows = list_codebase_stats(auto_delete_disabled=False)
 
     html = _render_admin_codebases(rows)
 
-    return Response(content=html, media_type="text/html")
+    return Response(content=html, media_type="text/html", headers=_ADMIN_NO_STORE)
 
 
 
@@ -6901,10 +6687,12 @@ def admin_codebases(
 @app.get("/admin/codebases.json")
 
 def admin_codebases_json(
+    response: Response,
     _admin: Dict[str, Any] = Depends(_require_admin_payload),
 ) -> Dict[str, Any]:
 
-    return {"codebases": list_codebase_stats(auto_delete_disabled=True)}
+    response.headers["Cache-Control"] = "no-store"
+    return {"codebases": list_codebase_stats(auto_delete_disabled=False)}
 
 
 
