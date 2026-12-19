@@ -22,7 +22,7 @@ class TeacherStudioAction {
 }
 
 /// 필요 변수: 현재 DefaultTabController와 표시할 탭 이름.
-/// 작동 원리: 각 탭에 동일한 가로 폭을 강제하고 기존 TabController로 화면 전환과 스와이프 상태를 동기화한다.
+/// 작동 원리: 공간이 부족하면 탭을 가로로 스크롤하고 기존 TabController로 화면 전환과 스와이프 상태를 동기화한다.
 class TeacherStudioTabStrip extends StatelessWidget {
   const TeacherStudioTabStrip({super.key, required this.labels});
 
@@ -30,55 +30,23 @@ class TeacherStudioTabStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = DefaultTabController.of(context);
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => SizedBox(
-        height: 48,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var index = 0; index < labels.length; index++)
-              Expanded(
-                child: InkWell(
-                  onTap: () => controller.animateTo(index),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            labels[index],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: controller.index == index
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
-                              color: controller.index == index
-                                  ? Colors.black
-                                  : Colors.black54,
-                            ),
-                          ),
-                        ),
-                      ),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        width: controller.index == index ? 28 : 0,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
+        final scroll = box.maxWidth < labels.length * 90 * scale;
+        return TabBar(
+          isScrollable: scroll,
+          tabAlignment: scroll ? TabAlignment.start : TabAlignment.fill,
+          labelColor: const Color(0xff3159cd),
+          unselectedLabelColor: const Color(0xff52617a),
+          indicatorColor: const Color(0xff3159cd),
+          labelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+          tabs: [for (final label in labels) Tab(text: label)],
+        );
+      },
     );
   }
 }
@@ -123,10 +91,14 @@ class TeacherStudioShell extends StatelessWidget {
             builder: (context, constraints) {
               final desktop = constraints.maxWidth >= 1080;
               final mobile = constraints.maxWidth < 720;
+              final compact =
+                  constraints.maxHeight < 520 ||
+                  MediaQuery.viewInsetsOf(context).bottom > 0;
               final workspace = _buildWorkspace(
                 context,
                 scaffoldContext,
                 desktop: desktop,
+                compact: compact,
                 mobile: mobile,
               );
 
@@ -148,6 +120,7 @@ class TeacherStudioShell extends StatelessWidget {
     BuildContext context,
     BuildContext scaffoldContext, {
     required bool desktop,
+    required bool compact,
     required bool mobile,
   }) {
     return Column(
@@ -163,15 +136,30 @@ class TeacherStudioShell extends StatelessWidget {
           items: topItems,
           trailingIcons: trailingIcons,
         ),
-        _StudioHero(
-          eyebrow: eyebrow,
-          title: title,
-          description: description,
-          actions: actions,
-          mobile: mobile,
-        ),
+        if (compact && actions.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                for (final action in actions)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _StudioActionButton(action: action),
+                  ),
+              ],
+            ),
+          ),
+        if (!compact)
+          _StudioHero(
+            eyebrow: eyebrow,
+            title: title,
+            description: description,
+            actions: actions,
+            mobile: mobile,
+          ),
         Expanded(child: child),
-        if (mobile)
+        if (mobile && !compact)
           _StudioBottomNavigation(
             currentRoute: currentRoute,
             onMenu: () => Scaffold.of(scaffoldContext).openEndDrawer(),
@@ -209,10 +197,12 @@ class _CollapsibleDesktopFrameState extends State<_CollapsibleDesktopFrame> {
           duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
           width: _expanded ? 224 : 82,
-          child: _StudioSidebar(
-            currentRoute: widget.currentRoute,
-            expanded: _expanded,
-            onToggle: () => setState(() => _expanded = !_expanded),
+          child: LayoutBuilder(
+            builder: (context, box) => _StudioSidebar(
+              currentRoute: widget.currentRoute,
+              expanded: box.maxWidth >= 223,
+              onToggle: () => setState(() => _expanded = !_expanded),
+            ),
           ),
         ),
         Expanded(child: widget.workspace),
@@ -296,7 +286,13 @@ class _StudioHero extends StatelessWidget {
       child: mobile
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [copy, const SizedBox(height: 18), actionBar],
+              children: [
+                copy,
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  actionBar,
+                ],
+              ],
             )
           : Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -675,13 +671,13 @@ class _StudioBottomNavigation extends StatelessWidget {
                 _BottomItem(
                   route: '/problem-editor',
                   label: '문항',
-                  icon: Icons.diamond_outlined,
+                  icon: Icons.quiz_outlined,
                   selected: currentRoute == '/problem-editor',
                 ),
                 _BottomItem(
                   route: '/exam-editor',
                   label: '편집',
-                  icon: Icons.view_column_outlined,
+                  icon: Icons.description_outlined,
                   selected: currentRoute == '/exam-editor',
                 ),
                 _BottomItem(
@@ -701,7 +697,7 @@ class _StudioBottomNavigation extends StatelessWidget {
                         SizedBox(height: 3),
                         Text(
                           '전체',
-                          style: TextStyle(color: Colors.white60, fontSize: 10),
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                       ],
                     ),
@@ -753,7 +749,7 @@ class _BottomItem extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: selected ? FontWeight.w900 : FontWeight.w500,
                   ),
                 ),

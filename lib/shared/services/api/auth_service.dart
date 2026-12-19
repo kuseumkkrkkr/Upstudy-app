@@ -2,6 +2,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'api_contract.dart';
 
+class LoginFailure implements Exception {
+  const LoginFailure(this.status);
+  final int status;
+}
+
 class AuthService {
   AuthService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -52,7 +57,7 @@ class AuthService {
       body: jsonEncode({'username': username, 'password': password}),
     );
     if (response.statusCode != 200) {
-      throw Exception('로그인 실패 (status ${response.statusCode})');
+      throw LoginFailure(response.statusCode);
     }
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
     final token = (payload['token'] ?? payload['access_token']) as String?;

@@ -44,11 +44,9 @@ Future<void> _expectTitleToOpenNamedHome(
   );
   await tester.pump();
 
-  final headers = find.byType(Ios26TopBar);
-  expect(headers, findsAtLeastNWidgets(1));
-  final onTitleTap = tester.widget<Ios26TopBar>(headers.first).onTitleTap;
-  expect(onTitleTap, isNotNull);
-  onTitleTap!();
+  final brand = find.byKey(const ValueKey('student-brand-home'));
+  expect(brand, findsAtLeastNWidgets(1));
+  await tester.tap(brand.first);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 

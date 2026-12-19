@@ -40,20 +40,21 @@ void main() {
     );
   });
 
-  testWidgets('랜딩 로그인 모달 시안 이미지', (tester) async {
+  testWidgets('데스크톱 로그인은 모달 없이 입력하고 키보드로 제출한다', (tester) async {
     await _pumpAuthPage(
       tester,
-      size: const Size(1024, 900),
+      size: const Size(1024, 768),
       page: const LandingPage(),
     );
-    await tester.tap(find.text('로그인'));
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    await tester.enterText(find.byType(TextFormField).first, 'student01');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
-    expect(find.text('학습을 이어가세요.'), findsOneWidget);
-
-    expect(
-      find.byType(Dialog),
-      matchesGoldenFile('goldens/auth_landing_login_dialog.png'),
-    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('비밀번호를 입력하세요'), findsOneWidget);
+    expect(find.text('student01'), findsOneWidget);
   });
 
   testWidgets('좁은 세로 랜딩은 로그인 안의 회원가입으로 정식 가입 화면을 연다', (tester) async {

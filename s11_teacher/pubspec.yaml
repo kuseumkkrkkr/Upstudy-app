@@ -8,6 +8,8 @@ version: 1.0.0+1
 # Add dependencies section
 
 dependencies:
+  flow_ui:
+    path: ../packages/flow_ui
   flutter:
     sdk: flutter
   google_fonts: ^6.2.1

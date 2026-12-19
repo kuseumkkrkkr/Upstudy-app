@@ -657,19 +657,21 @@ class _DesktopCourseRail extends StatelessWidget {
         SizedBox(
           height: 64,
           child: Center(
-            child: Container(
-              width: 34,
-              height: 34,
-              color: StudentDensityTokens.dark,
-              alignment: Alignment.center,
-              child: const Text(
-                'A',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+            child: IconButton(
+              key: const ValueKey('student-brand-home'),
+              tooltip: '학생 홈으로 이동',
+              onPressed: () => Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil('/student/dashboard', (route) => false),
+              style: IconButton.styleFrom(
+                backgroundColor: const Color(0xff3159cd),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(44, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
+              icon: const Icon(Icons.functions_rounded),
             ),
           ),
         ),
@@ -677,7 +679,9 @@ class _DesktopCourseRail extends StatelessWidget {
         _DesktopCourseRailItem(
           icon: OpenDesignIconName.home,
           label: '홈',
-          onTap: () => Navigator.of(context).pushNamed('/student/dashboard'),
+          onTap: () => Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil('/student/dashboard', (route) => false),
         ),
         _DesktopCourseRailItem(
           icon: OpenDesignIconName.courses,
@@ -750,8 +754,8 @@ class _DesktopCourseRailItem extends StatelessWidget {
               label,
               style: TextStyle(
                 color: active ? Colors.white : StudentDensityTokens.ink,
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -1016,8 +1020,8 @@ class _DesktopOwnedCourseRow extends StatelessWidget {
               current ? '이어하기' : '코스 보기',
               style: const TextStyle(
                 color: StudentDensityTokens.muted,
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 14),

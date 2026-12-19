@@ -1495,6 +1495,11 @@ class CourseV2ListResult {
   final int offset;
 }
 
+class TeacherLoginFailure implements Exception {
+  const TeacherLoginFailure(this.status);
+  final int status;
+}
+
 class ApiClient {
   ApiClient._() {
     _assertBaseUrlConfigured();
@@ -4436,13 +4441,15 @@ class ApiClient {
 
   Future<void> loginTeacher(String email, String password) async {
     final uri = ApiContract.uri('/auth/teacher/login');
-    final response = await _client.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
-    );
+    final response = await _client
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email, 'password': password}),
+        )
+        .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
-      throw Exception('Login failed: ');
+      throw TeacherLoginFailure(response.statusCode);
     }
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
     final token = payload['token']?.toString();

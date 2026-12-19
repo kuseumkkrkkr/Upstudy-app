@@ -2875,6 +2875,10 @@ class _SoWidgetState extends State<SoWidget> {
                 onMenu: mobile
                     ? null
                     : () => _scaffoldKey.currentState?.openDrawer(),
+                onTitleTap: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                  '/student/dashboard',
+                  (route) => false,
+                ),
                 items: studentTopNavItems(
                   context,
                   active: StudentTopDestination.social,

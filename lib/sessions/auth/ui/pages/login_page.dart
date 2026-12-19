@@ -56,32 +56,33 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_loading || !_formKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
       _errorText = null;
     });
     try {
-      final token = await AuthService().login(
-        username: _idController.text.trim(),
-        password: _pwController.text,
-      );
-      await ApiClient.instance.setToken(
-        token,
-        username: _idController.text.trim(),
-      );
+      final username = _idController.text.trim();
+      final token = await AuthService()
+          .login(username: username, password: _pwController.text)
+          .timeout(const Duration(seconds: 15));
+      await ApiClient.instance.setToken(token, username: username);
       if (!mounted) return;
       final navigator = Navigator.of(context, rootNavigator: true);
       navigator.pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => MainStudentPage(username: _idController.text.trim()),
-        ),
+        MaterialPageRoute(builder: (_) => MainStudentPage(username: username)),
         (route) => false,
       );
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorText = 'ID혹은 비밀번호가 다릅니다';
+        _errorText = switch (error) {
+          LoginFailure(status: 400 || 401 || 403) => '아이디 또는 비밀번호를 확인해 주세요.',
+          LoginFailure(status: 429) => '로그인 시도가 많아요. 잠시 후 다시 시도해 주세요.',
+          LoginFailure() ||
+          FormatException() => '로그인 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.',
+          _ => '연결을 확인하고 다시 시도해 주세요.',
+        };
       });
     } finally {
       if (mounted) {
@@ -132,7 +133,7 @@ class _LoginPageState extends State<LoginPage> {
   /// 작동 원리는 일반 로그인 화면처럼 입력·로그인·간편 로그인을 순서대로
   /// 제공하고, 비밀번호 표시 여부만 화면 내부 상태로 전환하는 것이다.
   Widget _buildFormContents(BuildContext context) {
-    final showInlineSignup = useInlineSignupEntry(context);
+    final showInlineSignup = widget.embedded || useInlineSignupEntry(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,6 +152,11 @@ class _LoginPageState extends State<LoginPage> {
         SizedBox(height: isAuthMobile(context) ? 16 : 28),
         TextFormField(
           controller: _idController,
+          enabled: !_loading,
+          autofillHints: const [AutofillHints.username],
+          autocorrect: false,
+          enableSuggestions: false,
+          textInputAction: TextInputAction.next,
           decoration: _authInputDecoration('아이디 또는 이메일'),
           validator: (value) =>
               (value == null || value.trim().isEmpty) ? '아이디를 입력하세요' : null,
@@ -158,6 +164,12 @@ class _LoginPageState extends State<LoginPage> {
         SizedBox(height: isAuthMobile(context) ? 12 : 16),
         TextFormField(
           controller: _pwController,
+          enabled: !_loading,
+          autofillHints: const [AutofillHints.password],
+          autocorrect: false,
+          enableSuggestions: false,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _submit(),
           decoration: _authInputDecoration('비밀번호').copyWith(
             suffixIcon: IconButton(
               tooltip: _passwordObscured ? '비밀번호 표시' : '비밀번호 숨기기',
@@ -177,45 +189,47 @@ class _LoginPageState extends State<LoginPage> {
         ),
         SizedBox(height: isAuthMobile(context) ? 16 : 24),
         AuthPrimaryButton(label: '로그인', onPressed: _submit, loading: _loading),
-        SizedBox(height: isAuthMobile(context) ? 12 : 18),
-        const Row(
-          children: [
-            Expanded(child: Divider(color: Color(0xFFE5E5E7))),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                '또는',
-                style: TextStyle(fontSize: 11, color: Colors.black38),
+        if (_kakaoLoginService.isConfigured) ...[
+          SizedBox(height: isAuthMobile(context) ? 12 : 18),
+          const Row(
+            children: [
+              Expanded(child: Divider(color: Color(0xFFE5E5E7))),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  '또는',
+                  style: TextStyle(fontSize: 11, color: Colors.black38),
+                ),
+              ),
+              Expanded(child: Divider(color: Color(0xFFE5E5E7))),
+            ],
+          ),
+          SizedBox(height: isAuthMobile(context) ? 12 : 18),
+          ElevatedButton.icon(
+            onPressed: _loading ? null : _loginWithKakao,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFEE500),
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              elevation: 0,
+              minimumSize: const Size(double.infinity, 50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
-            Expanded(child: Divider(color: Color(0xFFE5E5E7))),
-          ],
-        ),
-        SizedBox(height: isAuthMobile(context) ? 12 : 18),
-        ElevatedButton.icon(
-          onPressed: _loading ? null : _loginWithKakao,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFEE500),
-            foregroundColor: Colors.black,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            elevation: 0,
-            minimumSize: const Size(double.infinity, 50),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+            icon: _loading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.black,
+                    ),
+                  )
+                : const Icon(Icons.chat_bubble_outline),
+            label: Text(_loading ? '' : '카카오로 계속하기'),
           ),
-          icon: _loading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.black,
-                  ),
-                )
-              : const Icon(Icons.chat_bubble_outline),
-          label: Text(_loading ? '' : '카카오로 계속하기'),
-        ),
+        ],
         if (showInlineSignup) ...[
           SizedBox(height: isAuthMobile(context) ? 10 : 12),
           TextButton(
@@ -235,7 +249,7 @@ class _LoginPageState extends State<LoginPage> {
                 side: const BorderSide(color: AuthDesignTokens.line),
               ),
             ),
-            child: const Text('처음 오셨나요? 회원가입'),
+            child: Text(isAuthMobile(context) ? '처음 오셨나요? 회원가입' : '새 계정 만들기'),
           ),
           SizedBox(height: isAuthMobile(context) ? 0 : 12),
         ],
@@ -246,7 +260,14 @@ class _LoginPageState extends State<LoginPage> {
   /// 필요한 변수는 필드 레이블이다.
   /// 작동 원리는 모든 인증 필드에 16px 모서리와 흑백 포커스 테두리를 공유하는 것이다.
   InputDecoration _authInputDecoration(String label) =>
-      authInputDecoration(label);
+      authInputDecoration(label).copyWith(
+        prefixIcon: Icon(
+          label == '비밀번호'
+              ? Icons.lock_outline_rounded
+              : Icons.person_outline_rounded,
+          size: 21,
+        ),
+      );
 
   /// 필요한 변수는 로그인 폼과 현재 화면 폭이다.
   /// 작동 원리는 데스크톱에서는 서비스 소개와 폼을 2열로 유지하고,

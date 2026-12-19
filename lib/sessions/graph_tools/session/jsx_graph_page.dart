@@ -439,9 +439,11 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                         return Column(
                           children: [
                             SizedBox(
-                              height: (constraints.maxHeight * .40)
-                                  .clamp(250.0, 330.0)
-                                  .toDouble(),
+                              height: constraints.maxHeight < 440
+                                  ? constraints.maxHeight * .32
+                                  : (constraints.maxHeight * .40)
+                                        .clamp(250.0, 330.0)
+                                        .toDouble(),
                               child: graphPanel,
                             ),
                             const SizedBox(height: 12),
@@ -502,24 +504,30 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           ),
           const VerticalDivider(width: 18, indent: 16, endIndent: 16),
-          const Text(
-            '그래프 탐색기',
-            style: TextStyle(
-              color: _kGreen,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+          const Expanded(
+            child: Text(
+              '그래프 탐색기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: _kGreen,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-          const Spacer(),
           IconButton(
             tooltip: '전체 메뉴',
             onPressed: () => _scaffoldKey.currentState?.openDrawer(),
             icon: const Icon(Icons.menu_rounded, size: 20),
           ),
           IconButton(
-            tooltip: '예제 불러오기',
-            onPressed: _showInfoDialog,
-            icon: const Icon(Icons.search_rounded, size: 21),
+            key: const ValueKey('student-brand-home'),
+            tooltip: '학생 홈으로 이동',
+            onPressed: () => Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil('/student/dashboard', (route) => false),
+            icon: const Icon(Icons.home_outlined, size: 22),
           ),
         ],
       ),
@@ -564,29 +572,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: _resetToBlankGraph,
-              icon: const Icon(
-                Icons.square_rounded,
-                size: 12,
-                color: Color(0xFF2F6DF6),
-              ),
-              label: const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('새 그래프'),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _kGreen,
-                alignment: Alignment.centerLeft,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
-                side: const BorderSide(color: _kBorder),
-              ),
-            ),
-          ),
-          const SizedBox(width: 18),
+          const Spacer(),
           TextButton.icon(
             onPressed: _resetToBlankGraph,
             icon: const Icon(Icons.stacked_line_chart_rounded, size: 17),

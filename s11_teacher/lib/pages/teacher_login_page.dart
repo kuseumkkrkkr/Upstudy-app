@@ -1,4 +1,4 @@
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flow_ui/entry.dart';
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../shared/theme/app_colors.dart';
@@ -20,7 +20,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   String? _errorMessage;
 
   static const Color _primary = AppColors.primary;
-  static const Color _pageBackground = Color(0xFFF0F0F2);
+
   static const Color _mutedText = Color(0xFF71717A);
 
   @override
@@ -68,6 +68,13 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   }
 
   String _getErrorMessage(Object error) {
+    if (error is TeacherLoginFailure) {
+      return switch (error.status) {
+        400 || 401 || 403 => '이메일 또는 비밀번호를 확인해 주세요.',
+        429 => '요청이 많아요. 잠시 후 다시 시도해 주세요.',
+        _ => '교사 로그인 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+      };
+    }
     final message = error.toString().toLowerCase();
     if (message.contains('unauthorized') ||
         message.contains('invalid') ||
@@ -89,7 +96,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
     if (value == null || value.trim().isEmpty) {
       return '이메일을 입력해주세요';
     }
-    final emailRegex = RegExp(r'^[\w.-]+@[\w.-]+\.\w+$');
+    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     if (!emailRegex.hasMatch(value.trim())) {
       return '올바른 이메일 형식을 입력해주세요';
     }
@@ -135,282 +142,114 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _pageBackground,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 820;
-            final horizontalPadding = constraints.maxWidth < 480 ? 16.0 : 24.0;
-            final verticalPadding = constraints.maxHeight < 720 ? 24.0 : 40.0;
-
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: verticalPadding,
+    final theme = Theme.of(context);
+    return FlowEntry(
+      teacher: true,
+      form: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 20),
+            if (_errorMessage != null) ...[
+              _ErrorBanner(message: _errorMessage!),
+              const SizedBox(height: 16),
+            ],
+            TextFormField(
+              controller: _emailController,
+              autocorrect: false,
+              enableSuggestions: false,
+              autofillHints: const [AutofillHints.username],
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              enabled: !_isLoading,
+              decoration: _inputDecoration(
+                labelText: '이메일',
+                hintText: '이메일을 입력하세요',
+                prefixIcon: Icons.email_outlined,
               ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - verticalPadding * 2)
-                      .clamp(0.0, double.infinity),
+              validator: _validateEmail,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _passwordController,
+              autocorrect: false,
+              enableSuggestions: false,
+              autofillHints: const [AutofillHints.password],
+              obscureText: _obscurePassword,
+              textInputAction: TextInputAction.done,
+              enabled: !_isLoading,
+              decoration: _inputDecoration(
+                labelText: '비밀번호',
+                hintText: '비밀번호를 입력하세요',
+                prefixIcon: Icons.lock_outlined,
+                suffixIcon: IconButton(
+                  tooltip: _obscurePassword ? '비밀번호 보기' : '비밀번호 숨기기',
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    color: _mutedText,
+                  ),
+                  onPressed: _isLoading
+                      ? null
+                      : () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
                 ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: isWide ? 980 : 460),
-                    child: _buildLoginShell(context, isWide),
+              ),
+              validator: _validatePassword,
+              onFieldSubmitted: (_) => _login(),
+            ),
+            const SizedBox(height: 18),
+            _LoginAction(
+              label: '로그인',
+              icon: Icons.arrow_forward_rounded,
+              onTap: _isLoading ? null : _login,
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 24),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '아직 계정이 없으신가요?',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: _mutedText,
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoginShell(BuildContext context, bool isWide) {
-    final shell = isWide
-        ? SizedBox(
-            height: 580,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 5, child: _BrandPanel(compact: false)),
-                Expanded(
-                  flex: 6,
-                  child: _buildFormPanel(context, compact: false),
+                TextButton(
+                  onPressed: _isLoading
+                      ? null
+                      : () {
+                          Navigator.pushNamed(context, '/register');
+                        },
+                  style: TextButton.styleFrom(
+                    foregroundColor: _primary,
+                    minimumSize: const Size(0, 48),
+                  ),
+                  child: const Text(
+                    '회원가입',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _BrandPanel(compact: true),
-              _buildFormPanel(context, compact: true),
-            ],
-          );
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: shell,
-    );
-  }
-
-  Widget _buildFormPanel(BuildContext context, {required bool compact}) {
-    final theme = Theme.of(context);
-
-    Widget buildFormFields() {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            '교사 로그인',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: _primary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '교사 계정으로 수업 관리를 시작하세요.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: _mutedText,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 28),
-          if (_errorMessage != null) ...[
-            _ErrorBanner(message: _errorMessage!),
-            const SizedBox(height: 16),
           ],
-          TextFormField(
-            controller: _emailController,
-            autofillHints: const [AutofillHints.username],
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            enabled: !_isLoading,
-            decoration: _inputDecoration(
-              labelText: '이메일',
-              hintText: '이메일을 입력하세요',
-              prefixIcon: Icons.email_outlined,
-            ),
-            validator: _validateEmail,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _passwordController,
-            autofillHints: const [AutofillHints.password],
-            obscureText: _obscurePassword,
-            textInputAction: TextInputAction.done,
-            enabled: !_isLoading,
-            decoration: _inputDecoration(
-              labelText: '비밀번호',
-              hintText: '비밀번호를 입력하세요',
-              prefixIcon: Icons.lock_outlined,
-              suffixIcon: IconButton(
-                tooltip: _obscurePassword ? '비밀번호 보기' : '비밀번호 숨기기',
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  color: _mutedText,
-                ),
-                onPressed: _isLoading
-                    ? null
-                    : () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
-              ),
-            ),
-            validator: _validatePassword,
-            onFieldSubmitted: (_) => _login(),
-          ),
-          const SizedBox(height: 18),
-          _LoginAction(
-            label: '로그인',
-            icon: Icons.arrow_forward_rounded,
-            onTap: _isLoading ? null : _login,
-            child: _isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : null,
-          ),
-          const SizedBox(height: 24),
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                '아직 계정이 없으신가요?',
-                style: theme.textTheme.bodyMedium?.copyWith(color: _mutedText),
-              ),
-              TextButton(
-                onPressed: _isLoading
-                    ? null
-                    : () {
-                        Navigator.pushNamed(context, '/register');
-                      },
-                style: TextButton.styleFrom(
-                  foregroundColor: _primary,
-                  visualDensity: VisualDensity.compact,
-                ),
-                child: const Text(
-                  '회원가입',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-          if (const bool.fromEnvironment('AIFLOW_DUAL_WEB')) ...[
-            const Divider(color: AppColors.border),
-            TextButton.icon(
-              onPressed: _isLoading
-                  ? null
-                  : () => launchUrl(
-                      Uri.base.resolve('/'),
-                      webOnlyWindowName: '_self',
-                    ),
-              icon: const Icon(Icons.menu_book_outlined, size: 19),
-              label: const Text('학생용 앱으로 이동'),
-            ),
-          ],
-        ],
-      );
-    }
-
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.all(compact ? 24 : 40),
-      child: Form(
-        key: _formKey,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final fields = buildFormFields();
-            if (!compact && constraints.hasBoundedHeight) {
-              return SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: fields,
-              );
-            }
-            return fields;
-          },
         ),
-      ),
-    );
-  }
-}
-
-class _BrandPanel extends StatelessWidget {
-  const _BrandPanel({required this.compact});
-
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: const Color(0xFF111113),
-      padding: EdgeInsets.all(compact ? 22 : 40),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            children: [
-              Icon(Icons.school_outlined, color: Colors.white, size: 30),
-              Text(
-                'AIFlow 선생님',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          if (!compact) ...[
-            const SizedBox(height: 56),
-            const Text(
-              '수업 준비부터\n과제 관리까지',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-                height: 1.24,
-                letterSpacing: -1.4,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              '교재와 시험지를 만들고 학생별 학습 기록을 확인하세요.',
-              style: TextStyle(color: Colors.white70, height: 1.65),
-            ),
-          ],
-        ],
       ),
     );
   }

@@ -37,6 +37,12 @@ void main() {
       find.byIcon(Icons.keyboard_double_arrow_right_rounded),
       findsOneWidget,
     );
+    await tester.tap(find.byIcon(Icons.keyboard_double_arrow_right_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(find.text('교사용 홈'), findsOneWidget);
   });
 
   testWidgets('모바일에서는 핵심 경로를 하단 탐색으로 유지한다', (tester) async {

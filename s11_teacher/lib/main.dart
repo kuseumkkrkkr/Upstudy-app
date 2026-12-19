@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'shared/theme/teacher_monochrome_scope.dart';
 import 'shared/theme/teacher_theme.dart';
 import 'pages/auth_wrapper.dart';
 import 'pages/teacher_login_page.dart';
@@ -30,8 +29,6 @@ class TeacherApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'AIFlow 선생님',
       theme: buildTeacherTheme(),
-      builder: (context, child) =>
-          TeacherMonochromeScope(child: child ?? const SizedBox.shrink()),
       initialRoute: '/',
       routes: {
         '/': (context) => const AuthWrapper(),

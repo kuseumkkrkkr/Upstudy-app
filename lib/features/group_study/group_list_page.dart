@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/student_facing_api_error.dart';
-import 'package:s11/sessions/student_dashboard/session/main_student_page.dart';
 import 'package:s11/sessions/student_dashboard/ui/modals/rating_detail_modal.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
@@ -592,8 +591,8 @@ class _GroupListPageState extends State<GroupListPage> {
                 showUtilityActions: !mobile,
                 hideOnMobile: true,
                 onMenu: mobile ? null : () => toggleAppDrawer(context),
-                onTitleTap: () => Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const MainStudentPage()),
+                onTitleTap: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                  '/student/dashboard',
                   (route) => false,
                 ),
                 items: studentTopNavItems(

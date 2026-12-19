@@ -31,8 +31,26 @@
 
   <title>AIFlow 학생</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eff3f9">
+  <style>
+    body { margin:0; background:#eff3f9; }
+    #startup { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:16px; color:#15243b; font:700 24px system-ui,sans-serif }
+    #startup progress { accent-color:#3159cd; width:135px; height:6px }
+    #startup button { border:0; background:#3159cd; color:white; border-radius:12px; padding:14px 20px; cursor:pointer }
+  </style>
 </head>
 <body>
+  <div id="startup" role="status">AIFlow<progress aria-label="앱 불러오는 중"></progress>
+    <button hidden onclick="location.reload()">다시 불러오기</button>
+  </div>
+  <script>
+    const startup = document.getElementById('startup');
+    const retry = setTimeout(() => { startup.querySelector('button').hidden = false; }, 15000);
+    window.addEventListener('flutter-first-frame', () => {
+      clearTimeout(retry);
+      startup.remove();
+    }, {once:true});
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

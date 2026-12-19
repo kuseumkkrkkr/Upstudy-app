@@ -25,10 +25,10 @@ class KakaoLoginService {
     defaultValue: '',
   );
 
-  bool get _hasAppKey => _nativeAppKey.isNotEmpty || _jsAppKey.isNotEmpty;
+  bool get isConfigured => _nativeAppKey.isNotEmpty || _jsAppKey.isNotEmpty;
 
   Future<KakaoLoginResult> signIn() async {
-    if (!_hasAppKey) {
+    if (!isConfigured) {
       throw StateError(
         'KAKAO_NATIVE_APP_KEY 또는 KAKAO_JAVASCRIPT_APP_KEY가 설정되지 않았습니다.',
       );

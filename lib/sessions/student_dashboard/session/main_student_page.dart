@@ -403,15 +403,6 @@ class _MainStudentPageState extends State<MainStudentPage> {
     final portraitMobile =
         mobile && MediaQuery.orientationOf(context) == Orientation.portrait;
     final todayTasks = [..._todayTeacherTasks, ..._todayPersonalTasks];
-    // 필요한 변수는 화면 방향과 인사 문구의 실제 높이다.
-    // 작동 원리: 세로형 모바일은 설명을 덜어낸 전용 히어로를 사용하고,
-    // 가로형·태블릿은 기존 정보형 히어로를 유지한다.
-    final heroExtent = portraitMobile
-        ? 156.0
-        : mobile
-        ? 250.0
-        : 294.0;
-
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -433,23 +424,27 @@ class _MainStudentPageState extends State<MainStudentPage> {
                     children: [
                       _HeroSection(
                         username: _displayName,
-                        height: heroExtent,
+
                         portraitMobile: portraitMobile,
                       ),
                       _CourseLoader(
                         key: _courseLoaderKey,
-                        builder: (course) => _LearningSection(
-                          todayTasks: todayTasks,
-                          activeCourse: course,
-                          portraitMobile: portraitMobile,
-                          onCourseTap: _handleCourseTap,
-                          onTodayTasksTap: () => showTodayTasksModal(
-                            context: context,
-                            tasks: todayTasks,
-                            onTaskTap: (task) =>
-                                _openTodayTask(task as _TodayTaskItem),
-                          ),
-                        ),
+                        builder: (course, loading, failed, retry) =>
+                            _LearningSection(
+                              courseLoading: loading,
+                              courseFailed: failed,
+                              retry: retry,
+                              todayTasks: todayTasks,
+                              activeCourse: course,
+                              portraitMobile: portraitMobile,
+                              onCourseTap: failed ? retry : _handleCourseTap,
+                              onTodayTasksTap: () => showTodayTasksModal(
+                                context: context,
+                                tasks: todayTasks,
+                                onTaskTap: (task) =>
+                                    _openTodayTask(task as _TodayTaskItem),
+                              ),
+                            ),
                       ),
                       _BottomSection(),
                     ],
@@ -466,7 +461,13 @@ class _MainStudentPageState extends State<MainStudentPage> {
 
 class _CourseLoader extends StatefulWidget {
   const _CourseLoader({super.key, required this.builder});
-  final Widget Function(Course? course) builder;
+  final Widget Function(
+    Course? course,
+    bool loading,
+    bool failed,
+    VoidCallback retry,
+  )
+  builder;
 
   @override
   State<_CourseLoader> createState() => _CourseLoaderState();
@@ -475,6 +476,7 @@ class _CourseLoader extends StatefulWidget {
 class _CourseLoaderState extends State<_CourseLoader> {
   Course? _course;
   bool _loading = true;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -482,9 +484,27 @@ class _CourseLoaderState extends State<_CourseLoader> {
     _load();
   }
 
+  Timer? _deadline;
+  int _request = 0;
+  @override
+  void dispose() {
+    _deadline?.cancel();
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    final request = ++_request;
+    _deadline = Timer(const Duration(seconds: 15), () {
+      _request++;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    });
     try {
       final courses = await CourseService.fetchMyCourses();
+      if (!mounted || request != _request) return;
+      _deadline?.cancel();
       setState(() {
         // 완료 코스는 다시 활성 코스로 선택하지 않고 검색 화면에서만 미리보기를 제공한다.
         final activeCourses = courses
@@ -504,14 +524,25 @@ class _CourseLoaderState extends State<_CourseLoader> {
         _loading = false;
       });
     } catch (_) {
-      setState(() => _loading = false);
+      if (!mounted || request != _request) return;
+      _deadline?.cancel();
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return widget.builder(null);
-    return widget.builder(_course);
+    return widget.builder(_course, _loading, _failed, () {
+      if (_loading) return;
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+      _load();
+    });
   }
 }
 
@@ -636,13 +667,8 @@ class _AppBarLevelIndicatorState extends State<_AppBarLevelIndicator> {
 }
 
 class _HeroSection extends StatelessWidget {
-  const _HeroSection({
-    required this.username,
-    required this.height,
-    required this.portraitMobile,
-  });
+  const _HeroSection({required this.username, required this.portraitMobile});
   final String? username;
-  final double? height;
   final bool portraitMobile;
 
   /// 필요 변수: 로그인 사용자 이름과 화면 폭.
@@ -662,10 +688,9 @@ class _HeroSection extends StatelessWidget {
         : '사용자님,\n오늘도 시작해 볼까요?';
     final now = DateTime.now();
     final mobile = isStudentDensityMobile(context);
-    const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
     return SizedBox(
       key: ValueKey(mobile ? 'student-home-mobile' : 'student-home-desktop'),
-      height: height,
       child: StudentDensityPage(
         padding: EdgeInsets.fromLTRB(
           studentDensityHorizontalPadding(context),
@@ -692,7 +717,7 @@ class _HeroSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 StudentDensityEyebrow(
-                  '${weekdays[now.weekday - 1]}DAY · ${now.month.toString().padLeft(2, '0')}.${now.day.toString().padLeft(2, '0')}',
+                  '${now.month}월 ${now.day}일 ${weekdays[now.weekday - 1]}요일',
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -700,11 +725,11 @@ class _HeroSection extends StatelessWidget {
                   style: TextStyle(
                     color: StudentDensityTokens.ink,
                     fontSize: portraitMobile
-                        ? 40
+                        ? 31
                         : mobile
-                        ? 38
-                        : 56,
-                    height: portraitMobile ? 1.02 : 0.98,
+                        ? 32
+                        : 42,
+                    height: 1.18,
                     fontWeight: FontWeight.w900,
                     letterSpacing: portraitMobile
                         ? -2.2
@@ -716,7 +741,7 @@ class _HeroSection extends StatelessWidget {
                 if (!portraitMobile) ...[
                   SizedBox(height: mobile ? 9 : 12),
                   Text(
-                    '어제 멈춘 학습과 오늘 일정은 아래 학습 영역에서 이어집니다.',
+                    '진행 중인 코스와 오늘 할 일을 확인하세요.',
                     style: TextStyle(
                       color: StudentDensityTokens.muted,
                       fontSize: mobile ? 11 : 14,
@@ -1163,7 +1188,13 @@ class _StatPage2 extends StatelessWidget {
 }
 
 class _LearningSection extends StatelessWidget {
+  final bool courseLoading;
+  final bool courseFailed;
+  final VoidCallback retry;
   const _LearningSection({
+    required this.courseLoading,
+    required this.courseFailed,
+    required this.retry,
     required this.todayTasks,
     required this.activeCourse,
     required this.portraitMobile,
@@ -1240,7 +1271,11 @@ class _LearningSection extends StatelessWidget {
         _HomeFeatureCard(
           icon: Icons.play_arrow_rounded,
           title: '현재 코스',
-          description: '$courseTitle · $courseMeta',
+          description: courseLoading
+              ? '코스를 불러오는 중…'
+              : courseFailed
+              ? '코스를 불러오지 못했어요 · 다시 시도'
+              : '$courseTitle · $courseMeta',
           progress: activeCourse?.progress.clamp(0.0, 1.0).toDouble(),
           onTap: onCourseTap,
         ),
@@ -1340,7 +1375,11 @@ class _LearningSection extends StatelessWidget {
                   Column(
                     children: [
                       _MobileHomeStatusGroup(
-                        courseValue: progressPercent == null
+                        courseValue: courseLoading
+                            ? "불러오는 중…"
+                            : courseFailed
+                            ? "다시 시도"
+                            : progressPercent == null
                             ? '코스 선택'
                             : '진행률 $progressPercent%',
                         taskValue: todayTasks.isEmpty
