@@ -1,7 +1,9 @@
 import hashlib
 import json
 import math
+import os
 import sqlite3
+from contextlib import closing, contextmanager
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -64,66 +66,89 @@ class ChatGenerationBlocked(RuntimeError):
         return f"chat generation is blocked for {minutes} minute(s)"
 
 
+def _postgres_chat() -> bool:
+    backend = os.getenv("OMJ_CHAT_BACKEND", "sqlite").strip().lower()
+    if backend not in {"sqlite", "postgres"}:
+        raise ValueError("OMJ_CHAT_BACKEND must be postgres or sqlite")
+    return backend == "postgres"
+
+
+@contextmanager
+def _cursor():
+    if _postgres_chat():
+        from infra.db import postgres_compat
+        with postgres_compat.connect() as conn:
+            yield conn.cursor()
+    else:
+        with closing(sqlite3.connect(DB_PATH)) as conn, conn:
+            yield conn.cursor()
+
+
 def _ensure_table() -> None:
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS serverchat_history (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id TEXT NOT NULL,
-            role TEXT NOT NULL,
-            message TEXT NOT NULL,
-            created_at INTEGER NOT NULL
+    if _postgres_chat():
+        with _cursor() as cur:
+            for table in ("serverchat_history", "serverchat_usage_daily",
+                          "serverchat_call_log", "serverchat_response_cache"):
+                cur.execute("SELECT to_regclass(?)", ("public." + table,))
+                if not cur.fetchone()[0]:
+                    raise RuntimeError("Apply 010_serverchat.sql before enabling PostgreSQL chat")
+        return
+    with _cursor() as cur:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS serverchat_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                role TEXT NOT NULL,
+                message TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+            """
         )
-        """
-    )
-    cur.execute(
-        """
-        CREATE INDEX IF NOT EXISTS idx_serverchat_history_user
-        ON serverchat_history(user_id, created_at, id)
-        """
-    )
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS serverchat_usage_daily (
-            user_id TEXT NOT NULL,
-            day_key TEXT NOT NULL,
-            calls INTEGER NOT NULL DEFAULT 0,
-            updated_at INTEGER NOT NULL,
-            PRIMARY KEY (user_id, day_key)
+        cur.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_serverchat_history_user
+            ON serverchat_history(user_id, created_at, id)
+            """
         )
-        """
-    )
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS serverchat_call_log (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id TEXT NOT NULL,
-            created_at INTEGER NOT NULL
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS serverchat_usage_daily (
+                user_id TEXT NOT NULL,
+                day_key TEXT NOT NULL,
+                calls INTEGER NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY (user_id, day_key)
+            )
+            """
         )
-        """
-    )
-    cur.execute(
-        """
-        CREATE INDEX IF NOT EXISTS idx_serverchat_call_log_user_time
-        ON serverchat_call_log(user_id, created_at)
-        """
-    )
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS serverchat_response_cache (
-            question_key TEXT PRIMARY KEY,
-            normalized_question TEXT NOT NULL,
-            mode TEXT NOT NULL,
-            answer TEXT NOT NULL,
-            hit_count INTEGER NOT NULL DEFAULT 0,
-            updated_at INTEGER NOT NULL
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS serverchat_call_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+            """
         )
-        """
-    )
-    conn.commit()
-    conn.close()
+        cur.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_serverchat_call_log_user_time
+            ON serverchat_call_log(user_id, created_at)
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS serverchat_response_cache (
+                question_key TEXT PRIMARY KEY,
+                normalized_question TEXT NOT NULL,
+                mode TEXT NOT NULL,
+                answer TEXT NOT NULL,
+                hit_count INTEGER NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL
+            )
+            """
+        )
 
 
 def init() -> None:
@@ -168,53 +193,43 @@ def _trim_to_tokens(text: str, token_limit: int) -> str:
 def _append_history(user_id: str, role: str, message: str) -> None:
     if not message:
         return
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT INTO serverchat_history (user_id, role, message, created_at)
-        VALUES (?, ?, ?, ?)
-        """,
-        (user_id, role, message, int(time.time())),
-    )
-    conn.commit()
-    conn.close()
+    with _cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO serverchat_history (user_id, role, message, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (user_id, role, message, int(time.time())),
+        )
 
 
 def load_history(user_id: str, limit: int = 30) -> List[MessageEntry]:
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        SELECT role, message
-        FROM serverchat_history
-        WHERE user_id = ?
-        ORDER BY created_at DESC, id DESC
-        LIMIT ?
-        """,
-        (user_id, max(1, limit)),
-    )
-    rows = cur.fetchall()
-    conn.close()
+    with _cursor() as cur:
+        cur.execute(
+            """
+            SELECT role, message
+            FROM serverchat_history
+            WHERE user_id = ?
+            ORDER BY created_at DESC, id DESC
+            LIMIT ?
+            """,
+            (user_id, max(1, limit)),
+        )
+        rows = cur.fetchall()
     rows.reverse()
     return [(str(row[0]), str(row[1])) for row in rows]
 
 
 def history_size(user_id: str) -> int:
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute("SELECT COUNT(1) FROM serverchat_history WHERE user_id = ?", (user_id,))
-    (count,) = cur.fetchone()
-    conn.close()
+    with _cursor() as cur:
+        cur.execute("SELECT COUNT(1) FROM serverchat_history WHERE user_id = ?", (user_id,))
+        count = cur.fetchone()[0]
     return int(count)
 
 
 def _clear_history(user_id: str) -> None:
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute("DELETE FROM serverchat_history WHERE user_id = ?", (user_id,))
-    conn.commit()
-    conn.close()
+    with _cursor() as cur:
+        cur.execute("DELETE FROM serverchat_history WHERE user_id = ?", (user_id,))
 
 
 def _compact_line(role: str, message: str, max_chars: int = 360) -> str:
@@ -283,73 +298,43 @@ def _ensure_burst_allowed(user_id: str) -> None:
     if blocked_until > now:
         raise ChatRateLimited("너무 짧습니다", blocked_until - now)
 
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cutoff = now - BURST_WINDOW_SECONDS
-    cur.execute(
-        "DELETE FROM serverchat_call_log WHERE user_id = ? AND created_at < ?",
-        (user_id, cutoff),
-    )
-    cur.execute(
-        "SELECT COUNT(1) FROM serverchat_call_log WHERE user_id = ? AND created_at >= ?",
-        (user_id, cutoff),
-    )
-    (count,) = cur.fetchone()
-    if int(count) >= BURST_CALL_LIMIT:
-        blocked_until = now + BURST_BLOCK_SECONDS
-        conn.commit()
-        conn.close()
-        set_user_kv(user_id, _BURST_BLOCK_UNTIL_KEY, str(blocked_until))
-        raise ChatRateLimited("너무 짧습니다", BURST_BLOCK_SECONDS)
-    cur.execute(
-        "INSERT INTO serverchat_call_log (user_id, created_at) VALUES (?, ?)",
-        (user_id, now),
-    )
-    conn.commit()
-    conn.close()
+    with _cursor() as cur:
+        if _postgres_chat():
+            cur.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (user_id,))
+        else:
+            cur.execute("BEGIN IMMEDIATE")
+        cutoff = now - BURST_WINDOW_SECONDS
+        cur.execute("DELETE FROM serverchat_call_log WHERE user_id = ? AND created_at < ?", (user_id, cutoff))
+        cur.execute("SELECT COUNT(*) FROM serverchat_call_log WHERE user_id = ?", (user_id,))
+        if cur.fetchone()[0] < BURST_CALL_LIMIT:
+            cur.execute("INSERT INTO serverchat_call_log (user_id, created_at) VALUES (?, ?)", (user_id, now))
+            return
+    set_user_kv(user_id, _BURST_BLOCK_UNTIL_KEY, str(now + BURST_BLOCK_SECONDS))
+    raise ChatRateLimited("너무 짧습니다", BURST_BLOCK_SECONDS)
 
 
 def _ensure_daily_allowed(user_id: str) -> None:
-    day_key = _kst_day_key()
-    now = int(time.time())
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT INTO serverchat_usage_daily (user_id, day_key, calls, updated_at)
-        VALUES (?, ?, 0, ?)
-        ON CONFLICT(user_id, day_key) DO NOTHING
-        """,
-        (user_id, day_key, now),
-    )
-    cur.execute(
-        "SELECT calls FROM serverchat_usage_daily WHERE user_id = ? AND day_key = ?",
-        (user_id, day_key),
-    )
-    row = cur.fetchone()
-    calls = int(row[0] if row else 0)
-    if calls >= DAILY_CALL_LIMIT:
-        conn.commit()
-        conn.close()
-        raise ChatRateLimited("오늘은 여기까지 사용할 수 있습니다.", _seconds_until_next_kst_day())
-    cur.execute(
-        """
-        UPDATE serverchat_usage_daily
-        SET calls = calls + 1, updated_at = ?
-        WHERE user_id = ? AND day_key = ?
-        """,
-        (now, user_id, day_key),
-    )
-    conn.commit()
-    conn.close()
+    with _cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO serverchat_usage_daily (user_id, day_key, calls, updated_at)
+            VALUES (?, ?, 1, ?)
+            ON CONFLICT(user_id, day_key) DO UPDATE SET
+                calls = serverchat_usage_daily.calls + 1, updated_at = excluded.updated_at
+            WHERE serverchat_usage_daily.calls < ?
+            """,
+            (user_id, _kst_day_key(), int(time.time()), DAILY_CALL_LIMIT),
+        )
+        if cur.rowcount == 0:
+            raise ChatRateLimited("오늘은 여기까지 사용할 수 있습니다.", _seconds_until_next_kst_day())
 
 
 def _normalize_question(text: str) -> str:
     return " ".join((text or "").strip().lower().split())
 
 
-def _cache_key(normalized_question: str, mode: str) -> str:
-    raw = f"{mode}|{normalized_question}".encode("utf-8")
+def _cache_key(user_id: str, normalized_question: str, mode: str) -> str:
+    raw = json.dumps([user_id, MODEL_NAME, mode, normalized_question]).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -370,51 +355,45 @@ def _can_use_response_cache(
     )
 
 
-def _get_cached_response(user_message: str, mode: str) -> Optional[str]:
+def _get_cached_response(user_id: str, user_message: str, mode: str) -> Optional[str]:
     normalized = _normalize_question(user_message)
     if not normalized:
         return None
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    key = _cache_key(normalized, mode)
-    cur.execute(
-        "SELECT answer FROM serverchat_response_cache WHERE question_key = ?",
-        (key,),
-    )
-    row = cur.fetchone()
-    if row:
+    with _cursor() as cur:
+        key = _cache_key(user_id, normalized, mode)
         cur.execute(
-            """
-            UPDATE serverchat_response_cache
-            SET hit_count = hit_count + 1, updated_at = ?
-            WHERE question_key = ?
-            """,
-            (int(time.time()), key),
+            "SELECT answer FROM serverchat_response_cache WHERE question_key = ?",
+            (key,),
         )
-        conn.commit()
-    conn.close()
+        row = cur.fetchone()
+        if row:
+            cur.execute(
+                """
+                UPDATE serverchat_response_cache
+                SET hit_count = hit_count + 1, updated_at = ?
+                WHERE question_key = ?
+                """,
+                (int(time.time()), key),
+            )
     return str(row[0]) if row else None
 
 
-def _store_cached_response(user_message: str, mode: str, answer: str) -> None:
+def _store_cached_response(user_id: str, user_message: str, mode: str, answer: str) -> None:
     normalized = _normalize_question(user_message)
     if not normalized or not answer.strip():
         return
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT INTO serverchat_response_cache (
-            question_key, normalized_question, mode, answer, hit_count, updated_at
-        ) VALUES (?, ?, ?, ?, 0, ?)
-        ON CONFLICT(question_key) DO UPDATE SET
-            answer = excluded.answer,
-            updated_at = excluded.updated_at
-        """,
-        (_cache_key(normalized, mode), normalized, mode, answer.strip(), int(time.time())),
-    )
-    conn.commit()
-    conn.close()
+    with _cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO serverchat_response_cache (
+                question_key, normalized_question, mode, answer, hit_count, updated_at
+            ) VALUES (?, ?, ?, ?, 0, ?)
+            ON CONFLICT(question_key) DO UPDATE SET
+                answer = excluded.answer,
+                updated_at = excluded.updated_at
+            """,
+            (_cache_key(user_id, normalized, mode), normalized, mode, answer.strip(), int(time.time())),
+        )
 
 
 def _user_status_context(user_id: str) -> str:
@@ -625,7 +604,7 @@ def handle_chat_message(
         ocr=ocr,
         include_user_data=include_user_data,
     )
-    assistant_message = _get_cached_response(text, effective_mode) if use_cache else None
+    assistant_message = _get_cached_response(user_id, text, effective_mode) if use_cache else None
     if assistant_message is None:
         assistant_message = generate_reply(
             user_id=user_id,
@@ -638,7 +617,7 @@ def handle_chat_message(
             mode=effective_mode,
         )
         if use_cache:
-            _store_cached_response(text, effective_mode, assistant_message)
+            _store_cached_response(user_id, text, effective_mode, assistant_message)
 
     if not ephemeral:
         _append_history(user_id, "assistant", assistant_message)
