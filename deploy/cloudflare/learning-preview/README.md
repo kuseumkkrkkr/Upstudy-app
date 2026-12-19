@@ -1,8 +1,9 @@
 # AIFlow 학습 미리보기
 
 기존 학생·교사 Flutter 정적 빌드를 유지하고 `/learning-preview/`에서
-새 D1로 강좌·문제 읽기 및 서버 채점을 검증한다. 별도 Pages 프로젝트
-`math-flow-learning-preview`의 프리뷰 브랜치에만 올린다.
+새 D1로 강좌·문제 읽기 및 서버 채점을 검증한다. 기존 Pages 프로젝트
+`math-flow`의 `qa-learning` 프리뷰 브랜치에만 올린다.
+[검증된 프리뷰](https://qa-learning.math-flow.pages.dev/learning-preview/)를 운영 주소와 구분한다.
 학생·교사 로그인, 정식 코스 동기화, 학습 DB 이관을 배포한 것은 아니다.
 
 - `content.sql`: 별도 D1 `aiflow-learning-preview` 전용. 직접 작성한 예제 6문항만 포함.
@@ -23,3 +24,6 @@
    확인한다. 운영 DB·배포는 변경하지 않는다.
 4. 본 프로젝트의 `qa-learning` 브랜치로만 올린다. 실제 프리뷰에서 코스 목록,
    수식, 오답→정답→다음 문제, 새로고침 후 진행률 및 학생·교사 앱 경로를 확인한다.
+
+검증: Cloudflare에서 코스 API 1개, 단원 2개, 수학 문제 6개와 서버 채점을 확인했다.
+Chrome에서 오답 후 재제출, 다음 문제, 새로고침 후 1/6 유지 및 6/6 완주를 확인했다.
