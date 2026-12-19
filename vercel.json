@@ -6,18 +6,14 @@
       "maxDuration": 30
     }
   },
-  "headers": [
-    {
-      "source": "/(teacher/)?(index.html|flutter_bootstrap.js|flutter_service_worker.js|main.dart.js)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, max-age=0, must-revalidate"
-        }
-      ]
-    }
-  ],
   "routes": [
+    {
+      "src": "/(teacher/)?(index.html|flutter_bootstrap.js|flutter_service_worker.js|main.dart.js)",
+      "headers": {
+        "Cache-Control": "no-store, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
     {
       "src": "/health/level-test",
       "dest": "https://aiflow-ocr-canary.vercel.app/health/level-test"
