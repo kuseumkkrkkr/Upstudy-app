@@ -1,0 +1,17 @@
+{
+  // Local/synthetic preview only. Keep the database separate from aiflow-primary-d1.
+  "name": "aiflow-d1-api-preview",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"D1_STAGE": "preview"},
+  "d1_databases": [
+    {"binding":"APP_DB", "database_name":"aiflow-auth-fixture", "database_id":"00000000-0000-4000-8000-000000000001"}
+  ],
+  "ratelimits": [
+    {"name":"D1_AUTH_LIMITER","namespace_id":"4001","simple":{"limit":8,"period":60}}
+  ]
+}
