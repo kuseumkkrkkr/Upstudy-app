@@ -1,5 +1,6 @@
 import { pbkdf2, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import { passkeyApi } from './passkeys.mjs';
 import { getPublished, listPublished } from '../catalog/repository.mjs';
 
 const json = (data, status = 200) => Response.json(data, {status, headers: {
@@ -24,9 +25,9 @@ const profile = ({user_id, username, name, grade, role, track, subject, school, 
   ({user_id, username, name, grade, role, track, subject, school, email});
 const people = 'user_id, username, name, grade, role, track, subject, school, email';
 
-async function token(secret, user) {
+async function token(secret, user, amr) {
   const content = encode({alg:'HS256',typ:'JWT'})+'.'+encode({
-    iss:'aiflow-d1', aud:'aiflow-app', sub:user.user_id, role:user.role, iat:now(), exp:now()+3600
+    iss:'aiflow-d1', aud:'aiflow-app', sub:user.user_id, role:user.role, iat:now(), exp:now()+3600, ...(amr ? {amr} : {})
   });
   return content+'.'+Buffer.from(await crypto.subtle.sign('HMAC', await key(secret,['sign']), bytes(content))).toString('base64url');
 }
@@ -119,7 +120,7 @@ async function account(request, env, path) {
     const expected = /^[a-f0-9]{64}$/.test(u?.password_hash ?? '') ? Buffer.from(u.password_hash,'hex') : Buffer.alloc(32);
     if (!timingSafeEqual(actual,expected) || !u) return fail(401, '로그인 정보를 확인해 주세요.');
   }
-  return json({token:await token(env.D1_SESSION_SECRET,u),user_id:u.user_id,username:u.username,name:u.name,role:u.role},register?201:200);
+  return json({token:await token(env.D1_SESSION_SECRET,u,'pwd'),user_id:u.user_id,username:u.username,name:u.name,role:u.role},register?201:200);
 }
 
 async function personalStorage(request, env, user, path) {
@@ -167,6 +168,13 @@ export async function d1Api(request, env) {
     if (path === '/health/live' && method === 'GET') return json({status:'ok'});
     if (typeof env.D1_SESSION_SECRET !== 'string' || bytes(env.D1_SESSION_SECRET).length < 32)
       return fail(503,'세션 설정을 확인해 주세요.');
+    if (['/auth/passkey/login/options','/auth/passkey/login/verify',
+      '/auth/passkey/enroll/options','/auth/passkey/enroll/verify'].includes(path))
+      return await passkeyApi(request,env,path,{currentUser,body,token,
+        freshPassword:async(r,e)=>{
+          const c=await claims(r,e);
+          return c?.amr==='pwd' && Number.isInteger(c.iat) && now()>=c.iat && now()-c.iat<=300;
+        }});
     if (['/auth/register','/auth/teacher/register','/auth/login','/auth/teacher/login','/admin/login'].includes(path))
       return method === 'POST' ? await account(request,env,path) : fail(405,'지원하지 않는 요청입니다.');
     if (path === '/admin' && method === 'GET') return new Response(adminHtml,{headers:{...assetHeaders,'Content-Type':'text/html; charset=utf-8'}});

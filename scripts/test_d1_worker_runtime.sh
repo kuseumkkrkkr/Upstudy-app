@@ -2,10 +2,16 @@
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 WORKERD="${WORKERD:-workerd}"
+ESBUILD="${ESBUILD:-esbuild}"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
-cp "$ROOT/tests/fixtures/d1-runtime/"{worker-test.mjs,wrangler.json} "$TMP/"
+API="$ROOT/deploy/cloudflare/d1/api"
+cp "$ROOT/tests/fixtures/d1-runtime/"{worker-test.mjs,passkey-device.mjs,wrangler.json} "$TMP/"
 cp "$ROOT/deploy/d1/migrations/0001_baseline.sql" "$TMP/baseline.txt"
 cp "$ROOT/deploy/cloudflare/d1/catalog/0001_catalog.sql" "$TMP/catalog.txt"
-cp -r "$ROOT/deploy/cloudflare/d1" "$TMP/app"
-(cd "$TMP" && "$WORKERD" test wrangler.json --experimental --data-dir "$TMP/state")
+cp "$API/0002_passkeys.sql" "$TMP/passkeys.txt"
+mkdir -p "$TMP/app/"{api,catalog}
+cp "$API/"{worker,index,passkeys}.mjs "$TMP/app/api/"
+cp "$ROOT/deploy/cloudflare/d1/catalog/repository.mjs" "$TMP/app/catalog/"
+ln -s "$API/node_modules" "$TMP/node_modules"
+(cd "$TMP" && "$ESBUILD" worker-test.mjs --bundle --format=esm --platform=neutral --main-fields=module,main --target=es2022 --external:node:* --loader:.txt=text --outfile=bundle.mjs && "$WORKERD" test wrangler.json --experimental --data-dir "$TMP/state")

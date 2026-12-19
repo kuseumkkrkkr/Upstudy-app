@@ -67,3 +67,28 @@ Pages의 **Preview 환경에만** `API_MODE=d1-preview` 변수와
 503이어야 한다. 기존 FastAPI OpenAPI 기준 검사는 이 프리뷰에 적용하지 않는다.
 현재 API는 Bearer 토큰을 사용한다. Pages 프록시는 쿠키를 전달하지 않으므로,
 쿠키 기반 인증을 나중에 추가할 경우 콜백과 세션 전달을 별도로 설계·검증한다.
+
+### 비밀번호 검증 CPU를 사용하지 않는 패스키 로그인
+
+D1 프리뷰에 WebAuthn 패스키 등록·로그인을 별도로 제공합니다.
+기존 비밀번호 경로의 PBKDF2 횟수는 60만 회 그대로이며, 기존 앱 로그인도 변경하지 않았습니다.
+패스키 로그인에서는 단말이 서명하고 Worker는 SimpleWebAuthn으로 해당 서명을 검증합니다.
+로그인과 등록은 3분 만료·1회 사용 도전을 D1에서 관리하고,
+설정된 정확한 오리진, RP ID, 기기 사용자 검증, D1의 사용자·역할을 확인합니다.
+공개키·서명 카운터만 저장하고 기기의 개인키나 생체 정보는 저장하지 않습니다.
+
+- 격리 DB에 `api/0002_passkeys.sql`을 적용합니다. 운영 DB에는 아직 적용하지 않습니다.
+- API Worker에 `D1_PASSKEYS=preview`와 정확한 HTTPS Pages 오리진을
+  `D1_PASSKEY_ORIGIN`에 설정해야 경로가 열립니다. 예시 설정에서는 기본으로 비활성입니다.
+- 시험 경로: `POST /backend/auth/passkey/{enroll,login}/{options,verify}`.
+  `verify`에는 `{challenge,credential}` 객체를 보냅니다.
+  등록은 5분 내 비밀번호 인증 세션이 필요하며 현재 관리자 등록은 불가합니다.
+  따라서 이 프리뷰만으로 신규 계정 생성이나 비밀번호 없는 첫 등록이 해결된 것은 아닙니다.
+- 검증: `npm ci --prefix deploy/cloudflare/d1/api --ignore-scripts` 후
+  `WORKERD=/path/to/workerd ESBUILD=/path/to/esbuild ./scripts/test_d1_worker_runtime.sh`.
+  소프트웨어 인증기의 실제 ES256 서명으로 학생·교사 로그인, 도전 재사용·만료,
+  오리진 불일치, 사용자 검증 누락 차단을 확인합니다.
+- 로컬 비교 예시: 비밀번호 로그인 104/103ms, 패스키 24회 기준 옵션 p50 1ms,
+  서명 검증 p50 3ms, 서버 요청 합계 p95 6ms. 기기 조작·인터넷 왕복은 불포함입니다.
+  이는 로컬 경과시간이며 Cloudflare 운영 CPU 지표와 동일하지 않습니다.
+  Flutter 로그인 UI, 첫 등록·복구 흐름, 원격 무료 Worker CPU 검증 후에만 운영을 검토합니다.

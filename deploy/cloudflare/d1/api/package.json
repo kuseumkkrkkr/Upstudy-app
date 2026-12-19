@@ -1,0 +1,1 @@
+{"name":"aiflow-d1-worker","private":true,"type":"module","dependencies":{"@simplewebauthn/server":"13.3.0"},"devDependencies":{"@levischuck/tiny-cbor":"0.2.13"}}
