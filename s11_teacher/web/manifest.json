@@ -1,11 +1,11 @@
 {
-    "name": "s11_teacher",
-    "short_name": "s11_teacher",
+    "name": "AIFlow 선생님",
+    "short_name": "AIFlow 선생님",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#111113",
+    "theme_color": "#111113",
+    "description": "수업과 과제, 학생별 학습 기록을 관리하세요.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

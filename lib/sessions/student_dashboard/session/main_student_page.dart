@@ -1181,7 +1181,7 @@ class _LearningSection extends StatelessWidget {
     final mobile = isStudentDensityMobile(context);
     final progressPercent = activeCourse == null
         ? null
-        : (activeCourse!.progress * 100).round();
+        : (activeCourse!.progress.clamp(0.0, 1.0) * 100).round();
     final courseTitle = activeCourse?.title ?? '시작할 코스를 선택하세요';
     final courseMeta = activeCourse == null
         ? '코스 탐색 · 맞춤 추천'
@@ -1241,6 +1241,7 @@ class _LearningSection extends StatelessWidget {
           icon: Icons.play_arrow_rounded,
           title: '현재 코스',
           description: '$courseTitle · $courseMeta',
+          progress: activeCourse?.progress.clamp(0.0, 1.0).toDouble(),
           onTap: onCourseTap,
         ),
         const SizedBox(height: 12),
@@ -1623,12 +1624,14 @@ class _HomeFeatureCard extends StatelessWidget {
     required this.title,
     required this.description,
     required this.onTap,
+    this.progress,
   });
 
   final IconData icon;
   final String title;
   final String description;
   final VoidCallback? onTap;
+  final double? progress;
 
   /// 필요한 변수는 기능 아이콘·제목·설명과 이동 콜백이다.
   /// 작동 원리: HTML의 118px 기능 카드를 48px 아이콘과 우측 화살표의 3열 구조로 만든다.
@@ -1677,16 +1680,23 @@ class _HomeFeatureCard extends StatelessWidget {
                         height: 1.5,
                       ),
                     ),
+                    if (progress != null) ...[
+                      const SizedBox(height: 9),
+                      LinearProgressIndicator(
+                        value: progress,
+                        semanticsLabel: '코스 진행률',
+                        color: StudentDensityTokens.ink,
+                        backgroundColor: StudentDensityTokens.line,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(width: 10),
-              const Text(
-                '›',
-                style: TextStyle(
-                  color: StudentDensityTokens.muted,
-                  fontSize: 22,
-                ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: StudentDensityTokens.muted,
               ),
             ],
           ),

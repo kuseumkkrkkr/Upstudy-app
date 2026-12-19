@@ -76,7 +76,10 @@ class AuthPrimaryButton extends StatelessWidget {
       foregroundColor: Colors.white,
       disabledBackgroundColor: const Color(0xFFD4D4D8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w800,
+      ),
     ),
     child: loading
         ? const SizedBox.square(

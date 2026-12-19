@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../shared/theme/app_colors.dart';
@@ -19,7 +20,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   String? _errorMessage;
 
   static const Color _primary = AppColors.primary;
-  static const Color _pageBackground = Colors.white;
+  static const Color _pageBackground = Color(0xFFF0F0F2);
   static const Color _mutedText = Color(0xFF71717A);
 
   @override
@@ -36,7 +37,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   }
 
   Future<void> _login() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) return;
 
     setState(() {
       _isLoading = true;
@@ -111,6 +112,11 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
     required IconData prefixIcon,
     Widget? suffixIcon,
   }) {
+    OutlineInputBorder outline(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: color, width: width),
+        );
     return InputDecoration(
       labelText: labelText,
       hintText: hintText,
@@ -119,26 +125,11 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
       filled: true,
       fillColor: const Color(0xFFF6F6F7),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: _primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: Colors.red.shade300),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: Colors.red.shade400, width: 2),
-      ),
+      border: outline(AppColors.border),
+      enabledBorder: outline(AppColors.border),
+      focusedBorder: outline(_primary, 1.5),
+      errorBorder: outline(Colors.red.shade300),
+      focusedErrorBorder: outline(Colors.red.shade400, 2),
     );
   }
 
@@ -160,7 +151,8 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - verticalPadding * 2,
+                  minHeight: (constraints.maxHeight - verticalPadding * 2)
+                      .clamp(0.0, double.infinity),
                 ),
                 child: Center(
                   child: ConstrainedBox(
@@ -234,7 +226,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '이메일과 비밀번호를 입력해 수업 관리로 이동하세요.',
+            '교사 계정으로 수업 관리를 시작하세요.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: _mutedText,
               height: 1.4,
@@ -247,6 +239,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
           ],
           TextFormField(
             controller: _emailController,
+            autofillHints: const [AutofillHints.username],
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             enabled: !_isLoading,
@@ -260,6 +253,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _passwordController,
+            autofillHints: const [AutofillHints.password],
             obscureText: _obscurePassword,
             textInputAction: TextInputAction.done,
             enabled: !_isLoading,
@@ -286,24 +280,6 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
             ),
             validator: _validatePassword,
             onFieldSubmitted: (_) => _login(),
-          ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: _isLoading
-                  ? null
-                  : () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('비밀번호 찾기는 준비 중입니다.')),
-                      );
-                    },
-              style: TextButton.styleFrom(
-                foregroundColor: _primary,
-                visualDensity: VisualDensity.compact,
-              ),
-              child: const Text('비밀번호 찾기'),
-            ),
           ),
           const SizedBox(height: 18),
           _LoginAction(
@@ -347,6 +323,19 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
               ),
             ],
           ),
+          if (const bool.fromEnvironment('AIFLOW_DUAL_WEB')) ...[
+            const Divider(color: AppColors.border),
+            TextButton.icon(
+              onPressed: _isLoading
+                  ? null
+                  : () => launchUrl(
+                      Uri.base.resolve('/'),
+                      webOnlyWindowName: '_self',
+                    ),
+              icon: const Icon(Icons.menu_book_outlined, size: 19),
+              label: const Text('학생용 앱으로 이동'),
+            ),
+          ],
         ],
       );
     }
@@ -380,69 +369,45 @@ class _BrandPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final alignment = compact
-        ? CrossAxisAlignment.center
-        : CrossAxisAlignment.start;
-    final textAlign = compact ? TextAlign.center : TextAlign.start;
-
     return Container(
+      width: double.infinity,
       color: const Color(0xFF111113),
-      padding: EdgeInsets.all(compact ? 24 : 40),
+      padding: EdgeInsets.all(compact ? 22 : 40),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: alignment,
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: compact ? 56 : 68,
-            height: compact ? 56 : 68,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(
-              Icons.school_outlined,
-              size: compact ? 32 : 40,
-              color: Colors.white,
-            ),
-          ),
-          SizedBox(height: compact ? 16 : 24),
-          Text(
-            'AIFlow 선생님',
-            textAlign: textAlign,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '교사용 수업 관리',
-            textAlign: textAlign,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.white.withValues(alpha: 0.78),
-              fontWeight: FontWeight.w600,
-            ),
+          const Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            children: [
+              Icon(Icons.school_outlined, color: Colors.white, size: 30),
+              Text(
+                'AIFlow 선생님',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
           if (!compact) ...[
-            const SizedBox(height: 72),
-            Container(
-              width: 48,
-              height: 3,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(2),
+            const SizedBox(height: 56),
+            const Text(
+              '수업 준비부터\n과제 관리까지',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                height: 1.24,
+                letterSpacing: -1.4,
               ),
             ),
-            const SizedBox(height: 18),
-            Text(
-              '교사 계정으로 안전하게 접속하세요.',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: Colors.white.withValues(alpha: 0.82),
-                height: 1.5,
-              ),
+            const SizedBox(height: 20),
+            const Text(
+              '교재와 시험지를 만들고 학생별 학습 기록을 확인하세요.',
+              style: TextStyle(color: Colors.white70, height: 1.65),
             ),
           ],
         ],
@@ -512,19 +477,13 @@ class _LoginAction extends StatelessWidget {
           child: Container(
             height: 56,
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-            ),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18)),
             child:
                 child ??
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      icon,
-                      size: 20,
-                      color: Colors.white,
-                    ),
+                    Icon(icon, size: 20, color: Colors.white),
                     const SizedBox(width: 10),
                     Text(
                       label,

@@ -1,0 +1,72 @@
+"""Build both AIFlow apps for Cloudflare Pages, with an optional API gateway."""
+
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def endpoint(value):
+    url = urlsplit(value)
+    if (url.scheme != "https" or not url.hostname or url.username is not None
+            or url.query or url.fragment):
+        raise argparse.ArgumentTypeError("Expected an HTTPS base URL without credentials or query")
+    return value.rstrip("/")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--api", type=endpoint, help="Use a direct API URL for a static-only build")
+    parser.add_argument("--ocr", type=endpoint)
+    parser.add_argument("--define", action="append", default=[], metavar="KEY=VALUE")
+    args = parser.parse_args()
+    flutter = shutil.which("flutter")
+    if not flutter:
+        parser.error("Flutter SDK is required on PATH")
+    for item in args.define:
+        key, sep, _ = item.partition("=")
+        if not sep or not key or key in {"API_BASE_URL", "OCR_QUEUE_BASE_URL", "AIFLOW_DUAL_WEB"}:
+            parser.error("Use --define KEY=VALUE for additional public client settings only")
+
+    common = [
+        flutter, "build", "web", "--release", "--no-wasm-dry-run",
+        f"--dart-define=API_BASE_URL={args.api or '/backend'}",
+        "--dart-define=AIFLOW_DUAL_WEB=true",
+        *(f"--dart-define={item}" for item in args.define),
+    ]
+    student_flags = [f"--dart-define=OCR_QUEUE_BASE_URL={args.ocr}"] if args.ocr else []
+    subprocess.run(common + student_flags, cwd=ROOT, check=True)
+    subprocess.run(common + ["--base-href=/teacher/"], cwd=ROOT / "s11_teacher", check=True)
+    package_site(gateway=not args.api)
+
+
+def package_site(*, gateway):
+    site = ROOT / "build/pages"
+    config = ROOT / "deploy/cloudflare"
+    with TemporaryDirectory(dir=site.parent) as temp:
+        output = Path(temp) / "site"
+        for source, target in [(ROOT, output), (ROOT / "s11_teacher", output / "teacher")]:
+            exclude = ["*.js.symbols", ".last_build_id", ".vercel", "vercel.json"]
+            if target != output:
+                exclude.append("canvaskit")
+            shutil.copytree(source / "build/web", target, ignore=shutil.ignore_patterns(*exclude))
+        for file in ("_redirects", "_headers"):
+            shutil.copyfile(config / file, output / file)
+        if gateway:
+            shutil.copyfile(config / "worker.mjs", output / "_worker.js")
+            shutil.copyfile(config / "_routes.json", output / "_routes.json")
+        for file in output.rglob("*"):
+            if file.is_file() and file.stat().st_size > 25 * 1024 * 1024:
+                raise ValueError(f"Pages asset exceeds 25 MiB: {file.name}")
+        if site.exists():
+            site.rename(Path(temp) / "previous")
+        output.rename(site)
+    print(f"Ready: {site}  (student /, teacher /teacher/)")
+
+
+if __name__ == "__main__":
+    main()

@@ -4161,38 +4161,19 @@ extension ApiClientLegacyCompat on ApiClient {
     bool forceRefresh = false,
     Duration? cacheTtl,
   }) async {
-    final previousToken = _token;
-    await _ensureToken();
-    final effectiveToken = _token;
-    if (effectiveToken == null) {
-      return ApiResponse<T>(
-        success: false,
-        data: null,
-        message: 'No auth token',
-      );
-    }
-
-    final oldToken = previousToken;
-    if (effectiveToken != oldToken) {
-      _token = effectiveToken;
-    }
-
-    final query = <String, String>{};
-    uri.queryParameters.forEach((key, value) {
-      query[key] = value;
-    });
-    try {
-      return await _get<T>(
-        uri.path,
-        query: query.isEmpty ? null : query,
-        parser: parser,
-        useCache: useCache,
-        forceRefresh: forceRefresh,
-        cacheTtl: cacheTtl,
-      );
-    } finally {
-      _token = oldToken;
-    }
+    // _get applies the configured base path and handles session changes.
+    final prefix = ApiContract.uri('/').path;
+    final path = uri.path.startsWith(prefix)
+        ? uri.path.substring(prefix.length - 1)
+        : uri.path;
+    return _get<T>(
+      path,
+      query: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+      parser: parser,
+      useCache: useCache,
+      forceRefresh: forceRefresh,
+      cacheTtl: cacheTtl,
+    );
   }
 
   // 기존 authedGet 동작은 캐시를 쓰지 않는 Response 반환을 유지한다.
@@ -4232,20 +4213,16 @@ extension ApiClientLegacyCompat on ApiClient {
   }
 
   Future<String?> getUserStorage(String key) async {
-    final resp = await _get(
-      '/user/storage/$key',
-      useCache: true,
-      cacheTtl: const Duration(minutes: 1),
-    );
+    final resp = await _get(ApiPaths.userStorage(key));
     return (resp.data as Map?)?['value']?.toString();
   }
 
   Future<void> setUserStorage(String key, String value) async {
-    await _put('/user/storage/$key', {'value': value});
+    await _put(ApiPaths.userStorage(key), {'value': value});
   }
 
   Future<void> deleteUserStorage(String key) async {
-    await _delete('/user/storage/$key');
+    await _delete(ApiPaths.userStorage(key));
   }
 
   Future<String> createExam({

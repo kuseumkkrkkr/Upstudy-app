@@ -28,7 +28,7 @@ class TeacherDashboardPage extends StatelessWidget {
       currentRoute: '/dashboard',
       eyebrow: 'TEACHER WORKSPACE',
       title: '오늘의 작업',
-      description: '자주 쓰는 제작 도구와 수업 관리 기능을 바로 시작하세요.',
+      description: '교재를 만들고 수업을 준비하거나 그룹별 진도를 확인하세요.',
       endDrawer: _IosDashboardDrawer(onLogout: () => _logout(context)),
       actions: [
         TeacherStudioAction(
@@ -57,226 +57,6 @@ class TeacherDashboardPage extends StatelessWidget {
 
   void _open(BuildContext context, Widget page) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
-  }
-}
-
-// ignore: unused_element
-class _DashboardBackdrop extends StatelessWidget {
-  const _DashboardBackdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFAFAFB), Color(0xFFEDEDF0)],
-        ),
-      ),
-      child: SizedBox.expand(),
-    );
-  }
-}
-
-// ignore: unused_element
-class _HeroPanel extends StatelessWidget {
-  const _HeroPanel({
-    required this.onCreateCourse,
-    required this.onOpenDocuments,
-  });
-
-  final VoidCallback onCreateCourse;
-  final VoidCallback onOpenDocuments;
-
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final compact = width < 760;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        compact ? 12 : 20,
-        compact ? 12 : 18,
-        compact ? 12 : 20,
-        12,
-      ),
-      child: Ios26FrostedCard(
-        radius: 32,
-        padding: EdgeInsets.all(compact ? 18 : 22),
-        child: compact
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _heroCopy(compact: true),
-                  const SizedBox(height: 18),
-                  _HeroActions(
-                    onCreateCourse: onCreateCourse,
-                    onOpenDocuments: onOpenDocuments,
-                  ),
-                ],
-              )
-            : Row(
-                children: [
-                  Expanded(child: _heroCopy()),
-                  const SizedBox(width: 28),
-                  SizedBox(
-                    width: 360,
-                    child: _HeroActions(
-                      onCreateCourse: onCreateCourse,
-                      onOpenDocuments: onOpenDocuments,
-                    ),
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-
-  /// 필요 변수: 모바일 배치 여부.
-  /// 작동 원리: 같은 안내 정보를 유지하면서 작은 화면에서 제목 크기만 낮춘다.
-  Widget _heroCopy({bool compact = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _GlassChip(icon: Icons.lock_open_rounded, label: '권한 기반 교재'),
-            _GlassChip(icon: Icons.auto_stories_rounded, label: '코스 전용 리더'),
-            _GlassChip(icon: Icons.timer_rounded, label: '이수 조건 추적'),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Text(
-          '오늘 수업 흐름을 바로 설계하세요',
-          style: TextStyle(
-            color: kCourseGreen,
-            fontSize: compact ? 28 : 32,
-            height: 1.12,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          '교재는 복사하지 않고 접근 권한만 연결합니다. 코스 생성, 문서함, 문항 제작, 그룹 관리를 한 화면에서 빠르게 시작하세요.',
-          style: TextStyle(
-            color: Colors.black.withValues(alpha: 0.62),
-            fontSize: 14,
-            height: 1.48,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HeroActions extends StatelessWidget {
-  const _HeroActions({
-    required this.onCreateCourse,
-    required this.onOpenDocuments,
-  });
-
-  final VoidCallback onCreateCourse;
-  final VoidCallback onOpenDocuments;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _PrimaryAction(
-          icon: Icons.add_task_rounded,
-          title: '코스 생성',
-          subtitle: '교재 보기 모듈과 학습 조건을 구성합니다.',
-          onTap: onCreateCourse,
-        ),
-        const SizedBox(height: 10),
-        _PrimaryAction(
-          icon: Icons.folder_open_rounded,
-          title: '문서함 열기',
-          subtitle: '교사가 가진 교재만 조회합니다.',
-          onTap: onOpenDocuments,
-          quiet: true,
-        ),
-      ],
-    );
-  }
-}
-
-class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.quiet = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool quiet;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = quiet ? kCourseGreen : kCourseLightGreen;
-    return Material(
-      color: quiet ? Colors.white : kCourseGreen,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: quiet
-                  ? Colors.black.withValues(alpha: 0.08)
-                  : Colors.white.withValues(alpha: 0.16),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: quiet ? color : Colors.white),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: quiet ? kCourseGreen : Colors.white,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: quiet
-                            ? Colors.black.withValues(alpha: 0.58)
-                            : Colors.white.withValues(alpha: 0.76),
-                        fontSize: 12,
-                        height: 1.32,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: quiet ? kCourseGreen : Colors.white,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -343,15 +123,7 @@ class _ActionGrid extends StatelessWidget {
           _WorkflowAction(
             icon: Icons.groups_rounded,
             title: '그룹 운영',
-            detail: '학생·과제·공지 관리',
-            onTap: () => Navigator.of(
-              scaffoldContext,
-            ).pushNamed(GroupListPage.routeName),
-          ),
-          _WorkflowAction(
-            icon: Icons.analytics_rounded,
-            title: '학습 분석',
-            detail: '그룹별 진행 현황 확인',
+            detail: '학생·과제·공지와 학습 분석',
             onTap: () => Navigator.of(
               scaffoldContext,
             ).pushNamed(GroupListPage.routeName),
@@ -516,7 +288,14 @@ class _WorkflowActionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
           child: Row(
             children: [
-              Icon(action.icon, size: 19),
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(action.icon, size: 20),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -530,14 +309,14 @@ class _WorkflowActionRow extends StatelessWidget {
                     Text(
                       action.detail,
                       style: const TextStyle(
-                        color: Colors.black45,
-                        fontSize: 11,
+                        color: Colors.black87,
+                        fontSize: 13,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_rounded, size: 17),
+              const Icon(Icons.chevron_right_rounded, size: 20),
             ],
           ),
         ),
@@ -554,40 +333,6 @@ class _WorkflowConnector extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.fromLTRB(10, 6, 10, 0),
       child: Icon(Icons.arrow_forward_rounded, color: Colors.black26),
-    );
-  }
-}
-
-class _GlassChip extends StatelessWidget {
-  const _GlassChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: kCourseGreen),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: kCourseGreen,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

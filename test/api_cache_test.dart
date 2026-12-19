@@ -84,7 +84,7 @@ void main() {
     client.setHttpClientForTest(
       MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path, '/history/solve');
+        expect(request.url.path, ApiContract.uri('/history/solve').path);
         requestBody = jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response('{"item":{}}', 200);
       }),
@@ -104,7 +104,7 @@ void main() {
     client.setHttpClientForTest(
       MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path, '/social/study-groups');
+        expect(request.url.path, ApiContract.uri('/social/study-groups').path);
         return http.Response(
           '{"group_id":"group-1","name":"매일 수학","members":1}',
           201,
@@ -130,7 +130,10 @@ void main() {
     client.setHttpClientForTest(
       MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path, '/social/study-groups/group-1/join');
+        expect(
+          request.url.path,
+          ApiContract.uri('/social/study-groups/group-1/join').path,
+        );
         return http.Response('{}', 200);
       }),
     );

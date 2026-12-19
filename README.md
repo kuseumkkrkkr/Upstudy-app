@@ -1,4 +1,6 @@
-# s11
+# AIFlow
+
+[학생·교사 웹 통합 빌드와 Cloudflare Pages 배포](deploy/cloudflare/README.md)
 
 Flutter 클라이언트와 로컬 Python(FastAPI) 백엔드가 연동되는 프로젝트입니다.
 

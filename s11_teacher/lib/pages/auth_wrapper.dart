@@ -37,7 +37,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         setState(() {
           _isAuthenticated = false;
           _isLoading = false;
-          _message = widget.message ?? '로그인이 필요합니다.';
+          _message = widget.message;
         });
       }
     } catch (e) {

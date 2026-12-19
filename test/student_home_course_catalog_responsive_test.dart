@@ -108,8 +108,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('코스'), findsWidgets);
-      expect(find.text('완료 코스'), findsOneWidget);
+      expect(find.text('나의 코스'), findsWidgets);
       expect(find.text('일차함수 완성'), findsWidgets);
       expect(
         find.byKey(
@@ -124,6 +123,13 @@ void main() {
         width <= 780 ? findsOneWidget : findsNothing,
       );
       expect(
+        find.byType(MobileStudentBottomAppBar),
+        width <= 780 ? findsOneWidget : findsNothing,
+      );
+      await tester.tap(find.byTooltip('코스 검색'));
+      await tester.pumpAndSettle();
+      expect(find.text('완료 코스'), findsOneWidget);
+      expect(
         find.byKey(const ValueKey('course-mobile-search-dock')),
         width <= 780 ? findsOneWidget : findsNothing,
       );
@@ -131,7 +137,14 @@ void main() {
         find.byKey(const ValueKey('course-mobile-search-button')),
         width <= 780 ? findsOneWidget : findsNothing,
       );
-      _expectReferenceShell(mobile: width <= 780);
+      await tester.ensureVisible(find.text('완료 코스'));
+      await tester.tap(find.text('완료 코스'));
+      await tester.pumpAndSettle();
+      expect(find.text('일차방정식 기초'), findsWidgets);
+      await tester.tap(
+        find.byKey(const ValueKey('course-mobile-discovery-close')),
+      );
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
   });

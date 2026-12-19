@@ -27,7 +27,7 @@ class ApiContract {
 
   static Uri uri(String path, {Map<String, String>? query}) {
     final resolved = _withPrefix(resolvePath(path));
-    final parsed = Uri.parse('$baseUrl$resolved');
+    final parsed = Uri.base.resolve('$baseUrl$resolved');
     if (query == null || query.isEmpty) return parsed;
     final mergedQuery = <String, String>{...parsed.queryParameters, ...query};
     return parsed.replace(queryParameters: mergedQuery);
