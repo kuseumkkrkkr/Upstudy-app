@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -115,6 +116,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
   }
 
   Future<void> _generate() async {
+    if (!aiflowAiEnabled) return;
     if (_tags.isEmpty) {
       _showMessage('태그를 1개 이상 선택해 주세요.');
       return;

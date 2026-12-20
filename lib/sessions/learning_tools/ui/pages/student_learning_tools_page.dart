@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
 import 'package:s11/sessions/learning_tools/ui/pages/focus_mode_page.dart';
@@ -142,14 +143,15 @@ class StudentLearningToolsPage extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 14),
-                      _TutorShortcut(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const ServerChatPage(standalone: true),
+                      if (aiflowAiEnabled)
+                        _TutorShortcut(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const ServerChatPage(standalone: true),
+                            ),
                           ),
                         ),
-                      ),
                       const SizedBox(height: 14),
                       const Wrap(
                         spacing: 7,
@@ -167,7 +169,7 @@ class StudentLearningToolsPage extends StatelessWidget {
                           _ToolFeatureChip('시간 프리셋'),
                           _ToolFeatureChip('집중 모드 30분~12시간'),
                           _ToolFeatureChip('3초 잠금 해제'),
-                          _ToolFeatureChip('서버 AI 채팅'),
+                          if (aiflowAiEnabled) _ToolFeatureChip('서버 AI 채팅'),
                         ],
                       ),
                       const SizedBox(height: 18),
@@ -311,7 +313,9 @@ class _ToolContractNote extends StatelessWidget {
         Text('도구 계약', style: TextStyle(fontWeight: FontWeight.w900)),
         SizedBox(height: 7),
         Text(
-          '노트는 로컬 저장하고, 타이머·집중 모드는 현재 기기에서 동작합니다. AI 튜터는 /serverchat/config와 /serverchat/message를 사용합니다.',
+          aiflowAiEnabled
+              ? '노트는 로컬 저장하고, 타이머·집중 모드는 현재 기기에서 동작합니다. AI 튜터는 /serverchat/config와 /serverchat/message를 사용합니다.'
+              : '노트는 로컬 저장하고, 타이머·집중 모드는 현재 기기에서 동작합니다.',
           style: TextStyle(
             fontSize: 11,
             height: 1.5,

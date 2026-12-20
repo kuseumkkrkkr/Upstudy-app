@@ -354,6 +354,11 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
       final hashTags = (detail['hash_tags'] as List<dynamic>? ?? [])
           .map((e) => e.toString())
           .toList();
+      final attempt = problems['runtime_attempt'];
+      final hostedAttempt = attempt is Map
+          ? attempt['attempt_id']?.toString() ?? ''
+          : '';
+      final courseId = _course.id;
       final config = ProblemSolveConfig(
         questionCount: quests.length,
         hashTags: hashTags,
@@ -364,6 +369,16 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
         courseId: _course.id,
         unitIndex: _course.units.indexOf(unit),
         quests: quests,
+        gradeObjective: hostedAttempt.isEmpty
+            ? null
+            : ({required String questId, required int selectedIndex}) =>
+                  ApiClient.instance.gradeHostedCourseObjective(
+                    courseId: courseId,
+                    moduleId: moduleId,
+                    attemptId: hostedAttempt,
+                    questId: questId,
+                    selectedIndex: selectedIndex,
+                  ),
         onComplete:
             ({
               required int correctCount,
@@ -371,7 +386,7 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
               required bool passed,
               int? elapsedSeconds,
             }) async {
-              if (moduleId.isEmpty) return;
+              if (moduleId.isEmpty || hostedAttempt.isNotEmpty) return;
               await ApiClient.instance.submitCourseRuntimeModule(
                 courseId: _course.id,
                 moduleId: moduleId,

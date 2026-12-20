@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'package:s11/shared/services/api/dialog_service.dart';
 import 'package:s11/shared/ui/components/menu_button.dart';
@@ -22,11 +23,12 @@ class _MainpageWidgetState extends State<MainpageWidget> {
       'image':
           'https://images.unsplash.com/photo-1517770413964-df8ca61194a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NTYyMDF8MHwxfHNlYXJjaHw4fHxib29rfGVufDB8fHx8MTc2ODYyNzYxNHww&ixlib=rb-4.1.0&q=80&w=1080',
     },
-    {
-      'title': '문제 생성',
-      'image':
-          'https://images.unsplash.com/photo-1676302447092-14a103558511?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NTYyMDF8MHwxfHNlYXJjaHwzfHwlRUMlODglOTglRUQlOTUlOTl8ZW58MHx8fHwxNzY4NjI3OTI0fDA&ixlib=rb-4.1.0&q=80&w=1080',
-    },
+    if (aiflowAiEnabled)
+      {
+        'title': '문제 생성',
+        'image':
+            'https://images.unsplash.com/photo-1676302447092-14a103558511?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NTYyMDF8MHwxfHNlYXJjaHwzfHwlRUMlODglOTglRUQlOTUlOTl8ZW58MHx8fHwxNzY4NjI3OTI0fDA&ixlib=rb-4.1.0&q=80&w=1080',
+      },
     {
       'title': '학습 분석',
       'image':

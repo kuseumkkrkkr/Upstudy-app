@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
@@ -404,7 +405,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
       children: [
         _buildProblemRedoBody(scale: scale, gap: gap),
         _buildConceptPanel(scale),
-        _buildOxQuizPanel(scale),
+        if (aiflowAiEnabled) _buildOxQuizPanel(scale),
       ],
     );
   }
@@ -1329,6 +1330,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
   }
 
   Future<void> _generateOxQuiz() async {
+    if (!aiflowAiEnabled) return;
     if (_oxSelectedTags.isEmpty) return;
     final perTag = 2 + math.Random().nextInt(2); // 2~3문항 무작위
     setState(() {

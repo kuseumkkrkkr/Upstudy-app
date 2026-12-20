@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -593,6 +594,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
   }
 
   Future<void> _aiArrange() async {
+    if (!aiflowAiEnabled) return;
     if (_state.items.isEmpty) return;
     setState(() {
       _aiArranging = true;
@@ -841,7 +843,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       currentRoute: '/exam-editor',
       eyebrow: 'EXAM STUDIO',
       title: '시험지 제작 스튜디오',
-      description: '문제 검색부터 AI 배치·PDF 출력까지 한 작업면에서 이어갑니다.',
+      description: aiflowAiEnabled
+          ? '문제 검색부터 AI 배치·PDF 출력까지 한 작업면에서 이어갑니다.'
+          : '문제 검색, 수동 편집, PDF 출력까지 한 작업면에서 이어갑니다.',
       endDrawer: const TeacherAppDrawer(currentRoute: '/exam-editor'),
       onBack: Navigator.of(context).canPop()
           ? () => Navigator.of(context).pop()
@@ -852,11 +856,12 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
         Ios26NavItem(label: '미리보기'),
       ],
       actions: [
-        TeacherStudioAction(
-          label: _aiArranging ? '배치 중' : 'AI 배치',
-          icon: Icons.auto_awesome_rounded,
-          onTap: _aiArranging ? null : _aiArrange,
-        ),
+        if (aiflowAiEnabled)
+          TeacherStudioAction(
+            label: _aiArranging ? '배치 중' : 'AI 배치',
+            icon: Icons.auto_awesome_rounded,
+            onTap: _aiArranging ? null : _aiArrange,
+          ),
         TeacherStudioAction(
           label: _saving ? '저장 중' : '문서함 저장',
           icon: Icons.folder_copy_rounded,
@@ -1424,15 +1429,18 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
         children: [
           Icon(Icons.folder_outlined, size: 22 * scale, color: kCourseGreen),
           SizedBox(width: 10 * scale),
-          Text(
-            'My Problem Set',
-            style: TextStyle(
-              fontSize: 18 * scale,
-              fontWeight: FontWeight.w900,
-              color: kCourseGreen,
+          Expanded(
+            child: Text(
+              'My Problem Set',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 18 * scale,
+                fontWeight: FontWeight.w900,
+                color: kCourseGreen,
+              ),
             ),
           ),
-          const Spacer(),
           Text(
             '${_state.items.length}/100',
             style: TextStyle(

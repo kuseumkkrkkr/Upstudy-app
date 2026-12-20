@@ -2073,11 +2073,10 @@ class ApiClient {
     required String inviteCode,
     String? password,
   }) async {
-    final res = await _post(
-      '/social/study-groups/join-by-code',
-      {'invite_code': inviteCode.trim(), 'password': password},
-      parser: (d) => StudyGroup.fromJson(Map<String, dynamic>.from(d as Map)),
-    );
+    final res = await _post('/social/study-groups/join-by-code', {
+      'invite_code': inviteCode.trim(),
+      'password': password,
+    }, parser: (d) => StudyGroup.fromJson(Map<String, dynamic>.from(d as Map)));
     await invalidateCachePath('/social/study-groups/mine');
     await invalidateCachePath('/social/study-groups/search');
     return res.data ?? StudyGroup(id: '', name: '', memberCount: 0);
@@ -2687,6 +2686,42 @@ class ApiClient {
       parser: (d) => Map<String, dynamic>.from(d as Map),
     );
     return res.data ?? const <String, dynamic>{};
+  }
+
+  /// On D1, send the actual selection and let the server save completion.
+  Future<Map<String, dynamic>> gradeHostedCourseObjective({
+    required String courseId,
+    required String moduleId,
+    required String attemptId,
+    required String questId,
+    required int selectedIndex,
+  }) async {
+    final scope = {
+      'course_id': courseId,
+      'module_id': moduleId,
+      'attempt_id': attemptId,
+    };
+    final result = await _post<Map<String, dynamic>>(
+      '/courses/v2/runtime/problem-solve/grade',
+      {...scope, 'quest_id': questId, 'selected_index': selectedIndex},
+      parser: (data) => Map<String, dynamic>.from(data as Map),
+    );
+    final grade = result.data;
+    if (grade == null || grade['raw_correct'] is! bool) {
+      throw StateError('채점 결과를 받지 못했습니다.');
+    }
+    if (grade['module_ready'] == true) {
+      final saved = await _post<Map<String, dynamic>>(
+        '/courses/v2/runtime/submit',
+        scope,
+        parser: (data) => Map<String, dynamic>.from(data as Map),
+      );
+      if (saved.data == null || saved.data!['passed'] is! bool) {
+        throw StateError('코스 결과를 저장하지 못했습니다.');
+      }
+      await invalidateCachePath('/courses');
+    }
+    return grade;
   }
 
   /// 필요한 변수는 코스·모듈·정오답 수·소요 시간이다.
@@ -3314,15 +3349,11 @@ class ApiClient {
     String? message,
     String? dueDate,
   }) async {
-    return _patch(
-      '/academy/assignments/$assignmentId',
-      {
-        if (title != null) 'title': title,
-        if (message != null) 'message': message,
-        if (dueDate != null) 'due_date': dueDate,
-      },
-      parser: (d) => GroupAssignment.fromJson(d),
-    );
+    return _patch('/academy/assignments/$assignmentId', {
+      if (title != null) 'title': title,
+      if (message != null) 'message': message,
+      if (dueDate != null) 'due_date': dueDate,
+    }, parser: (d) => GroupAssignment.fromJson(d));
   }
 
   Future<ApiResponse<void>> deleteAssignment(String assignmentId) async {
@@ -3401,14 +3432,10 @@ class ApiClient {
     String? status,
     String? dataJson,
   }) async {
-    return _post(
-      '/academy/submissions/$submissionId/submit',
-      {
-        if (status != null) 'status': status,
-        if (dataJson != null) 'data_json': dataJson,
-      },
-      parser: (d) => GroupSubmission.fromJson(d),
-    );
+    return _post('/academy/submissions/$submissionId/submit', {
+      if (status != null) 'status': status,
+      if (dataJson != null) 'data_json': dataJson,
+    }, parser: (d) => GroupSubmission.fromJson(d));
   }
 
   // --- SubmissionReport ---
@@ -3459,16 +3486,12 @@ class ApiClient {
     required String timeSlot,
     int priority = 1,
   }) async {
-    return _post(
-      '/academy/timetable/preferences',
-      {
-        'group_id': groupId,
-        'day_of_week': dayOfWeek,
-        'time_slot': timeSlot,
-        'priority': priority,
-      },
-      parser: (d) => TimetablePreference.fromJson(d),
-    );
+    return _post('/academy/timetable/preferences', {
+      'group_id': groupId,
+      'day_of_week': dayOfWeek,
+      'time_slot': timeSlot,
+      'priority': priority,
+    }, parser: (d) => TimetablePreference.fromJson(d));
   }
 
   Future<ApiResponse<List<TimetablePreference>>> listTimetablePreferences({
@@ -3541,11 +3564,10 @@ class ApiClient {
     required String academyId,
     String? groupId,
   }) async {
-    return _post(
-      '/academy/snapshots/build/$userId',
-      {'academy_id': academyId, if (groupId != null) 'group_id': groupId},
-      parser: (d) => StudentOverviewSnapshot.fromJson(d),
-    );
+    return _post('/academy/snapshots/build/$userId', {
+      'academy_id': academyId,
+      if (groupId != null) 'group_id': groupId,
+    }, parser: (d) => StudentOverviewSnapshot.fromJson(d));
   }
 
   Future<ApiResponse<List<StudentOverviewSnapshot>>> listSnapshots({
@@ -5400,11 +5422,10 @@ extension ApiClientLegacyCompat on ApiClient {
     required String title,
     required String contentHtml,
   }) async {
-    final res = await _put(
-      '/social/study-groups/$groupId/notices',
-      {'title': title.trim(), 'content_html': contentHtml},
-      parser: (d) => StudyGroupNotice.fromJson(Map<String, dynamic>.from(d)),
-    );
+    final res = await _put('/social/study-groups/$groupId/notices', {
+      'title': title.trim(),
+      'content_html': contentHtml,
+    }, parser: (d) => StudyGroupNotice.fromJson(Map<String, dynamic>.from(d)));
     return res.data ?? const StudyGroupNotice();
   }
 

@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
 import 'package:s11/sessions/learning_tools/ui/pages/notepad_page.dart';
@@ -523,11 +524,12 @@ const _mobileLearningEntries = <_MobileMoreEntry>[
     icon: Icons.lock_outline,
     action: _MobileMoreAction.studyMode,
   ),
-  _MobileMoreEntry(
-    label: 'AI 튜터',
-    icon: Icons.auto_awesome_outlined,
-    route: '/tools',
-  ),
+  if (aiflowAiEnabled)
+    _MobileMoreEntry(
+      label: 'AI 튜터',
+      icon: Icons.auto_awesome_outlined,
+      route: '/tools',
+    ),
   _MobileMoreEntry(
     label: '내신 대비',
     icon: Icons.assignment_outlined,
@@ -1206,8 +1208,8 @@ const _navigationGroups = <_DrawerNavigationGroup>[
       _DrawerDestination(
         icon: Icons.grid_view_outlined,
         label: '학습 도구',
-        route: '/tools',
-        activeRoutes: ['/tools'],
+        route: aiflowAiEnabled ? '/tools' : '/learning-tools',
+        activeRoutes: ['/tools', '/learning-tools'],
       ),
       _DrawerDestination(
         icon: Icons.settings_outlined,

@@ -1,3 +1,5 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
+import 'exam_paper_editor_page.dart';
 import 'package:flutter/material.dart';
 
 import '../services/api_client.dart';
@@ -85,13 +87,15 @@ class _ActionGrid extends StatelessWidget {
           _WorkflowAction(
             icon: Icons.assignment_rounded,
             title: '시험지 만들기',
-            detail: '난이도와 문항 범위 설정',
-            onTap: () => _push(const ExamPaperBuilderPage()),
+            detail: aiflowAiEnabled ? '난이도와 문항 범위 설정' : '문서를 골라 시험지 편집',
+            onTap: () => aiflowAiEnabled
+                ? _push(const ExamPaperBuilderPage())
+                : _push(const ExamPaperEditorPage()),
           ),
           _WorkflowAction(
             icon: Icons.edit_note_rounded,
-            title: '문항 제작',
-            detail: '초안과 변형 문항 작성',
+            title: aiflowAiEnabled ? '문항 제작' : '보유 문항',
+            detail: aiflowAiEnabled ? '초안과 변형 문항 작성' : '기존 문항과 자료 검색',
             onTap: () => _push(const ProblemEditorPage()),
           ),
         ],
@@ -418,7 +422,7 @@ class _IosDashboardDrawer extends StatelessWidget {
                       ),
                       _DrawerAction(
                         icon: Icons.edit_note_rounded,
-                        title: '문항 제작',
+                        title: aiflowAiEnabled ? '문항 제작' : '보유 문항',
                         onTap: () => _push(context, const ProblemEditorPage()),
                       ),
                       _DrawerAction(

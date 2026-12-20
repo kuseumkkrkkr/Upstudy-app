@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'shared/theme/teacher_monochrome_scope.dart';
 import 'shared/theme/teacher_theme.dart';
@@ -40,7 +41,9 @@ class TeacherApp extends StatelessWidget {
         '/dashboard': (context) => const TeacherDashboardPage(),
         '/course-builder': (context) => const CourseBuilderPage(),
         CourseListPage.routeName: (context) => const CourseListPage(),
-        '/exam-builder': (context) => const ExamPaperBuilderPage(),
+        '/exam-builder': (context) => aiflowAiEnabled
+            ? const ExamPaperBuilderPage()
+            : const ExamPaperEditorPage(),
         '/exam-editor': (context) => const ExamPaperEditorPage(),
         '/problem-editor': (context) => const ProblemEditorPage(),
         TeacherSocialPage.routeName: (context) => const TeacherSocialPage(),

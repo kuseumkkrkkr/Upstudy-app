@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
 import 'package:s11/shared/services/api/api_client.dart';
@@ -19,6 +20,7 @@ class _VariantProblemStudioPageState extends State<VariantProblemStudioPage> {
   String _result = '';
 
   Future<void> _generate() async {
+    if (!aiflowAiEnabled) return;
     final tags = _tagsCtrl.text
         .split(RegExp(r'[,\n]'))
         .map((e) => e.trim())
@@ -105,6 +107,7 @@ class _VariantProblemStudioPageState extends State<VariantProblemStudioPage> {
   @override
   // 필요 변수: 변형 모드와 기준 문제 ID. 작동 원리: 현재 모드를 초기 선택값으로 표시하고 생성 요청 폼을 구성한다.
   Widget build(BuildContext context) {
+    if (!aiflowAiEnabled) return const SizedBox.shrink();
     return Scaffold(
       appBar: AppBar(title: const Text('Variant Studio')),
       body: ListView(

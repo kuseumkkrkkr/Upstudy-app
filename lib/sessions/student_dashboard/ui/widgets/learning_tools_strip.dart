@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
 const _toolInk = Color(0xFF09090B);
@@ -41,11 +42,12 @@ class LearningToolsStrip extends StatelessWidget {
               label: '그래프',
               onTap: onGraph,
             ),
-            _MobileToolCard(
-              icon: Icons.smart_toy_outlined,
-              label: '과외봇 (챗봇)',
-              onTap: onTutor,
-            ),
+            if (aiflowAiEnabled)
+              _MobileToolCard(
+                icon: Icons.smart_toy_outlined,
+                label: '과외봇 (챗봇)',
+                onTap: onTutor,
+              ),
           ],
         ),
       );
@@ -69,14 +71,15 @@ class LearningToolsStrip extends StatelessWidget {
           compact: compact,
           portraitMobile: portraitMobile,
         ),
-        _ToolItem(
-          icon: Icons.smart_toy_outlined,
-          label: '과외봇 (챗봇)',
-          onTap: onTutor,
-          shape: _ToolShape.tutor,
-          compact: compact,
-          portraitMobile: portraitMobile,
-        ),
+        if (aiflowAiEnabled)
+          _ToolItem(
+            icon: Icons.smart_toy_outlined,
+            label: '과외봇 (챗봇)',
+            onTap: onTutor,
+            shape: _ToolShape.tutor,
+            compact: compact,
+            portraitMobile: portraitMobile,
+          ),
       ],
     );
   }

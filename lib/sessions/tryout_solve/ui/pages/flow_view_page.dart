@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -645,7 +646,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
                   style: TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               const SizedBox(height: 12),
-              if (!widget.sharedMode)
+              if (!widget.sharedMode && aiflowAiEnabled)
                 StudentDensityButton(
                   onPressed: () => _openInstantChat(
                     questTitleBlocks,
@@ -660,7 +661,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
                   icon: Icons.chat_bubble_outline,
                   label: showAnswer ? '질문하기 · AI 채팅' : '질문하기 · 정답 비공개',
                 )
-              else ...[
+              else if (widget.sharedMode) ...[
                 StudentDensityButton(
                   onPressed: () => setState(() => _showSharedAnalysis = true),
                   primary: true,
@@ -849,6 +850,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
     List<ContentBlock> answerBlocks,
     dynamic allFormulas,
   ) async {
+    if (!aiflowAiEnabled) return;
     final contextMap = {
       'quest_title': _blocksToPlainText(questTitleBlocks),
       'answer_riddle': _blocksToPlainText(answerBlocks),

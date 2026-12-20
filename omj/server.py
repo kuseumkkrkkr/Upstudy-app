@@ -371,6 +371,19 @@ except ImportError:
 
 
 app = FastAPI()
+
+
+@app.middleware("http")
+async def apply_no_ai_switch(request: Request, call_next):
+    from services.feature_switches import ai_enabled, ai_route
+    if not ai_enabled() and ai_route(request.url.path, request.method):
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse({"detail": "이 배포에서는 AI 기능을 제공하지 않습니다."},
+                            status_code=503, headers={"Cache-Control": "no-store"})
+    return await call_next(request)
+
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 

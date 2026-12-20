@@ -457,6 +457,15 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
   }
 
   Future<void> _loadQuestsForTags() async {
+    if (!aiflowAiEnabled) {
+      if (mounted) {
+        setState(() {
+          _questLoading = false;
+          _questError = '저장된 문제를 선택해 주세요.';
+        });
+      }
+      return;
+    }
     if (_hashTags.isEmpty) {
       setState(() {
         _questError = '해시태그를 먼저 선택하세요.';
@@ -2393,10 +2402,13 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     }
     setState(() => _analysisBusy = true);
     try {
-      final result = await ApiClient.instance.gradeVariantSolve(
-        questId: questId,
-        selectedIndex: selectedIndex,
-      );
+      final hostedGrade = widget.config?.gradeObjective;
+      final result = hostedGrade == null
+          ? await ApiClient.instance.gradeVariantSolve(
+              questId: questId,
+              selectedIndex: selectedIndex,
+            )
+          : await hostedGrade(questId: questId, selectedIndex: selectedIndex);
       final isCorrect = result['raw_correct'] == true || result['pass'] == true;
       final quest = _currentQuest;
       final fingerprint = _problemFingerprint(quest, _currentProblemIndex);

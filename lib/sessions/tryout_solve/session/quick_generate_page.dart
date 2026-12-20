@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -117,6 +118,7 @@ class _QuickGeneratePageState extends State<QuickGeneratePage> {
 
   // 필요 변수: 태그·난이도·생성 옵션. 작동 원리: 요청 ID를 지역 변수로만 유지하며 상태 polling과 문제 생성을 함께 시작한다.
   Future<void> _generateQuest() async {
+    if (!aiflowAiEnabled) return;
     if (_loading) {
       return;
     }
@@ -165,6 +167,7 @@ class _QuickGeneratePageState extends State<QuickGeneratePage> {
   }
 
   Future<void> _generateCubicProblem() async {
+    if (!aiflowAiEnabled) return;
     if (_cubicLoading) {
       return;
     }

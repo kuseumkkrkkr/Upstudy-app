@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'package:s11_teacher/pages/course_list_page.dart';
 import 'package:s11_teacher/pages/group_study/group_study.dart';
@@ -164,8 +165,10 @@ class TeacherAppDrawer extends StatelessWidget {
                         const SizedBox(height: 10),
                         _TeacherDrawerNavAction(
                           icon: Icons.edit_note_rounded,
-                          title: '문항 제작',
-                          subtitle: '문항 초안과 변형 화면으로 이동합니다.',
+                          title: aiflowAiEnabled ? '문항 제작' : '보유 문항',
+                          subtitle: aiflowAiEnabled
+                              ? '문항 초안과 변형 화면으로 이동합니다.'
+                              : '보유한 문항과 자료를 검색합니다.',
                           selected: currentRoute == '/problem-editor',
                           onTap: () {
                             Navigator.pop(context);

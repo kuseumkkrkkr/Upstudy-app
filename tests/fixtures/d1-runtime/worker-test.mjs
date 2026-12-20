@@ -2,10 +2,11 @@ import worker from './app/api/worker.mjs';
 import baseline from './baseline.txt';
 import catalog from './catalog.txt';
 import passkeySchema from './passkeys.txt';
+import practiceSchema from './practice.txt';
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }
@@ -56,6 +57,53 @@ export default {async test(_controller,env) {
   if(mine.length!==1||mine[0].id!=='fresh-private') throw new Error('Course owner filter');
   await must(await call('/courses/v2/runtime/submit',{},student.token),501);
   console.log('D1 actual course catalogue route: auth, visibility, filters, draft isolation passed');
+  env={...env,D1_PRACTICE:'preview'};
+  const alternate=(await must(await call('/auth/register',{name:'다른학생',username:'alternate.fixture',grade:'고2',password:'test-password-only-pass'},undefined,23),201)).token;
+  const questions=['practice-a','practice-b'];
+  const mod={id:'unit-one',type:'problem_solve',problem_ids:questions,pass_rate:50};
+  await env.APP_DB.prepare('UPDATE course_v2 SET modules_json=? WHERE id=?').bind(JSON.stringify([mod]),'fresh-public').run();
+  const base='/courses/v2/runtime/';
+  const scope={course_id:'fresh-public',module_id:mod.id};
+  const add=async id=>{
+    const p={header:{quest_id:id},data:{quest_title:{blocks:[{type:'text',content:'x+1=2의 해는?'}]},
+      quest_answer:{blocks:[{type:'text',content:'hidden solution'}]},quest_options:['0','1','2','3','4'],
+      choice_answer_index:1,meta:{private:'must not leak'}},solves:[{flow:'private'}]};
+    await env.APP_DB.prepare('INSERT INTO problem_payload(quest_id,difficulty_tier,difficulty_score,quality_status,payload) VALUES(?,2,100,?,?)')
+      .bind(id,'approved',JSON.stringify(p)).run();
+  };
+  await add(questions[0]);
+  await must(await call(base+'problem-solve/load',scope,student.token),409);
+  await add(questions[1]);
+  await must(await call(base+'problem-solve/load',scope,teacher.token),403);
+  const opened=(await must(await call(base+'problem-solve/load',scope,student.token),200)).data;
+  if(opened.quests.map(p=>p.header.quest_id).join()!==questions.join() ||
+      /hidden solution|must not leak|choice_answer_index/.test(JSON.stringify(opened))) throw Error('Wrong fixture questions or answers leaked');
+  const attempt={...scope,attempt_id:opened.runtime_attempt.attempt_id};
+  await must(await call(base+'submit',{...attempt,correct_count:2,total_count:2},student.token),409);
+  const pick={...attempt,quest_id:questions[0],selected_index:1};
+  await must(await call(base+'problem-solve/grade',pick,alternate),404);
+  const first=(await must(await call(base+'problem-solve/grade',pick,student.token),200)).data;
+  if(!first.raw_correct||first.module_ready) throw Error('First question status incorrect');
+  await must(await call(base+'problem-solve/grade',{...pick,selected_index:2},student.token),409);
+  await must(await call(base+'problem-solve/grade',pick,student.token),200);
+  const final=(await must(await call(base+'problem-solve/grade',{...pick,quest_id:questions[1],selected_index:4},student.token),200)).data;
+  if(final.raw_correct||!final.module_ready) throw Error('Second question status incorrect');
+  for(let i=0;i<2;i++){
+    const saved=(await must(await call(base+'submit',{...attempt,correct_count:0,total_count:9},student.token),200)).data;
+    if(!saved.passed||saved.correct_count!==1||saved.total_count!==2) throw Error('Wrong server score or replay');
+  }
+  const mineCourse=(await must(await call(base+'state/fresh-public',null,student.token),200)).data;
+  const otherCourse=(await must(await call(base+'state/fresh-public',null,alternate),200)).data;
+  if(mineCourse.status!=='completed'||otherCourse.completed_modules.length) throw Error('Wrong progress scope');
+  // Prevent outdated scores from applying to a changed version of a question.
+  await env.APP_DB.prepare("UPDATE problem_payload SET payload=json_set(payload,'$.data.quest_title.blocks[0].content','새 문제') WHERE quest_id=?").bind(questions[0]).run();
+  await must(await call(base+'submit',attempt,student.token),409);
+  const enrolled=await must(await call('/courses/enrolled',null,student.token),200);
+  const altEnrolled=await must(await call('/courses/enrolled',null,alternate),200);
+  if(enrolled.items[0]?.course_id!=='fresh-public'||altEnrolled.items.length) throw Error('Enrollment scope leaks');
+  const newer=(await must(await call(base+'state/fresh-public',null,student.token),200)).data;
+  if(newer.completed_modules.length) throw Error('stale completion counted');
+  console.log('D1 practice fixture passed: missing data, answer privacy, first-submit lock, real grading and scoped progress');
   for(const [i,{role,authn,user_id}] of users.entries()){
     for(let j=0;j<12;j++){
       const ip=40+i*30+j;

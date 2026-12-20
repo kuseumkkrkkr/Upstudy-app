@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>AIFlow 학부모</title>
+<link rel="stylesheet" href="/parent/styles.css">
+<script src="/parent/app.js" defer></script>
+</head>
+<body><header><a href="/">AIFlow</a><span>학부모</span><button id="logout" hidden>나가기</button></header>
+<main><h1>자녀 학습 현황</h1>
+<form id="access"><label for="credential">학부모 접속 코드</label>
+<p id="hint">발급받은 코드로 연결된 자녀의 학습 현황을 확인할 수 있습니다.</p>
+<div class="input"><input id="credential" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="48" required aria-describedby="hint"><button>확인</button></div>
+</form>
+<p id="notice" role="status"></p>
+<section id="dashboard" hidden>
+<label for="children">자녀 선택</label><select id="children"></select>
+<div id="detail" hidden><h2>코스 진행</h2><ul id="courses"></ul>
+<h2>과제 현황</h2><ul id="assignments"></ul></div>
+</section></main></body>
+</html>

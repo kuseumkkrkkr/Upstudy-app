@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -367,7 +368,11 @@ class _StudioSidebar extends StatelessWidget {
 
   static const _items = <(String, IconData, String)>[
     ('/dashboard', Icons.home_rounded, '교사용 홈'),
-    ('/problem-editor', Icons.diamond_outlined, '문항 제작'),
+    (
+      '/problem-editor',
+      Icons.diamond_outlined,
+      aiflowAiEnabled ? '문항 제작' : '보유 문항',
+    ),
     ('/exam-editor', Icons.view_column_outlined, '시험지 편집'),
     ('/course-list', Icons.grid_view_rounded, '코스 관리'),
     ('/teacher-documents', Icons.folder_outlined, '문서함'),

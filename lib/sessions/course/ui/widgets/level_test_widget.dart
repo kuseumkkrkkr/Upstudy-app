@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -44,6 +45,14 @@ class _LevelTestWidgetState extends State<LevelTestWidget> {
 
   Future<void> _launchTest() async {
     final config = widget.config;
+    if (!aiflowAiEnabled &&
+        (config.testType == 'ox' || config.examId.trim().isEmpty)) {
+      setState(() {
+        _loading = false;
+        _error = '저장된 시험지가 있는 레벨 테스트만 이용할 수 있습니다.';
+      });
+      return;
+    }
     final scaffold = ScaffoldMessenger.of(context);
     try {
       if (config.testType == 'ox') {

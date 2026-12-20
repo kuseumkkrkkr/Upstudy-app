@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -85,7 +86,7 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
   void initState() {
     super.initState();
     _tags.addAll(_uniqueTags(widget.initialTags));
-    _loadTagSuggestions();
+    if (aiflowAiEnabled) _loadTagSuggestions();
     _loadTray();
     _searchProblemDb();
     _resetAdvancedNodes();
@@ -468,6 +469,7 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
   }
 
   Future<void> _generateVariant() async {
+    if (!aiflowAiEnabled) return;
     final advanced = _editorMode == 'advanced';
     final graphError = advanced ? _validateAdvancedGraph() : null;
     if (graphError != null) {
@@ -958,6 +960,43 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
   @override
   Widget build(BuildContext context) {
     final scale = courseUiScale(context);
+    if (!aiflowAiEnabled) {
+      return TeacherStudioShell(
+        currentRoute: '/problem-editor',
+        eyebrow: 'PROBLEM LIBRARY',
+        title: '보유 문항',
+        description: '문서함 문제·교재·시험지를 찾아봅니다.',
+        endDrawer: const TeacherAppDrawer(currentRoute: '/problem-editor'),
+        actions: [
+          TeacherStudioAction(
+            label: 'DB 검색',
+            icon: Icons.search_rounded,
+            onTap: _openProblemDbFilter,
+          ),
+        ],
+        child: DefaultTabController(
+          length: 2,
+          child: Column(
+            children: [
+              const TabBar(
+                tabs: [
+                  Tab(text: '문서함'),
+                  Tab(text: '임시저장함'),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _buildProblemDbPanel(scale),
+                    _buildTrayPanel(scale),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Theme(
       data: Theme.of(context).copyWith(
         inputDecorationTheme: InputDecorationTheme(
@@ -2131,7 +2170,9 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
       children: [
         const _DocBlock(
           title: '교사 보유 자료',
-          body: '현재 로그인한 교사의 문서함 파일 트리입니다. 문항 파일을 선택하면 참고문항으로 연결됩니다.',
+          body: aiflowAiEnabled
+              ? '현재 로그인한 교사의 문서함 파일 트리입니다. 문항 파일을 선택하면 참고문항으로 연결됩니다.'
+              : '현재 로그인한 교사의 문서함 파일 트리입니다.',
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

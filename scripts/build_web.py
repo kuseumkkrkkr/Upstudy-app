@@ -57,6 +57,7 @@ def package_site(*, gateway):
         for file in ("_redirects", "_headers"):
             shutil.copyfile(config / file, output / file)
         if gateway:
+            shutil.copytree(config / "parent", output / "parent")
             shutil.copyfile(config / "worker.mjs", output / "_worker.js")
             shutil.copyfile(config / "_routes.json", output / "_routes.json")
         for file in output.rglob("*"):

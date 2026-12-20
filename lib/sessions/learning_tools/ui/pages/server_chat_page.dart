@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -218,6 +219,7 @@ class _ServerChatPageState extends State<ServerChatPage> {
   /// 작동 원리: `/tools`는 공용 학생 내비게이션을 가진 전체 화면으로, 풀이 중 채팅은 기존 오버레이로 렌더한다.
   @override
   Widget build(BuildContext context) {
+    if (!aiflowAiEnabled) return const SizedBox.shrink();
     return widget.standalone
         ? _buildStandalone(context)
         : _buildOverlay(context);

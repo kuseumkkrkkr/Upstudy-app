@@ -45,6 +45,9 @@ SAM_REQUEST_MAX_RETRIES = max(
 
 
 def get_sam_api_key() -> str:
+    from services.feature_switches import ai_enabled
+    if not ai_enabled():
+        raise RuntimeError("AI is disabled for this deployment")
     key = os.getenv(SAM_API_KEY_ENV, "").strip()
     if not key:
         raise RuntimeError(f"{SAM_API_KEY_ENV} is not set")
@@ -52,16 +55,21 @@ def get_sam_api_key() -> str:
 
 
 def is_sam_configured() -> bool:
-    return bool(os.getenv(SAM_API_KEY_ENV, "").strip())
+    from services.feature_switches import ai_enabled
+    return ai_enabled() and bool(os.getenv(SAM_API_KEY_ENV, "").strip())
+
+
+def get_sam_client() -> Any:
+    # Check the feature switch even if an enabled profile previously populated the cache.
+    return _configured_client(get_sam_api_key())
 
 
 @lru_cache(maxsize=1)
-def get_sam_client() -> Any:
-    """필요 변수: API 키·엔드포인트·시간 제한. 작동 원리: 장기 점유를 막는 공용 클라이언트를 프로세스당 한 번 생성한다."""
+def _configured_client(key: str) -> Any:
     from openai import OpenAI
 
     return OpenAI(
-        api_key=get_sam_api_key(),
+        api_key=key,
         base_url=SAM_OPENAI_BASE_URL,
         timeout=SAM_REQUEST_TIMEOUT_SECONDS,
         max_retries=SAM_REQUEST_MAX_RETRIES,

@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:ui';
 
@@ -429,12 +430,13 @@ class _StudentQuickSearchSheetState extends State<_StudentQuickSearchSheet> {
           keywords: '그룹 학원 같이 공부',
           route: '/groups',
         ),
-        (
-          title: 'AI 학습 튜터',
-          detail: '개념과 막힌 문제 질문',
-          keywords: 'AI 도구 질문 풀이 수학 함수',
-          route: '/tools',
-        ),
+        if (aiflowAiEnabled)
+          (
+            title: 'AI 학습 튜터',
+            detail: '개념과 막힌 문제 질문',
+            keywords: 'AI 도구 질문 풀이 수학 함수',
+            route: '/tools',
+          ),
         (
           title: '마켓플레이스',
           detail: '문제·교재·태그 찾기',

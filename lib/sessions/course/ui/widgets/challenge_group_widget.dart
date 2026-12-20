@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'package:s11/shared/data/models/course_module_config.dart';
 import 'package:s11/shared/services/api/api_client.dart';
@@ -39,6 +40,7 @@ class _ChallengeGroupWidgetState extends State<ChallengeGroupWidget> {
   }
 
   Future<void> _loadAndLaunch() async {
+    if (!aiflowAiEnabled) return;
     final config = widget.config;
     final scaffold = ScaffoldMessenger.of(context);
     try {
@@ -95,6 +97,9 @@ class _ChallengeGroupWidgetState extends State<ChallengeGroupWidget> {
 
   @override
   Widget build(BuildContext context) {
+    if (!aiflowAiEnabled) {
+      return const Center(child: Text('이 도전의 자동 문제 생성은 제공하지 않습니다.'));
+    }
     final config = widget.config;
     return CourseRuntimeStateView(
       title: '도전 학습',

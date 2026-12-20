@@ -30,6 +30,7 @@ class ProblemSolveConfig {
     this.mobileQuickSolve = false,
     this.timeLimitSeconds,
     this.onProblemGraded,
+    this.gradeObjective,
     this.placementExam = false,
     this.onPlacementSubmit,
   });
@@ -47,6 +48,11 @@ class ProblemSolveConfig {
   final bool mobileQuickSolve;
   final int? timeLimitSeconds;
   final bool placementExam;
+  final Future<Map<String, dynamic>> Function({
+    required String questId,
+    required int selectedIndex,
+  })?
+  gradeObjective;
 
   /// Called when all problems are graded with [correctCount], [totalCount],
   /// and whether the student [passed] the module.
@@ -101,6 +107,11 @@ class ProblemSolveConfig {
       int? elapsedSeconds,
     })?
     onProblemGraded,
+    Future<Map<String, dynamic>> Function({
+      required String questId,
+      required int selectedIndex,
+    })?
+    gradeObjective,
     bool? placementExam,
     FutureOr<void> Function({
       required List<PlacementExamAnswer> answers,
@@ -123,6 +134,7 @@ class ProblemSolveConfig {
       mobileQuickSolve: mobileQuickSolve ?? this.mobileQuickSolve,
       timeLimitSeconds: timeLimitSeconds ?? this.timeLimitSeconds,
       onProblemGraded: onProblemGraded ?? this.onProblemGraded,
+      gradeObjective: gradeObjective ?? this.gradeObjective,
       placementExam: placementExam ?? this.placementExam,
       onPlacementSubmit: onPlacementSubmit ?? this.onPlacementSubmit,
     );

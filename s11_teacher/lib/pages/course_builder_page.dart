@@ -1,3 +1,4 @@
+import 'package:s11_teacher/shared/config/ai_features.dart';
 // UTF-8 only: This file must be read/written as UTF-8.
 import 'dart:convert';
 
@@ -435,7 +436,9 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    '교사 문서함에 저장된 문제만 연결합니다. 생성은 기존 문제 제작 스튜디오에서 처리합니다.',
+                    aiflowAiEnabled
+                        ? '교사 문서함에 저장된 문제만 연결합니다. 생성은 기존 문제 제작 스튜디오에서 처리합니다.'
+                        : '교사 문서함에 저장된 문제만 연결합니다.',
                     style: TextStyle(color: Colors.black54),
                   ),
                   const SizedBox(height: 8),
@@ -700,6 +703,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
   }
 
   Future<void> _openProblemStudioForModule(_ModuleDraft module) async {
+    if (!aiflowAiEnabled) return;
     final created = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
         builder: (_) => ProblemEditorPage(
@@ -1618,7 +1622,9 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
           border: Border.all(color: const Color(0xFFE3E3E7)),
         ),
         child: const Text(
-          '문제 검색은 문서함 문제만 사용합니다. 새 문제 제작은 기존 문제 제작 스튜디오에서 바로 추가합니다.',
+          aiflowAiEnabled
+              ? '문제 검색은 문서함 문제만 사용합니다. 새 문제 제작은 기존 문제 제작 스튜디오에서 바로 추가합니다.'
+              : '문제 검색은 문서함 문제만 사용합니다.',
           style: TextStyle(color: Colors.black54, height: 1.4),
         ),
       ),
@@ -1633,11 +1639,12 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
             icon: const Icon(Icons.search_rounded),
             label: const Text('문서함에서 선택'),
           ),
-          FilledButton.icon(
-            onPressed: () => _openProblemStudioForModule(module),
-            icon: const Icon(Icons.auto_fix_high_rounded),
-            label: const Text('생성해서 추가'),
-          ),
+          if (aiflowAiEnabled)
+            FilledButton.icon(
+              onPressed: () => _openProblemStudioForModule(module),
+              icon: const Icon(Icons.auto_fix_high_rounded),
+              label: const Text('생성해서 추가'),
+            ),
         ],
       ),
       if (module.problemIds.isNotEmpty) ...[
@@ -1837,14 +1844,16 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
           });
         },
       ),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: const Text('AI 분석 사용'),
-        subtitle: const Text('풀이 통계와 일부 문제 샘플을 분석 메타데이터로 보냅니다.'),
-        value: module.levelTestAiAnalysisEnabled,
-        onChanged: (v) => setState(() => module.levelTestAiAnalysisEnabled = v),
-        activeThumbColor: kCourseLightGreen,
-      ),
+      if (aiflowAiEnabled)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('AI 분석 사용'),
+          subtitle: const Text('풀이 통계와 일부 문제 샘플을 분석 메타데이터로 보냅니다.'),
+          value: module.levelTestAiAnalysisEnabled,
+          onChanged: (v) =>
+              setState(() => module.levelTestAiAnalysisEnabled = v),
+          activeThumbColor: kCourseLightGreen,
+        ),
     ];
   }
 
@@ -2338,7 +2347,7 @@ class _ModuleDraft {
         'min_minutes': minMinutes,
         'enforce_min_minutes': minMinutes > 0,
         'show_timer': showTimer,
-        'analysis_enabled': levelTestAiAnalysisEnabled,
+        'analysis_enabled': aiflowAiEnabled && levelTestAiAnalysisEnabled,
         'analysis_model': 'gemma-4',
         'analysis_retention_days': 7,
         'analysis_sample_question_count': 5,

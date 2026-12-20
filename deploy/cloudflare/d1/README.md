@@ -104,6 +104,18 @@ D1 프리뷰에 WebAuthn 패스키 등록·로그인을 별도로 제공합니�
 
 `D1_COURSES=preview`일 때만 기존의 `GET /backend/courses/v2`와
 `GET /backend/courses/v2/{id}`를 열어 로그인·공개 범위·교사 소유권을 확인한다.
-이 경로는 수강·분반·코스 쓰기·채점·생성 API를 대신하지 않으며 readiness는
-계속 503이다. 시험용 신규 DB에서 기존 화면과 나머지 API 검증이 끝나기 전에는
-정식 운영판으로 승격하지 않는다.
+`0003_course_attempts.sql` 적용 후 격리 환경에서만 `D1_PRACTICE=preview`로
+공개 객관식 고정 코스의 수강 목록, 문항 로드, 서버 채점, 진도 저장을 켠다.
+미리보기의 학생 앱은 정답·풀이를 받기 전에 실제 선택지만 보내고, 서버는
+해당 계정의 유효한 회차에 기록된 답만 합산한다. 코스 정의가 수정되거나
+검수된 고정 문제 하나라도 없으면 이어서 완료할 수 없다.
+교사 분반·과제 쓰기와 전체 교재를 비롯한 기존 기능을 대체하지 않으며
+readiness는 계속 503이다. 정식 운영판으로 승격하지 않는다.
+
+별도 `0004_parent_read_only.sql`과 `D1_PARENT=enabled`는 학부모 읽기
+프리뷰용이다. 보호자 승인과 접속 코드 발급·회수 절차가 준비될 때까지
+이 변수를 설정하지 않는다.
+
+Flutter 양쪽은 `scripts/build_web.py --define AIFLOW_AI_ENABLED=false`로
+AI 화면만 끈다. 전체 FastAPI를 별도로 실행하는 검증에서는 프로세스 환경
+`AIFLOW_AI_ENABLED=false`를 같이 적용해 AI 채팅·생성 경로를 차단한다.

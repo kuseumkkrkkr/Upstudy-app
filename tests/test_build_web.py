@@ -25,6 +25,7 @@ class WebPackageTest(unittest.TestCase):
                     build_web.package_site(gateway=gateway)
                     self.assertEqual((site / "_worker.js").exists(), gateway)
                     self.assertEqual((site / "_routes.json").exists(), gateway)
+                    self.assertEqual((site / "parent/index.html").exists(), gateway)
                     self.assertFalse((site / "vercel.json").exists())
                     self.assertEqual((site / "index.html").read_text(), "student")
                     self.assertEqual((site / "teacher/index.html").read_text(), "teacher")
