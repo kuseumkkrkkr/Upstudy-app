@@ -84,7 +84,7 @@ const signupOpen = env => env.D1_SIGNUP === (env.D1_STAGE==='production'?'enable
 async function account(request, env, path) {
   const db = env.APP_DB;
   const isTeacher = path.includes('/teacher/');
-  const isAdmin = path === '/admin/login';
+  const isAdmin = path === '/admin/login' || path === '/admin/setup';
   const register = path.endsWith('/register');
   // Preview is closed unless the operator explicitly enables writes for QA.
   if (register && !signupOpen(env)) return fail(403, '현재 가입을 받지 않습니다.');
@@ -115,6 +115,18 @@ async function account(request, env, path) {
     ? Buffer.from(await crypto.subtle.sign('HMAC',await key(env.D1_PASSWORD_PEPPER,['sign']),
         bytes(JSON.stringify(['v1',login,salt,b.credential_v1]))))
     : hash(b.password,salt);
+  if (path === '/admin/setup') {
+    if (!derived || typeof b.code !== 'string' || !/^[a-zA-Z0-9_-]{43}$/.test(b.code))
+      return fail(403,'설정 코드를 확인하세요.');
+    const digest = Buffer.from(await crypto.subtle.digest('SHA-256',bytes(b.code))).toString('hex');
+    const salt = saltFor();
+    const result = await db.prepare(`UPDATE users SET password_hash=?,salt=?,status=''
+      WHERE username=? AND role='admin' AND password_hash='!' AND status LIKE 'setup:%'
+      AND substr(status,17,1)=':' AND substr(status,18)=?
+      AND CAST(substr(status,7,10) AS INTEGER)>unixepoch() RETURNING user_id`)
+      .bind((await verifier(salt)).toString('hex'),salt,login,digest).first();
+    return result ? json({activated:true}) : fail(403,'설정 코드 또는 유효 시간을 확인하세요.');
+  }
   let u;
   if (register) {
     const name = text(b.name,80);
@@ -171,6 +183,13 @@ const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta na
 <title>AIFlow 관리</title><h1>AIFlow 관리</h1>
 <form id="login"><label>아이디 <input name="username" autocomplete="username" required></label><br>
 <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label><br><button>로그인</button></form>
+<details id="first"><summary>최초 관리자 비밀번호 설정</summary>
+<form id="setup">
+<p><label>관리자 아이디 <input name="username" autocomplete="username" required></label></p>
+<p><label>일회용 코드 <input name="code" type="password" autocomplete="off" required></label></p>
+<p><label>새 비밀번호 (12자 이상) <input name="password" type="password" autocomplete="new-password" minlength="12" required></label></p>
+<p><label>비밀번호 확인 <input name="confirm" type="password" autocomplete="new-password" required></label></p>
+<button>비밀번호 설정</button></form></details>
 <output id="status" aria-live="polite"></output>
 <section id="panel" hidden><h2>보호자 연결 관리</h2>
 <form id="approval">
@@ -199,8 +218,7 @@ function handle(id,event,run){
  try{await run();}catch{out.textContent='요청이 실패했습니다. 계정과 입력값을 확인하세요.';}finally{busy=false;}
  });
 }
-handle('login','submit',async()=>{
- const input=Object.fromEntries(new FormData(el('login')));el('login').reset();
+async function derive(input){
  if (USE_CLIENT_KDF) {
   const enc=new TextEncoder();
   const k=await crypto.subtle.importKey('raw',enc.encode(input.password),'PBKDF2',false,['deriveBits']);
@@ -209,7 +227,24 @@ handle('login','submit',async()=>{
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,256);
   input.credential_v1=btoa(String.fromCharCode(...new Uint8Array(bits))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
  }
+}
+handle('setup','submit',async()=>{
+ const input=Object.fromEntries(new FormData(el('setup')));
+ if(input.password!==input.confirm||input.password.length<12||new TextEncoder().encode(input.password).length>256)
+   return el('status').textContent='비밀번호 길이와 확인 입력을 확인하세요.';
+ delete input.confirm;
+ input.code=input.code.trim();
+ el('setup').reset();
+ await derive(input);
+ await api('setup',input);
+ el('first').open=false;
+ el('status').textContent='설정이 완료됐습니다. 새 비밀번호로 로그인하세요.';
+});
+handle('login','submit',async()=>{
+ const input=Object.fromEntries(new FormData(el('login')));el('login').reset();
+ await derive(input);
  const account=await api('login',input);
+ el('first').hidden=true;
  token=account.token;
  const counts=await api('summary');
  el('status').textContent='공개 교재 '+counts.published+'건 / 검토 중 '+counts.drafts+'건';
@@ -268,7 +303,7 @@ export async function d1Api(request, env) {
           const c=await claims(r,e);
           return c?.amr==='pwd' && Number.isInteger(c.iat) && now()>=c.iat && now()-c.iat<=300;
         }});
-    if (['/auth/register','/auth/teacher/register','/auth/login','/auth/teacher/login','/admin/login'].includes(path))
+    if (['/auth/register','/auth/teacher/register','/auth/login','/auth/teacher/login','/admin/login','/admin/setup'].includes(path))
       return method === 'POST' ? await account(request,env,path) : fail(405,'지원하지 않는 요청입니다.');
     if (path === '/admin' && method === 'GET') return new Response(adminHtml,{headers:{...assetHeaders,'Content-Type':'text/html; charset=utf-8'}});
     if (path === '/admin/ui.js' && method === 'GET') return new Response(adminJs.replace("USE_CLIENT_KDF",String(!!env.D1_PASSWORD_PEPPER)),{headers:{...assetHeaders,'Content-Type':'text/javascript; charset=utf-8'}});
