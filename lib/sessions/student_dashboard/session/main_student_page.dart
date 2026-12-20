@@ -1,3 +1,4 @@
+import 'package:s11/shared/services/math_lab.dart';
 import 'assigned_work.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -386,6 +387,10 @@ class _MainStudentPageState extends State<MainStudentPage> {
     if (!mounted) return;
     setState(() => _courseLoaderKey = UniqueKey());
     if (selected != null) {
+      if (showMathLab && selected.id.startsWith('lab-v1-')) {
+        await openMathLab(selected.id);
+        return;
+      }
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => CourseLearningPage(course: selected)),
       );
@@ -437,6 +442,21 @@ class _MainStudentPageState extends State<MainStudentPage> {
                         height: heroExtent,
                         portraitMobile: portraitMobile,
                       ),
+                      if (showMathLab)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                          child: Material(
+                            color: const Color(0xFFE7F2FF),
+                            borderRadius: BorderRadius.circular(20),
+                            child: ListTile(
+                              leading: const Icon(Icons.auto_graph_rounded),
+                              title: const Text('수학 실험실'),
+                              subtitle: const Text('체험 교재 · 선수 진단 · 문제집 · 코스'),
+                              trailing: const Icon(Icons.arrow_forward_rounded),
+                              onTap: () => openMathLab(),
+                            ),
+                          ),
+                        ),
                       if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),

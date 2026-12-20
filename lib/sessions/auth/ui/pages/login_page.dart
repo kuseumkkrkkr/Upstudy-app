@@ -1,3 +1,4 @@
+import 'package:s11/shared/services/math_lab.dart';
 import "package:flutter/material.dart";
 
 import 'package:s11/shared/services/api/api_client.dart';
@@ -216,6 +217,12 @@ class _LoginPageState extends State<LoginPage> {
               : const Icon(Icons.chat_bubble_outline),
           label: Text(_loading ? '' : '카카오로 계속하기'),
         ),
+        if (showMathLab)
+          TextButton.icon(
+            onPressed: () => openMathLab(),
+            icon: const Icon(Icons.auto_graph_rounded),
+            label: const Text('로그인 없이 수학 실험실 체험하기'),
+          ),
         if (showInlineSignup) ...[
           SizedBox(height: isAuthMobile(context) ? 10 : 12),
           TextButton(

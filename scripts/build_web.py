@@ -58,6 +58,7 @@ def package_site(*, gateway):
             shutil.copyfile(config / file, output / file)
         if gateway:
             shutil.copytree(config / "parent", output / "parent")
+            subprocess.run(["node", str(ROOT / "lab/pack.mjs"), str(output / "lab")], check=True)
             shutil.copyfile(config / "worker.mjs", output / "_worker.js")
             shutil.copyfile(config / "_routes.json", output / "_routes.json")
         for file in output.rglob("*"):

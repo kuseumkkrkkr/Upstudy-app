@@ -18,6 +18,7 @@ class WebPackageTest(unittest.TestCase):
                 (web / "canvaskit/runtime.wasm").write_bytes(b"runtime")
                 (web / "canvaskit/runtime.js.symbols").touch()
             config = Path("deploy/cloudflare")
+            shutil.copytree(build_web.ROOT / "lab", root / "lab")
             shutil.copytree(build_web.ROOT / config, root / config)
             site = root / "build/pages"
             with patch.object(build_web, "ROOT", root):
@@ -26,6 +27,7 @@ class WebPackageTest(unittest.TestCase):
                     self.assertEqual((site / "_worker.js").exists(), gateway)
                     self.assertEqual((site / "_routes.json").exists(), gateway)
                     self.assertEqual((site / "parent/index.html").exists(), gateway)
+                    self.assertEqual((site / "lab/index.html").exists(), gateway)
                     self.assertFalse((site / "vercel.json").exists())
                     self.assertEqual((site / "index.html").read_text(), "student")
                     self.assertEqual((site / "teacher/index.html").read_text(), "teacher")
