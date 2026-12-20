@@ -19,7 +19,7 @@ void main() {
     t.view.physicalSize = const Size(1600, 1050);
     await t.binding.setSurfaceSize(const Size(1600, 1050));
     Future<void> waitFor(Finder f) async {
-      for (var i = 0; i < 60; i++) {
+      for (var i = 0; i < 180; i++) {
         await t.pump(const Duration(milliseconds: 120));
         if (f.evaluate().isNotEmpty) {
           await t.pump(const Duration(milliseconds: 350));

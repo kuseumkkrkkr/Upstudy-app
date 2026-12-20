@@ -1,3 +1,4 @@
+import 'package:aiflow_auth/aiflow_auth.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -4457,7 +4458,7 @@ class ApiClient {
     final response = await _client.post(
       uri,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+      body: jsonEncode({'email': email, ...await loginFields(email, password)}),
     );
     if (response.statusCode != 200) {
       throw Exception('Login failed: ');
@@ -4480,7 +4481,7 @@ class ApiClient {
     final response = await _client.post(
       uri,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password, 'name': name}),
+      body: jsonEncode({'email': email, ...await loginFields(email, password), 'name': name}),
     );
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception('Registration failed: ');

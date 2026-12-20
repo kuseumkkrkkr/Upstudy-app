@@ -147,9 +147,9 @@ class _SignupPageState extends State<SignupPage> {
       return (1, '아이디는 영문과 숫자 4–16자로 입력해 주세요.');
     }
     if (!RegExp(
-      r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$',
+      r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{12,20}$',
     ).hasMatch(password)) {
-      return (1, '비밀번호는 영문과 숫자를 포함한 8–20자로 입력해 주세요.');
+      return (1, '비밀번호는 영문과 숫자를 포함한 12–20자로 입력해 주세요.');
     }
     if (password != _pwConfirmController.text) {
       return (1, '비밀번호가 서로 일치하지 않습니다.');
@@ -425,7 +425,7 @@ class _SignupPageState extends State<SignupPage> {
     eyebrow: 'STEP 02 · ACCOUNT',
     title: '사용할 계정을\n만들어 주세요.',
     description: '각 단계가 확인되어야 다음 입력이 열립니다.',
-    summary: const ['아이디  영문·숫자 4–16자', '비밀번호  영문+숫자 8–20자', '이메일  선택 입력'],
+    summary: const ['아이디  영문·숫자 4–16자', '비밀번호  영문+숫자 12–20자', '이메일  선택 입력'],
     children: [
       _signupField(_idController, '아이디', required: true),
       const SizedBox(height: 6),

@@ -5,13 +5,15 @@ const root = 'http://127.0.0.1:8793';
 function open(html, script) {
   const dom = new JSDOM(html, { url: root, runScripts: 'outside-only' });
   const w = dom.window;
+  w.TextEncoder = TextEncoder;
+  Object.defineProperty(w, 'crypto', { value: globalThis.crypto });
   w.fetch = (url, opts) => fetch(root + url, opts);
   w.confirm = () => true;
   w.eval(script);
   return w;
 }
 async function wait(check) {
-  for (let n = 0; n < 60; n++) {
+  for (let n = 0; n < 200; n++) {
     if (check()) return;
     await new Promise((resolve) => setTimeout(resolve, 60));
   }

@@ -91,7 +91,13 @@ async function account(request, env, path) {
   const b = await body(request);
   if (!b) return fail(400, '요청을 확인해 주세요.');
   const login = id(isTeacher ? b.email : b.username);
-  if (!(isTeacher ? email(login) : username(login)) || !validPassword(b.password))
+  // The isolated local test harness also exercises the historical password format.
+  const derived = !!env.D1_PASSWORD_PEPPER;
+  if ((derived && env.D1_PASSWORD_PEPPER.length < 32) || (!derived && env.D1_STAGE === 'production'))
+    return fail(503,'인증 설정을 확인해 주세요.');
+  const valid = derived ? typeof b.credential_v1 === 'string' && /^[a-zA-Z0-9_-]{43}$/.test(b.credential_v1)
+    : validPassword(b.password);
+  if (!(isTeacher ? email(login) : username(login)) || !valid)
     return fail(register ? 400 : 401, register ? '아이디와 12자 이상 비밀번호를 확인해 주세요.' : '로그인 정보를 확인해 주세요.');
   const role = isAdmin ? 'admin' : isTeacher ? 'teacher' : 'student';
   const limiter = env.D1_AUTH_LIMITER;
@@ -104,6 +110,11 @@ async function account(request, env, path) {
   const loginDigest = await crypto.subtle.sign('HMAC', await key(env.D1_SESSION_SECRET,['sign']), bytes('limit:'+role+':'+login));
   const perLogin = await limiter.limit({key:'account:'+Buffer.from(loginDigest).toString('base64url')});
   if (!perLogin.success) return fail(429, '잠시 후 다시 시도해 주세요.');
+  // The client runs PBKDF2-SHA256 (600k). Never store the reusable credential.
+  const verifier = async salt => derived
+    ? Buffer.from(await crypto.subtle.sign('HMAC',await key(env.D1_PASSWORD_PEPPER,['sign']),
+        bytes(JSON.stringify(['v1',login,salt,b.credential_v1]))))
+    : hash(b.password,salt);
   let u;
   if (register) {
     const name = text(b.name,80);
@@ -111,7 +122,7 @@ async function account(request, env, path) {
     const e = isTeacher ? login : id(b.email);
     if (!name || !grade || (e && !email(e))) return fail(400, '이름, 학년, 이메일을 확인해 주세요.');
     const salt = saltFor();
-    const passwordHash = (await hash(b.password, salt)).toString('hex');
+    const passwordHash = (await verifier(salt)).toString('hex');
     u = {user_id:crypto.randomUUID(),username:login,name,grade,role};
     const r = await db.prepare(
       'INSERT INTO users(user_id,username,name,grade,role,email,track,subject,school,salt,password_hash,created_at) '+
@@ -122,7 +133,7 @@ async function account(request, env, path) {
     if (r.meta.changes !== 1) return fail(409, '이미 사용 중인 아이디입니다.');
   } else {
     u = await db.prepare('SELECT '+people+', salt, password_hash FROM users WHERE username=? AND role=?').bind(login,role).first();
-    const actual = await hash(b.password, u?.salt ?? '00000000000000000000000000000000');
+    const actual = await verifier(u?.salt ?? '00000000000000000000000000000000');
     const expected = /^[a-f0-9]{64}$/.test(u?.password_hash ?? '') ? Buffer.from(u.password_hash,'hex') : Buffer.alloc(32);
     if (!timingSafeEqual(actual,expected) || !u) return fail(401, '로그인 정보를 확인해 주세요.');
   }
@@ -190,6 +201,14 @@ function handle(id,event,run){
 }
 handle('login','submit',async()=>{
  const input=Object.fromEntries(new FormData(el('login')));el('login').reset();
+ if (USE_CLIENT_KDF) {
+  const enc=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',enc.encode(input.password),'PBKDF2',false,['deriveBits']);
+  delete input.password;
+  const salt=enc.encode('aiflow:v1:'+input.username.trim().toLowerCase());
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,256);
+  input.credential_v1=btoa(String.fromCharCode(...new Uint8Array(bits))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+ }
  const account=await api('login',input);
  token=account.token;
  const counts=await api('summary');
@@ -252,7 +271,7 @@ export async function d1Api(request, env) {
     if (['/auth/register','/auth/teacher/register','/auth/login','/auth/teacher/login','/admin/login'].includes(path))
       return method === 'POST' ? await account(request,env,path) : fail(405,'지원하지 않는 요청입니다.');
     if (path === '/admin' && method === 'GET') return new Response(adminHtml,{headers:{...assetHeaders,'Content-Type':'text/html; charset=utf-8'}});
-    if (path === '/admin/ui.js' && method === 'GET') return new Response(adminJs,{headers:{...assetHeaders,'Content-Type':'text/javascript; charset=utf-8'}});
+    if (path === '/admin/ui.js' && method === 'GET') return new Response(adminJs.replace("USE_CLIENT_KDF",String(!!env.D1_PASSWORD_PEPPER)),{headers:{...assetHeaders,'Content-Type':'text/javascript; charset=utf-8'}});
     if (path === '/auth/validate' && method === 'POST') {
       const b = await body(request);
       const fields = {name: x => !!text(x,80), username: x => username(id(x)), email: x => email(id(x)),

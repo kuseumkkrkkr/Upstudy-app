@@ -122,3 +122,19 @@ test('catalog hides drafts, exposes exact published chapters and rejects invalid
   assert.equal((await (await call(path,{token:a.token})).json()).payload.chapters[0].pages[0].activity.type,'quiz');
   assert.equal((await call('/future-parent/anything',{token:a.token})).status,501);
 });
+
+test('web KDF credential requires the independent Worker secret and a matching login',async t=>{
+  const {call,env,db}=make(t);
+  env.D1_PASSWORD_PEPPER='preview-only'.repeat(4);
+  const {username,name,grade}=student();
+  const credential_v1=pbkdf2Sync(password,'aiflow:v1:'+username,600000,32,'sha256').toString('base64url');
+  await post(call,'/auth/register',student(),400);
+  await post(call,'/auth/register',{username,name,grade,credential_v1},201);
+  await post(call,'/auth/login',{username,credential_v1},200);
+  const {password_hash,salt}=db.prepare('SELECT password_hash,salt FROM users').get();
+  assert.equal(password_hash,createHmac('sha256',env.D1_PASSWORD_PEPPER)
+    .update(JSON.stringify(['v1',username,salt,credential_v1])).digest('hex'));
+  await post(call,'/auth/login',{username,credential_v1:'a'.repeat(43)},401);
+  env.D1_PASSWORD_PEPPER='other-preview-only'.repeat(3);
+  await post(call,'/auth/login',{username,credential_v1},401);
+});

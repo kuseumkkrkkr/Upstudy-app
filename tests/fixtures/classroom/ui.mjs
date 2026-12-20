@@ -1,6 +1,6 @@
 import { Miniflare } from 'miniflare';
 import fs from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, pbkdf2Sync } from 'node:crypto';
 const base = 'deploy/cloudflare/d1/',
   read = (p) => fs.readFileSync(p, 'utf8');
 const mf = new Miniflare({
@@ -22,6 +22,7 @@ const mf = new Miniflare({
       compatibilityFlags: ['nodejs_compat'],
       bindings: {
         D1_SESSION_SECRET: randomBytes(32).toString('hex'),
+        D1_PASSWORD_PEPPER: randomBytes(32).toString('hex'),
         D1_STAGE: 'preview',
         D1_SIGNUP: 'preview',
         D1_COURSES: 'preview',
@@ -80,7 +81,7 @@ for (const [role, account] of [
   const r = await fetch('http://127.0.0.1:8793/backend/auth/' + role + 'register', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...account, password: 'test-password-only-pass', name: '테스트' }),
+    body: JSON.stringify({ ...account, credential_v1: pbkdf2Sync('test-password-only-pass', 'aiflow:v1:' + (account.email || account.username), 600000, 32, 'sha256').toString('base64url'), name: '테스트' }),
   });
   if (!r.ok) throw Error(await r.text());
 }

@@ -1,3 +1,4 @@
+import 'package:aiflow_auth/aiflow_auth.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -45,7 +46,7 @@ class AuthService {
     final response = await _client.post(
       uri,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': username, 'password': password}),
+      body: jsonEncode({'username': username, ...await loginFields(username, password)}),
     );
     if (response.statusCode != 200) {
       throw Exception('로그인 실패 (status ${response.statusCode})');
@@ -100,7 +101,7 @@ class AuthService {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'username': username,
-        'password': password,
+        ...await loginFields(username, password),
         'name': name,
         'grade': grade,
         if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
