@@ -11,8 +11,9 @@ cp "$ROOT/deploy/d1/migrations/0001_baseline.sql" "$TMP/baseline.txt"
 cp "$ROOT/deploy/cloudflare/d1/catalog/0001_catalog.sql" "$TMP/catalog.txt"
 cp "$API/0002_passkeys.sql" "$TMP/passkeys.txt"
 cp "$API/0003_course_attempts.sql" "$TMP/practice.txt"
+cp "$API/0005_exam_papers.sql" "$TMP/papers.txt"
 mkdir -p "$TMP/app/"{api,catalog}
-cp "$API/"{worker,index,passkeys,courses,course_practice,parent}.mjs "$TMP/app/api/"
+cp "$API/"{worker,index,passkeys,courses,course_practice,parent,exam_papers}.mjs "$TMP/app/api/"
 cp "$ROOT/deploy/cloudflare/d1/catalog/repository.mjs" "$TMP/app/catalog/"
 ln -s "$API/node_modules" "$TMP/node_modules"
 (cd "$TMP" && "$ESBUILD" worker-test.mjs --bundle --format=esm --platform=neutral --main-fields=module,main --target=es2022 --external:node:* --loader:.txt=text --outfile=bundle.mjs && "$WORKERD" test wrangler.json --experimental --data-dir "$TMP/state")

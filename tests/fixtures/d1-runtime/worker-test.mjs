@@ -3,10 +3,11 @@ import baseline from './baseline.txt';
 import catalog from './catalog.txt';
 import passkeySchema from './passkeys.txt';
 import practiceSchema from './practice.txt';
+import papersSchema from "./papers.txt";
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema,practiceSchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }
@@ -74,6 +75,32 @@ export default {async test(_controller,env) {
   await add(questions[0]);
   await must(await call(base+'problem-solve/load',scope,student.token),409);
   await add(questions[1]);
+  const papers='/exam-editor/papers';
+  const draft={title:'수학 수동 시험지',items:questions.map((q,i)=>({quest_id:q,order_no:i}))};
+  await must(await call(papers,draft,teacher.token),501);
+  env={...env,D1_EXAM_PAPERS:'preview'};
+  const stranger=(await must(await call('/auth/teacher/register',
+    {name:'다른 교사',email:'other@example.test',password:'test-password-only-pass'},undefined,35),201)).token;
+  await must(await call(papers,draft),401);
+  await must(await call(papers,draft,student.token),403);
+  await must(await call(papers,{...draft,items:[{quest_id:'unapproved'}]},teacher.token),422);
+  await add('private-foreign');
+  await env.APP_DB.prepare('UPDATE course_v2 SET modules_json=? WHERE id=?')
+    .bind(JSON.stringify([{...mod,problem_ids:['private-foreign']}]),'fresh-other').run();
+  await must(await call(papers,{...draft,items:[{quest_id:'private-foreign'}]},teacher.token),422);
+  const paper=await must(await call(papers,draft,teacher.token),200);
+  const paperPath=papers+'/'+paper.paper_id;
+  await must(await call(paperPath,null,stranger),404);
+  await must(await call(papers,{...draft,paper_id:paper.paper_id,expected_updated_at:paper.updated_at},stranger),404);
+  const reopened=await must(await call(paperPath,null,teacher.token),200);
+  if (reopened.items.length!==2 || reopened.title!==draft.title) throw Error('Paper reload');
+  const update={...draft,title:'수정 시험지',paper_id:paper.paper_id,expected_updated_at:paper.updated_at};
+  const races=await Promise.all([call(papers,update,teacher.token),call(papers,update,teacher.token)]);
+  if (races.map(r=>r.status).sort().join()!=='200,409') throw Error('Concurrent exam update lost');
+  const savedPaper=await must(await call(paperPath,null,teacher.token),200);
+  if (savedPaper.title!==update.title || savedPaper.updated_at===paper.updated_at) throw Error('Paper version did not advance');
+  console.log('D1 actual manual exam draft: save, reload, role/owner isolation, inventory and concurrent edits passed');
+
   await must(await call(base+'problem-solve/load',scope,teacher.token),403);
   const opened=(await must(await call(base+'problem-solve/load',scope,student.token),200)).data;
   if(opened.quests.map(p=>p.header.quest_id).join()!==questions.join() ||

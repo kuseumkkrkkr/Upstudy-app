@@ -4,6 +4,7 @@ import { passkeyApi } from './passkeys.mjs';
 import { parentApi } from './parent.mjs';
 import { courseRead, isCourseRead } from './courses.mjs';
 import { practice, isPractice } from './course_practice.mjs';
+import { examPaper, isExamPaper } from './exam_papers.mjs';
 import { getPublished, listPublished } from '../catalog/repository.mjs';
 
 const json = (data, status = 200) => Response.json(data, {status, headers: {
@@ -200,6 +201,10 @@ export async function d1Api(request, env) {
       if (!ip || !env.D1_AUTH_LIMITER) return fail(503,'인증 요청 제한이 설정되지 않았습니다.');
       if (!(await env.D1_AUTH_LIMITER.limit({key:'check:'+ip})).success) return fail(429,'잠시 후 다시 시도해 주세요.');
       return json({available:!await env.APP_DB.prepare('SELECT 1 FROM users WHERE username=?').bind(login).first()});
+    }
+    if (env.D1_EXAM_PAPERS === 'preview' && isExamPaper(method,path)) {
+      const user = await currentUser(request,env);
+      return user ? await examPaper(request,env.APP_DB,user,path,body) : fail(401,'로그인이 필요합니다.');
     }
     if (env.D1_PRACTICE === 'preview' && isPractice(method,path)) {
       const user = await currentUser(request,env);
