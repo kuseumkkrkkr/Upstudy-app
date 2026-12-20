@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:s11/shared/services/math_lab.dart';
 import 'package:s11/sessions/auth/ui/pages/login_page.dart';
 import 'package:s11/sessions/auth/ui/pages/signup_page.dart';
 import 'package:s11/sessions/auth/ui/widgets/auth_design.dart';
@@ -247,6 +248,17 @@ class _LandingEntry extends StatelessWidget {
                 child: const Text('새 계정 만들기'),
               ),
             ],
+          ],
+          if (!mobile && showMathLab) ...[
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: () => openMathLab(),
+              icon: const Icon(Icons.auto_graph_rounded),
+              label: const Text('로그인 없이 수학 실험실 체험하기'),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF00684F),
+              ),
+            ),
           ],
           if (const bool.fromEnvironment('AIFLOW_DUAL_WEB')) ...[
             const SizedBox(height: 24),
