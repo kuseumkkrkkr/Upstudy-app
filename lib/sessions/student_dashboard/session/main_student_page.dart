@@ -1,3 +1,4 @@
+import 'assigned_work.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -436,6 +437,21 @@ class _MainStudentPageState extends State<MainStudentPage> {
                         height: heroExtent,
                         portraitMobile: portraitMobile,
                       ),
+                      if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: ListTile(
+                            leading: const Icon(Icons.assignment_outlined),
+                            title: const Text('배정된 과제'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AssignedWork(),
+                              ),
+                            ),
+                          ),
+                        ),
                       _CourseLoader(
                         key: _courseLoaderKey,
                         builder: (course) => _LearningSection(

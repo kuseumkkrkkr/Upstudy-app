@@ -1,4 +1,4 @@
-// Preview scope: authenticated students, public fixed-choice courses only.
+// Preview scope: authenticated students, public or individually assigned fixed-choice courses.
 // The client provides selections, never an authoritative score or completion list.
 const root='/courses/v2/runtime/';
 const fixedId = x => typeof x==='string' && /^[a-z0-9][a-z0-9_.:-]{0,119}$/.test(x);
@@ -12,7 +12,7 @@ const schedule = { enabled:false, schedule:[] };
 const sql = (db,q,...values) => db.prepare(q).bind(...values);
 const all = async s => { const r=await s.all(); if(!r.success) throw new Error('D1 course query failed'); return r.results; };
 const run = async s => {const r=await s.run(); if(!r.success) throw new Error('D1 course write failed');return r;};
-const publicCourse = (db,id) => sql(db,'SELECT id, modules_json FROM course_v2 WHERE id=? AND is_public=1',id).first();
+const publicCourse = (db,id) => sql(db,'SELECT id, modules_json FROM course_v2 WHERE id=? AND is_public=1 AND is_demo=0',id).first();
 const readBlocks = x => x && Array.isArray(x.blocks)
   ? {blocks:x.blocks.filter(b=>b&&['text','latex'].includes(b.type)&&typeof b.content==='string')
       .map(b=>({type:b.type,content:b.content}))}:null;
@@ -33,9 +33,10 @@ const display = (id,p,opts) => ({
   data:{quest_title:readBlocks(p.data?.quest_title),quest_options:opts,question_type:'multiple_choice'},
   solves:[]
 });
-const questionRows = async (db, m) => {
+export const questionRows = async (db, m, owner) => {
   const ids=m.problem_ids, params=ids.map(()=>'?').join(',');
   const rows=await all(sql(db,`SELECT quest_id,payload FROM problem_payload WHERE quality_status='approved' AND quest_id IN (${params})`,...ids));
+  if(owner)rows.push(...await all(sql(db,`SELECT quest_id,payload FROM d1_manual_item WHERE teacher_id=? AND quest_id IN (${params})`,owner,...ids)));
   const keyed=new Map(rows.map(q=>[q.quest_id,q]));
   if (keyed.size!==ids.length) return null;
   const items=[];
@@ -61,7 +62,7 @@ const completedModules = async (db,user,c,modules) => {
   return (await Promise.all(modules.map(async m=>{
     const x=keyed.get(m.id);
     if (!x || x.pass_rate!==m.pass_rate) return null;
-    const current=await questionRows(db,m);
+    const current=await questionRows(db,m,c.teacher_id);
     return current?.manifest===x.manifest?m.id:null;
   }))).filter(Boolean);
 };
@@ -76,11 +77,11 @@ export const isPractice = (method,path) => method==='GET' &&
   (path==='/courses/enrolled' || /^\/courses\/v2\/runtime\/state\/[^/]+$/.test(path)) ||
   method==='POST' && ['next','submit','problem-solve/load','problem-solve/grade'].some(p=>path===root+p);
 
-export async function practice(request,db,user,path,body) {
+export async function practice(request,db,user,path,body,assigned=false) {
   if (user.role!=='student') return fail(403,'학생 계정만 풀이할 수 있습니다.');
   if (path==='/courses/enrolled') {
-    const rows=await all(sql(db,`SELECT c.id,c.modules_json FROM d1_course_enrollment e
-      JOIN course_v2 c ON c.id=e.course_id AND c.is_public=1
+    const rows=await all(sql(db,`SELECT c.id,c.modules_json ${assigned?',(SELECT teacher_id FROM d1_assignment WHERE course_id=c.id AND student_id=e.user_id) AS teacher_id':''} FROM d1_course_enrollment e
+      JOIN course_v2 c ON c.id=e.course_id AND c.is_demo=0 AND (c.is_public=1 ${assigned?'OR EXISTS(SELECT 1 FROM d1_assignment a WHERE a.course_id=c.id AND a.student_id=e.user_id)':''})
       WHERE e.user_id=? ORDER BY e.created_at DESC,c.id LIMIT 25`,user.user_id));
     const items=[];
     for (const c of rows) {
@@ -97,7 +98,9 @@ export async function practice(request,db,user,path,body) {
   const info = request.method==='GET' ? {course_id:path.slice((root+'state/').length)} : await body(request,8192);
   const id=info?.course_id;
   if (!fixedId(id)) return fail(400,'코스를 확인해 주세요.');
-  const course=await publicCourse(db,id);
+  const task=assigned?await sql(db,`SELECT c.id,c.modules_json,a.teacher_id,a.manifest,a.submitted_at FROM d1_assignment a
+    JOIN course_v2 c ON c.id=a.course_id WHERE a.course_id=? AND a.student_id=?`,id,user.user_id).first():null;
+  const course=task||await publicCourse(db,id);
   if (!course) return fail(404,'코스를 찾을 수 없습니다.');
   const modules=validModules(course);
   if (!modules?.length) return fail(409,'준비 중인 코스입니다.');
@@ -112,18 +115,21 @@ export async function practice(request,db,user,path,body) {
   }
   const m=modules.find(x=>x.id===info.module_id);
   if (!m) return fail(404,'학습 모듈을 찾을 수 없습니다.');
-  const q=await questionRows(db,m);
+  const q=await questionRows(db,m,task?.teacher_id);
   if (!q) return fail(409,'검수를 마친 문제 전체를 불러올 수 없습니다.');
+  if(task && task.manifest!==q.manifest)return fail(409,'배정 후 문항이 변경되었습니다.');
+  if(task && task.submitted_at && operation!=='submit')return fail(409,'제출을 마친 과제입니다.');
   if (operation==='problem-solve/load') {
-    const attempt_id=crypto.randomUUID();
+    const attempt_id=task?id:crypto.randomUUID();
     const records=await db.batch([
       enroll(id),
-      sql(db,'DELETE FROM d1_course_attempt WHERE attempt_id IN (SELECT attempt_id FROM d1_course_attempt WHERE expires_at <= unixepoch() ORDER BY expires_at LIMIT 4)'),
-      sql(db,'INSERT INTO d1_course_attempt(attempt_id,user_id,course_id,module_id,manifest,pass_rate,expires_at) VALUES(?,?,?,?,?,?,unixepoch()+3600)',
+      sql(db,'DELETE FROM d1_course_attempt WHERE attempt_id IN (SELECT attempt_id FROM d1_course_attempt WHERE attempt_id<>course_id AND expires_at <= unixepoch() ORDER BY expires_at LIMIT 4)'),
+      sql(db,'INSERT INTO d1_course_attempt(attempt_id,user_id,course_id,module_id,manifest,pass_rate,expires_at) VALUES(?,?,?,?,?,?,unixepoch()+3600) ON CONFLICT(attempt_id) DO UPDATE SET expires_at=excluded.expires_at WHERE d1_course_attempt.user_id=excluded.user_id AND d1_course_attempt.course_id=excluded.course_id',
         attempt_id,user.user_id,id,m.id,q.manifest,m.pass_rate)
     ]);
     if (!records.every(x=>x.success)) throw new Error('could not start course attempt');
-    return wrap({course_id:id,module_id:m.id,quests:q.items.map(x=>x.shown),
+    const answers=task?await all(sql(db,'SELECT quest_id,selected_index FROM d1_course_answer WHERE attempt_id=?',attempt_id)):[];
+    return wrap({answers,course_id:id,module_id:m.id,quests:q.items.map(x=>x.shown),
       pass_rate:m.pass_rate,runtime_attempt:{attempt_id,first_submit_locked:true}});
   }
   const attemptId=info.attempt_id;
@@ -147,10 +153,13 @@ export async function practice(request,db,user,path,body) {
     'SELECT count(*) AS total,COALESCE(sum(is_correct),0) AS correct FROM d1_course_answer WHERE attempt_id=?',attemptId).first();
   if (counts.total!==q.items.length) return fail(409,'모든 문항을 먼저 제출해 주세요.');
   const passed=Math.round(100*counts.correct/counts.total)>=m.pass_rate;
-  if (passed) await run(sql(db,`INSERT INTO d1_course_completion(user_id,course_id,module_id,manifest,pass_rate)
+  const writes=[];
+  if(task)writes.push(sql(db,`UPDATE d1_assignment SET correct=?,submitted_at=unixepoch() WHERE course_id=? AND student_id=? AND submitted_at IS NULL AND total=? AND manifest=?`,counts.correct,id,user.user_id,counts.total,q.manifest));
+  if (passed) writes.push(sql(db,`INSERT INTO d1_course_completion(user_id,course_id,module_id,manifest,pass_rate)
     VALUES(?,?,?,?,?) ON CONFLICT(user_id,course_id,module_id) DO UPDATE SET manifest=excluded.manifest,
     pass_rate=excluded.pass_rate WHERE d1_course_completion.manifest<>excluded.manifest OR d1_course_completion.pass_rate<>excluded.pass_rate`,
     user.user_id,id,m.id,q.manifest,m.pass_rate));
+  if(writes.length)await db.batch(writes);
   const state=stateFor(user.user_id,course,modules,await completedModules(db,user.user_id,course,modules));
   return wrap({passed,correct_count:counts.correct,total_count:counts.total,accuracy:counts.correct/counts.total,student_state:state});
 }

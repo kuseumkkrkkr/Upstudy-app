@@ -104,6 +104,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       _ensureSessionSeed(item);
     }
     _rebuildPages(notify: false);
+    if (_classroom) _performSearch();
   }
 
   @override
@@ -223,7 +224,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
 
   Future<void> _performSearch() async {
     final query = _searchCtrl.text.trim();
-    if (query.isEmpty) return;
+    if (query.isEmpty && !_classroom) return;
 
     setState(() {
       _searching = true;
@@ -455,6 +456,262 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     final local = _localMcqCache[item.editorId];
     if (local != null && local.isNotEmpty) return local;
     return item.options;
+  }
+
+  static const _classroom = bool.fromEnvironment('AIFLOW_D1_CLASSROOM');
+
+  void _message(String value) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  Future<void> _documents({bool results = false}) async {
+    try {
+      final rows =
+          (await ApiClient.instance.classroom(
+                results ? '/assignments' : '/exam-editor/papers',
+              ))['items']
+              as List;
+      if (!mounted) return;
+      final selected = await showDialog<Map>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: Text(results ? '과제 제출 현황' : '저장한 시험지'),
+          children: [
+            if (rows.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('아직 내역이 없습니다.'),
+              ),
+            for (final row in rows)
+              ListTile(
+                title: Text(row['title']),
+                subtitle: Text(
+                  results
+                      ? '${row['username']} · ${row['submitted_at'] != null
+                            ? "제출 완료  ${row['correct']} / ${row['total']}"
+                            : row['started_at'] == null
+                            ? "미시작"
+                            : "풀이 중"}'
+                      : row['updated_at'],
+                ),
+                onTap: results ? null : () => Navigator.pop(ctx, row),
+              ),
+          ],
+        ),
+      );
+      if (selected == null || !mounted) return;
+      if (_state.items.isNotEmpty) {
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('저장한 시험지를 열까요?'),
+            content: const Text('현재 화면에 저장하지 않은 수정은 사라집니다.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('취소'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('열기'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !mounted) return;
+      }
+      final paper = await ApiClient.instance.classroom(
+        '/exam-editor/papers/${selected['paper_id']}',
+      );
+      final items = <Map<String, dynamic>>[];
+      for (final item in paper['items']) {
+        final response = await ApiClient.instance.searchExamEditorProblems(
+          questId: item['quest_id'],
+        );
+        items.add({
+          ...Map<String, dynamic>.from((response['items'] as List).single),
+          'seed': item['seed'],
+        });
+      }
+      if (!mounted) return;
+      setState(() {
+        _paperId = paper['paper_id'];
+        _paperUpdatedAt = paper['updated_at'];
+        _layoutMode = paper['two_per_page']
+            ? _EditorLayoutMode.grid2
+            : _EditorLayoutMode.grid4;
+        _state = const ExamEditorState(items: [], pages: []);
+        _contentCache.clear();
+        _rawQuestCache.clear();
+        _sessionSeedCache.clear();
+        _localMcqCache.clear();
+        _itemFontScale.clear();
+        _titleCtrl.text = paper['title'];
+        for (final item in items) {
+          _addItemFromSearch(item);
+        }
+      });
+    } catch (_) {
+      _message('저장한 내용을 불러올 수 없습니다. 문항과 연결 상태를 확인하세요.');
+    }
+  }
+
+  Future<void> _manual() async {
+    final form = GlobalKey<FormState>();
+    var text = '', answer = -1, latex = false;
+    final options = List.filled(5, '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) => AlertDialog(
+          title: const Text('객관식 문항 작성'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Form(
+                key: form,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      decoration: const InputDecoration(labelText: '문제'),
+                      maxLines: 3,
+                      maxLength: 1500,
+                      onChanged: (v) => text = v.trim(),
+                      validator: (_) => text.isEmpty ? '문제를 입력하세요.' : null,
+                    ),
+                    SwitchListTile(
+                      title: const Text('문제 본문을 LaTeX로 표시'),
+                      value: latex,
+                      onChanged: (v) => update(() => latex = v),
+                    ),
+                    const Text('서로 다른 보기 5개를 입력하고 왼쪽에서 정답을 선택하세요.'),
+                    for (int i = 0; i < 5; i++)
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: '${i + 1}번을 정답으로',
+                            onPressed: () => update(() => answer = i),
+                            icon: Icon(
+                              answer == i
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_off,
+                            ),
+                          ),
+                          Expanded(
+                            child: TextFormField(
+                              decoration: InputDecoration(
+                                labelText: '보기 ${i + 1}',
+                                counterText: '',
+                              ),
+                              maxLength: 200,
+                              onChanged: (v) => options[i] = v.trim(),
+                              validator: (_) =>
+                                  options[i].isEmpty ||
+                                      options.indexOf(options[i]) != i
+                                  ? '서로 다른 보기를 입력하세요.'
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('취소'),
+            ),
+            FilledButton(
+              onPressed: answer < 0
+                  ? null
+                  : () {
+                      if (form.currentState!.validate())
+                        Navigator.pop(ctx, true);
+                    },
+              child: const Text('저장하고 담기'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      final q = await ApiClient.instance.classroom(
+        '/exam-editor/problems/manual',
+        data: {
+          'text': text,
+          'options': options,
+          'answer': answer,
+          'latex': latex,
+        },
+      );
+      if (mounted) _addItemFromSearch(q);
+    } catch (_) {
+      _message('문항을 저장할 수 없습니다. 입력과 연결 상태를 확인하세요.');
+    }
+  }
+
+  Future<void> _assign() async {
+    if (_saving || _deploying) return;
+    if (_state.items.isEmpty || _state.items.length > 30) {
+      _message('한 과제에 서로 다른 객관식 문항 1~30개를 담으세요.');
+      return;
+    }
+    var username = '';
+    final student = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('저장하고 과제 배정'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${_state.title} · ${_state.items.length}문항'),
+            const SizedBox(height: 12),
+            TextField(
+              autofocus: true,
+              decoration: const InputDecoration(labelText: '학생 아이디'),
+              onChanged: (v) => username = v.trim(),
+            ),
+            const SizedBox(height: 12),
+            const Text('지정한 학생만 풀 수 있습니다. 배정한 뒤 편집해도 이미 보낸 시험지는 바뀌지 않습니다.'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, username),
+            child: const Text('이 학생에게 배정'),
+          ),
+        ],
+      ),
+    );
+    if (student == null || student.isEmpty || !mounted) return;
+    setState(() => _deploying = true);
+    try {
+      final previous = _paperUpdatedAt;
+      await _saveToDocumentBox();
+      if (!mounted || _paperId == null || previous == _paperUpdatedAt) return;
+      await ApiClient.instance.classroom(
+        '/exam-editor/papers/$_paperId/deploy',
+        data: {'username': student, 'expected_updated_at': _paperUpdatedAt},
+      );
+      _message('과제를 배정했습니다. 제출 현황에서 확인하세요.');
+    } catch (_) {
+      _message('배정하지 못했습니다. 학생 아이디와 중복 문항을 확인하세요.');
+    } finally {
+      if (mounted) setState(() => _deploying = false);
+    }
   }
 
   Future<void> _saveToDocumentBox() async {
@@ -843,7 +1100,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       currentRoute: '/exam-editor',
       eyebrow: 'EXAM STUDIO',
       title: '시험지 제작 스튜디오',
-      description: aiflowAiEnabled
+      description: _classroom
+          ? '문항을 담아 저장한 뒤 학생에게 배정하고 제출 결과를 확인하세요.'
+          : aiflowAiEnabled
           ? '문제 검색부터 AI 배치·PDF 출력까지 한 작업면에서 이어갑니다.'
           : '문제 검색, 수동 편집, PDF 출력까지 한 작업면에서 이어갑니다.',
       endDrawer: const TeacherAppDrawer(currentRoute: '/exam-editor'),
@@ -856,6 +1115,29 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
         Ios26NavItem(label: '미리보기'),
       ],
       actions: [
+        if (_classroom) ...[
+          TeacherStudioAction(
+            label: '문항 작성',
+            icon: Icons.add_circle_outline,
+            onTap: _manual,
+          ),
+          TeacherStudioAction(
+            label: '시험지 열기',
+            icon: Icons.folder_open_outlined,
+            onTap: _saving || _deploying ? null : () => _documents(),
+          ),
+          TeacherStudioAction(
+            label: '과제 배정',
+            icon: Icons.send_outlined,
+            onTap: _saving || _deploying ? null : _assign,
+            primary: true,
+          ),
+          TeacherStudioAction(
+            label: '제출 현황',
+            icon: Icons.fact_check_outlined,
+            onTap: () => _documents(results: true),
+          ),
+        ],
         if (aiflowAiEnabled)
           TeacherStudioAction(
             label: _aiArranging ? '배치 중' : 'AI 배치',
@@ -867,12 +1149,13 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
           icon: Icons.folder_copy_rounded,
           onTap: _saving ? null : _saveToDocumentBox,
         ),
-        TeacherStudioAction(
-          label: _deploying ? '준비 중' : 'PDF',
-          icon: Icons.picture_as_pdf_rounded,
-          onTap: _deploying ? null : _downloadPdf,
-          primary: true,
-        ),
+        if (!_classroom)
+          TeacherStudioAction(
+            label: _deploying ? '준비 중' : 'PDF',
+            icon: Icons.picture_as_pdf_rounded,
+            onTap: _deploying ? null : _downloadPdf,
+            primary: true,
+          ),
       ],
       child: Column(
         children: [

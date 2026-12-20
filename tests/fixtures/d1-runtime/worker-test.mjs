@@ -1,3 +1,5 @@
+import parentSchema from "./parent.txt";
+import classroomSchema from "./classroom.txt";
 import worker from './app/api/worker.mjs';
 import baseline from './baseline.txt';
 import catalog from './catalog.txt';
@@ -7,7 +9,7 @@ import papersSchema from "./papers.txt";
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }
@@ -131,6 +133,62 @@ export default {async test(_controller,env) {
   const newer=(await must(await call(base+'state/fresh-public',null,student.token),200)).data;
   if(newer.completed_modules.length) throw Error('stale completion counted');
   console.log('D1 practice fixture passed: missing data, answer privacy, first-submit lock, real grading and scoped progress');
+  env={...env,D1_PARENT:'enabled',D1_CLASSROOM:'enabled'};
+  const found=await must(await call('/exam-editor/problems/search?text=x',null,teacher.token),200);
+  if(found.items.length!==2)throw Error('question search');
+  const manualPath='/exam-editor/problems/manual';
+  const authored={text:'2x+1=3',options:['0','1','2','3','4'],answer:1};
+  await must(await call(manualPath,authored,student.token),403);
+  const manual=await must(await call(manualPath,authored,teacher.token),200);
+  const privateDraft={title:'교사 직접 작성',items:[{quest_id:manual.quest_id}]};
+  await must(await call(papers,privateDraft,stranger),422);
+  await must(await call(papers,privateDraft,teacher.token),200);
+  const otherSearch=await must(await call('/exam-editor/problems/search?quest_id='+manual.quest_id,null,stranger),200);
+  if(otherSearch.items.length)throw Error('private teacher question leaked');
+  const deploy={username:'runtime.fixture',expected_updated_at:savedPaper.updated_at};
+  await must(await call(paperPath+'/deploy',deploy,stranger),404);
+  await must(await call(paperPath+'/deploy',deploy,student.token),403);
+  const task=await must(await call(paperPath+'/deploy',deploy,teacher.token),200);
+  const action={course_id:task.course_id,module_id:'exam'};
+  const readTasks=async token=>(await must(await call('/assignments',null,token),200)).items;
+  if((await readTasks(stranger)).length||(await readTasks(alternate)).length)throw Error('scope');
+  await must(await call('/courses/v2/'+task.course_id,null,alternate),404);
+  await must(await call('/courses/v2/'+task.course_id,null,student.token),200);
+  for(const op of ['next','problem-solve/load','problem-solve/grade','submit'])
+    await must(await call(base+op,{...action,attempt_id:task.course_id},alternate),404);
+  await must(await call(base+'next',action,student.token),200);
+  const load=async()=> (await must(await call(base+'problem-solve/load',action,student.token),200)).data;
+  const openedTask=await load();
+  const submission={...action,attempt_id:openedTask.runtime_attempt.attempt_id,correct_count:0,score:0};
+  await must(await call(base+'submit',submission,student.token),409);
+  for(const quest_id of questions)
+    await must(await call(base+'problem-solve/grade',{...submission,quest_id,selected_index:1},student.token),200);
+  if((await load()).answers.length!==2)throw Error('lost answers');
+  await must(await call(base+'submit',submission,student.token),200);
+  const reviewed=(await readTasks(teacher.token))[0];
+  if(!reviewed.submitted_at||reviewed.correct!==2||reviewed.total!==2||!reviewed.started_at)throw Error('result');
+  if((await must(await call(base+'state/'+task.course_id,null,student.token),200)).data.overall_progress!==1)throw Error('progress');
+  console.log('D1 assignment: teacher deploy -> restricted enrollment -> locked answers -> server score -> teacher review passed');
+  await must(await call('/auth/register',{name:'admin',grade:'admin',username:'runtime.admin',password:'test-password-only-pass'},undefined,97),201);
+  await env.APP_DB.prepare("UPDATE users SET role='admin' WHERE username='runtime.admin'").run();
+  const admin=(await must(await call('/admin/login',{username:'runtime.admin',password:'test-password-only-pass'},undefined,97),200)).token;
+  const manage=(op,data,token=admin,status=200)=>call('/admin/guardians/'+op,data,token).then(r=>must(r,status));
+  const approval={username:'runtime.fixture',number:1,relationship_verified:true};
+  await manage('approve',approval,teacher.token,403);
+  await manage('approve',{...approval,relationship_verified:false},admin,400);
+  const link=await manage('approve',approval);
+  const other=await manage('approve',{...approval,username:'alternate.fixture'});
+  const issue=async l=>(await manage('issue',{...l,identity_verified:true})).code;
+  const old=await issue(link),code=await issue(link),otherCode=await issue(other);
+  const children='/parent/children',child=children+'/'+link.link_id;
+  await must(await call(children,null,old),401);
+  await must(await call(child,null,otherCode),404);
+  const report=await must(await call(child,null,code),200);
+  if(!report.assignments[0].submitted||!report.courses.length||JSON.stringify(report).includes('runtime.fixture'))throw Error('parent report');
+  await manage('revoke',link);
+  await must(await call(children,null,code),401);
+  await must(await call(child,null,code),404);
+  console.log('D1 family approval, issue, rotation, child isolation and revocation passed');
   for(const [i,{role,authn,user_id}] of users.entries()){
     for(let j=0;j<12;j++){
       const ip=40+i*30+j;

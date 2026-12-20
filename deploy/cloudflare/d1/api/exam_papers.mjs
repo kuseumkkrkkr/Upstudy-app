@@ -7,9 +7,10 @@ const json = (data, status = 200) => Response.json(data, {status, headers: {
 const fail = (status, detail) => json({detail}, status);
 const optionalText = (x, max) => x == null || (typeof x === 'string' && x.length <= max);
 const optionalInteger = x => x == null || Number.isSafeInteger(x);
-const missingReference = `EXISTS (
+const missingReference = manual => `EXISTS (
   SELECT 1 FROM json_each(?) item
-  WHERE NOT EXISTS (SELECT 1 FROM problem_payload p
+  WHERE ${manual?"NOT EXISTS (SELECT 1 FROM d1_manual_item WHERE teacher_id=? AND quest_id=json_extract(item.value,'$.quest_id')) AND":''}
+    NOT EXISTS (SELECT 1 FROM problem_payload p
     WHERE p.quest_id=json_extract(item.value,'$.quest_id') AND p.quality_status='approved'
       AND EXISTS (SELECT 1 FROM course_v2 c, json_each(c.modules_json) module,
           json_each(module.value,'$.problem_ids') ref
@@ -27,7 +28,7 @@ function view(row) {
     updated_at:row.updated_at, items:JSON.parse(row.items_json)};
 }
 
-export async function examPaper(request, db, user, path, readBody) {
+export async function examPaper(request, db, user, path, readBody, manual=false) {
   if (user.role !== 'teacher') return fail(403, '교사만 시험지를 편집할 수 있습니다.');
   const uid = user.user_id;
   const owned = id => db.prepare('SELECT * FROM d1_exam_paper WHERE owner_user_id=? AND paper_id=?').bind(uid,id).first();
@@ -67,8 +68,8 @@ export async function examPaper(request, db, user, path, readBody) {
     if (current.updated_at !== b.expected_updated_at) return fail(409,'version_conflict');
     const stamp=new Date(Math.max(Date.now(), Date.parse(current.updated_at)+1)).toISOString();
     const row=await db.prepare(`UPDATE d1_exam_paper SET title=?,two_per_page=?,items_json=?,updated_at=?
-      WHERE owner_user_id=? AND paper_id=? AND updated_at=? AND NOT ${missingReference} RETURNING *`)
-      .bind(title,+two,itemsJson,stamp,uid,b.paper_id,current.updated_at,itemsJson,uid).first();
+      WHERE owner_user_id=? AND paper_id=? AND updated_at=? AND NOT ${missingReference(manual)} RETURNING *`)
+      .bind(title,+two,itemsJson,stamp,uid,b.paper_id,current.updated_at,itemsJson,...(manual?[uid,uid]:[uid])).first();
     if (row) return json(view(row));
     const latest=await owned(b.paper_id);
     if (!latest) return fail(404,'시험지를 찾을 수 없습니다.');
@@ -77,7 +78,7 @@ export async function examPaper(request, db, user, path, readBody) {
   }
   const stamp=new Date().toISOString();
   const row=await db.prepare(`INSERT INTO d1_exam_paper(paper_id,owner_user_id,title,two_per_page,items_json,created_at,updated_at)
-    SELECT ?,?,?,?,?,?,? WHERE NOT ${missingReference} RETURNING *`)
-    .bind(crypto.randomUUID(),uid,title,+two,itemsJson,stamp,stamp,itemsJson,uid).first();
+    SELECT ?,?,?,?,?,?,? WHERE NOT ${missingReference(manual)} RETURNING *`)
+    .bind(crypto.randomUUID(),uid,title,+two,itemsJson,stamp,stamp,itemsJson,...(manual?[uid,uid]:[uid])).first();
   return row ? json(view(row)) : fail(422,'사용할 수 없는 문항이 포함되어 있습니다.');
 }

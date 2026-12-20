@@ -86,3 +86,14 @@ test('enabled D1 preview never falls through to FastAPI and present binding alon
   assert.deepEqual(await legacy.json(),{via:'legacy'});
   assert.equal(proxy.mock.callCount(),1);
 });
+
+test('D1 stages cannot cross and an unverified production binding stays closed', async()=>{
+  const {default:api}=await import('../deploy/cloudflare/d1/api/worker.mjs');
+  const production=new Request('https://math-flow.pages.dev/backend/health/live');
+  const preview=new Request('https://qa.math-flow.pages.dev/backend/health/live');
+  const config={D1_API:{fetch:request=>api.fetch(request,{APP_DB:{},D1_STAGE:'preview'})}};
+  for(const [req,API_MODE] of [[production,'d1-preview'],[preview,'d1-production'],[production,'d1-production']]){
+    assert.equal((await worker.fetch(req,{...config,API_MODE})).status,503);
+  }
+  assert.equal((await api.fetch(production,{D1_STAGE:'production',APP_DB:{}})).status,503);
+});

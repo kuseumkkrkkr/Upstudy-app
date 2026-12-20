@@ -1,3 +1,4 @@
+import {classroom} from './classroom.mjs';
 import { pbkdf2, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { passkeyApi } from './passkeys.mjs';
@@ -79,13 +80,14 @@ async function body(request, max=4096) {
   } catch { return null; }
 }
 
+const signupOpen = env => env.D1_SIGNUP === (env.D1_STAGE==='production'?'enabled':'preview');
 async function account(request, env, path) {
   const db = env.APP_DB;
   const isTeacher = path.includes('/teacher/');
   const isAdmin = path === '/admin/login';
   const register = path.endsWith('/register');
   // Preview is closed unless the operator explicitly enables writes for QA.
-  if (register && env.D1_SIGNUP !== 'preview') return fail(403, '현재 가입을 받지 않습니다.');
+  if (register && !signupOpen(env)) return fail(403, '현재 가입을 받지 않습니다.');
   const b = await body(request);
   if (!b) return fail(400, '요청을 확인해 주세요.');
   const login = id(isTeacher ? b.email : b.username);
@@ -154,8 +156,67 @@ async function personalStorage(request, env, user, path) {
   return fail(405,'지원하지 않는 요청입니다.');
 }
 
-const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIFlow 관리</title><h1>AIFlow 관리</h1><form><label>아이디 <input name="username" autocomplete="username" required></label><br><label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label><br><button>로그인</button></form><output aria-live="polite"></output><script src="/backend/admin/ui.js" defer></script></html>`;
-const adminJs = `const f=document.querySelector('form'),o=document.querySelector('output'); f.addEventListener('submit',async(e)=>{e.preventDefault();const body=JSON.stringify(Object.fromEntries(new FormData(f)));f.password.value='';o.textContent='확인 중…';try{const a=await fetch('/backend/admin/login',{method:'POST',headers:{'content-type':'application/json'},body});if(!a.ok)throw 0;const {token}=await a.json();const r=await fetch('/backend/admin/summary',{headers:{authorization:'Bearer '+token}});if(!r.ok)throw 0;const {published,drafts}=await r.json();o.textContent='공개 교재 '+published+'건 / 검토 중 '+drafts+'건';}catch{o.textContent='관리자 로그인을 확인해 주세요.';}});`;
+const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIFlow 관리</title><h1>AIFlow 관리</h1>
+<form id="login"><label>아이디 <input name="username" autocomplete="username" required></label><br>
+<label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label><br><button>로그인</button></form>
+<output id="status" aria-live="polite"></output>
+<section id="panel" hidden><h2>보호자 연결 관리</h2>
+<form id="approval">
+<p><label>학생 아이디 <input name="username" required></label></p>
+<p><label>기존 가정 ID (새 가정은 비워 두세요) <input name="parent" maxlength="36"></label></p>
+<p><label>자녀 번호 <input name="number" type="number" min="1" max="99" value="1" required></label></p>
+<p><label><input type="checkbox" required> 보호자 신원과 해당 학생의 법적 보호 관계를 직접 확인했습니다.</label></p>
+<button>연결 승인</button></form>
+<p id="family"></p><p><label>연결 ID <input id="link" size="36" maxlength="36"></label></p>
+<button id="issue">신원 확인 후 1시간 코드 발급</button> <button id="revoke">연결 해제</button>
+<p><output id="result" aria-live="polite"></output></p><button id="logout">로그아웃</button></section>
+<script src="/backend/admin/ui.js" defer></script></html>`;
+const adminJs = `
+const el=id=>document.getElementById(id);
+let token='',busy=false;
+async function api(path,data){
+ const r=await fetch('/backend/admin/'+path,{method:data?'POST':'GET',cache:'no-store',redirect:'error',
+ headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined});
+ if(!r.ok)throw Error('요청을 처리할 수 없습니다. 권한과 입력값을 확인하세요.');
+ return r.json();
+}
+function handle(id,event,run){
+ el(id).addEventListener(event,async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ const out=el(token?'result':'status');out.textContent='';
+ try{await run();}catch{out.textContent='요청이 실패했습니다. 계정과 입력값을 확인하세요.';}finally{busy=false;}
+ });
+}
+handle('login','submit',async()=>{
+ const input=Object.fromEntries(new FormData(el('login')));el('login').reset();
+ const account=await api('login',input);
+ token=account.token;
+ const counts=await api('summary');
+ el('status').textContent='공개 교재 '+counts.published+'건 / 검토 중 '+counts.drafts+'건';
+ el('login').hidden=true;el('panel').hidden=false;
+});
+handle('approval','submit',async()=>{
+ const data=Object.fromEntries(new FormData(el('approval')));
+ const link=await api('guardians/approve',{username:data.username,parent_id:data.parent.trim()||undefined,number:Number(data.number),relationship_verified:true});
+ el('family').textContent='가정 ID '+link.parent_id;
+ el('link').value=link.link_id;el('approval').reset();
+ el('result').textContent='승인했습니다. 재발급과 해제에 필요한 연결 ID를 안전하게 보관하세요.';
+});
+handle('issue','click',async()=>{
+ if(!confirm('이 연결의 보호자 신원을 확인했나요? 기존 가정 코드는 즉시 만료됩니다.'))return;
+ const r=await api('guardians/issue',{link_id:el('link').value.trim(),identity_verified:true});
+ el('result').textContent=r.code;
+ setTimeout(()=>{if(el('result').textContent===r.code)el('result').textContent='';},60000);
+});
+handle('revoke','click',async()=>{
+ if(!confirm('연결을 해제하고 해당 가정의 코드를 무효화할까요?'))return;
+ await api('guardians/revoke',{link_id:el('link').value.trim()});
+ el('result').textContent='연결을 해제했습니다.';el('link').value='';
+});
+el('logout').onclick=()=>location.reload();
+window.addEventListener('pagehide',()=>{token='';el('result').textContent='';el('panel').hidden=true;});
+`;
 const assetHeaders = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 
@@ -164,9 +225,17 @@ export async function d1Api(request, env) {
   const method = request.method;
   if (!env.APP_DB) return fail(503,'D1 연결을 확인해 주세요.');
   try {
+    const live=env.D1_STAGE==='production';
     if (path.startsWith('/parent/')) return await parentApi(request,env,path);
     if (path === '/health/ready' && method === 'GET') {
       await env.APP_DB.prepare('SELECT user_id FROM users LIMIT 0').first();
+      if(live){
+        const result=await env.APP_DB.prepare(`SELECT count(*) AS n FROM sqlite_schema WHERE type='table' AND name IN
+          ('users','course_v2','problem_payload','d1_exam_paper','d1_assignment','d1_guardian_event','d1_manual_item','d1_parent_link','d1_parent_session',
+           'd1_course_attempt','d1_course_answer','d1_course_completion','d1_course_enrollment')`).first();
+        if(result.n!==13)return fail(503,'스키마를 확인해 주세요.');
+        return json({ready:true,database:'d1',ai:false});
+      }
       return json({status:'preview_only', database:'d1', production_ready:false,
         supported:['auth','user-storage','catalog','admin-read-only']},503);
     }
@@ -196,23 +265,35 @@ export async function d1Api(request, env) {
       const b = await body(request);
       const login = id(b?.username);
       if (!username(login)) return json({available:false,reason:'아이디 형식을 확인해 주세요.'});
-      if (env.D1_SIGNUP !== 'preview') return fail(403,'현재 가입을 받지 않습니다.');
+      if (!signupOpen(env)) return fail(403,'현재 가입을 받지 않습니다.');
       const ip = request.headers.get('CF-Connecting-IP');
       if (!ip || !env.D1_AUTH_LIMITER) return fail(503,'인증 요청 제한이 설정되지 않았습니다.');
       if (!(await env.D1_AUTH_LIMITER.limit({key:'check:'+ip})).success) return fail(429,'잠시 후 다시 시도해 주세요.');
       return json({available:!await env.APP_DB.prepare('SELECT 1 FROM users WHERE username=?').bind(login).first()});
     }
-    if (env.D1_EXAM_PAPERS === 'preview' && isExamPaper(method,path)) {
-      const user = await currentUser(request,env);
-      return user ? await examPaper(request,env.APP_DB,user,path,body) : fail(401,'로그인이 필요합니다.');
+    const assigned=env.D1_CLASSROOM==='enabled';
+    if (assigned && (path==='/assignments'||path.startsWith('/admin/guardians/')||
+        path==='/exam-editor/problems/manual'||path==='/exam-editor/problems/search'||path.endsWith('/deploy')||
+        (method==='GET' && path==='/exam-editor/papers'))) {
+      const user=await currentUser(request,env);
+      if(path.startsWith('/admin/guardians/')&&user?.role==='admin'){
+        const c=await claims(request,env);
+        if(c?.amr!=='pwd'||!Number.isInteger(c.iat)||now()-c.iat>300||c.iat>now())
+          return fail(401,'관리자로 다시 로그인해 주세요.');
+      }
+      return user ? await classroom(request,env,user,path,body) : fail(401,'로그인이 필요합니다.');
     }
-    if (env.D1_PRACTICE === 'preview' && isPractice(method,path)) {
+    if ((live || env.D1_EXAM_PAPERS === 'preview') && isExamPaper(method,path)) {
       const user = await currentUser(request,env);
-      return user ? await practice(request,env.APP_DB,user,path,body) : fail(401,'로그인이 필요합니다.');
+      return user ? await examPaper(request,env.APP_DB,user,path,body,assigned) : fail(401,'로그인이 필요합니다.');
     }
-    if (env.D1_COURSES === 'preview' && isCourseRead(method,path)) {
+    if ((live || env.D1_PRACTICE === 'preview') && isPractice(method,path)) {
       const user = await currentUser(request,env);
-      return user ? await courseRead(request,env.APP_DB,user,path) : fail(401,'로그인이 필요합니다.');
+      return user ? await practice(request,env.APP_DB,user,path,body,assigned) : fail(401,'로그인이 필요합니다.');
+    }
+    if ((live || env.D1_COURSES === 'preview') && isCourseRead(method,path)) {
+      const user = await currentUser(request,env);
+      return user ? await courseRead(request,env.APP_DB,user,path,assigned) : fail(401,'로그인이 필요합니다.');
     }
     if (!(path === '/auth/me' || path === '/admin/summary' || path.startsWith('/user/storage/') ||
           path === '/catalog' || path.startsWith('/catalog/'))) return fail(501,'이 기능은 D1으로 아직 이전되지 않았습니다.');

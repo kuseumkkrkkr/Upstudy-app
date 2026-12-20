@@ -24,12 +24,17 @@ const one = (value,fallback,min,max) => {
 export const isCourseRead = (method,path) => method==='GET' &&
     (path==='/courses/v2' || /^\/courses\/v2\/[^/]+$/.test(path));
 
-export async function courseRead(request,db,user,path) {
+export async function courseRead(request,db,user,path,assigned=false) {
   const params=new URL(request.url).searchParams;
-  // Membership/course assignment is intentionally not inferred from visibility in this slice.
+  // Private paper courses require a matching assignment for student reads.
   const elevated=user.role==='teacher'||user.role==='admin';
   const filters=[user.role==='admin'?'1=1':elevated?'(is_public=1 OR owner_user_id=?)':'is_public=1'];
   const values=elevated&&user.role!=='admin'?[user.user_id]:[];
+  if(assigned && user.role==='student'){
+    filters[0]='(is_public=1 OR EXISTS(SELECT 1 FROM d1_assignment a WHERE a.course_id=course_v2.id AND a.student_id=?))';
+    values.push(user.user_id);
+  }
+  if(assigned)filters[0]='('+filters[0]+') AND is_demo=0';
   if (path!=='/courses/v2') {
     const id=path.slice('/courses/v2/'.length);
     if (!idPattern.test(id)) return fail(404,'코스를 찾을 수 없습니다.');

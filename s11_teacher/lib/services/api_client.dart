@@ -2048,6 +2048,24 @@ class ApiClient {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> classroom(
+    String path, {
+    Map<String, dynamic>? data,
+  }) async {
+    final headers = {
+      'Authorization': 'Bearer ${await requireToken()}',
+      'Content-Type': 'application/json',
+    };
+    final uri = ApiContract.uri(path);
+    final r =
+        await (data == null
+                ? _client.get(uri, headers: headers)
+                : _client.post(uri, headers: headers, body: jsonEncode(data)))
+            .timeout(const Duration(seconds: 20));
+    if (r.statusCode != 200) throw StateError('classroom ${r.statusCode}');
+    return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> saveExamEditorPaper({
     String? paperId,
     required String title,

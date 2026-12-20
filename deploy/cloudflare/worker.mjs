@@ -42,10 +42,12 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/backend/')) return env.ASSETS.fetch(request);
 
-    // Only an explicitly configured preview may reach the incomplete D1 API.
-    // Unlike the FastAPI origin, the service accepts the full /backend/* path.
-    if (env.API_MODE === 'd1-preview') {
-      if (typeof env.D1_API?.fetch !== 'function') return error(503, 'D1 미리보기 연결을 확인해 주세요.');
+    // A missing or misbound D1 service must never fall through to the old API.
+    if (env.API_MODE?.startsWith('d1')) {
+      const live = url.hostname === 'math-flow.pages.dev';
+      if (env.API_MODE !== (live ? 'd1-production' : 'd1-preview'))
+        return error(503,'D1 배포 환경을 확인해 주세요.');
+      if (typeof env.D1_API?.fetch !== 'function') return error(503, 'D1 연결을 확인해 주세요.');
       try {
         const headers = new Headers(request.headers);
         for (const name of ['cookie', 'host', 'x-forwarded-host', 'x-forwarded-for']) headers.delete(name);
@@ -55,7 +57,7 @@ export default {
         result.headers.set('Cache-Control', 'private, no-store');
         return result;
       } catch {
-        return error(502, 'D1 미리보기에 연결할 수 없습니다.');
+        return error(502, 'D1 서버에 연결할 수 없습니다.');
       }
     }
     if (!env.API_ORIGIN) return error(503, '학습 서버 연결을 설정해 주세요.');

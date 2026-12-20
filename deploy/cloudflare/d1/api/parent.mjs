@@ -55,5 +55,11 @@ export async function parentApi(request, env, path) {
       ORDER BY a.created_at DESC,a.assignment_id LIMIT 25`).bind(digest,child)
   ]);
   if (!link.results.length) return reply({detail:'연결된 학생을 찾을 수 없습니다.'},404);
+  if(env.D1_CLASSROOM==='enabled'){
+    const rows=await db.prepare(`SELECT substr(c.title,1,120) AS title,a.submitted_at IS NOT NULL AS submitted,NULL AS due
+      FROM ${access} JOIN d1_assignment a ON a.student_id=u.user_id JOIN course_v2 c ON c.id=a.course_id
+      WHERE ${visibleChild} ORDER BY a.created_at DESC LIMIT 25`).bind(digest,child).all();
+    tasks.results.unshift(...rows.results);
+  }
   return reply({number:link.results[0].number,courses:course.results,assignments:tasks.results.map(a=>({...a,submitted:!!a.submitted}))});
 }

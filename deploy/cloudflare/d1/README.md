@@ -1,4 +1,15 @@
 # AIFlow D1 전환 1단계
+## 수동 시험지와 지정 학생 과제
+
+`python3 scripts/build_web.py --define AIFLOW_AI_ENABLED=false --define AIFLOW_D1_CLASSROOM=true`로 학생·교사 앱과 학부모 화면을 빌드한다. `scripts/publish_pages.py`는 이전 외부 API용이므로 D1 배포에는 사용하지 않는다.
+
+- D1 초기 스키마 순서는 `deploy/d1/migrations/0001_baseline.sql` → `catalog/0001_catalog.sql` → `api/0002`부터 `api/0006`까지다. 이미 적용된 마이그레이션과 DB 식별자를 먼저 확인한다. 기존 DB 이관과 예제 적재는 수행하지 않는다.
+- API Worker의 `APP_DB`와 요청 제한 바인딩, 환경별 별도 `D1_SESSION_SECRET`이 필요하다. Pages는 `D1_API` 서비스 바인딩을 사용한다. 프리뷰의 DB와 Worker는 운영과 분리한다. 프리뷰 Pages에는 `API_MODE=d1-preview`, Worker에는 `D1_STAGE`, `D1_SIGNUP`, `D1_COURSES`, `D1_PRACTICE`, `D1_EXAM_PAPERS`를 각각 `preview`로 지정한다. 양쪽 Worker 환경에 `D1_CLASSROOM=enabled`, `D1_PARENT=enabled`가 필요하다.
+- 운영은 원격 무료 플랜 프리뷰에서 인증 및 전 역할 흐름을 확인한 후에만 전환한다. 호스트 `math-flow.pages.dev`, Pages `API_MODE=d1-production`, 별도 Worker `D1_STAGE=production`, `D1_RELEASE=verified`, `D1_DATABASE_NAME=aiflow-primary-d1`가 필요하다. 이름 변수는 바인딩 ID를 검증하지 않으므로 실제 D1 ID를 배포 전에 대조한다. 운영 회원가입은 기본값으로 닫히며 `D1_SIGNUP=enabled`일 때만 허용한다. 프리뷰 테스트 계정과 비밀값은 복사하지 않는다.
+- 교사 시험지 편집기에서 객관식 5지선다 문항을 직접 작성하거나 검수된 접근 가능 문항을 담는다. 교사 작성 문항은 자체 비공개 테이블에 저장한다. 한 과제당 서로 다른 문항 1~30개를 학생 아이디로 배정한다. 서버는 첫 선택을 저장하고 모든 문제를 제출하면 정답 수를 계산한다. 60% 이상 정답이면 코스 완료로 기록한다. 교사 제출 현황에는 기준 미달도 제출로 표시한다.
+- 보호자 절차는 [학부모 연결과 접속](../README.parent.md)에 있다. 관리자는 별도로 신원과 관계를 확인한다.
+- 로컬 검증은 API 디렉터리에서 `npm ci --ignore-scripts`, 두 Flutter 앱의 의존성 설치 후 저장소 루트에서 `scripts/test_d1_worker_runtime.sh`와 `scripts/test_classroom_ui.sh`를 실행한다. 전자는 workerd, 후자는 임시 Miniflare와 Flutter 실시간 위젯 테스트 및 jsdom을 사용한다. 두 테스트는 로컬 전용이며 원격 검증을 대신하지 않는다.
+
 
 Cloudflare Workers Free의 별도 D1에 47개 기본 테이블과 교재 보존용 카탈로그 테이블을 적용한다. 기존 PostgreSQL, 운영 Pages, 관리자 계정, 사용자 데이터를 건드리지 않는다. 같은 저장소에서 검증할 경우 D1 CLI의 local 모드부터 시작하며, 원격 적용 전 대상 ID와 테이블 개수를 다시 확인한다.
 
@@ -19,7 +30,7 @@ Cloudflare Workers Free의 별도 D1에 47개 기본 테이블과 교재 보존�
 - Page Preview에서 테스트 계정으로 검증하고 운영 도메인은 승인된 기능을 모두 통과한 뒤 연결한다. 개발에서 성공한 스키마 적용만으로 운영 전환을 완료했다고 판단하지 않는다.
 - 2026-12-19: 별도 무료 D1의 스키마 74문 적용, 앱 테이블 48개, 사용자 0명/카탈로그 0건 및 합성 교재 삽입·조회·제거를 확인했다. 운영 Pages 라우팅, PostgreSQL, 운영 계정 및 결제 설정은 변경하지 않았다.
 
-## 통합 API 프리뷰 (운영 전환 금지)
+## 초기 프리뷰 기록 (아래는 0006 적용 이전 기준)
 
 `api/worker.mjs`는 학생·교사별 가입/로그인, 토큰 기반 프로필,
 개인 저장소, 검토 완료 교재 읽기, 읽기 전용 관리 화면을 한 Worker로 제공한다.
@@ -46,7 +57,7 @@ Cloudflare 주소·계정별 요청 제한 바인딩이 없으면 로그인과 �
    이는 원격 CPU 사용량이 아니며, 무료 운영 가능하다는 증거가 아니다. 온라인 운영을
    위해 반복 횟수를 낮추지 않는다. 계정 암호 처리와 별개로 D1에는 역할과 앱 데이터를 두고,
    무료 범위가 확인된 검증형 로그인(예: OIDC)을 실제 Flutter 양쪽에서 검증할 수 있다.
-2. 학생/교사 화면의 필수 학습·과제·교재 계약, 프로필 수정·탈퇴, 채팅·LLM 연결과
+2. 학생/교사 화면의 필수 학습·과제·교재 계약, 프로필 수정·탈퇴, AI 기능 차단과
    역할 격리를 브라우저에서 통과시킨다. 신규 학부모 권한이 추가되기 전 관련 요청은
    처리하지 않는다. `/catalog` 계약은 기존 교재 API 전체와 동등하지 않다.
 3. 검토 승인 교재만 원문과 사용권을 확인해 적재하고, 실제 관리자 계정은 안전한
