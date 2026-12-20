@@ -30,6 +30,7 @@ const mf = new Miniflare({
         D1_EXAM_PAPERS: 'preview',
         D1_PARENT: 'enabled',
         D1_CLASSROOM: 'enabled',
+        D1_DASHBOARD: 'enabled',
       },
       d1Databases: ['APP_DB'],
       ratelimits: { D1_AUTH_LIMITER: { namespace_id: '4001', simple: { limit: 8, period: 60 } } },

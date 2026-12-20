@@ -138,3 +138,22 @@ test('web KDF credential requires the independent Worker secret and a matching l
   env.D1_PASSWORD_PEPPER='other-preview-only'.repeat(3);
   await post(call,'/auth/login',{username,credential_v1},401);
 });
+
+test('pre-provisioned admin must activate once before sign-in',async t=>{
+  const {call,env,db}=make(t);
+  env.D1_PASSWORD_PEPPER='preview-only'.repeat(4);
+  const username='bootstrap.test';
+  const code='Z'.repeat(43);
+  const digest=Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(code))).toString('hex');
+  const credential_v1=pbkdf2Sync(password,'aiflow:v1:'+username,600000,32,'sha256').toString('base64url');
+  db.prepare("INSERT INTO users(user_id,username,name,grade,role,password_hash,salt,status,created_at) VALUES('a',?,'관리자','admin','admin','!','test',?,datetime('now'))")
+    .run(username,'setup:1000000000:'+digest);
+  await post(call,'/admin/setup',{username,code,credential_v1},403);
+  db.prepare("UPDATE users SET status=? WHERE user_id='a'").run('setup:'+(Math.floor(Date.now()/1000)+60)+':'+digest);
+  await post(call,'/admin/login',{username,credential_v1},401);
+  await post(call,'/admin/setup',{username,code:'A'.repeat(43),credential_v1},403);
+  await post(call,'/admin/setup',{username,code,credential_v1},200);
+  await post(call,'/admin/setup',{username,code,credential_v1},403);
+  assert.equal((await post(call,'/admin/login',{username,credential_v1},200)).role,'admin');
+  assert.equal(db.prepare("SELECT status FROM users WHERE user_id='a'").get().status,'');
+});

@@ -126,3 +126,12 @@ readiness는 계속 503이다. 정식 운영판으로 승격하지 않는다.
 Flutter 양쪽은 `scripts/build_web.py --define AIFLOW_AI_ENABLED=false`로
 AI 화면만 끈다. 전체 FastAPI를 별도로 실행하는 검증에서는 프로세스 환경
 `AIFLOW_AI_ENABLED=false`를 같이 적용해 AI 채팅·생성 경로를 차단한다.
+
+## 일정, 공지, 평점과 관리 화면
+
+기존 0006까지 적용한 앱 DB에 `api/0007_dashboard.sql`을 적용하고 해당 Worker의 `D1_DASHBOARD=enabled`를 설정한다. 기존 Pages의 D1_API 서비스 바인딩을 유지한다. 로컬 회귀 테스트는 `scripts/test_d1_worker_runtime.sh`에서 실행한다.
+
+- `/backend/admin`의 최초 설정은 이미 발급된 관리자만 사용할 수 있다. 자동 승격과 공개 관리자 가입은 없다. 운영자는 별도의 안전한 경로로 코드 원문을 전달한다. 발급 시 users에는 role이 admin, password_hash가 !, status가 setup과 10자리 만료 시각(Unix 초), 코드 SHA-256의 소문자 hex를 콜론으로 이은 값인 대기 계정만 둔다. 코드는 32바이트 난수를 패딩 없는 base64url로 표현한다. 한 번 성공하면 조건부 UPDATE가 대기 상태와 코드 해시를 지운다. 비밀값과 코드를 저장소, 주소, 로그에 쓰지 않는다.
+- 개인 일정은 GET과 PUT으로 날짜별 전체 목록을 동기화한다. 비어 있는 tasks_by_date는 목록을 비운다. 그룹 일정은 한국 날짜 기준으로 당일 이후만 보인다. 시간표는 선호 시간대와 우선순위에 따라 생성하며 학생별 하루 2회, 그룹별 주 10회가 최대다. 시간표 적용은 DB 변경만 수행한다.
+- 그룹 공지 작성은 교사·관리자 소유자만 가능하다. 전체 공지는 관리자 또는 별도 확인한 status=verified_teacher 교사만 관리한다. 관리 화면에서 제목을 기준으로 저장·수정·삭제한다.
+- D1 서버 채점 성공 시 평점과 최근 50문항 정답률을 기록한다. 태그와 풀이 단계가 없는 수동 문항은 정답률과 연패에 반영하며 임의의 태그 점수를 만들지 않는다. /rating/submit 및 /rating/submit-batch는 같은 사용자에게 이미 발급한 평점 결과를 반환한다. quest_id와 attempt_id 또는 서버 submission_id(회차 ID와 문제 ID를 콜론으로 연결)를 사용한다. 식별자를 생략하면 해당 문제의 최신 결과를 조회한다. 자체 채점 값으로 점수를 올릴 수 없다. 타인 조회는 d1_rating_link 양방향 연결이 필요하다. 기존 친구 관계와 학습 기록은 자동 이관하지 않는다.

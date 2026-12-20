@@ -1,3 +1,4 @@
+import dashboardSchema from './dashboard.txt';
 import parentSchema from "./parent.txt";
 import classroomSchema from "./classroom.txt";
 import worker from './app/api/worker.mjs';
@@ -9,7 +10,7 @@ import papersSchema from "./papers.txt";
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }
@@ -60,7 +61,7 @@ export default {async test(_controller,env) {
   if(mine.length!==1||mine[0].id!=='fresh-private') throw new Error('Course owner filter');
   await must(await call('/courses/v2/runtime/submit',{},student.token),501);
   console.log('D1 actual course catalogue route: auth, visibility, filters, draft isolation passed');
-  env={...env,D1_PRACTICE:'preview'};
+  env={...env,D1_PRACTICE:'preview',D1_DASHBOARD:'enabled'};
   const alternate=(await must(await call('/auth/register',{name:'다른학생',username:'alternate.fixture',grade:'고2',password:'test-password-only-pass'},undefined,23),201)).token;
   const questions=['practice-a','practice-b'];
   const mod={id:'unit-one',type:'problem_solve',problem_ids:questions,pass_rate:50};
@@ -70,7 +71,7 @@ export default {async test(_controller,env) {
   const add=async id=>{
     const p={header:{quest_id:id},data:{quest_title:{blocks:[{type:'text',content:'x+1=2의 해는?'}]},
       quest_answer:{blocks:[{type:'text',content:'hidden solution'}]},quest_options:['0','1','2','3','4'],
-      choice_answer_index:1,meta:{private:'must not leak'}},solves:[{flow:'private'}]};
+      choice_answer_index:1,meta:{private:'must not leak'}},info:{hash_tag:['#대수'],difficulty_score:50},solves:[{flow:'private',hash_tag:['대수'],enter_huddle:3}]};
     await env.APP_DB.prepare('INSERT INTO problem_payload(quest_id,difficulty_tier,difficulty_score,quality_status,payload) VALUES(?,2,100,?,?)')
       .bind(id,'approved',JSON.stringify(p)).run();
   };
@@ -117,6 +118,14 @@ export default {async test(_controller,env) {
   await must(await call(base+'problem-solve/grade',pick,student.token),200);
   const final=(await must(await call(base+'problem-solve/grade',{...pick,quest_id:questions[1],selected_index:4},student.token),200)).data;
   if(final.raw_correct||!final.module_ready) throw Error('Second question status incorrect');
+  const rating=await must(await call('/rating/user',null,student.token),200);
+  if(rating.recent_accuracy!==0.5||rating.lose_streak!==1)throw Error('rating duplicate or wrong outcome');
+  const tags=await must(await call('/rating/tags',null,student.token),200);
+  if(tags.tags[0].attempts!==2||tags.tags[0].tag!=='대수'||!tags.tags[0].delta)throw Error('tag stats');
+  const batch=await must(await call('/rating/submit-batch',{items:questions.map(quest_id=>({...attempt,quest_id,is_correct:true}))},student.token),200);
+  if(batch[0].recent_accuracy!==1||batch[1].recent_accuracy!==0.5)throw Error('forged grade');
+  await must(await call('/rating/submit',pick,alternate),409);
+  await must(await call('/rating/user/'+student.user_id,null,alternate),403);
   for(let i=0;i<2;i++){
     const saved=(await must(await call(base+'submit',{...attempt,correct_count:0,total_count:9},student.token),200)).data;
     if(!saved.passed||saved.correct_count!==1||saved.total_count!==2) throw Error('Wrong server score or replay');
@@ -172,6 +181,53 @@ export default {async test(_controller,env) {
   await must(await call('/auth/register',{name:'admin',grade:'admin',username:'runtime.admin',password:'test-password-only-pass'},undefined,97),201);
   await env.APP_DB.prepare("UPDATE users SET role='admin' WHERE username='runtime.admin'").run();
   const admin=(await must(await call('/admin/login',{username:'runtime.admin',password:'test-password-only-pass'},undefined,97),200)).token;
+  const write=async(path,method,token,data,status=200)=>{
+    const result=await worker.fetch(new Request(origin+'/backend'+path,{
+      method,headers:{authorization:'Bearer '+token,'content-type':'application/json','CF-Connecting-IP':'192.0.2.61'},
+      body:data?JSON.stringify(data):undefined
+    }),env);
+    if(result.status!==status)throw Error(path+' '+result.status);
+    return status===204?null:result.json();
+  };
+  const personal='/academy/students/me/schedule',groups='/social/study-groups';
+  const tasks_by_date={'2030-01-12':[{title:'복습',start_time:'10:00',end_time:'11:00'},'오답']};
+  await write(personal,'PUT',student.token,{tasks_by_date});
+  await write(personal,'PUT',student.token,{tasks_by_date:{'2030-02-30':['bad']}},400);
+  const schedule=(await must(await call(personal,null,student.token),200)).data.items;
+  if(schedule.length!==2||schedule[0].end_time!=='11:00'||(await must(await call(personal,null,alternate),200)).data.items.length)throw Error('schedule isolation');
+  const group=await write(groups,'POST',teacher.token,{name:'수학',max_members:3,lock_enabled:true,password:'private'},201);
+  const g=groups+'/'+group.group_id;
+  await write(groups+'/join-by-code','POST',student.token,{invite_code:group.invite_code,password:'wrong'},403);
+  await write(groups+'/join-by-code','POST',student.token,{invite_code:group.invite_code,password:'private'});
+  const timetable='/academy/timetable/',prefs=timetable+'preferences';
+  let pref;
+  for(let i=0;i<3;i++){
+    pref=(await write(prefs,'POST',student.token,{group_id:group.group_id,day_of_week:'mon',time_slot:(10+i)+':00-'+(11+i)+':00',priority:i+1})).data;
+  }
+  await must(await call(prefs+'?group_id='+group.group_id,null,alternate),403);
+  await must(await call(timetable+'generate/'+group.group_id,{},student.token),403);
+  const proposal=(await must(await call(timetable+'generate/'+group.group_id,{},teacher.token),200)).data;
+  if(proposal.sessions.length!==2||proposal.sessions[0].time_slot!=='12:00-13:00')throw Error('timetable scoring');
+  await must(await call(timetable+'plans/'+proposal.plan_id+'/apply',{},teacher.token),200);
+  if(!(await must(await call(timetable+'plans/'+group.group_id,null,student.token),200)).data.items[0].applied)throw Error('plan missing');
+  await write(prefs+'/'+pref.preference_id,'DELETE',student.token);
+  const event={title:'시험',scheduled_date:'2099-01-01',scheduled_time:'19:00'};
+  await write(g+'/schedules','POST',student.token,event,403);
+  await write(g+'/schedules','POST',teacher.token,event,201);
+  await must(await call(g+'/schedules',null,alternate),403);
+  if((await must(await call(g+'/schedules',null,student.token),200)).schedules[0].title!=='시험')throw Error('schedule missing');
+  const notice={title:'notice',content_html:'<p>공지</p>'};
+  for(const [path,owner] of [[g+'/notices',teacher.token],['/account/system-notices',admin]]){
+    await write(path,'PUT',student.token,notice,403);
+    await write(path,'PUT',owner,{...notice,content_html:'<script>bad()</script>'},400);
+    await write(path,'PUT',owner,notice);
+    await write(path,'PUT',owner,{...notice,content_html:'<b>변경</b>'});
+    const read=await must(await call(path,null,student.token),200);
+    const items=read.notices||read.data.items;
+    if(items.length!==1||items[0].content_html!=='<b>변경</b>')throw Error('notice upsert');
+    await write(path+'?title=notice','DELETE',owner,null,path===g+'/notices'?204:200);
+  }
+  console.log('D1 personal and group schedules, notice permissions, editing and deletion passed');
   const manage=(op,data,token=admin,status=200)=>call('/admin/guardians/'+op,data,token).then(r=>must(r,status));
   const approval={username:'runtime.fixture',number:1,relationship_verified:true};
   await manage('approve',approval,teacher.token,403);

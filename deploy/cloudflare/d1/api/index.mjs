@@ -1,3 +1,4 @@
+import {dashboard,dashboardPath} from './dashboard.mjs';
 import {classroom} from './classroom.mjs';
 import { pbkdf2, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
@@ -200,7 +201,10 @@ const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta na
 <button>연결 승인</button></form>
 <p id="family"></p><p><label>연결 ID <input id="link" size="36" maxlength="36"></label></p>
 <button id="issue">신원 확인 후 1시간 코드 발급</button> <button id="revoke">연결 해제</button>
-<p><output id="result" aria-live="polite"></output></p><button id="logout">로그아웃</button></section>
+<p><output id="result" aria-live="polite"></output></p><h2>전체 공지</h2><form id="notice">
+<p><label>제목 <input name="title" maxlength="160" required></label></p>
+<p><label>본문 <textarea name="content" rows="5" maxlength="4000" required></textarea></label></p>
+<button>같은 제목으로 저장</button></form><ul id="feed"></ul><button id="logout">로그아웃</button></section>
 <script src="/backend/admin/ui.js" defer></script></html>`;
 const adminJs = `
 const el=id=>document.getElementById(id);
@@ -249,6 +253,30 @@ handle('login','submit',async()=>{
  const counts=await api('summary');
  el('status').textContent='공개 교재 '+counts.published+'건 / 검토 중 '+counts.drafts+'건';
  el('login').hidden=true;el('panel').hidden=false;
+ notices().catch(()=>{el('feed').textContent='공지를 불러오지 못했습니다.';});
+});
+async function notices(method='GET',title='',content=''){
+ const target='/backend/account/system-notices'+(method==='DELETE'?'?title='+encodeURIComponent(title):'');
+ const plain=document.createElement('div');
+ plain.textContent=content;
+ const response=await fetch(target,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+ body:method==='PUT'?JSON.stringify({title,content_html:'<p>'+plain.innerHTML.replaceAll(String.fromCharCode(10),'<br>')+'</p>'}):undefined});
+ if(!response.ok)throw Error();
+ if(method!=='GET')return notices();
+ el('feed').replaceChildren();
+ for(const n of (await response.json()).data.items){
+  const li=document.createElement('li'),button=document.createElement('button');
+  li.textContent=n.title+' ';
+  button.textContent='삭제';
+  button.onclick=async()=>{if(confirm(n.title+' 공지를 삭제할까요?'))try{await notices('DELETE',n.title);}catch{el('result').textContent='삭제하지 못했습니다.';}};
+  li.append(button);el('feed').append(li);
+ }
+}
+handle('notice','submit',async()=>{
+ const f=el('notice');
+ await notices('PUT',f.elements.title.value.trim(),f.elements.content.value.trim());
+ f.reset();
+ el('result').textContent='공지를 저장했습니다.';
 });
 handle('approval','submit',async()=>{
  const data=Object.fromEntries(new FormData(el('approval')));
@@ -326,6 +354,15 @@ export async function d1Api(request, env) {
       return json({available:!await env.APP_DB.prepare('SELECT 1 FROM users WHERE username=?').bind(login).first()});
     }
     const assigned=env.D1_CLASSROOM==='enabled';
+    if (env.D1_DASHBOARD==='enabled' && method==='GET' && path==='/courses') {
+      const user=await currentUser(request,env);
+      if(!user)return fail(401,'로그인이 필요합니다.');
+      const response=await courseRead(request,env.APP_DB,user,'/courses/v2',assigned);
+      if(!response.ok)return response;
+      const {data}=await response.json();
+      return json({items:Array.isArray(data)?data:data.items});
+    }
+    if (env.D1_DASHBOARD==='enabled' && dashboardPath(path)) return await dashboard(request,env,await currentUser(request,env),path,body);
     if (assigned && (path==='/assignments'||path.startsWith('/admin/guardians/')||
         path==='/exam-editor/problems/manual'||path==='/exam-editor/problems/search'||path.endsWith('/deploy')||
         (method==='GET' && path==='/exam-editor/papers'))) {
@@ -343,7 +380,7 @@ export async function d1Api(request, env) {
     }
     if ((live || env.D1_PRACTICE === 'preview') && isPractice(method,path)) {
       const user = await currentUser(request,env);
-      return user ? await practice(request,env.APP_DB,user,path,body,assigned) : fail(401,'로그인이 필요합니다.');
+      return user ? await practice(request,env.APP_DB,user,path,body,assigned,env.D1_DASHBOARD==='enabled') : fail(401,'로그인이 필요합니다.');
     }
     if ((live || env.D1_COURSES === 'preview') && isCourseRead(method,path)) {
       const user = await currentUser(request,env);

@@ -1,3 +1,4 @@
+import {rateAnswer} from './ratings.mjs';
 // Preview scope: authenticated students, public or individually assigned fixed-choice courses.
 // The client provides selections, never an authoritative score or completion list.
 const root='/courses/v2/runtime/';
@@ -77,7 +78,7 @@ export const isPractice = (method,path) => method==='GET' &&
   (path==='/courses/enrolled' || /^\/courses\/v2\/runtime\/state\/[^/]+$/.test(path)) ||
   method==='POST' && ['next','submit','problem-solve/load','problem-solve/grade'].some(p=>path===root+p);
 
-export async function practice(request,db,user,path,body,assigned=false) {
+export async function practice(request,db,user,path,body,assigned=false,dashboard=false) {
   if (user.role!=='student') return fail(403,'학생 계정만 풀이할 수 있습니다.');
   if (path==='/courses/enrolled') {
     const rows=await all(sql(db,`SELECT c.id,c.modules_json ${assigned?',(SELECT teacher_id FROM d1_assignment WHERE course_id=c.id AND student_id=e.user_id) AS teacher_id':''} FROM d1_course_enrollment e
@@ -146,6 +147,7 @@ export async function practice(request,db,user,path,body,assigned=false) {
       WHERE d1_course_answer.selected_index=excluded.selected_index
       RETURNING is_correct`,attemptId,item.id,index,index===item.key?1:0,attemptId,user.user_id).first();
     if (!result) return fail(409,'이미 제출한 문제입니다.');
+    if (dashboard) await rateAnswer(db,user.user_id,attemptId,item,result.is_correct);
     const count=await sql(db,'SELECT count(*) AS n FROM d1_course_answer WHERE attempt_id=?',attemptId).first();
     return wrap({raw_correct:!!result.is_correct,pass:!!result.is_correct,module_ready:count.n===q.items.length});
   }
