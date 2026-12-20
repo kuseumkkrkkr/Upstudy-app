@@ -34,8 +34,28 @@ export default {async test(_controller,env) {
     const authn=fixtureDevice();
     const start=await must(await call('/auth/passkey/enroll/options',{},token,ip),200);
     await must(await call('/auth/passkey/enroll/verify',{challenge:start.challenge,credential:authn.enroll(start,origin)},token,ip),200);
-    users.push({role,authn,user_id});
+    users.push({role,authn,user_id,token});
   }
+  await must(await call('/courses/v2',null,users[0].token),501);
+  env = {...env,D1_COURSES:'preview'};
+  const [student,teacher]=users;
+  for (const q of [
+    ['fresh-public','public','수능 수학',1,100],
+    ['fresh-private',teacher.user_id,'비공개 수학',0,200],
+    ['fresh-other','unrelated','다른 교사 수학',0,300]
+  ]) await env.APP_DB.prepare('INSERT INTO course_v2(id,owner_user_id,title,is_public,target_ovr,tags) VALUES(?,?,?,?,?,?)')
+    .bind(...q,'["수학"]').run();
+  await must(await call('/courses/v2'),401);
+  await must(await call('/courses/v2/fresh-private',null,student.token),404);
+  await must(await call('/courses/v2/fresh-other',null,teacher.token),404);
+  await must(await call('/courses/v2/fresh-private',null,teacher.token),200);
+  await must(await call('/courses/v2?sort=invalid',null,teacher.token),400);
+  const listing=(await must(await call('/courses/v2?include_total=true&query=%EC%88%98%ED%95%99&tag=%EC%88%98%ED%95%99&recommend_for_ovr=100',null,student.token),200)).data;
+  if(listing.total!==1||listing.items[0]?.id!=='fresh-public') throw new Error('Course visibility and filtering');
+  const mine=(await must(await call('/courses/v2?mine_only=true&visibility=private',null,teacher.token),200)).data;
+  if(mine.length!==1||mine[0].id!=='fresh-private') throw new Error('Course owner filter');
+  await must(await call('/courses/v2/runtime/submit',{},student.token),501);
+  console.log('D1 actual course catalogue route: auth, visibility, filters, draft isolation passed');
   for(const [i,{role,authn,user_id}] of users.entries()){
     for(let j=0;j<12;j++){
       const ip=40+i*30+j;

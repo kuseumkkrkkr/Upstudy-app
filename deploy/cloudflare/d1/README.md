@@ -92,3 +92,18 @@ D1 프리뷰에 WebAuthn 패스키 등록·로그인을 별도로 제공합니�
   서명 검증 p50 3ms, 서버 요청 합계 p95 6ms. 기기 조작·인터넷 왕복은 불포함입니다.
   이는 로컬 경과시간이며 Cloudflare 운영 CPU 지표와 동일하지 않습니다.
   Flutter 로그인 UI, 첫 등록·복구 흐름, 원격 무료 Worker CPU 검증 후에만 운영을 검토합니다.
+
+### 새 코스와 수학 문제 초기 적재 (이전 DB 없이)
+
+`python3 scripts/build_fresh_course_seed.py bundle.json --out new-content.sql`은
+검증한 문제 JSON과 고정 문제 목록 코스를 **초안 SQL**로 내보낸다.
+원격 연결 또는 적용은 하지 않는다. 없는 문제 참조, 중복 ID·선지, 잘못된
+정답 인덱스는 SQL을 출력하기 전에 거부한다. 문제는 `quarantined`, 코스는
+비공개이며 기존 ID에 덮어쓰지 않는다. 사용자와 운영 DB는 사용하지 않는다.
+문항의 수학 검산 및 게시 승인 기록은 이 입력 계약 검사와 별도다.
+
+`D1_COURSES=preview`일 때만 기존의 `GET /backend/courses/v2`와
+`GET /backend/courses/v2/{id}`를 열어 로그인·공개 범위·교사 소유권을 확인한다.
+이 경로는 수강·분반·코스 쓰기·채점·생성 API를 대신하지 않으며 readiness는
+계속 503이다. 시험용 신규 DB에서 기존 화면과 나머지 API 검증이 끝나기 전에는
+정식 운영판으로 승격하지 않는다.
