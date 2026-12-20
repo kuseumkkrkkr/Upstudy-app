@@ -18,10 +18,11 @@ const store = {
     }
   },
 };
-const secret = () => (guest ? null : store.read('flutter.auth.jwt') || store.read('flutter.jwt_token'));
+const secret = () =>
+  guest ? null : store.read('flutter.auth.jwt') || store.read('flutter.jwt_token');
 const session = secret();
 const query = new URLSearchParams(location.search);
-let topic = topics.find((t) => t.id === query.get('course')) || topics[0],
+let topic = topics.find((t) => t.id === (query.get('course') || query.get('unit'))) || topics[0],
   tab = query.has('course') ? 3 : 0;
 let learner = null,
   state = {},
@@ -57,7 +58,10 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
     method,
     cache: 'no-store',
     redirect: 'error',
-    headers: { Authorization: 'Bearer ' + session, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: 'Bearer ' + session,
+      'Content-Type': 'application/json',
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   const d = await r.json();
@@ -77,12 +81,16 @@ function save() {
     $('sync').textContent = '학습 기록 저장 중…';
     // Keep a per-tab draft until the newest write, not an earlier one, is acknowledged.
     const version = ++revision;
-    try { sessionStorage.setItem(scope, data); } catch {}
+    try {
+      sessionStorage.setItem(scope, data);
+    } catch {}
     saving = saving
       .then(() => version === revision && api(storageKey, { value: data }, 'PUT'))
       .then(() => {
         if (version !== revision) return;
-        try { sessionStorage.removeItem(scope); } catch {}
+        try {
+          sessionStorage.removeItem(scope);
+        } catch {}
         $('sync').textContent = '내 학습 기록에 저장됨';
       })
       .catch(() => {
@@ -105,7 +113,9 @@ function valid(x) {
       v.controls.every(
         (x, i) => Number.isInteger(x) && x >= settings[k][i][1] && x <= settings[k][i][2],
       ) &&
-      Object.entries(v.status).every(([id, s]) => pathOf(k).includes(id) && ['gap', 'ok'].includes(s)),
+      Object.entries(v.status).every(
+        ([id, s]) => pathOf(k).includes(id) && ['gap', 'ok'].includes(s),
+      ),
   );
 }
 async function init() {
@@ -130,11 +140,15 @@ async function init() {
   $('account').innerHTML = learner
     ? '<span class="dot"></span>학생 계정 · <a href="/">홈으로</a>'
     : '체험 모드' + (guest ? '' : '<a href="/">학생 로그인 →</a>');
-  $('sync').textContent = note || (learner ? '학습 기록 동기화됨' : '체험 기록은 이 기기에만 저장돼요.');
+  $('sync').textContent =
+    note || (learner ? '학습 기록 동기화됨' : '체험 기록은 이 기기에만 저장돼요.');
   if (learner) {
     try {
       const draft = JSON.parse(sessionStorage.getItem(scope));
-      if (valid(draft)) { state = draft; save(); }
+      if (valid(draft)) {
+        state = draft;
+        save();
+      }
     } catch {}
   }
   ready = true;
@@ -143,14 +157,81 @@ async function init() {
 function head(title, sub) {
   return `<section class="heading"><div class="kicker">${topic.subject}　/　${topic.name}</div><h1>${title}</h1><p>${sub}</p></section>`;
 }
+let part = Math.max(0, topic.rows?.findIndex((r) => r.key === query.get('skill')) ?? 0);
+const category = (t) => (t.rows ? t.subject : '추천 실험');
+const quickId = () => topic.rows?.[part].key || topic.key;
+function choose(t, k) {
+  topic = t;
+  destination = 7;
+  part = Math.max(0, t.rows?.findIndex((r) => r.key === k) ?? 0);
+  tab = 0;
+  render();
+  window.scrollTo(0, 0);
+}
+function picker() {
+  const sections = [...new Set(topics.map(category))];
+  const options = (list, value) =>
+    list
+      .map(([v, name]) => `<option value="${v}" ${v === value ? 'selected' : ''}>${name}</option>`)
+      .join('');
+  $('topics').innerHTML = `<div class="pickers">
+  <label>학습 과정<select id="subject">${options(
+    sections.map((s) => [s, s]),
+    category(topic),
+  )}</select></label>
+  <label>단원<select id="unit">${options(
+    topics.filter((t) => category(t) === category(topic)).map((t) => [t.key, t.name]),
+    topic.key,
+  )}</select></label>
+  <label>전체 ${topics.length}단원 찾기<input type="search" id="find" placeholder="개념, 과목, 기준 코드"></label>
+  </div><div id="matches" aria-live="polite"></div>`;
+  $('subject').onchange = (e) => choose(topics.find((t) => category(t) === e.target.value));
+  $('unit').onchange = (e) => choose(topics.find((t) => t.key === e.target.value));
+  $('find').oninput = (e) => {
+    const clean = (x) => x.toLowerCase().replace(/\s+/g, '');
+    const q = clean(e.target.value);
+    const hits = topics.flatMap((t, i) => {
+      const row = t.rows?.find((r) => clean(r.label + r.code).includes(q));
+      return row || clean(t.subject + t.name).includes(q)
+        ? [
+            btn(
+              'jump',
+              t.subject + ' · ' + t.name + (row ? ' / ' + row.label : ''),
+              '',
+              i + ':' + (row?.key || ''),
+            ),
+          ]
+        : [];
+    });
+    $('matches').innerHTML = q ? hits.join('') || '일치하는 단원이 없어요.' : '';
+  };
+}
+function sections() {
+  if (!topic.rows) return '';
+  const r = topic.rows[part];
+  return `<div class="parts">${topic.rows.map((v, i) => btn('part', v.label, i === part ? 'on' : '', i)).join('')}</div>
+  <p class="dim">${r.code ? '2022 개정 · ' + r.code + ' 관련 활동' : '선택과목 · 자체 구성'}　/　먼저 결과를 예상한 뒤 n을 움직여 비교하세요.</p>`;
+}
+function unitLink(k) {
+  const i = topics.findIndex((t) => t.key === groups.get(k));
+  return i < 0 ? '' : btn('jump', topics[i].name + ' 교재 열기 →', 'link', i + ':' + k);
+}
+
 function render() {
   serial++;
   document.querySelector('nav').innerHTML = tabs
     .map((t, i) => btn('tab', t, i === tab ? 'on' : '', i))
     .join('');
-  $('topics').innerHTML = topics
-    .map((t, i) => btn('topic', '<small>0' + (i + 1) + '</small>' + t.name, t === topic ? 'on' : '', i))
-    .join('');
+  picker();
+  if (!guest)
+    history.replaceState(
+      null,
+      '',
+      location.pathname +
+        (tab === 3 ? '?course=' : '?unit=') +
+        topic.id +
+        (topic.rows ? '&skill=' + quickId() : ''),
+    );
   document.querySelectorAll('.on').forEach((b) => b.setAttribute('aria-current', 'page'));
   $('page').innerHTML = [explore, diagnosis, book, course][tab]();
   if (tab === 0) updateGraph();
@@ -179,24 +260,66 @@ function track() {
 function explain(k) {
   const a = skills[k];
   $('skillInfo').innerHTML =
-    `<div class="hint"><b>${a.label}</b>${a.hint}<br>${a.example}<p class="space">필요한 개념 · ${a.parents.map((p) => skills[p].label).join(', ') || '이 경로의 시작점'}</p></div>`;
+    `<div class="hint"><b>${a.label}</b>${a.hint}<br>${a.example}<p class="space">필요한 개념 · ${a.parents.map((p) => skills[p].label).join(', ') || '이 경로의 시작점'}</p>${unitLink(k)}</div>`;
 }
+function mission() {
+  if (!topic.rows) return '';
+  const r = topic.rows[part];
+  return `<section class="hint"><b>거꾸로 찾기</b>
+  <span id="goal"></span><p id="signal" role="status"></p>
+  <button data-do="challenge" class="link">다른 목표</button>
+  <details><summary>계산식 확인</summary><p>${r.expression}</p></details></section>`;
+}
+let destination = 7;
+function guide(n) {
+  if (!topic.rows) return;
+  const { values } = topic.rows[part],
+    target = values[destination - 2];
+  $('goal').textContent = '결과가 ' + target + '이 되도록 n을 움직여 보세요.';
+  const tooSmall = values[n - 2] < target;
+  const largerInput = tooSmall === values[0] < values[7];
+  $('signal').textContent =
+    n === destination
+      ? '찾았어요! 식에 ' + n + '을 대입해 검산하세요.'
+      : '목표보다 ' +
+        Math.abs(target - values[n - 2]) +
+        (tooSmall ? ' 작아요. ' : ' 커요. ') +
+        (largerInput ? 'n을 키워' : 'n을 줄여') +
+        ' 보세요.';
+}
+function previousEvidence() {
+  const status = current().status;
+  return pathOf(topic.key).filter(
+    (k) =>
+      !status[k] &&
+      Object.values(state).some((c) => c.status[k] === 'ok' && c.probes[k]?.streak >= 2),
+  );
+}
+function transfer() {
+  const n = previousEvidence().length;
+  return n ? btn('transfer', '다른 단원에서 확인한 ' + n + '개 반영하기', 'link') : '';
+}
+
 function explore() {
   const c = current(),
     settingsHere = settings[topic.key];
   return (
     head(topic.title, topic.lead) +
+    sections() +
     `<div class="grid"><section class="card art"><div class="between"><div class="formula" id="formula"></div>${btn('reset', '↺ 초기화', 'link')}</div>
  <div class="plot"><svg viewBox="0 0 600 308" id="plot" role="img"></svg></div><div class="legend" id="legend"></div>
- <div class="controls">${settingsHere.map(([title, min, max], i) => `<label><span class="between">${title}<output id="out${i}">${c.controls[i]}</output></span><input type="range" min="${min}" max="${max}" step="1" value="${c.controls[i]}" aria-label="${title}" data-index="${i}"></label>`).join('')}</div></section>
+ <div class="controls">${settingsHere.map(([title, min, max], i) => `<label><span class="between">${title}<output id="out${i}">${c.controls[i]}</output></span><input type="range" min="${min}" max="${max}" step="1" value="${c.controls[i]}" aria-label="${title}" data-index="${i}"></label>`).join('')}</div>${mission()}</section>
  <aside class="stack"><section class="card insight" aria-live="polite"><div class="kicker">●　실시간 해설</div><h2 id="headline"></h2><p id="why"></p><div class="formula" id="calc"></div></section>
- <section class="card"><div class="between">${badge('한 문제 체크')}${btn('hint', '힌트 보기', 'link', topic.key)}</div>${question('quick', skills[topic.key].ask(2), c.quick, topic.key)}</section></aside></div>
+ <section class="card"><div class="between">${badge('한 문제 체크')}${btn('hint', '힌트 보기', 'link', quickId())}</div>${question('quick', skills[quickId()].ask(2), topic.rows ? c.checks?.[quickId()] : c.quick, quickId())}</section></aside></div>
  <section class="card stage">${track()}<div class="between space"><p>개념을 눌러 연결 관계와 예시를 살펴보세요.</p>${btn('tab', '선수 진단 시작 →', 'primary', 1)}</div></section>`
   );
 }
 function updateGraph() {
-  const v = visual(topic.key, current().controls);
+  const v = topic.rows
+    ? experiment(topic, current().controls[0])
+    : visual(topic.key, current().controls);
   for (const k of ['formula', 'headline', 'calc', 'why']) $(k).textContent = v[k];
+  guide(current().controls[0]);
   $('plot').innerHTML = v.svg;
   $('plot').setAttribute('aria-label', v.formula + '. ' + v.headline + '. ' + v.why);
   $('legend').innerHTML = v.keys
@@ -256,7 +379,7 @@ function diagnosis() {
      (id) =>
        `<div class="bad"><b>보충 경로</b>${routeFrom(id, topic.key)
          .map((i) => skills[i].label)
-         .join(' → ')}</div>`,
+         .join(' → ')}${unitLink(id)}</div>`,
    )
    .join(
      '',
@@ -268,7 +391,7 @@ function diagnosis() {
        `<p class="dim">${skills[i].label} · ${esc(c.probes[i].miss)}회 보충 ${s[i] === 'ok' ? '· 재확인 성공' : ''}</p>`,
    )
    .join('')}</section></div>
- <aside class="card">${track()}<p class="space dim">표시가 없는 개념은 아직 확인 전이에요. 진단은 학습을 돕는 추천이며 코스 점수에 포함되지 않아요.</p><div class="actions">${btn('restart', '진단 다시 시작')}${btn('tab', '교재 보기', '', 0)}</div></aside></div>`
+ <aside class="card">${transfer()}${track()}<p class="space dim">표시가 없는 개념은 아직 확인 전이에요. 진단은 학습을 돕는 추천이며 코스 점수에 포함되지 않아요.</p><div class="actions">${btn('restart', '진단 다시 시작')}${btn('tab', '교재 보기', '', 0)}</div></aside></div>`
   );
 }
 function probe(answer) {
@@ -290,6 +413,7 @@ function probe(answer) {
   } else {
     r.streak = 0;
     r.miss++;
+    c.focus = k;
     c.status[k] = 'gap';
   }
   save();
@@ -305,25 +429,28 @@ function book() {
         ? '주사위는 공정한 6면체이며 서로 독립입니다. 답은 숫자로 입력하세요.'
         : '답을 입력해 확인하세요. 첫 실수에는 개념 힌트, 두 번째에는 풀이를 보여 줘요.',
     ) +
-    `<div class="between"><h3>연습 ${questions.filter((_, i) => w[i]?.ok).length} / 6</h3><div class="line">${btn('print', '전 단원 인쇄 · PDF')}${btn('tab', '코스 평가 →', 'primary', 3)}</div></div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
+    `<div class="between"><h3>연습 ${questions.filter((_, i) => w[i]?.ok).length} / 6</h3><div class="line">${btn('print', '이 단원 인쇄 · PDF')}${btn('printAll', '전 단원 인쇄 · PDF')}${btn('tab', '코스 평가 →', 'primary', 3)}</div></div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
  <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${skills[q.skill].label}</b>${badge(i < 3 ? '기본' : '응용')}</div>${question(i, q, w[i], q.skill)}<details><summary>해설 펼치기</summary><p>${q.why}</p></details></article>`).join('')}</div>`
   );
 }
-function printBook() {
+function printBook(all) {
   document.querySelector('.print')?.remove();
   const out = document.createElement('div');
   out.className = 'print';
   for (const answers of [false, true])
-    for (const t of topics) {
-      out.innerHTML += `<section class="paper"><div class="kicker">AIFlow　·　${t.subject}　/　${answers ? '정답과 해설' : '연습 문제'}</div><h2>${t.name}</h2>${t.key === 'dice' ? '<p>주사위는 공정한 6면체이며 서로 독립입니다.</p>' : ''}${manuscript(
-        t.key,
-        3,
-      )
-        .map(
-          (q, i) =>
-            `<article><b class="num">0${i + 1}</b> ${q.text}${answers ? `<p>정답　${q.value}　·　${q.why}</p>` : ''}</article>`,
+    for (const t of all ? topics : [topic]) {
+      out.insertAdjacentHTML(
+        'beforeend',
+        `<section class="paper"><div class="kicker">AIFlow　·　${t.subject}　/　${answers ? '정답과 해설' : '연습 문제'}</div><h2>${t.name}</h2>${t.key === 'dice' ? '<p>주사위는 공정한 6면체이며 서로 독립입니다.</p>' : ''}${manuscript(
+          t.key,
+          3,
         )
-        .join('')}</section>`;
+          .map(
+            (q, i) =>
+              `<article><b class="num">0${i + 1}</b> ${q.text}${answers ? `<p>정답　${q.value}　·　${q.why}</p>` : ''}</article>`,
+          )
+          .join('')}</section>`,
+      );
     }
   document.body.append(out);
   window.print();
@@ -378,7 +505,13 @@ async function start(module) {
     await api(runtime + 'next', { course_id: c.course_id });
     const res = await api(runtime + 'problem-solve/load', c);
     if (seq !== serial) return;
-    exam = { ...c, attempt_id: res.runtime_attempt.attempt_id, items: res.quests, i: 0, seq };
+    exam = {
+      ...c,
+      attempt_id: res.runtime_attempt.attempt_id,
+      items: res.quests,
+      i: 0,
+      seq,
+    };
     showExam();
   } catch (e) {
     if (seq === serial) failure(e);
@@ -394,7 +527,11 @@ async function grade() {
     q = e.items[e.i];
   if (e.seq !== serial || e.busy) return;
   e.busy = true;
-  const ids = { course_id: e.course_id, module_id: e.module_id, attempt_id: e.attempt_id };
+  const ids = {
+    course_id: e.course_id,
+    module_id: e.module_id,
+    attempt_id: e.attempt_id,
+  };
   const choice = e.selected;
   for (const b of $('coursePanel').querySelectorAll('button')) b.disabled = true;
   try {
@@ -411,7 +548,7 @@ async function grade() {
     } else {
       const s = await api(runtime + 'submit', ids);
       if (e.seq !== serial) return;
-      const target = Object.values(skills).find((a) => a.label === e.weak)?.id;
+      const target = pathOf(topic.key).find((k) => skills[k].label === e.weak);
       panel(`<div class="kicker">서버 채점 결과</div><h2>${s.correct_count} / ${s.total_count} 정답 · ${s.passed ? '통과' : '보충 후 재도전'}</h2><p class="space">코스 진도 ${Math.round(s.student_state.overall_progress * 100)}%</p>
    ${e.weak ? `<div class="hint">다시 볼 개념 · ${esc(e.weak)}<br>${esc(skills[target]?.hint || '')}</div>` : ''}
    <div class="actions">${target ? btn('review', '약점 진단', '', target) : ''}${btn('tab', s.passed ? '진도 확인' : '다시 도전', 'primary', 3)}</div>`);
@@ -445,10 +582,15 @@ document.addEventListener('submit', (e) => {
   }
   const c = current(),
     quick = id === 'quick',
-    q = quick ? skills[topic.key].ask(2) : manuscript(topic.key, 3)[id];
-  const last = quick ? c.quick : c.work[id];
-  const record = { answer: n, ok: n === q.value, tries: (last?.tries || 0) + 1 };
-  if (quick) c.quick = record;
+    q = quick ? skills[quickId()].ask(2) : manuscript(topic.key, 3)[id];
+  const last = quick ? (topic.rows ? c.checks?.[quickId()] : c.quick) : c.work[id];
+  const record = {
+    answer: n,
+    ok: n === q.value,
+    tries: (last?.tries || 0) + 1,
+  };
+  if (quick && topic.rows) (c.checks ??= {})[quickId()] = record;
+  else if (quick) c.quick = record;
   else c.work[id] = record;
   save();
   render();
@@ -462,7 +604,26 @@ document.addEventListener('click', (e) => {
     case 'tab':
       tab = +v;
       break;
+    case 'transfer':
+      for (const k of previousEvidence()) current().status[k] = 'ok';
+      save();
+      break;
+    case 'challenge':
+      do {
+        destination = 2 + ((destination + 1) % 8);
+      } while (destination === current().controls[0]);
+      guide(current().controls[0]);
+      return;
+    case 'part':
+      part = +v;
+      break;
+    case 'jump': {
+      const [i, k] = v.split(':');
+      choose(topics[+i], k);
+      return;
+    }
     case 'topic':
+      part = 0;
       topic = topics[+v];
       if (tab === 3 && b.closest('#coursePanel')) tab = 0;
       break;
@@ -494,19 +655,27 @@ document.addEventListener('click', (e) => {
     }
     case 'restart': {
       if (!confirm('이 단원의 진단 기록만 초기화할까요?')) return;
-      Object.assign(current(), { probes: {}, status: {}, last: null, focus: null });
+      Object.assign(current(), {
+        probes: {},
+        status: {},
+        last: null,
+        focus: null,
+      });
       save();
       break;
     }
+    case 'printAll':
     case 'print':
-      printBook();
+      printBook(action === 'printAll');
       return;
     case 'start':
       start(v);
       return;
     case 'choose':
       exam.selected = +v;
-      document.querySelectorAll('.choice button').forEach((x) => x.classList.toggle('chosen', x === b));
+      document
+        .querySelectorAll('.choice button')
+        .forEach((x) => x.classList.toggle('chosen', x === b));
       $('submitBox').innerHTML =
         '<div class="actions">' + btn('grade', '선택한 답 제출', 'primary') + '</div>';
       return;
@@ -519,7 +688,7 @@ document.addEventListener('click', (e) => {
       showExam();
       return;
   }
-  if (!guest) history.replaceState(null, '', tab === 3 ? '?course=' + topic.id : location.pathname);
+
   render();
   window.scrollTo(0, 0);
 });

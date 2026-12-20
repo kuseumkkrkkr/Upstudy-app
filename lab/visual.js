@@ -47,7 +47,8 @@ function visual(id, [a, b]) {
       Y = (y) => 265 - (y - bottom) * sy;
     for (let x = lo; x <= hi; x++) {
       svg += line(X(x), 35, X(x), 265, x === 0 ? '#a9b6cd' : '#dfe6f2', x === 0 ? 1.7 : 1);
-      if ((hi - lo < 13 || x % 2 === 0) && !(id === 'distance' && x % 2)) svg += label(X(x), 288, x);
+      if ((hi - lo < 13 || x % 2 === 0) && !(id === 'distance' && x % 2))
+        svg += label(X(x), 288, x);
     }
     for (let y = bottom; y <= top; y++) {
       svg += line(X(lo), Y(y), X(hi), Y(y), y === 0 ? '#a9b6cd' : '#dfe6f2', y === 0 ? 1.7 : 1);
@@ -232,4 +233,152 @@ function visual(id, [a, b]) {
     }
   }
   return { svg, formula, headline, why, calc, keys };
+}
+
+for (const t of topics.filter((t) => t.rows)) settings[t.key] = [['입력 n', 2, 9, 4]];
+function experiment(t, n) {
+  const row = t.rows[part],
+    values = row.values;
+  const value = values[n - 2],
+    max = Math.max(...values);
+  const ref = n === 2 ? 3 : n - 1,
+    delta = value - values[ref - 2];
+  let svg = line(28, 254, 574, 254, '#cdd8eb');
+  for (const [i, v] of values.entries()) {
+    const x = 68 + i * 66,
+      h = (192 * v) / max,
+      color = n === i + 2 ? blue : ref === i + 2 ? mint : '#b8cbed';
+    svg += rect(x - 20, 254 - h, 40, h, color, 6) + label(x, 283, i + 2);
+    if (n === i + 2 || ref === i + 2) svg += label(x, 238 - h, v, color);
+  }
+  const model = concrete(row, n);
+  return {
+    formula: row.prompt,
+    headline: 'n = ' + n + '일 때 ' + value,
+    calc: 'n = ' + ref + '일 때보다 ' + Math.abs(delta) + (delta > 0 ? ' 증가' : ' 감소'),
+    why: row.hint,
+    svg: model?.svg || svg,
+    keys: model?.keys || [
+      [blue, '선택한 입력'],
+      [mint, '비교할 입력'],
+      ['#b8cbed', '다른 입력의 결과'],
+    ],
+  };
+}
+
+// Use a geometric model where the slider is a length, count or area.
+function concrete(row, n) {
+  const id = Number(row.key.slice(1)),
+    result = row.values[n - 2];
+  let svg = '',
+    keys = [];
+  if ([47, 48, 49, 182].includes(id)) {
+    const [a, b, c] =
+      id === 48 ? [Math.sqrt(3), 1, 2] : id === 49 ? [1, 1, Math.sqrt(2)] : [4, 3, 5];
+    const scale = (22 * n) / Math.min(3, b),
+      x = 130,
+      y = 253,
+      w = a * scale,
+      h = b * scale;
+    svg =
+      path(
+        [
+          [x, y],
+          [x + w, y],
+          [x + w, y - h],
+          [x, y],
+        ],
+        blue,
+        '#e4edff',
+      ) +
+      path(
+        [
+          [x + w - 13, y],
+          [x + w - 13, y - 13],
+          [x + w, y - 13],
+        ],
+        mint,
+      ) +
+      label(x + w / 2, y + 32, id === 48 ? n + '√3' : a * n) +
+      label(x + w + 34, y - h / 2, b * n, mint) +
+      label(x + w / 2 - 30, y - h / 2 - 24, id === 49 ? n + '√2' : c * n, blue);
+    keys = [
+      [blue, '빗변'],
+      [mint, '높이'],
+    ];
+  } else if ([37, 223, 235].includes(id)) {
+    const count = id === 235 ? n : n + 2;
+    const pts = Array.from({ length: count }, (_, i) => [
+      300 + 117 * Math.sin((2 * Math.PI * i) / count),
+      154 - 117 * Math.cos((2 * Math.PI * i) / count),
+    ]);
+    for (let i = 0; i < count; i++) {
+      if (id === 235) for (let j = 0; j < i; j++) svg += line(...pts[i], ...pts[j], blue, 2);
+      else {
+        svg += line(...pts[i], ...pts[(i + 1) % count], blue, 4);
+        if (id === 37 && i > 1 && i < count - 1) svg += line(...pts[0], ...pts[i], mint, 2);
+        if (id === 223) svg += line(300, 154, ...pts[i], mint, 2);
+      }
+    }
+    svg += pts.map((p) => dot(...p, blue)).join('');
+    keys = [
+      [blue, '꼭짓점 ' + count + '개'],
+      [mint, id === 37 ? '삼각형 ' + n + '개' : id === 223 ? '회전 대칭' : '변 ' + result + '개'],
+    ];
+  } else if ([54, 57, 141, 143, 144, 147, 213, 227, 234].includes(id)) {
+    const total = [54, 57, 141, 147].includes(id) ? 20 : [213, 234].includes(id) ? 100 : 10;
+    const count = (result * total) / 100;
+    for (let i = 0; i < total; i++)
+      svg += rect(
+        54 + 50 * (i % 10),
+        154 + (Math.floor(i / 10) - total / 20) * (total === 100 ? 26 : 50),
+        41,
+        total === 100 ? 20 : 41,
+        i < count ? blue : '#d6e0f1',
+        5,
+      );
+    keys = [
+      [blue, '해당 ' + count + '칸'],
+      ['#d6e0f1', '나머지 ' + (total - count) + '칸'],
+    ];
+  } else if ([56, 75, 204, 225, 231].includes(id)) {
+    const cols = id === 75 ? n + 2 : n,
+      rows = result / cols;
+    for (let i = 0; i < cols; i++)
+      for (let j = 0; j < rows; j++)
+        svg += rect(
+          300 + (i - cols / 2) * 46,
+          154 + (j - rows / 2) * 46,
+          39,
+          39,
+          i === cols - 1 ? mint : blue,
+          7,
+        );
+    keys = [
+      [blue, cols + '열 × ' + rows + '행'],
+      [mint, '마지막 한 열'],
+    ];
+  } else if ([32, 68, 69, 122, 126].includes(id)) {
+    const sx = (x) => 56 + 45 * x,
+      sy = (y) => 265 - 2.6 * y;
+    const f = (x) => (id === 32 ? (x - n) ** 2 + 1 : id === 69 ? (x - n) ** 2 : x * x);
+    const pts = Array.from({ length: 101 }, (_, i) => [sx(i / 10), sy(f(i / 10))]);
+    svg = line(40, 265, 555, 265) + line(56, 16, 56, 282) + path(pts, blue);
+    if ([68, 122, 126].includes(id))
+      svg += line(sx(n - 1), sy(n * n - 2 * n), sx(n + 1), sy(n * n + 2 * n), mint, 5);
+    if (id === 69) svg += path(pts.slice(0, 11), mint) + dot(sx(1), sy(f(1)), mint);
+    svg += dot(sx(n), sy(f(n)), blue) + label(sx(n), 293, n);
+    keys = [
+      [
+        blue,
+        [32, 69].includes(id)
+          ? '포물선과 꼭짓점'
+          : id === 126
+            ? 'y = 3x² (세로축 1/3 축소)'
+            : 'y = x²',
+      ],
+    ];
+    if (id !== 32) keys.push([mint, id === 69 ? '허용 구간' : '접선']);
+  } else return null;
+  return { svg, keys };
 }

@@ -29,8 +29,19 @@ class MathLab(unittest.TestCase):
                 db.executescript(sql)
             questions = dict(db.execute("SELECT quest_id,payload FROM problem_payload WHERE quality_status='approved'"))
             modules = list(db.execute('SELECT modules_json FROM course_v2 WHERE is_public=1 AND is_demo=0'))
-            self.assertEqual(len(questions), 36)
-            self.assertEqual(len(modules), 6)
+            self.assertEqual(len(questions), 612)
+            self.assertEqual(len(modules), 102)
+            catalog = json.loads(content.read_text())
+            rows = [row for book in catalog['books'] for row in book.get('rows', [])]
+            self.assertEqual(len(rows), 232)
+            self.assertEqual([r['code'] for r in rows if r['code']],json.loads((ROOT/'lab/codes.json').read_text()))
+            self.assertEqual(len(set(r['code'] for r in rows if r['code'])),190)
+            self.assertEqual(len({c['id'] for c in catalog['courses']}),102)
+            for row in rows:
+                self.assertEqual(len(set(row['values'])),8)
+            extension = subprocess.check_output(['python3','lab/seed.py',content,'--extension'],cwd=ROOT,text=True)
+            self.assertEqual(len(extension.splitlines()),672)
+            self.assertTrue(all(s.startswith('INSERT INTO ') and 'lab-v1-unit' in s for s in extension.splitlines()))
             for (payload,) in modules:
                 steps = json.loads(payload)
                 self.assertEqual([s['pass_rate'] for s in steps], [66,100])

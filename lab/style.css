@@ -622,3 +622,86 @@ footer span {
 .plot text[fill='white'] {
   stroke: none;
 }
+#topics {
+  display: block;
+  margin: 22px 0 16px;
+}
+.pickers {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 12px;
+}
+.pickers label {
+  font-weight: 650;
+  font-size: 13px;
+  color: #52627b;
+  min-width: 0;
+}
+.pickers select,
+.pickers input {
+  display: block;
+  background: white;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: #162743;
+  border: 1px solid #ced8ea;
+  border-radius: 12px;
+  width: 100%;
+  margin-top: 5px;
+  text-overflow: ellipsis;
+}
+#matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+#matches button {
+  flex: none;
+  white-space: normal;
+  text-align: left;
+}
+.parts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.parts button.on {
+  background: #2459ea;
+  color: white;
+  border-color: #2459ea;
+}
+.parts button {
+  font-size: 15px;
+  padding: 9px 13px;
+}
+.art .formula {
+  white-space: normal;
+  min-width: 0;
+}
+.art .between button {
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .pickers {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pickers label:last-child {
+    grid-column: 1/-1;
+  }
+  .pickers input,
+  .pickers select {
+    font-size: 16px;
+    padding: 10px 6px;
+  }
+  #matches button {
+    width: 100%;
+  }
+  .parts button {
+    padding: 7px;
+    font-size: 14px;
+  }
+}

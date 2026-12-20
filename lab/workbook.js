@@ -1,5 +1,6 @@
 // Each exercise names the skill to revisit. Keep the assessment form separate.
 function manuscript(key, n) {
+  if (skills[key].unit) return unitTasks(key,n);
   const items = [];
   const add = (skill, text, value, why) => items.push({ skill, text, value, why });
   const f = (id, m = n) => {

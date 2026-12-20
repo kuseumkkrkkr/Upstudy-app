@@ -279,7 +279,7 @@ function pathOf(id, graph = skills) {
     stack.add(k);
     for (const p of graph[k].parents) visit(p);
     stack.delete(k);
-    seen.add(k);
+    if (!graph[k].unit) seen.add(k);
   }
   visit(id);
   return [...seen];

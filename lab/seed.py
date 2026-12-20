@@ -26,4 +26,7 @@ def statements(content):
 
 if __name__=='__main__':
     data=json.loads(Path(sys.argv[1]).read_text())
+    if '--extension' in sys.argv:
+        for collection, field in [('courses','id'),('problems','quest_id')]:
+            data[collection]=[x for x in data[collection] if x[field].startswith('lab-v1-unit')]
     print('\n'.join(statements(data)))
