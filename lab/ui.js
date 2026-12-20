@@ -26,6 +26,7 @@ let topic = topics.find((t) => t.id === query.get('course')) || topics[0],
 let learner = null,
   state = {},
   saving = Promise.resolve(),
+  revision = 0,
   scope = 'lab-v1:guest',
   ready = false,
   serial = 0,
@@ -74,12 +75,18 @@ function save() {
   $('sync').textContent = cached ? '이 기기에 저장됨' : '이 창에서만 유지됩니다.';
   if (learner) {
     $('sync').textContent = '학습 기록 저장 중…';
+    // Keep a per-tab draft until the newest write, not an earlier one, is acknowledged.
+    const version = ++revision;
+    try { sessionStorage.setItem(scope, data); } catch {}
     saving = saving
-      .then(() => api(storageKey, { value: data }, 'PUT'))
+      .then(() => version === revision && api(storageKey, { value: data }, 'PUT'))
       .then(() => {
+        if (version !== revision) return;
+        try { sessionStorage.removeItem(scope); } catch {}
         $('sync').textContent = '내 학습 기록에 저장됨';
       })
       .catch(() => {
+        if (version !== revision) return;
         $('sync').textContent = '동기화 실패 · 로그인과 연결을 확인하세요.';
       });
   }
@@ -124,6 +131,12 @@ async function init() {
     ? '<span class="dot"></span>학생 계정 · <a href="/">홈으로</a>'
     : '체험 모드' + (guest ? '' : '<a href="/">학생 로그인 →</a>');
   $('sync').textContent = note || (learner ? '학습 기록 동기화됨' : '체험 기록은 이 기기에만 저장돼요.');
+  if (learner) {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(scope));
+      if (valid(draft)) { state = draft; save(); }
+    } catch {}
+  }
   ready = true;
   render();
 }
