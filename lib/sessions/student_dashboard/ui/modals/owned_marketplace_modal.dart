@@ -35,14 +35,9 @@ class _OwnedMarketplaceModal extends StatefulWidget {
 }
 
 class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
-  late Future<List<Map<String, dynamic>>> _items;
+  late Future<List<Map<String, dynamic>>> _items = ApiClient.instance
+      .listOwnedMarketplaceItems();
   String? _openingListingId;
-
-  @override
-  void initState() {
-    super.initState();
-    _items = ApiClient.instance.listOwnedMarketplaceItems();
-  }
 
   /// 필요한 변수는 API 보유 목록과 선택 유형이다.
   /// 작동 원리는 서버 정렬을 유지하면서 현재 모달 유형만 좁히고 완료 자료를 마지막에 남기는 것이다.
@@ -172,7 +167,16 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
         child: Column(
           children: [
             if (mobile) _buildMobileHeader(label),
-            Expanded(child: widget.kind=='problem_set' ? UnitLibrary(kind:'문제집',child:_buildItems(label,mobile:mobile)) : _buildItems(label,mobile:mobile)),
+            Expanded(
+              child: widget.kind == 'problem_set'
+                  ? UnitLibrary(
+                      kind: '문제집',
+                      child: Builder(
+                        builder: (_) => _buildItems(label, mobile: mobile),
+                      ),
+                    )
+                  : _buildItems(label, mobile: mobile),
+            ),
           ],
         ),
       ),
@@ -209,7 +213,9 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
               ),
               const SizedBox(height: 6),
               Text(
-                widget.kind=='problem_set' ? '단원별 연습부터 수능 심화까지 풀어 보세요.' : '내 학습에 담은 시험지를 선택하세요.',
+                widget.kind == 'problem_set'
+                    ? '단원별 연습부터 수능 심화까지 풀어 보세요.'
+                    : '내 학습에 담은 시험지를 선택하세요.',
                 style: const TextStyle(
                   color: Colors.black54,
                   fontSize: 14,

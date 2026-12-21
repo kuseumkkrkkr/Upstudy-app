@@ -32,6 +32,27 @@ class MathLab(unittest.TestCase):
             self.assertEqual(len(questions), 654)
             self.assertEqual(len(modules), 109)
             catalog = json.loads(content.read_text())
+            index = json.loads((Path(d) / 'library.json').read_text())
+            self.assertEqual(index, [
+                dict(id=b['id'], topic=b['topic'], subject=b['subject'], count=len(b['items']))
+                for b in catalog['books']
+            ])
+            db.executescript((ROOT / 'deploy/cloudflare/d1/catalog/0001_catalog.sql').read_text())
+            library_sql = subprocess.check_output(['python3', 'lab/library.py', content], cwd=ROOT, text=True)
+            db.executescript(library_sql)
+            self.assertNotIn('choice_answer_index', library_sql)
+            for book in index:
+                for kind, field, count in [('textbook', 'chapters', 2), ('problem_book', 'items', 6)]:
+                    row = db.execute(
+                        "SELECT payload FROM d1_catalog_content WHERE content_id=? AND kind=? AND state='published'",
+                        (kind + ':' + book['id'], kind)
+                    ).fetchone()
+                    payload = json.loads(row[0])
+                    self.assertEqual(payload['course_id'], book['id'])
+                    self.assertEqual(payload['title'], book['topic'])
+                    self.assertEqual(len(payload[field]), count)
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.executescript(library_sql)
             rows = [row for book in catalog['books'] for row in book.get('rows', [])]
             self.assertEqual(len(rows), 232)
             self.assertEqual([r['code'] for r in rows if r['code']],json.loads((ROOT/'lab/codes.json').read_text()))
