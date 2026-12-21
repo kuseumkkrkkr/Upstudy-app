@@ -131,7 +131,7 @@ void main() {
 
     expect(find.byType(AppDrawer), findsOneWidget);
     expect(find.text('오답 노트'), findsOneWidget);
-    expect(tester.getSize(find.byType(AppDrawer)).width, 374);
+    expect(tester.getSize(find.byType(AppDrawer)).width, 390);
     expect(
       tester.widget<Text>(find.text('오답 노트')).style?.fontSize,
       greaterThanOrEqualTo(17),

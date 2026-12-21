@@ -9,12 +9,13 @@ const script =
   JSON.stringify(challengeBank(read('challenge.txt'), 0)) +
   ';' +
   compile(read('units.txt'), JSON.parse(read('codes.json'))) +
-  ['model', 'atlas', 'workbook', 'visual', 'ui'].map((f) => read(f + '.js')).join('\n');
+  ['model', 'atlas', 'workbook', 'visual', 'focus', 'ui'].map((f) => read(f + '.js')).join('\n');
 const storage = new Map();
 async function openLab(search, user) {
   const elements = {};
   const get = (id) => (elements[id] ??= { style: {}, dataset: {}, setAttribute() {} });
   const document = {
+    body: { classList: { add() {} } },
     getElementById: get,
     querySelector: get,
     querySelectorAll: () => [],
@@ -22,6 +23,9 @@ async function openLab(search, user) {
     createElement: get,
     head: { append() {} },
   };
+  get('reading').insertAdjacentHTML = () => {};
+  get('ink').getContext = () => ({clearRect() {}});
+  get('response').form = {};
   const localStorage = {
     getItem: (k) =>
       k === 'flutter.auth.jwt' && user ? JSON.stringify('session') : (storage.get(k) ?? null),
@@ -34,7 +38,7 @@ async function openLab(search, user) {
   });
   const source = script.replace(
     /init\(\);\s*$/,
-    'return init().then(()=>[topic.id,quickId(),tab]);',
+    'return init().then(()=>desk ? $("page").innerHTML : [topic.id,quickId(),tab]);',
   );
   return Function(
     'document',
@@ -69,3 +73,10 @@ assert.deepEqual(await openLab('?resume=1&view=workbook', 'one'), ['lab-v1-unit4
 assert.deepEqual(await openLab('?resume=1', 'two'), ['lab-v1-quad', 'quad', 0]);
 assert.deepEqual(await openLab('?resume=1'), ['lab-v1-quad', 'quad', 0]);
 assert.deepEqual(await openLab('?course=lab-v1-unit1', 'one'), ['lab-v1-unit1', 's1', 3]);
+
+const practice = await openLab('?focus=1&resume=1', 'two');
+assert.match(practice, /함숫값 대입/);
+assert.match(practice, /form data-q="0"/);
+assert.doesNotMatch(practice, /정답이에요/);
+assert.match(await openLab('?focus=1&unit=lab-v1-final-beyond'), /주기를 잃는 합성/);
+assert.deepEqual(await openLab('?resume=1','two'), ['lab-v1-quad','quad',2]);

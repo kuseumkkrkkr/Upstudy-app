@@ -1,4 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
@@ -11,7 +10,9 @@ import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 
 class AppDrawer extends StatefulWidget {
-  const AppDrawer({super.key});
+  const AppDrawer({super.key, this.onHome});
+  // On the study screen the index is an ordinary tab, not a drawer route.
+  final VoidCallback? onHome;
 
   @override
   State<AppDrawer> createState() => _AppDrawerState();
@@ -621,523 +622,211 @@ const _mobileMyMenuEntries = <_MobileMoreEntry>[
 ];
 
 class _AppDrawerState extends State<AppDrawer> {
-  String _query = '';
   final _filter = TextEditingController();
+  String _query = '';
+  late final _name = AuthStorage.instance.readUsername().catchError(
+    (_) => null,
+  );
+
   @override
   void dispose() {
     _filter.dispose();
     super.dispose();
   }
 
-  static const Color _background = Color(0xFFF4F4F6);
-  static const Color _ink = Color(0xFF09090B);
-  static const Color _muted = Color(0xFF71717A);
-  static const Color _faint = Color(0xFFA1A1AA);
-  static const Color _line = Color(0x1A09090B);
-
-  late final Future<_DrawerProfileData> _profile = _loadProfile();
-
-  /// 필요한 변수는 UTF-8로 저장된 로컬 사용자명이다.
-  /// 드로어를 열 때 서버·DB를 추가 조회하지 않고 저장값만 읽으며 실패하면 기본 학생명으로 복구한다.
-  Future<_DrawerProfileData> _loadProfile() async {
-    final username = (await AuthStorage.instance.readUsername().catchError(
-      (_) => null,
-    ))?.trim();
-    return _DrawerProfileData(
-      username: username == null || username.isEmpty ? '학생' : username,
-    );
-  }
-
-  /// 필요한 변수는 현재 드로어 문맥과 이동할 학생 화면 경로다.
-  /// 드로어를 먼저 닫은 뒤 현재 화면이 아닐 때만 루트 내비게이터에 명명 라우트를 추가한다.
-  void _openRoute(String route) {
-    final currentRoute = ModalRoute.of(context)?.settings.name;
-    final navigator = Navigator.of(context, rootNavigator: true);
-    Navigator.of(context).pop();
-    if (currentRoute != route) {
-      navigator.pushNamed(route);
+  void _open(String route) {
+    FocusScope.of(context).unfocus();
+    if (widget.onHome != null && route == '/student/dashboard') {
+      widget.onHome!();
+      return;
     }
+    final active = ModalRoute.of(context)?.settings.name;
+    final nav = Navigator.of(context);
+    if (widget.onHome == null) nav.pop();
+    if (active != route) nav.pushNamed(route);
   }
 
-  /// 필요한 변수는 현재 라우트와 메뉴가 담당하는 경로 목록이다.
-  /// 상세 화면에서도 해당 상위 메뉴를 검게 강조할 수 있도록 접두 경로까지 함께 비교한다.
-  bool _isActive(_DrawerDestination item) {
-    final route = ModalRoute.of(context)?.settings.name ?? '';
-    return item.activeRoutes.any(
-      (candidate) => route == candidate || route.startsWith('$candidate/'),
-    );
-  }
-
-  /// 필요한 변수는 화면 너비, 현재 라우트, 프로필 요약이다.
-  /// 최신 학생 시안의 작은 브랜드·이어 학습·그룹형 메뉴·하단 프로필 칩 순서로 드로어를 구성한다.
   @override
   Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    final drawerWidth = mobile
-        ? (MediaQuery.sizeOf(context).width - 16).clamp(0, 420).toDouble()
-        : (MediaQuery.sizeOf(context).width - 40).clamp(0, 310).toDouble();
-
-    final filtered = _navigationGroups
+    final tab = widget.onHome != null;
+    final groups = [
+      _DrawerNavigationGroup(
+        label: '공부하기',
+        items: [..._navigationGroups[1].items, ..._navigationGroups[0].items],
+      ),
+      _DrawerNavigationGroup(
+        label: '함께 공부하기',
+        items: [..._navigationGroups[3].items, ..._navigationGroups[2].items],
+      ),
+      _navigationGroups[4],
+    ];
+    final visible = groups
         .map(
           (g) => _DrawerNavigationGroup(
             label: g.label,
             items: g.items
                 .where(
-                  (item) =>
-                      g.label.contains(_query) ||
-                      item.label.replaceAll(' ', '').contains(_query),
+                  (i) => ('${g.label} ${i.label}')
+                      .replaceAll(' ', '')
+                      .contains(_query),
                 )
                 .toList(),
           ),
         )
         .where((g) => g.items.isNotEmpty);
-    return Drawer(
-      width: drawerWidth,
-      elevation: 0,
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(),
+    final panel = Material(
+      color: Colors.white,
       child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            mobile ? 16 : 14,
-            mobile ? 16 : 20,
-            mobile ? 16 : 14,
-            mobile ? 16 : 20,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _DrawerBrand(
-                onTap: () => _openRoute('/student/dashboard'),
-                onClose: () => Navigator.of(context).pop(),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    TextField(
-                      controller: _filter,
-                      decoration: InputDecoration(
-                        hintText: '메뉴 찾기',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _query.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: '검색 지우기',
-                                icon: const Icon(Icons.close),
-                                onPressed: () => setState(() {
-                                  _filter.clear();
-                                  _query = '';
-                                }),
-                              ),
-                      ),
-                      onChanged: (v) =>
-                          setState(() => _query = v.replaceAll(' ', '')),
-                    ),
-                    if (_query.isEmpty)
-                      _ResumeCard(onTap: () => _openRoute('/courses')),
-                    if (filtered.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('일치하는 메뉴가 없어요.'),
-                      ),
-                    for (final group in filtered)
-                      _DrawerGroup(
-                        group: group,
-                        isActive: _isActive,
-                        onTap: (item) => _openRoute(item.route),
-                      ),
-                  ],
-                ),
-              ),
-              FutureBuilder<_DrawerProfileData>(
-                future: _profile,
-                builder: (context, snapshot) => _ProfileChip(
-                  data: snapshot.data ?? const _DrawerProfileData(),
-                  onTap: () => _openRoute('/profile'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DrawerBrand extends StatelessWidget {
-  const _DrawerBrand({required this.onTap, required this.onClose});
-
-  final VoidCallback onTap;
-  final VoidCallback onClose;
-
-  /// 필요한 변수는 홈 이동과 드로어 닫기 콜백이다.
-  /// 최신 시안의 34px 검정 브랜드 마크와 STUDENT 보조 라벨을 한 줄 헤더로 표시한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    return Stack(
-      children: [
-        InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(8, 6, mobile ? 58 : 48, 18),
-            child: Row(
+        top: !tab,
+        bottom: !tab,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
               children: [
-                const _SquareIcon(icon: null, label: 'A'),
-                SizedBox(width: mobile ? 14 : 11),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
                   children: [
-                    Text(
-                      'AIFlow',
-                      style: TextStyle(
-                        color: _AppDrawerState._ink,
-                        fontSize: mobile ? 22 : 17,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
+                    const Expanded(
+                      child: Text(
+                        '전체 메뉴',
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'STUDENT',
-                      style: TextStyle(
-                        color: _AppDrawerState._muted,
-                        fontSize: mobile ? 11 : 9,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                    if (!tab)
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: '닫기',
+                        onPressed: () => Navigator.pop(context),
                       ),
-                    ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _filter,
+                  onChanged: (text) =>
+                      setState(() => _query = text.replaceAll(' ', '')),
+                  decoration: InputDecoration(
+                    hintText: '메뉴 찾기',
+                    isDense: true,
+                    filled: true,
+                    fillColor: const Color(0xfff4f4f3),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: '검색 지우기',
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(() {
+                              _filter.clear();
+                              _query = '';
+                            }),
+                          ),
+                  ),
+                ),
+                if (visible.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Text('일치하는 메뉴가 없어요.'),
+                  ),
+                for (final g in visible) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 22, bottom: 10),
+                    child: Text(
+                      g.label,
+                      style: const TextStyle(
+                        color: Color(0xff646463),
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final cols = c.maxWidth >= 760
+                          ? 4
+                          : c.maxWidth >= 480
+                          ? 3
+                          : c.maxWidth >= 266
+                          ? 2
+                          : 1;
+                      return Wrap(
+                        children: [
+                          for (final i in g.items)
+                            SizedBox(
+                              width: c.maxWidth / cols,
+                              child: InkWell(
+                                onTap: () => _open(i.route),
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 60,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                    horizontal: 4,
+                                  ),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(color: Color(0xffdededc)),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(i.icon, size: 21),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          i.label,
+                                          style: const TextStyle(
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -.7,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+                if (_query.isEmpty)
+                  FutureBuilder<String?>(
+                    future: _name,
+                    builder: (context, name) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.account_circle_outlined),
+                      title: Text(
+                        name.data ?? '학생',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Text('내 프로필  ↗'),
+                      onTap: () => _open('/profile'),
+                    ),
+                  ),
               ],
             ),
           ),
         ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: IconButton(
-            tooltip: '메뉴 닫기',
-            onPressed: onClose,
-            icon: Icon(Icons.close_rounded, size: mobile ? 25 : 20),
-            style: IconButton.styleFrom(
-              fixedSize: Size.square(mobile ? 48 : 38),
-              backgroundColor: Colors.white.withValues(alpha: 0.76),
-              side: const BorderSide(color: _AppDrawerState._line),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ResumeCard extends StatelessWidget {
-  const _ResumeCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  /// 필요한 변수는 코스 화면 이동 콜백이다.
-  /// 별도 DB 조회 없이 최신 시안의 검정 이어 학습 카드를 제공해 드로어를 열 때 추가 부하를 만들지 않는다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 9),
-      child: Material(
-        color: _AppDrawerState._ink,
-        elevation: 8,
-        shadowColor: Colors.black.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.zero,
-        child: InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: onTap,
-          child: SizedBox(
-            height: mobile ? 112 : 82,
-            child: Padding(
-              padding: EdgeInsets.all(mobile ? 16 : 12),
-              child: Row(
-                children: [
-                  const _SquareIcon(icon: Icons.play_arrow_rounded),
-                  SizedBox(width: mobile ? 14 : 11),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '이어 학습',
-                          style: const TextStyle(
-                            color: Color(0xFF8F8F98),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          '최근 코스에서 계속하기',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: mobile ? 17 : 12,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          '코스 선택 후 학습을 이어갑니다',
-                          style: TextStyle(
-                            color: const Color(0xFFA1A1AA),
-                            fontSize: mobile ? 12 : 9,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: Color(0xFF92929A),
-                    size: 24,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
-  }
-}
-
-class _DrawerGroup extends StatelessWidget {
-  const _DrawerGroup({
-    required this.group,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  final _DrawerNavigationGroup group;
-  final bool Function(_DrawerDestination item) isActive;
-  final ValueChanged<_DrawerDestination> onTap;
-
-  /// 필요한 변수는 그룹 라벨, 메뉴 목록, 현재 경로 판별기다.
-  /// 메뉴를 42px 슬림 행으로 쌓고 현재 화면만 검정 캡슐로 강조한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    return Padding(
-      padding: EdgeInsets.only(top: mobile ? 10 : 5, bottom: mobile ? 5 : 3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 5),
-            child: nb.IndexRule(group.label),
-          ),
-          for (final item in group.items)
-            _DrawerNavItem(
-              item: item,
-              active: isActive(item),
-              onTap: () => onTap(item),
-            ),
-        ],
-      ),
+    if (tab) return panel;
+    return Drawer(
+      width: MediaQuery.sizeOf(context).width.clamp(0, 510).toDouble(),
+      shape: const RoundedRectangleBorder(),
+      child: panel,
     );
   }
-}
-
-class _DrawerNavItem extends StatelessWidget {
-  const _DrawerNavItem({
-    required this.item,
-    required this.active,
-    required this.onTap,
-  });
-
-  final _DrawerDestination item;
-  final bool active;
-  final VoidCallback onTap;
-
-  /// 필요한 변수는 메뉴 아이콘·라벨·활성 상태와 이동 콜백이다.
-  /// 비활성 메뉴는 투명 배경, 활성 메뉴는 최신 시안과 같은 검정 배경과 흰 글자로 렌더한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    final foreground = active ? Colors.white : const Color(0xFF505057);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Material(
-        color: active ? _AppDrawerState._ink : Colors.transparent,
-        borderRadius: BorderRadius.zero,
-        child: InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: onTap,
-          child: SizedBox(
-            height: mobile ? 58 : 42,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: mobile ? 16 : 11),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: mobile ? 28 : 21,
-                    child: Icon(
-                      item.icon,
-                      size: mobile ? 24 : 19,
-                      color: foreground,
-                    ),
-                  ),
-                  SizedBox(width: mobile ? 14 : 10),
-                  Expanded(
-                    child: Text(
-                      item.label,
-                      style: TextStyle(
-                        color: foreground,
-                        fontSize: mobile ? 17 : 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileChip extends StatelessWidget {
-  const _ProfileChip({required this.data, required this.onTap});
-
-  final _DrawerProfileData data;
-  final VoidCallback onTap;
-
-  /// 필요한 변수는 로컬 사용자명과 프로필 이동 콜백이다.
-  /// 구형 로그아웃 버튼 대신 최신 시안의 원형 아바타와 학생 요약 칩을 드로어 하단에 고정한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    final initial = data.username.characters.first.toUpperCase();
-    return Material(
-      color: Colors.white.withValues(alpha: 0.76),
-      borderRadius: BorderRadius.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.zero,
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.all(mobile ? 12 : 9),
-          decoration: BoxDecoration(
-            border: Border.all(color: _AppDrawerState._line),
-            borderRadius: BorderRadius.zero,
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: mobile ? 22 : 16,
-                backgroundColor: _AppDrawerState._ink,
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: mobile ? 16 : 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data.username,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _AppDrawerState._ink,
-                        fontSize: mobile ? 16 : 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'AIFlow STUDENT',
-                      style: TextStyle(
-                        color: _AppDrawerState._muted,
-                        fontSize: mobile ? 12 : 10,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: _AppDrawerState._muted,
-                size: mobile ? 25 : 20,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SquareIcon extends StatelessWidget {
-  const _SquareIcon({this.icon, this.label});
-
-  final IconData? icon;
-  final String? label;
-
-  /// 필요한 변수는 선택적 아이콘 또는 한 글자 라벨이다.
-  /// 브랜드에는 검정 바탕을, 이어 학습 카드에는 흰 바탕을 적용하는 공용 34~38px 마크를 만든다.
-  @override
-  Widget build(BuildContext context) {
-    final isBrand = label != null;
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    final size = isBrand
-        ? mobile
-              ? 44.0
-              : 34.0
-        : mobile
-        ? 48.0
-        : 38.0;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isBrand ? _AppDrawerState._ink : Colors.white,
-        borderRadius: BorderRadius.circular(
-          mobile
-              ? 15
-              : isBrand
-              ? 12
-              : 13,
-        ),
-      ),
-      child: icon != null
-          ? Icon(icon, color: _AppDrawerState._ink, size: mobile ? 23 : 18)
-          : Text(
-              label!,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: mobile ? 20 : 16,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-    );
-  }
-}
-
-class _DrawerProfileData {
-  const _DrawerProfileData({this.username = '학생'});
-
-  final String username;
 }
 
 class _DrawerNavigationGroup {

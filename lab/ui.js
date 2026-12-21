@@ -271,7 +271,9 @@ function showMemo() {
     } catch { status.textContent = '저장하지 못했습니다. 메모를 복사해 두세요.'; }
   };
 }
+const desk = query.get('focus') === '1' ? createStudyDesk() : null;
 function render() {
+  if (desk?.draw()) { serial++; return; }
   showMemo();
   serial++;
   document.querySelector('nav').innerHTML = tabs
@@ -281,7 +283,7 @@ function render() {
   if (ready && !guest) {
     store.write(scope + ':position', { id: topic.id, skill: quickId(), view: views[tab] });
   }
-  if (!guest)
+  if (!guest && !desk)
     history.replaceState(
       null,
       '',
@@ -681,7 +683,7 @@ document.addEventListener('submit', (e) => {
   else c.work[id] = record;
   save();
   render();
-  if (!quick) $('item' + id).scrollIntoView({ block: 'nearest' });
+  if (!quick && !desk?.active()) $("item" + id).scrollIntoView({ block: 'nearest' });
 });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]');

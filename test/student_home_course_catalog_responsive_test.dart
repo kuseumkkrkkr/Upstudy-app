@@ -47,33 +47,14 @@ Future<void> _pumpAt(WidgetTester tester, Size size, Widget page) async {
   await tester.pump();
 }
 
-/// 필요한 변수는 현재 폭이 모바일 공용 셸인지 여부다.
-/// 작동 원리는 780px 이하에서 바텀 탭 대신 햄버거·드로어를, 데스크톱에서는 중앙 탭 메뉴를 검증하는 것이다.
-void _expectReferenceShell({required bool mobile}) {
-  expect(find.byType(MobileStudentBottomAppBar), findsNothing);
-  expect(find.byType(NavigationRail), findsNothing);
-  expect(find.byKey(const ValueKey('student-mobile-menu')), findsOneWidget);
-  expect(find.byTooltip('전체 메뉴'), findsOneWidget);
-  expect(
-    find.descendant(
-      of: find.byKey(const ValueKey('student-brand-home')),
-      matching: find.byIcon(Icons.menu_book_outlined),
-    ),
-    findsOneWidget,
-  );
-  expect(
-    find.descendant(
-      of: find.byKey(const ValueKey('student-brand-home')),
-      matching: find.text('AIFlow'),
-    ),
-    findsOneWidget,
-  );
-  expect(find.byTooltip('검색'), findsOneWidget);
-  expect(find.byTooltip('알림'), findsOneWidget);
-  expect(
-    find.byKey(const ValueKey('student-top-nav-코스')),
-    mobile ? findsNothing : findsOneWidget,
-  );
+void _expectStudyShell() {
+  expect(find.byIcon(Icons.functions_rounded), findsOneWidget);
+  for (final name in ['검색', '알림', '내 프로필']) {
+    expect(find.byTooltip(name), findsOneWidget);
+  }
+  for (final name in ['오늘', '내 서재', '학습 기록', '전체']) {
+    expect(find.text(name).hitTestable(), findsOneWidget);
+  }
 }
 
 void main() {
@@ -167,7 +148,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      _expectReferenceShell(mobile: width <= 780);
+      _expectStudyShell();
       expect(tester.takeException(), isNull);
     }
   });

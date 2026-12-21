@@ -32,7 +32,6 @@ import 'package:s11/shared/business/repositories/rating_store.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/modal/level_detail_modal.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
-import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 import 'package:s11/shared/services/auth/auth_storage.dart';
 import 'package:s11/shared/business/repositories/social_notification_store.dart';
 import 'package:s11/shared/data/models/course.dart';
@@ -239,7 +238,18 @@ class MainStudentPage extends StatefulWidget {
 }
 
 class _MainStudentPageState extends State<MainStudentPage> {
-  int _tab = 0;
+  late final Widget _focus = studyWorkspace();
+  int _tab = showMathLab ? 3 : 0;
+
+  void _select(int tab) {
+    FocusScope.of(context).unfocus();
+    setState(() => _tab = tab);
+    if (tab == 0) {
+      unawaited(_refreshTeacherTasks());
+      unawaited(_refreshPersonalTasks());
+    }
+  }
+
   List<_TodayTaskItem> _todayTeacherTasks = const [];
   List<_TodayTaskItem> _todayPersonalTasks = const [];
   String? _displayName;
@@ -402,41 +412,63 @@ class _MainStudentPageState extends State<MainStudentPage> {
     final mobile = isStudentDensityMobile(context);
     final tasks = [..._todayTeacherTasks, ..._todayPersonalTasks];
     final destinations = [
-      ('오늘', Icons.today_outlined),
-      ('내 서재', Icons.auto_stories_outlined),
-      ('학습 기록', Icons.insights_outlined),
+      if (showMathLab) (3, '학습', Icons.edit_square),
+      (0, '오늘', Icons.today_outlined),
+      (1, '내 서재', Icons.auto_stories_outlined),
+      (2, '학습 기록', Icons.bar_chart_rounded),
+      (4, '전체', Icons.grid_view_outlined),
     ];
     void write() => showStudentToolModal(context, const NotepadPage());
     final tabs = [
-      for (final (i, d) in destinations.indexed)
+      for (final (i, title, icon) in destinations)
         Semantics(
           selected: _tab == i,
           button: true,
           child: Material(
-            color: _tab == i ? nb.ink : Colors.white,
+            color: !mobile && _tab == i ? nb.ink : Colors.white,
             child: InkWell(
-              onTap: () => setState(() => _tab = i),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: 6,
+              onTap: () => _select(i),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  vertical: mobile ? 9 : 16,
+                  horizontal: mobile ? 1 : 18,
+                ),
+                decoration: BoxDecoration(
+                  border: mobile
+                      ? Border(
+                          top: BorderSide(
+                            width: 2,
+                            color: _tab == i ? nb.ink : nb.rule,
+                          ),
+                        )
+                      : null,
                 ),
                 child: Flex(
                   direction: mobile ? Axis.vertical : Axis.horizontal,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      d.$2,
-                      color: _tab == i ? Colors.white : nb.ink,
-                      size: 21,
+                      icon,
+                      size: 22,
+                      color: _tab == i
+                          ? mobile
+                                ? nb.ink
+                                : Colors.white
+                          : nb.pencil,
                     ),
-                    SizedBox(height: mobile ? 4 : 0, width: mobile ? 0 : 10),
+                    SizedBox(width: mobile ? 0 : 12, height: mobile ? 4 : 0),
                     Text(
-                      d.$1,
+                      title,
                       style: TextStyle(
                         fontSize: mobile ? 12 : 15,
-                        color: _tab == i ? Colors.white : nb.ink,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: _tab == i
+                            ? FontWeight.w900
+                            : FontWeight.w500,
+                        color: _tab == i
+                            ? mobile
+                                  ? nb.ink
+                                  : Colors.white
+                            : nb.pencil,
                       ),
                     ),
                   ],
@@ -449,6 +481,12 @@ class _MainStudentPageState extends State<MainStudentPage> {
     final page = _CourseLoader(
       key: _courseLoaderKey,
       builder: (course) {
+        if (_tab == 4)
+          return AppDrawer(onHome: () => _select(showMathLab ? 3 : 0));
+        if (_tab == 3)
+          return ModalRoute.of(context)?.isCurrent == false
+              ? const SizedBox.shrink()
+              : _focus;
         final now = DateTime.now();
         final label =
             '${now.month}월 ${now.day}일  ${"월화수목금토일"[now.weekday - 1]}요일';
@@ -690,12 +728,12 @@ class _MainStudentPageState extends State<MainStudentPage> {
     );
     return Scaffold(
       backgroundColor: nb.paper,
-      drawer: const AppDrawer(),
+
       body: SafeArea(
         child: Column(
           children: [
             _Header(
-              displayName: _displayName,
+              home: () => _select(showMathLab ? 3 : 0),
               onProfileChanged: _refreshDisplayName,
             ),
             Expanded(
@@ -788,35 +826,57 @@ class _CourseLoaderState extends State<_CourseLoader> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.displayName, required this.onProfileChanged});
-
-  final String? displayName;
+  const _Header({required this.home, required this.onProfileChanged});
+  final VoidCallback home;
   final Future<void> Function() onProfileChanged;
-
-  /// 필요 변수는 현재 Navigator와 프로필 변경 후 실행할 새로고침 함수다.
-  /// 작동 원리는 프로필 화면이 닫히면 이름과 아이디를 다시 읽어 앱바에 즉시 반영하는 것이다.
-  Future<void> _openProfile(BuildContext context) async {
-    await Navigator.of(context).pushNamed('/profile');
-    await onProfileChanged();
-  }
-
-  /// 필요한 변수는 현재 학생 화면 문맥과 활성 홈 메뉴다.
-  /// 공용 상단 내비게이션을 사용해 홈을 포함한 학습 목적지의 이동 계약을 유지한다.
   @override
-  Widget build(BuildContext context) {
-    return Ios26TopBar(
-      brandColor: _green,
-      onMenu: () => toggleAppDrawer(context),
-      showLevelIndicator: false,
-      showUtilityActions: true,
-      profileLabel: displayName?.trim().isNotEmpty == true
-          ? displayName!.trim()
-          : null,
-      onNotifications: () => showStudentNotifications(context),
-      onProfile: () => unawaited(_openProfile(context)),
-      items: studentTopNavItems(context, active: StudentTopDestination.home),
-    );
-  }
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    child: Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: nb.rule)),
+      ),
+      child: Row(
+        children: [
+          TextButton.icon(
+            key: const ValueKey('student-brand-home'),
+            onPressed: home,
+            icon: const Icon(Icons.functions_rounded, color: nb.ink, size: 25),
+            label: const Text(
+              'AIFlow',
+              style: TextStyle(
+                color: nb.ink,
+                fontSize: 21,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -.8,
+              ),
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            tooltip: '검색',
+            icon: const Icon(Icons.search, size: 23),
+            onPressed: () => showStudentQuickSearch(context),
+          ),
+          IconButton(
+            tooltip: '알림',
+            icon: const Icon(Icons.notifications_none, size: 23),
+            onPressed: () => showStudentNotifications(context),
+          ),
+          IconButton(
+            tooltip: '내 프로필',
+            icon: const Icon(Icons.account_circle_outlined, size: 24),
+            onPressed: () async {
+              await Navigator.pushNamed(context, '/profile');
+              if (context.mounted) await onProfileChanged();
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _AppBarLevelIndicator extends StatefulWidget {

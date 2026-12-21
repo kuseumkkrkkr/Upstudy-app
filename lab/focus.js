@@ -1,0 +1,196 @@
+// The desk presents one exercise from the regular workbook. The existing submit
+// handler owns scoring, persistence and retries for both presentations.
+function createStudyDesk() {
+  let unit, index, supporting = false, hint = false, noteOpen = false;
+  let original;
+  document.body.classList.add('focused');
+  $('reading').insertAdjacentHTML('afterbegin', '<div id="deskBar"></div>');
+  const button = (action, label, extra = '') =>
+    `<button type="button" data-desk="${action}" ${extra}>${label}</button>`;
+  const key = () => scope + ':paper:' + topic.key + ':' + index;
+  function read() {
+    try { return JSON.parse(sessionStorage.getItem(key())) || {}; }
+    catch { return {}; }
+  }
+  function update(fields) {
+    try { sessionStorage.setItem(key(), JSON.stringify({...read(), ...fields})); }
+    catch { $('sync').textContent = '이 탭에 풀이를 저장하지 못했어요.'; }
+  }
+  function paper() {
+    const canvas = $('ink'), text = $('steps'), saved = read();
+    text.value = saved.text || '';
+    text.oninput = () => update({text: text.value});
+    const lines = saved.lines || [], ctx = canvas.getContext('2d');
+    function paint() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 4;
+      ctx.lineJoin = ctx.lineCap = 'round';
+      for (const line of lines) {
+        ctx.beginPath();
+        for (const [x,y] of line) ctx.lineTo(x,y);
+        ctx.stroke();
+      }
+    }
+    paint();
+    let pen = null;
+    function point(e) {
+      const r = canvas.getBoundingClientRect();
+      lines.at(-1).push([(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]);
+      paint();
+    }
+    canvas.onpointerdown = e => {
+      if (pen !== null || e.button !== 0) return;
+      pen = e.pointerId;
+      canvas.setPointerCapture(pen);
+      lines.push([]);
+      point(e);
+    };
+    canvas.onpointermove = e => { if (pen === e.pointerId) point(e); };
+    canvas.onlostpointercapture = e => {
+      if (pen !== e.pointerId) return;
+      pen = null;
+      update({lines});
+    };
+    $('undo').onclick = () => { lines.pop(); paint(); update({lines}); };
+  }
+  function pickerDialog() {
+    const dialog = $('unitList');
+    const search = $('unitSearch');
+    function list() {
+      const needle = search.value.replaceAll(' ', '').toLowerCase();
+      $('deskMatches').innerHTML = topics.map((t,i) => {
+        const label = t.subject + ' ' + t.name;
+        if (!label.replaceAll(' ', '').toLowerCase().includes(needle)) return '';
+        const count = Object.values(state[t.key]?.work || {}).filter(r=>r?.ok).length;
+        return button('unit-' + i, '<small>'+esc(t.subject)+'</small>'+esc(t.name)+
+          (count ? ' · '+count+'문제 정답' : ''), t===topic?'aria-current="true"':'');
+      }).join('') || '<p>다른 단원명으로 찾아보세요.</p>';
+    }
+    search.oninput = list;
+    list();
+    dialog.showModal();
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-desk]')?.dataset.desk;
+    if (!a || !ready) return;
+    if (a === 'pick') return pickerDialog();
+    if (a === 'close') return $('unitList').close();
+    if (a === 'note') {
+      noteOpen = !noteOpen;
+      $('paper').classList.toggle('open', noteOpen);
+      e.target.setAttribute('aria-expanded', String(noteOpen));
+      if (noteOpen) $('paper').scrollIntoView({block:'nearest'});
+      return;
+    }
+    if (a === 'hint') {
+      hint = !hint;
+      $('clue').hidden = !hint;
+      e.target.setAttribute('aria-expanded', String(hint));
+      return;
+    }
+    if (a.startsWith('unit-')) {
+      $('unitList').close();
+      return choose(topics[Number(a.slice(5))]);
+    }
+    if (a.startsWith('go-')) {
+      index = Number(a.slice(3));
+      hint = false;
+    }
+    if (a.startsWith('view-')) {
+      original = {topic,part};
+      supporting = true;
+      tab = Number(a.slice(5));
+    }
+    if (a === 'back') {
+      ({topic,part} = original);
+      supporting = false;
+    }
+    render();
+    window.scrollTo(0,0);
+  });
+  function draw() {
+    if (supporting) {
+      $('deskBar').innerHTML = button('back','← 풀던 문제로 돌아가기');
+      return false;
+    }
+    const qs = manuscript(topic.key, 3), work = current().work;
+    const cursor = scope + ':desk:' + topic.key;
+    if (unit !== topic) {
+      unit = topic;
+      hint = false;
+      index = Math.max(0,qs.findIndex((_,i)=>!work[i]?.ok));
+      try {
+        const selected = parseInt(sessionStorage.getItem(cursor), 10);
+        if (qs[selected] && !work[selected]?.ok) index = selected;
+      } catch {}
+    }
+    try { sessionStorage.setItem(cursor, String(index)); } catch {}
+    if (ready) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
+    const q = qs[index], record = work[index], skill = skills[q.skill];
+    const done = qs.filter((_,i)=>work[i]?.ok).length;
+    const next = qs.map((_,i)=>(index+i+1)%qs.length).find(i=>!work[i]?.ok);
+    const clue = q.hint || skill.hint;
+    const correct = record?.ok;
+    const label = q.title || skill.label;
+    $('deskBar').innerHTML = `${embedded?'':'<a href="/">AIFlow</a>'}
+      ${button('pick',esc(topic.subject)+'　/　'+esc(topic.name)+'　⌄','aria-haspopup="dialog"')}
+      <span>${done} / ${qs.length} 정답</span>`;
+    $('page').innerHTML = `<div id="desk">
+      <div id="problem">
+        <div id="sequence" role="group" aria-label="문제 선택">${qs.map((_,i)=>{
+          const result = work[i] ? work[i].ok?'정답':'오답':'미풀이';
+          return button('go-'+i, (work[i]?.ok?'✓ ':work[i]?'× ':'')+(i+1),
+            'aria-label="'+(i+1)+'번 '+result+'" aria-current="'+(i===index)+'"');
+        }).join('')}</div>
+        <div id="prompt">
+          <div class="skillLabel">${esc(q.level || (index<3?'기본':'응용'))}　·　${esc(label)}</div>
+          <h1>${esc(q.text)}</h1>
+          ${topic.key==='quad' && index===0 ? parabola() : ''}
+        </div>
+        <div id="tools">${!correct && clue ? button('hint','힌트','aria-expanded="'+hint+'"'):''}
+          ${button('view-0','개념 보기')}${button('view-1','선수 진단')}
+          ${button('note','풀이 노트','aria-expanded="'+noteOpen+'"')}</div>
+        <div id="clue" ${hint && !correct?'':'hidden'}>${esc(clue||'')}</div>
+        ${record ? `<div id="result" role="status">${correct ?
+          '<b>정답이에요　'+record.answer+'</b><div>'+esc(q.why)+'</div>' :
+          '<b>'+record.answer+'은 정답이 아니에요.</b> '+(record.tries>1?
+          '<details><summary>해설 보기</summary>'+esc(q.why)+'</details>':esc(clue || '개념을 확인하고 다시 풀어보세요.'))}</div>`:''}
+        ${correct ? (next===undefined ? button('view-3','모두 풀었어요 · 코스 확인 →','class="primary"') :
+          button('go-'+next,(work[next]?'오답 다시 풀기':'다음 문제')+' →','class="primary"')) :
+          `<form data-q="${index}"><input id="response" type="number" required step="1" placeholder="정수 입력" aria-label="정답">
+          <button class="primary">${record?'다시 확인':'정답 확인'}</button></form>`}
+        <div id="links">${button('view-2','문제집 전체')}${button('view-3','코스 · 평가')}</div>
+      </div>
+      <div id="paper" class="${noteOpen?'open':''}">
+        <div><b>풀이 노트</b><button id="undo">↶ 한 획 지우기</button></div>
+        <canvas id="ink" width="1120" height="800" aria-label="손이나 펜으로 쓰는 연습장"></canvas>
+        <textarea id="steps" rows="3" maxlength="2000" aria-label="풀이 메모" placeholder="계산 과정이나 헷갈린 부분을 적어 보세요."></textarea>
+        <small>이 문제의 필기와 메모는 이 탭을 닫을 때까지 남아요.</small>
+      </div>
+      <dialog id="unitList" aria-label="단원 변경">
+        <div><b>단원 변경</b>${button('close','닫기')}</div>
+        <input type="search" id="unitSearch" placeholder="과목 또는 단원 검색" aria-label="단원 검색">
+        <div id="deskMatches"></div>
+      </dialog></div>`;
+    paper();
+    if (!correct) {
+      const input = $('response');
+      input.value = read().answer || '';
+      input.oninput = () => update({answer:input.value});
+      input.form.onsubmit = () => { update({answer:''}); hint=false; };
+    }
+    if (record) $('result').scrollIntoView({block:'nearest'});
+    return true;
+  }
+  function parabola() {
+    return `<svg viewBox="0 0 320 174" role="img" aria-label="포물선에서 x가 음의 3일 때의 높이">
+      <path stroke="#aaa" fill="none" d="M15 143H305m-5 -4 5 4 -5 4M160 165V6m-4 6 4 -6 4 6"/>
+      <path stroke="#171717" stroke-width="2.5" fill="none" d="M61 15 Q160 223 259 15"/>
+      <path stroke="#666" stroke-dasharray="4 4" fill="none" d="M76 143V44H160"/>
+      <circle cx="76" cy="44" r="5"/><circle cx="160" cy="119" r="3"/>
+      <g font-family="Georgia,serif" font-size="16"><text x="65" y="161">−3</text><text x="169" y="49">?</text>
+      <text x="169" y="133">3</text><text x="145" y="161">0</text>
+      <text x="167" y="16">y</text><text x="300" y="161">x</text></g></svg>`;
+  }
+  return {draw, active:()=>!supporting};
+}
