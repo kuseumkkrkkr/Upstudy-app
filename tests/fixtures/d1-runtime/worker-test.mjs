@@ -1,3 +1,4 @@
+import restoreSchema from './restore.txt';
 import dashboardSchema from './dashboard.txt';
 import parentSchema from "./parent.txt";
 import classroomSchema from "./classroom.txt";
@@ -10,7 +11,7 @@ import papersSchema from "./papers.txt";
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema,restoreSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }
@@ -63,6 +64,57 @@ export default {async test(_controller,env) {
   console.log('D1 actual course catalogue route: auth, visibility, filters, draft isolation passed');
   env={...env,D1_PRACTICE:'preview',D1_DASHBOARD:'enabled'};
   const alternate=(await must(await call('/auth/register',{name:'다른학생',username:'alternate.fixture',grade:'고2',password:'test-password-only-pass'},undefined,23),201)).token;
+  {
+    const s=student.token, t=alternate, api=async(p,data=null,who=s,status=200)=>must(await call(p,data,who),status);
+    const teacherToken=teacher.token;
+    const group=(await api('/academy/groups',{name:'반 A'},teacherToken)).data.group_id;
+    const inv=(await api('/academy/members/invite',{group_id:group,invited_user_id:student.user_id},teacherToken)).data;
+    await api('/academy/members/'+inv.member_id+'/accept',{},t,404);
+    await api('/academy/members/'+inv.member_id+'/accept',{});
+    const attendance={group_id:group,user_id:student.user_id,status:'present',date:'2026-04-01'};
+    await api('/academy/attendance',attendance,teacherToken);
+    await api('/academy/attendance?group_id='+group,null,t,403);
+    const work=(await api('/academy/assignments',{group_id:group,kind:'course',ref_id:'fresh-public'},teacherToken)).data;
+    const sub=(await api('/academy/submissions?assignment_id='+work.assignment_id)).data.items[0];
+    await api('/academy/submissions/'+sub.submission_id+'/submit',{},t,404);
+    await api('/academy/submissions/'+sub.submission_id+'/submit',{});
+    await api('/academy/reports',{submission_id:sub.submission_id,correct_rate:1},teacherToken);
+    await api('/academy/submissions/'+sub.submission_id+'/report');
+    await api('/challenges/daily-quests/complete',{quest_id:'correct',revision:1},s,409);
+    console.log('group, attendance, report ownership OK');
+    const f=await api('/social/friend-requests',{username:'alternate.fixture'},s,201);
+    const accept='/social/friend-requests/'+f.request_id+'/accept';
+    await api(accept,{},s,404);
+    const msg={peer:'alternate.fixture',text:'hello'};
+    await api('/social/messages',msg,s,403);
+    await api(accept,{},t);
+    await api('/social/messages',msg,s,201);
+    if((await api('/social/conversations',null,t)).messages[0]?.text!=='hello')throw Error('dm');
+    await api('/social/messages/alternate.fixture/delete',{},s);
+    if((await api('/social/conversations')).messages.length)throw Error('delete');
+    if((await api('/social/friends/rankings')).ranks.length!==2)throw Error('rank');
+    const level='/level-tests/placement/';
+    const test=(await api(level+'start',{},t)).data;
+    if(test.questions.length!==25||JSON.stringify(test).includes('choice_answer_index'))throw Error('level');
+    const answers=test.questions.map(({item_index,quest_id})=>({item_index,quest_id,selected_index:2}));
+    const submit=level+test.session_id+'/submit';
+    await api(submit,{answers},s,404);
+    await api(submit,{answers},t);
+    if(!(await api(level+'status',null,t)).data.completed)throw Error('status');
+    const join='/arena/queue/join',duel={queue_type:'duel_exam'};
+    const practice=await api(join,duel);
+    const match=await api(join,duel,t);
+    if(!match.match_id||practice.practice_match_id!==match.match_id)throw Error('match');
+    const url='/arena/matches/'+match.match_id;
+    const state=await api(url);
+    if(state.practice||state.questions[0].answer)throw Error('competition');
+    await api(url+'/result',null,t,409);
+    for(const question of state.questions)for(const who of [s,t])await api(url+'/answers',{question_id:question.id,answer:'0'},who);
+    if(!(await api(url+'/result')).finished)throw Error('result');
+    await api('/arena/summary');
+    await api('/arena/rankings');
+    console.log('friend isolation, placement, matched duel OK');
+  }
   const questions=['practice-a','practice-b'];
   const mod={id:'unit-one',type:'problem_solve',problem_ids:questions,pass_rate:50};
   await env.APP_DB.prepare('UPDATE course_v2 SET modules_json=? WHERE id=?').bind(JSON.stringify([mod]),'fresh-public').run();
@@ -118,6 +170,11 @@ export default {async test(_controller,env) {
   await must(await call(base+'problem-solve/grade',pick,student.token),200);
   const final=(await must(await call(base+'problem-solve/grade',{...pick,quest_id:questions[1],selected_index:4},student.token),200)).data;
   if(final.raw_correct||!final.module_ready) throw Error('Second question status incorrect');
+  const history=(await must(await call('/history/solve',null,student.token),200)).items;
+  if(history.length!==2||history[0].is_correct||!history[1].is_correct)throw Error('duplicate or incorrect history');
+  if((await must(await call('/history/solve',null,alternate),200)).items.length)throw Error('history leak');
+  if((await must(await call('/weakness/tags',null,student.token),200)).tags[0].count!==1)throw Error('weakness');
+  await must(await call('/history/solve',{quest_id:questions[0],is_correct:true},student.token),405);
   const rating=await must(await call('/rating/user',null,student.token),200);
   if(rating.recent_accuracy!==0.5||rating.lose_streak!==1)throw Error('rating duplicate or wrong outcome');
   const tags=await must(await call('/rating/tags',null,student.token),200);
@@ -199,6 +256,9 @@ export default {async test(_controller,env) {
   const g=groups+'/'+group.group_id;
   await write(groups+'/join-by-code','POST',student.token,{invite_code:group.invite_code,password:'wrong'},403);
   await write(groups+'/join-by-code','POST',student.token,{invite_code:group.invite_code,password:'private'});
+  await write(g+'/messages','POST',student.token,{text:'hello'},201);
+  await must(await call(g+'/messages',null,alternate),403);
+  await write(g+'/topic','PUT',teacher.token,{topic:'복습'});
   const timetable='/academy/timetable/',prefs=timetable+'preferences';
   let pref;
   for(let i=0;i<3;i++){

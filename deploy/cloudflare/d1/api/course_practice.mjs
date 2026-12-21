@@ -147,6 +147,7 @@ export async function practice(request,db,user,path,body,assigned=false,dashboar
       WHERE d1_course_answer.selected_index=excluded.selected_index
       RETURNING is_correct`,attemptId,item.id,index,index===item.key?1:0,attemptId,user.user_id).first();
     if (!result) return fail(409,'이미 제출한 문제입니다.');
+    if (dashboard && !task) await run(sql(db,'INSERT OR IGNORE INTO d1_record(user_id,attempt,quest_id,correct) VALUES(?,?,?,?)',user.user_id,attemptId,item.id,result.is_correct));
     if (dashboard) await rateAnswer(db,user.user_id,attemptId,item,result.is_correct);
     const count=await sql(db,'SELECT count(*) AS n FROM d1_course_answer WHERE attempt_id=?',attemptId).first();
     return wrap({raw_correct:!!result.is_correct,pass:!!result.is_correct,module_ready:count.n===q.items.length});

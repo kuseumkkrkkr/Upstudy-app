@@ -1,3 +1,4 @@
+import {restored,restore} from './restore.mjs';
 import {dashboard,dashboardPath} from './dashboard.mjs';
 import {classroom} from './classroom.mjs';
 import { pbkdf2, timingSafeEqual } from 'node:crypto';
@@ -362,6 +363,7 @@ export async function d1Api(request, env) {
       const {data}=await response.json();
       return json({items:Array.isArray(data)?data:data.items});
     }
+    if (env.D1_DASHBOARD==='enabled' && restored(path)) return await restore(request,env.APP_DB,await currentUser(request,env),path,body);
     if (env.D1_DASHBOARD==='enabled' && dashboardPath(path)) return await dashboard(request,env,await currentUser(request,env),path,body);
     if (assigned && (path==='/assignments'||path.startsWith('/admin/guardians/')||
         path==='/exam-editor/problems/manual'||path==='/exam-editor/problems/search'||path.endsWith('/deploy')||
@@ -395,6 +397,17 @@ export async function d1Api(request, env) {
       if (method !== 'GET') return fail(405,'지원하지 않는 요청입니다.');
       const r = await env.APP_DB.prepare("SELECT count(*) FILTER (WHERE state='published') published, count(*) FILTER (WHERE state='draft') drafts FROM d1_catalog_content").first();
       return json(r);
+    }
+    if (path === '/auth/me' && method==='PUT'){
+      if(user.role==='admin'||user.username==='admin')return fail(403,'보호된 계정입니다.');
+      const data=await body(request);
+      if(!data || data.password || (data.username && data.username!==user.username) || (data.email && data.email!==user.email))
+        return fail(400,'아이디와 로그인 정보는 별도 인증이 필요합니다.');
+      const fields=['name','grade','school','subject','track'];
+      const values=fields.map(f=>data[f]===undefined?user[f]:text(data[f],80));
+      if(!values[0]||!values[1])return fail(400,'이름과 학년을 확인하세요.');
+      const row=await env.APP_DB.prepare('UPDATE users SET name=?,grade=?,school=?,subject=?,track=? WHERE user_id=? RETURNING '+people).bind(...values,user.user_id).first();
+      return json(profile(row));
     }
     if (path === '/auth/me') return method === 'GET' ? json(profile(user)) : fail(501,'프로필 변경 기능은 아직 이전되지 않았습니다.');
     if (path.startsWith('/user/storage/')) return await personalStorage(request,env,user,path);

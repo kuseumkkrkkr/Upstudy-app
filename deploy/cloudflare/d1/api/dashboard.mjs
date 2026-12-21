@@ -51,7 +51,7 @@ export async function dashboard(request, env, user, path, body) {
   if (path === '/academy/assignments/my') {
     if (!get) return badMethod();
     if (user.role !== 'student') return denied();
-    if (params.get('kind') && params.get('kind') !== 'course') return wrap({ items: [] });
+    const kind=params.get('kind');
     const items = await rows(
       sql(
         `SELECT a.course_id AS assignment_id,a.course_id AS ref_id,'course' AS kind,
@@ -62,7 +62,10 @@ export async function dashboard(request, env, user, path, body) {
         uid,
       ),
     );
-    return wrap({ items });
+    const groups=await rows(sql(`SELECT a.*,s.submission_id,s.user_id submission_user_id,s.status submission_status,s.submitted_at
+     FROM group_assignment a JOIN group_submission s USING(assignment_id)
+     WHERE s.user_id=? AND EXISTS(SELECT 1 FROM academy_group_member WHERE group_id=a.group_id AND user_id=s.user_id AND removed_at IS NULL AND status='active')`,uid));
+    return wrap({items:[...items,...groups].filter(x=>!kind||kind===x.kind)});
   }
   if (path === personal) {
     if (user.role !== 'student') return denied();
@@ -191,7 +194,7 @@ export async function dashboard(request, env, user, path, body) {
   }
   const global = path === globalPath;
   const byCode = p === '/join-by-code' && post;
-  const match = p.match(/^\/([a-f0-9-]{36})\/(schedules|notices|members|join)$/);
+  const match = p.match(/^\/([a-f0-9-]{36})\/(schedules|notices|members|join|messages|topic)$/);
   let group,
     groupId = '',
     action = 'notices';
@@ -248,6 +251,30 @@ export async function dashboard(request, env, user, path, body) {
       return reply(view(await sql(fields + 'WHERE g.group_id=?', groupId).first()));
     }
     if (!member) return denied();
+    if (action === 'messages') {
+      if (get) {
+        const limit = Math.max(1, Math.min(80, parseInt(params.get('limit')) || 30));
+        const messages = await rows(sql(
+          `SELECT m.*,u.username sender_name FROM d1_group_chat m JOIN users u USING(user_id)
+          WHERE m.group_id=? AND m.created_at<? ORDER BY m.created_at DESC,m.rowid DESC LIMIT ?`,
+          groupId,params.get('before')||'9999',limit));
+        return reply({messages:messages.reverse().map(m=>({...m,is_mine:m.user_id===uid,message_type:'text'}))});
+      }
+      if (!post) return badMethod();
+      if (user.username==='admin') return denied();
+      const text=str(b.text,2000);
+      if(!text)return fail();
+      const message=await sql('INSERT INTO d1_group_chat VALUES(?,?,?,?,?) RETURNING *',
+        crypto.randomUUID(),groupId,uid,text,now()).first();
+      return reply({...message,sender_name:user.username,is_mine:true,message_type:'text'},201);
+    }
+    if (action === 'topic') {
+      if(get)return reply(await sql('SELECT * FROM d1_topic WHERE group_id=?',groupId).first()||{group_id:groupId,topic:'',updated_at:''});
+      if(uid!==group.creator_id)return denied();
+      if(!put||!str(b.topic,300))return fail();
+      return reply(await sql('INSERT INTO d1_topic VALUES(?,?,?) ON CONFLICT(group_id) DO UPDATE SET topic=excluded.topic,updated_at=excluded.updated_at RETURNING *',
+        groupId,b.topic.trim(),now()).first());
+    }
     if (action === 'members' && get)
       return reply(
         await rows(
