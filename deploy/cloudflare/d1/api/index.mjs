@@ -184,7 +184,7 @@ async function personalStorage(request, env, user, path) {
 const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIFlow 관리</title><link rel="stylesheet" href="/parent/styles.css">
 <header><a href="/">AIFlow</a><span>관리자 노트</span></header>
-<main><div class="folio">ADMIN　/　운영 관리</div><h1>AIFlow 관리</h1>
+<main><div class="cover"><div class="folio">ADMIN  /  01</div><h1>AIFlow 관리</h1><p>가정 연결과 전체 공지를 관리합니다.</p></div><div class="entry">
 <form id="login"><label>아이디 <input name="username" autocomplete="username" required></label><br>
 <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label><br><button>로그인</button></form>
 <details id="first"><summary>최초 관리자 비밀번호 설정</summary>
@@ -195,23 +195,33 @@ const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta na
 <p><label>비밀번호 확인 <input name="confirm" type="password" autocomplete="new-password" required></label></p>
 <button>비밀번호 설정</button></form></details>
 <output id="status" aria-live="polite"></output>
-<section id="panel" hidden><h2>보호자 연결 관리</h2>
+</div><section id="panel" hidden>
+<nav aria-label="관리 작업"><button id="familiesTab" aria-pressed="true">가정 관리</button><button id="noticesTab" aria-pressed="false">전체 공지</button><button id="logout">로그아웃</button></nav>
+<div id="familiesPane" class="columns"><section><h2>보호자 연결 관리</h2>
 <form id="approval">
 <p><label>학생 아이디 <input name="username" required></label></p>
 <p><label>기존 가정 ID (새 가정은 비워 두세요) <input name="parent" maxlength="36"></label></p>
 <p><label>자녀 번호 <input name="number" type="number" min="1" max="99" value="1" required></label></p>
 <p><label><input type="checkbox" required> 보호자 신원과 해당 학생의 법적 보호 관계를 직접 확인했습니다.</label></p>
 <button>연결 승인</button></form>
-<p id="family"></p><p><label>연결 ID <input id="link" size="36" maxlength="36"></label></p>
+<p id="family"></p></section><section><h2>접속 코드와 연결 해제</h2><p><label>연결 ID <input id="link" size="36" maxlength="36"></label></p>
 <button id="issue">신원 확인 후 1시간 코드 발급</button> <button id="revoke">연결 해제</button>
-<p><output id="result" aria-live="polite"></output></p><h2>전체 공지</h2><form id="notice">
+</section></div><p><output id="result" aria-live="polite"></output></p><section id="noticesPane" hidden><h2>전체 공지</h2><form id="notice">
 <p><label>제목 <input name="title" maxlength="160" required></label></p>
 <p><label>본문 <textarea name="content" rows="5" maxlength="4000" required></textarea></label></p>
-<button>같은 제목으로 저장</button></form><ul id="feed"></ul><button id="logout">로그아웃</button></section>
+<button>같은 제목으로 저장</button></form><ul id="feed"></ul></section></section>
 </main><script src="/backend/admin/ui.js" defer></script></html>`;
 const adminJs = `
 const el=id=>document.getElementById(id);
 let token='',busy=false;
+for(const pane of ['families','notices']) el(pane+'Tab').onclick=()=>{
+ if(busy)return;
+ for(const id of ['families','notices']){
+  el(id+'Pane').hidden=id!==pane;
+  el(id+'Tab').setAttribute('aria-pressed',String(id===pane));
+ }
+ el('result').textContent='';
+};
 async function api(path,data){
  const r=await fetch('/backend/admin/'+path,{method:data?'POST':'GET',cache:'no-store',redirect:'error',
  headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined});

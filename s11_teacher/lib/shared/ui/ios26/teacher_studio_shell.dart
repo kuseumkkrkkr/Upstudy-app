@@ -242,29 +242,45 @@ class _StudioHero extends StatelessWidget {
   /// 작동 원리: 설명은 짧게 유지하고 기존 기능 콜백을 큰 핵심 버튼으로 승격한다.
   @override
   Widget build(BuildContext context) {
-    final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    final copy = Row(
       children: [
-        nb.IndexRule(eyebrow, end: '교사 노트'),
-        const SizedBox(height: 10),
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: mobile ? 24 : 32,
-            height: 1.05,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -1.2,
+        if (!mobile) ...[
+          Container(color: nb.ink, width: 4, height: 42),
+          const SizedBox(width: 14),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!mobile)
+                Text(
+                  eyebrow,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 1.5,
+                    color: nb.pencil,
+                  ),
+                ),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: mobile ? 23 : 28,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          description,
-          maxLines: mobile ? 2 : 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 13, height: 1.45),
+        Tooltip(
+          message: description,
+          triggerMode: TooltipTriggerMode.tap,
+          child: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Icon(Icons.info_outline, size: 19),
+          ),
         ),
       ],
     );
@@ -283,9 +299,9 @@ class _StudioHero extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         mobile ? 18 : 30,
-        mobile ? 14 : 22,
+        mobile ? 3 : 14,
         mobile ? 18 : 30,
-        mobile ? 16 : 22,
+        mobile ? 12 : 18,
       ),
       child: mobile
           ? Column(

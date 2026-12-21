@@ -158,7 +158,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('오늘의 학습 노트'), findsOneWidget);
+      expect(find.text('오늘의 학습'), findsOneWidget);
       expect(
         find.byKey(
           ValueKey(
@@ -172,134 +172,55 @@ void main() {
     }
   });
 
-  testWidgets('홈 하단 정보는 PC·태블릿에 유지하고 세로 모바일은 핵심 행동만 남긴다', (tester) async {
-    const cases = <(double, String)>[
-      (1280, 'student-home-footer-desktop'),
-      (900, 'student-home-footer-tablet'),
-    ];
-
-    for (final (width, layoutKey) in cases) {
+  for (final width in [360.0, 780.0, 820.0, 1280.0]) {
+    testWidgets('학습 탭 전환과 화면 복귀 · $width', (tester) async {
       await _pumpAt(
         tester,
-        Size(width, 3200),
+        Size(width, 844),
         const MainStudentPage(username: '김학생'),
       );
-      await tester.pump();
-
-      expect(find.byKey(ValueKey(layoutKey)), findsOneWidget);
-      expect(find.text('일정 달력'), findsOneWidget);
-      expect(find.text('도전과제 / 업적'), findsOneWidget);
-      expect(find.text('공지사항'), findsWidgets);
+      expect(find.text('오늘 할 일'), findsOneWidget);
+      expect(find.text('필기').hitTestable(), findsOneWidget);
+      expect(find.text('학습하기').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('내 서재'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('학습 도구'), findsOneWidget);
+      expect(find.text('그래프'), findsOneWidget);
+      expect(find.text('노트패드'), findsOneWidget);
+      expect(find.text('오늘 할 일'), findsNothing);
+      await tester.tap(find.text('학습 기록'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('학습 도구'), findsNothing);
+      expect(find.textContaining('업적'), findsWidgets);
+      if (width <= 820) {
+        expect(find.textContaining('최근 7일 중'), findsOneWidget);
+        expect(find.text('오답 노트').hitTestable(), findsOneWidget);
+        await tester.tap(find.textContaining('최근 7일 중'));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          find.byKey(const ValueKey('activity-history-mobile-sheet')),
+          findsOneWidget,
+        );
+        Navigator.of(
+          tester.element(
+            find.byKey(const ValueKey('activity-history-mobile-sheet')),
+          ),
+        ).pop();
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('오늘'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('오늘의 학습'), findsOneWidget);
+      await tester.tap(find.text('학습하기'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(BottomSheet),
+        width <= 780 ? findsOneWidget : findsNothing,
+      );
+      for (final mode in ['이어하기', '코스보기', '복습', '문제세트', '시험지', '교재보기']) {
+        expect(find.text(mode), findsWidgets);
+      }
       expect(tester.takeException(), isNull);
-    }
-
-    await _pumpAt(
-      tester,
-      const Size(500, 900),
-      const MainStudentPage(username: '김학생'),
-    );
-    await tester.pump();
-
-    expect(find.text('학습하기'), findsOneWidget);
-    expect(find.text('현재 코스'), findsOneWidget);
-    expect(find.text('오늘 할 일'), findsOneWidget);
-    expect(find.text('학습 현황'), findsOneWidget);
-    expect(find.text('레이팅'), findsOneWidget);
-    expect(find.text('업적'), findsOneWidget);
-    expect(find.text('공지'), findsOneWidget);
-    expect(find.text('AIFlow'), findsOneWidget);
-    expect(find.text('학습 도구'), findsOneWidget);
-    expect(find.text('빠른 실행'), findsOneWidget);
-    expect(find.text('노트패드'), findsOneWidget);
-    expect(find.text('타이머'), findsNothing);
-    expect(find.text('집중 모드'), findsNothing);
-    expect(find.text('그래프'), findsOneWidget);
-    expect(find.text('과외봇 (챗봇)'), findsOneWidget);
-    expect(find.text('오늘의 학습 루트'), findsNothing);
-    expect(find.text('일정 달력'), findsNothing);
-    expect(find.text('도전과제 / 업적'), findsNothing);
-    expect(find.text('공지사항'), findsNothing);
-    await tester.tap(find.text('학습하기'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('모바일 홈의 학습·상태·현황 그룹은 같은 가로축과 폭을 사용한다', (tester) async {
-    await _pumpAt(
-      tester,
-      const Size(390, 900),
-      const MainStudentPage(username: '김학생'),
-    );
-    await tester.pump();
-
-    final learnRect = tester.getRect(
-      find.byKey(const ValueKey('student-home-mobile-learn-banner')),
-    );
-    final statusRect = tester.getRect(
-      find.byKey(const ValueKey('student-home-mobile-status-group')),
-    );
-    final insightsRect = tester.getRect(
-      find.byKey(const ValueKey('student-home-mobile-insights-group')),
-    );
-
-    expect(statusRect.left, closeTo(learnRect.left, 0.1));
-    expect(insightsRect.left, closeTo(learnRect.left, 0.1));
-    expect(statusRect.width, closeTo(learnRect.width, 0.1));
-    expect(insightsRect.width, closeTo(learnRect.width, 0.1));
-    expect(learnRect.height, lessThanOrEqualTo(130));
-    expect(find.text('이어 하거나 새로 시작'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('세로 모바일 홈은 실제 학습 도구와 스크롤을 제공한다', (tester) async {
-    await _pumpAt(
-      tester,
-      const Size(390, 844),
-      const MainStudentPage(username: '김학생'),
-    );
-    await tester.pump();
-
-    expect(
-      find.byKey(const ValueKey('student-home-mobile-practical-tools')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('student-home-mobile-action-journey')),
-      findsNothing,
-    );
-    expect(
-      find.byKey(const ValueKey('learning-tools-mobile-group')),
-      findsOneWidget,
-    );
-
-    final scrollable = tester.state<ScrollableState>(
-      find.byType(Scrollable).first,
-    );
-    expect(find.text('필기').hitTestable(), findsOneWidget);
-    expect(scrollable.position.maxScrollExtent, greaterThan(0));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -400),
-    );
-    await tester.pump();
-    expect(scrollable.position.pixels, greaterThan(0));
-    expect(find.text('그래프').hitTestable(), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('모바일 실용 도구 그룹은 데스크톱 홈에 추가되지 않는다', (tester) async {
-    await _pumpAt(
-      tester,
-      const Size(1280, 900),
-      const MainStudentPage(username: '김학생'),
-    );
-    await tester.pump();
-
-    expect(
-      find.byKey(const ValueKey('student-home-mobile-practical-tools')),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
-  });
+    });
+  }
 }

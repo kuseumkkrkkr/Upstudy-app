@@ -66,45 +66,80 @@ class _AssignedWorkState extends State<AssignedWork> {
         if (!s.hasData) return const Center(child: CircularProgressIndicator());
         final items = s.data!['items'] as List;
         if (items.isEmpty) return const Center(child: Text('아직 배정된 과제가 없습니다.'));
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            nb.IndexRule(
-              'ASSIGNMENTS',
-              end:
-                  '제출 ${items.where((t) => t['submitted_at'] != null).length} / ${items.length}',
-            ),
-            const SizedBox(height: 16),
-            for (final (i, task) in items.indexed)
-              Card(
-                child: ListTile(
-                  leading: Text(
-                    (i + 1).toString().padLeft(2, '0'),
-                    style: const TextStyle(fontFamily: 'monospace'),
-                  ),
-                  title: Text(task['title']),
-                  subtitle: Text(
-                    task['submitted_at'] != null
-                        ? '제출 완료 · ${task['correct']} / ${task['total']}문항 정답'
-                        : '${task['total']}문항 · ${task['started_at'] == null ? "수강 시작" : "이어 풀기"}',
-                  ),
-                  trailing: Icon(
-                    task['submitted_at'] != null
-                        ? Icons.check_circle_outline
-                        : Icons.arrow_forward,
-                  ),
-                  onTap: task['submitted_at'] != null
-                      ? null
-                      : () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => _Solve(task)),
-                          );
-                          if (mounted) refresh();
-                        },
+        final submitted = items
+            .where((t) => t['submitted_at'] != null)
+            .toList();
+        final waiting = items.where((t) => t['submitted_at'] == null).toList();
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                nb.IndexRule(
+                  'ASSIGNMENTS',
+                  end:
+                      '제출 ${items.where((t) => t['submitted_at'] != null).length} / ${items.length}',
                 ),
-              ),
-          ],
+                const SizedBox(height: 16),
+                LinearProgressIndicator(
+                  value: submitted.length / items.length,
+                  minHeight: 6,
+                ),
+                for (final (label, group) in [
+                  ('제출할 과제', waiting),
+                  ('채점 결과', submitted),
+                ]) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 28, bottom: 10),
+                    child: Text(
+                      '$label  ${group.length}',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  if (group.isEmpty)
+                    Text(
+                      group == waiting ? '남은 과제가 없어요.' : '제출하면 여기에 결과가 표시돼요.',
+                    ),
+                  for (final (i, task) in group.indexed)
+                    Material(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: Text(
+                          (i + 1).toString().padLeft(2, '0'),
+                          style: const TextStyle(fontFamily: 'monospace'),
+                        ),
+                        title: Text(task['title']),
+                        subtitle: Text(
+                          task['submitted_at'] != null
+                              ? '제출 완료 · ${task['correct']} / ${task['total']}문항 정답'
+                              : '${task['total']}문항 · ${task['started_at'] == null ? "수강 시작" : "이어 풀기"}',
+                        ),
+                        trailing: Icon(
+                          task['submitted_at'] != null
+                              ? Icons.check_circle_outline
+                              : Icons.arrow_forward,
+                        ),
+                        onTap: task['submitted_at'] != null
+                            ? null
+                            : () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => _Solve(task),
+                                  ),
+                                );
+                                if (mounted) refresh();
+                              },
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
         );
       },
     ),

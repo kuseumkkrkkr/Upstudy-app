@@ -187,7 +187,9 @@ class _UnitLibraryState extends State<UnitLibrary> {
                         );
                       }
                       return ListView.separated(
-                        key: ValueKey(filter),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        key: ValueKey((filter, query)),
                         padding: const EdgeInsets.all(12),
                         itemCount: books.length,
                         separatorBuilder: (_, __) => const Divider(height: 1),
@@ -198,51 +200,74 @@ class _UnitLibraryState extends State<UnitLibrary> {
                             '문제집' => '연습 ${item['count']}문항',
                             _ => '코스 시작',
                           };
-                          return Material(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.zero,
-                            clipBehavior: Clip.antiAlias,
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 4,
-                              ),
-                              leading: SizedBox(
-                                width: 34,
-                                child: Text(
-                                  (index + 1).toString().padLeft(2, '0'),
-                                  style: const TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
+                          final first =
+                              index == 0 ||
+                              books[index - 1]['subject'] != item['subject'];
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (first)
+                                Container(
+                                  color: const Color(0xffefefed),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  child: Text(
+                                    item['subject'],
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              title: Text(
-                                item['topic'],
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xff191919),
-                                ),
-                              ),
-                              subtitle: Text(
-                                "${item['subject']}  ·  $hint",
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xff565656),
-                                ),
-                              ),
-                              trailing: opening == item['id']
-                                  ? const SizedBox.square(
-                                      dimension: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
+                              Material(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.zero,
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 4,
+                                  ),
+                                  leading: SizedBox(
+                                    width: 34,
+                                    child: Text(
+                                      (index + 1).toString().padLeft(2, '0'),
+                                      style: const TextStyle(
+                                        fontFamily: 'monospace',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                    )
-                                  : const Icon(Icons.chevron_right),
-                              onTap: () => open(item),
-                            ),
+                                    ),
+                                  ),
+                                  title: Text(
+                                    item['topic'],
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xff191919),
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    hint,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xff565656),
+                                    ),
+                                  ),
+                                  trailing: opening == item['id']
+                                      ? const SizedBox.square(
+                                          dimension: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(Icons.chevron_right),
+                                  onTap: () => open(item),
+                                ),
+                              ),
+                            ],
                           );
                         },
                       );

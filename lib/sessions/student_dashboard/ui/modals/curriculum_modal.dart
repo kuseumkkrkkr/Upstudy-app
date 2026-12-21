@@ -215,6 +215,7 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
                 child: Row(
                   children: [
                     IconButton.filledTonal(
+                      tooltip: "닫기",
                       style: IconButton.styleFrom(
                         backgroundColor: widget.mobileSheet
                             ? Colors.white

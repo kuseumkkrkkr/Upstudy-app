@@ -10,20 +10,19 @@
 <script src="/parent/app.js" defer></script>
 </head>
 <body><header><a href="/">AIFlow</a><span>학부모 노트</span><button id="logout" hidden>나가기</button></header>
-<main><div class="folio">FAMILY　/　학습 기록</div><h1>자녀 학습 현황</h1>
+<main><div class="cover"><div class="folio">FAMILY  /  01</div><h1>자녀 학습 현황</h1><p>어디까지 공부했는지, 어떤 과제가 남았는지 확인하세요.</p></div><div class="entry">
 <form id="access"><label for="credential">학부모 접속 코드</label>
 <p id="hint">발급받은 코드로 연결된 자녀의 학습 현황을 확인할 수 있습니다.</p>
 <div class="input"><input id="credential" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="48" placeholder="접속 코드 입력" required aria-describedby="hint"><button>확인</button></div>
 </form>
 <p id="notice" role="status"></p>
-<section id="dashboard" hidden>
+</div><section id="dashboard" hidden>
 <label for="children">자녀 선택</label><select id="children"></select>
 <div id="detail" hidden>
 <dl class="counts">
 <div><dt>완료한 학습</dt><dd id="done"></dd></div>
 <div><dt>제출한 과제</dt><dd id="sent"></dd></div>
 <div><dt>미제출 과제</dt><dd id="pending"></dd></div>
-</dl><h2><small>01</small> 코스 진행</h2><ul id="courses"></ul>
-<h2><small>02</small> 과제 현황</h2><ul id="assignments"></ul></div>
+</dl><div class="columns"><section><h2>남은 과제</h2><ul id="outstanding"></ul><h2>제출한 과제</h2><ul id="assignments"></ul></section><section><h2>코스 진행</h2><ul id="courses"></ul></section></div></div>
 </section></main></body>
 </html>

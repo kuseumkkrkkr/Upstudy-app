@@ -19,7 +19,17 @@ void main() {
     expect(find.text('수업 준비'), findsOneWidget);
     expect(find.text('운영 확인'), findsOneWidget);
     expect(find.text('코스 교재 흐름'), findsNothing);
-    expect(find.text('빠른 점검'), findsNothing);
+    expect(find.text('시험지 만들기'), findsOneWidget);
+    await tester.tap(find.text('운영 확인'));
+    await tester.pumpAndSettle();
+    expect(find.text('그룹 운영'), findsOneWidget);
+    expect(find.text('시험지 만들기'), findsNothing);
+    await tester.enterText(find.byType(TextField), '시험지');
+    await tester.pump();
+    expect(find.text('시험지 만들기'), findsOneWidget);
+    await tester.tap(find.byTooltip('검색 지우기'));
+    await tester.pump();
+    expect(find.text('그룹 운영'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

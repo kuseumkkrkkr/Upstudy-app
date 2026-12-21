@@ -24,10 +24,14 @@ const session = secret();
 const query = new URLSearchParams(location.search);
 const views = ['explore', 'diagnosis', 'workbook', 'course'];
 const embedded = window.self !== window.top;
+const directory = document.getElementById('directory');
+const narrow = matchMedia('(max-width: 960px)');
+directory.open = !narrow.matches;
+narrow.addEventListener('change', e => { directory.open = !e.matches; });
 if (embedded) {
   if (query.get('reader') === '1') {
     const style = document.createElement('style');
-    style.textContent = 'header,footer,#topics,[data-do="tab"][data-v="3"]{display:none!important}main{padding-top:12px}';
+    style.textContent = 'header,footer,#directory,[data-do="tab"][data-v="3"]{display:none!important}main{padding-top:12px}';
     document.head.append(style);
   }
   // Home/login links must never load a second Flutter app inside this one.
@@ -188,6 +192,7 @@ function restorePosition() {
 const category = (t) => (t.rows || t.hard ? t.subject : '추천 실험');
 const quickId = () => topic.rows?.[part].key || topic.key;
 function choose(t, k) {
+  if(narrow.matches) directory.open = false;
   topic = t;
   destination = 7;
   part = Math.max(0, t.rows?.findIndex((r) => r.key === k) ?? 0);

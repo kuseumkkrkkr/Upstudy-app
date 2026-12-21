@@ -121,20 +121,13 @@ class LandingPage extends StatelessWidget {
       footer: footer,
     );
     return Scaffold(
-      backgroundColor: const Color(0xffefefed),
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(mobile ? 12 : 30),
+            padding: EdgeInsets.symmetric(horizontal: mobile ? 0 : 34),
             child: Container(
-              constraints: BoxConstraints(maxWidth: mobile ? 480 : 1020),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: nb.ink),
-                boxShadow: const [
-                  BoxShadow(color: nb.rule, offset: Offset(4, 4)),
-                ],
-              ),
+              constraints: BoxConstraints(maxWidth: mobile ? 480 : 1140),
               child: mobile
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
@@ -144,8 +137,8 @@ class LandingPage extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(child: cover),
-                          Expanded(child: form),
+                          Expanded(flex: 6, child: cover),
+                          Expanded(flex: 5, child: form),
                         ],
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'exam_paper_editor_page.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +31,7 @@ class TeacherDashboardPage extends StatelessWidget {
       currentRoute: '/dashboard',
       eyebrow: 'INDEX   /   01',
       title: '수업 노트',
-      description: '수업 준비, 과제 배정, 학습 기록을 순서대로 확인하세요.',
+      description: '단계를 선택하거나 필요한 작업을 검색하세요.',
       endDrawer: _IosDashboardDrawer(onLogout: () => _logout(context)),
       actions: [
         TeacherStudioAction(
@@ -142,46 +143,7 @@ class _ActionGrid extends StatelessWidget {
       ),
     ];
 
-    return SliverToBoxAdapter(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final horizontal = constraints.maxWidth >= 920;
-          return Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: const Color(0xFFE2E2E6)),
-            ),
-            child: horizontal
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (var index = 0; index < phases.length; index++) ...[
-                        Expanded(
-                          child: _WorkflowPhaseView(phase: phases[index]),
-                        ),
-                        if (index != phases.length - 1)
-                          const _WorkflowConnector(),
-                      ],
-                    ],
-                  )
-                : Column(
-                    children: [
-                      for (var index = 0; index < phases.length; index++) ...[
-                        _WorkflowPhaseView(phase: phases[index]),
-                        if (index != phases.length - 1)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Icon(Icons.keyboard_arrow_down_rounded),
-                          ),
-                      ],
-                    ],
-                  ),
-          );
-        },
-      ),
-    );
+    return SliverToBoxAdapter(child: _Planner(phases));
   }
 
   void _push(Widget page) {
@@ -217,126 +179,127 @@ class _WorkflowAction {
   final VoidCallback onTap;
 }
 
-class _WorkflowPhaseView extends StatelessWidget {
-  const _WorkflowPhaseView({required this.phase});
-
-  final _WorkflowPhase phase;
-
+class _Planner extends StatefulWidget {
+  const _Planner(this.phases);
+  final List<_WorkflowPhase> phases;
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.zero,
-              ),
-              child: Text(
-                phase.index,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    phase.title,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    phase.description,
-                    style: const TextStyle(color: Colors.black54, height: 1.35),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 15),
-        for (final action in phase.actions) ...[const Divider(height: 1), _WorkflowActionRow(action: action)],
-      ],
-    );
-  }
+  State<_Planner> createState() => _PlannerState();
 }
 
-class _WorkflowActionRow extends StatelessWidget {
-  const _WorkflowActionRow({required this.action});
-
-  final _WorkflowAction action;
+class _PlannerState extends State<_Planner> {
+  int selected = 0;
+  final search = TextEditingController();
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: action.onTap,
-        borderRadius: BorderRadius.zero,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.zero,
-                ),
-                child: Icon(action.icon, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      action.title,
-                      style: const TextStyle(fontWeight: FontWeight.w900),
+    final phases = widget.phases;
+    final phase = phases[selected];
+    final q = search.text.trim();
+    final items = q.isEmpty
+        ? phase.actions
+        : phases
+              .expand((p) => p.actions)
+              .where((a) => a.title.contains(q) || a.detail.contains(q))
+              .toList();
+    return nb.Spread(
+      index: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: '작업 찾기',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: q.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: '검색 지우기',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(search.clear),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      action.detail,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, b) {
+              final vertical = MediaQuery.sizeOf(context).width >= 1100;
+              final buttons = [
+                for (final p in phases)
+                  Semantics(
+                    selected: q.isEmpty && phase == p,
+                    child: Material(
+                      color: q.isEmpty && phase == p ? nb.ink : Colors.white,
+                      child: InkWell(
+                        onTap: () => setState(() {
+                          search.clear();
+                          selected = phases.indexOf(p);
+                          FocusScope.of(context).unfocus();
+                        }),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 15,
+                          ),
+                          child: Text(
+                            p.title,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: q.isEmpty && phase == p
+                                  ? Colors.white
+                                  : nb.ink,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, size: 20),
-            ],
+                  ),
+              ];
+              return vertical
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: buttons,
+                    )
+                  : Row(
+                      children: [
+                        for (final btn in buttons) Expanded(child: btn),
+                      ],
+                    );
+            },
           ),
-        ),
+        ],
       ),
-    );
-  }
-}
-
-class _WorkflowConnector extends StatelessWidget {
-  const _WorkflowConnector();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(10, 6, 10, 0),
-      child: Icon(Icons.arrow_forward_rounded, color: Colors.black26),
+      page: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          nb.IndexRule(
+            q.isEmpty ? 'STEP  ${phase.index}' : '검색 결과',
+            end: '${items.length}개 작업',
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+              q.isEmpty
+                  ? phase.description
+                  : items.isEmpty
+                  ? '다른 단어로 검색해 보세요.'
+                  : '“$q” 관련 작업',
+              style: const TextStyle(
+                fontSize: 21,
+                letterSpacing: -.7,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          for (final a in items) nb.Chapter(a.title, a.detail, a.icon, a.onTap),
+        ],
+      ),
     );
   }
 }

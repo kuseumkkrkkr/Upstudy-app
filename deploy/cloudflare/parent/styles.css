@@ -6,11 +6,31 @@ header a{color:inherit;font-size:1.4rem;font-weight:850;text-decoration:none;let
 header a:before{content:"";display:inline-block;width:19px;height:17px;vertical-align:middle;margin-right:10px;background:linear-gradient(90deg,#191919 45%,white 45% 55%,#191919 55%)}
 header span{border-left:1px solid #ccc;padding-left:1rem;font-size:.9rem}
 header #logout{margin-left:auto}
-main{position:relative;width:min(92%,52rem);margin:clamp(1.2rem,6vw,5rem) auto;background:white;border:1px solid;padding:clamp(1.4rem,5vw,3.8rem);box-shadow:4px 4px #cdcdcb}
-main:before{content:"";position:absolute;inset:0 auto 0 0;width:20px;background:radial-gradient(circle,#ddd 3px,transparent 4px) center/18px 36px}
-.folio{display:flex;gap:1rem;align-items:center;font:700 12px monospace;color:#555;letter-spacing:.1em}
-.folio:after{content:"";flex:1;border-bottom:1px solid #bbb}
-h1{font-size:clamp(1.65rem,4vw,2.35rem);letter-spacing:-.06em;margin:.5rem 0 2rem;padding:1rem 0;border-bottom:2px solid;background:linear-gradient(90deg,#1111 1px,transparent 1px),linear-gradient(#1111 1px,transparent 1px);background-size:24px 24px}
+main{width:min(94%,68rem);margin:clamp(1rem,7vw,7rem) auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:white}
+.cover{background:#181818;color:white;padding:clamp(1.5rem,4vw,3rem);display:flex;flex-direction:column;justify-content:center}
+.cover:before{content:"";height:clamp(5rem,13vw,10rem);order:1;margin-top:1.4rem;background:repeating-radial-gradient(ellipse at 10% 120%,transparent 0 6px,#fff9 7px,transparent 8px 10px);clip-path:polygon(0 10%,100% 0,100% 85%,0 100%)}
+.folio{font:700 12px monospace;letter-spacing:.14em}
+.cover p{color:#ddd;margin:0}
+h1{font-size:clamp(1.75rem,4vw,2.8rem);letter-spacing:-.065em;line-height:1.2;margin:1rem 0}
+.entry{padding:clamp(1.5rem,4vw,3rem);align-self:center;min-width:0}
+main:has(>section:not([hidden])){margin-top:1rem}
+main:has(>section:not([hidden])) .cover{padding:1.3rem 2rem}
+main:has(>section:not([hidden])) .cover :is(p,.folio),main:has(>section:not([hidden])) .cover:before{display:none}
+main:has(>section:not([hidden])) h1{font-size:1.6rem;margin:0}
+main:has(>section:not([hidden])) .entry{padding:1rem}
+#panel,#dashboard{min-width:0;grid-column:1/-1;padding:clamp(1rem,4vw,3rem)}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button[aria-pressed=false],#logout{color:#191919;background:white}
+nav #logout{margin-left:auto}
+#children{max-width:20rem}
+#result{display:block;font-weight:700}
+#notice{margin-bottom:0}
+@media(max-width:720px){
+ main,.columns{grid-template-columns:minmax(0,1fr);gap:0}
+ .cover:before{height:3rem}
+ nav button{padding-inline:.6rem;font-size:.85rem}
+}
 h2{font-size:1.2rem;border-bottom:1px solid;padding-bottom:.5rem}
 small{font:14px monospace;margin-right:.6rem}
 label{display:block;font-weight:700}
@@ -30,7 +50,7 @@ summary{cursor:pointer;font-weight:700;padding:.7rem 0;border-top:1px solid #ccc
 ul{margin:0 0 1.5rem;padding:0;list-style:none}
 li{padding:.8rem 0;border-bottom:1px solid #ccc;overflow-wrap:anywhere}
 output,p{overflow-wrap:anywhere}
-@media(max-width:560px){main{padding:20px}main:before{display:none}.input button{width:100%}header{gap:.55rem}header button{padding:.4rem .6rem}}
+@media(max-width:560px){.input button{width:100%}header{gap:.55rem}header button{padding:.4rem .6rem}}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin:1.5rem 0 2rem;border-block:1px solid #191919}
 .counts div{padding:.85rem .4rem}
 .counts div+div{border-left:1px solid #ccc;padding-left:clamp(.4rem,2vw,1.5rem)}

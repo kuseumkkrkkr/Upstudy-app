@@ -47,6 +47,7 @@ void main() {
       'test-password-only-pass',
     );
     await tap('로그인');
+    await tap('내 서재');
     await tap('배정된 과제');
     await tap('수학 검증 시험지');
     await waitFor(find.text('문제 1'));

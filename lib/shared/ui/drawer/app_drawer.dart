@@ -621,6 +621,14 @@ const _mobileMyMenuEntries = <_MobileMoreEntry>[
 ];
 
 class _AppDrawerState extends State<AppDrawer> {
+  String _query = '';
+  final _filter = TextEditingController();
+  @override
+  void dispose() {
+    _filter.dispose();
+    super.dispose();
+  }
+
   static const Color _background = Color(0xFFF4F4F6);
   static const Color _ink = Color(0xFF09090B);
   static const Color _muted = Color(0xFF71717A);
@@ -669,6 +677,20 @@ class _AppDrawerState extends State<AppDrawer> {
         ? (MediaQuery.sizeOf(context).width - 16).clamp(0, 420).toDouble()
         : (MediaQuery.sizeOf(context).width - 40).clamp(0, 310).toDouble();
 
+    final filtered = _navigationGroups
+        .map(
+          (g) => _DrawerNavigationGroup(
+            label: g.label,
+            items: g.items
+                .where(
+                  (item) =>
+                      g.label.contains(_query) ||
+                      item.label.replaceAll(' ', '').contains(_query),
+                )
+                .toList(),
+          ),
+        )
+        .where((g) => g.items.isNotEmpty);
     return Drawer(
       width: drawerWidth,
       elevation: 0,
@@ -694,8 +716,33 @@ class _AppDrawerState extends State<AppDrawer> {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    _ResumeCard(onTap: () => _openRoute('/courses')),
-                    for (final group in _navigationGroups)
+                    TextField(
+                      controller: _filter,
+                      decoration: InputDecoration(
+                        hintText: '메뉴 찾기',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: '검색 지우기',
+                                icon: const Icon(Icons.close),
+                                onPressed: () => setState(() {
+                                  _filter.clear();
+                                  _query = '';
+                                }),
+                              ),
+                      ),
+                      onChanged: (v) =>
+                          setState(() => _query = v.replaceAll(' ', '')),
+                    ),
+                    if (_query.isEmpty)
+                      _ResumeCard(onTap: () => _openRoute('/courses')),
+                    if (filtered.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('일치하는 메뉴가 없어요.'),
+                      ),
+                    for (final group in filtered)
                       _DrawerGroup(
                         group: group,
                         isActive: _isActive,

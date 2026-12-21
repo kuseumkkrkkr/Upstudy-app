@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
 import 'package:s11/sessions/course/ui/modals/course_mode.dart';
 import 'package:s11/sessions/course/ui/modals/resume_mode.dart';
@@ -62,188 +63,69 @@ class StudypageCopyWidget extends StatelessWidget {
 
   final bool mobileSheet;
 
-  /// 필요한 변수는 화면 너비, 여섯 학습 모드와 현재 Navigator다.
-  /// 작동 원리는 세로 화면에서는 한 줄 목록, 가로 화면에서는 3열 카드로 시안의 정보 밀도를 맞추고 문제세트·시험지는 마켓 탐색으로 연결하는 것이다.
   @override
-  Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    if (mobile && mobileSheet) return _buildMobileSheet(context);
-    return SizedBox(
-      width: mobile ? double.infinity : 980,
-      height: mobile ? double.infinity : 490,
-      child: ClipRRect(
-        borderRadius: BorderRadius.zero,
-        child: Material(
-          color: const Color(0xFFF9F9FA),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Material(
+    color: nb.paper,
+    child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(18, mobileSheet ? 0 : 20, 18, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 18, 20),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'STUDY MODE',
-                            style: TextStyle(
-                              color: Colors.black45,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.4,
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            '학습하기',
-                            style: TextStyle(
-                              fontSize: 30,
-                              height: 1,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton.outlined(
-                      tooltip: '닫기',
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1, color: Color(0xFFE4E4E6)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 38, 24, 20),
-                child: Text(
-                  mobile
-                      ? '시작할 학습 유형을 선택하세요.'
-                      : '기존 앱과 동일하게 학습 유형을 먼저 고른 뒤 해당 전체 화면으로 이동합니다.',
-                  style: const TextStyle(color: Colors.black54, fontSize: 14),
-                ),
-              ),
-              Expanded(
-                child: mobile
-                    ? ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-                        itemCount: _kModes.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) =>
-                            _buildModeCard(context, _kModes[index]),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 12,
-                              crossAxisSpacing: 12,
-                              childAspectRatio: 2.9,
-                            ),
-                        itemCount: _kModes.length,
-                        itemBuilder: (context, index) =>
-                            _buildModeCard(context, _kModes[index]),
-                      ),
-              ),
-              const Divider(height: 1, color: Color(0xFFE4E4E6)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('닫기'),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 필요한 변수는 모바일 하단 시트 문맥과 여섯 학습 모드다.
-  /// 작동 원리: 디자인안과 같은 1열 학습 카드에 아이콘·제목·설명·화살표를 함께
-  /// 표시해 여섯 목적지의 의미와 이동 동작을 한 번에 확인한다.
-  Widget _buildMobileSheet(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 2, 14, 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'STUDY MODE',
-                      style: TextStyle(
-                        color: Colors.black45,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      '학습하기',
-                      style: TextStyle(
-                        fontSize: 27,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const Expanded(child: nb.IndexRule('STUDY MODE')),
               IconButton(
                 tooltip: '닫기',
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, size: 26),
-                style: IconButton.styleFrom(
-                  fixedSize: const Size.square(48),
-                  backgroundColor: Colors.white,
-                ),
+                icon: const Icon(Icons.close),
               ),
             ],
           ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            itemCount: _kModes.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) =>
-                _buildModeCard(context, _kModes[index]),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 20),
+            child: Text(
+              '학습하기',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -1,
+              ),
+            ),
           ),
-        ),
-      ],
-    );
-  }
-
-  /// 필요한 변수는 화면 문맥과 선택할 학습 모드다.
-  /// 작동 원리는 모드 데이터와 이동 콜백을 하나의 카드로 조합해 가로·세로 배치에서 같은 동작을 보장하는 것이다.
-  Widget _buildModeCard(BuildContext context, _StudyMode mode) {
-    return _ModeCard(
-      icon: mode.icon,
-      label: mode.label,
-      description: mode.description,
-      onTap: _actionFor(context, mode.destination),
-    );
-  }
+          LayoutBuilder(
+            builder: (context, b) {
+              final cols = b.maxWidth >= 870
+                  ? 3
+                  : b.maxWidth >= 552
+                  ? 2
+                  : 1;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  for (final mode in _kModes)
+                    SizedBox(
+                      width: (b.maxWidth - 12 * (cols - 1)) / cols,
+                      child: nb.Chapter(
+                        mode.label,
+                        mode.description,
+                        mode.icon,
+                        _actionFor(context, mode.destination),
+                        selected: mode.destination == _ModeDestination.resume,
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// 필요한 변수는 화면 context와 학습 목적지다.
   /// 작동 원리는 시각 행과 기존 코스·복습·마켓·교재 기능 사이의 콜백을 한곳에서 결정하는 것이다.
-  VoidCallback? _actionFor(BuildContext context, _ModeDestination destination) {
+  VoidCallback _actionFor(BuildContext context, _ModeDestination destination) {
     return switch (destination) {
       _ModeDestination.resume => buildResumeAction(context),
       _ModeDestination.course => buildCourseAction(context),
@@ -254,7 +136,6 @@ class StudypageCopyWidget extends StatelessWidget {
       _ModeDestination.weaknessReview => () => showWrongAnswerReviewPreview(
         context: context,
       ),
-      _ModeDestination.none => null,
     };
   }
 }
@@ -299,7 +180,6 @@ const _kModes = [
 ];
 
 enum _ModeDestination {
-  none,
   resume,
   course,
   weaknessReview,
@@ -313,77 +193,11 @@ class _StudyMode {
     required this.icon,
     required this.label,
     required this.description,
-    this.destination = _ModeDestination.none,
+    required this.destination,
   });
 
   final IconData icon;
   final String label;
   final String description;
   final _ModeDestination destination;
-}
-
-class _ModeCard extends StatelessWidget {
-  const _ModeCard({
-    required this.icon,
-    required this.label,
-    required this.description,
-    this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final String description;
-  final VoidCallback? onTap;
-
-  /// 필요한 변수는 모드 아이콘·이름·설명·선택 콜백이다.
-  /// 작동 원리는 가로 화면의 그리드와 세로 화면의 목록에서 공용 카드 규격을 사용해 시안의 버튼 모양을 유지하는 것이다.
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.zero,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 92),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
-          border: Border.all(color: const Color(0xFFE0E0E3)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.zero,
-              ),
-              child: Icon(icon, size: 24, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: const TextStyle(color: Colors.black54, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded),
-          ],
-        ),
-      ),
-    );
-  }
 }

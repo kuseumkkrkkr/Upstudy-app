@@ -13,7 +13,7 @@ const script =
 const storage = new Map();
 async function openLab(search, user) {
   const elements = {};
-  const get = (id) => (elements[id] ??= { style: {}, setAttribute() {} });
+  const get = (id) => (elements[id] ??= { style: {}, dataset: {}, setAttribute() {} });
   const document = {
     getElementById: get,
     querySelector: get,
@@ -44,6 +44,7 @@ async function openLab(search, user) {
     'window',
     'URLSearchParams',
     'fetch',
+    'matchMedia',
     source,
   )(
     document,
@@ -53,6 +54,7 @@ async function openLab(search, user) {
     { self: {}, top: {} },
     URLSearchParams,
     fetch,
+    () => ({matches: false, addEventListener() {}}),
   );
 }
 for (const [index, view] of ['explore', 'diagnosis', 'workbook', 'course'].entries()) {

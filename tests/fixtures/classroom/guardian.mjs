@@ -47,8 +47,9 @@ login();
 await wait(() => !p('#detail').hidden);
 await wait(
   () =>
-    p('#assignments').textContent.includes('제출') &&
-    !p('#assignments').textContent.includes('미제출'),
+    p('#assignments').textContent.includes('수학 검증 시험지') &&
+    !p('#outstanding').textContent.includes('수학 검증 시험지') &&
+    p('#sent').textContent === '1건' && p('#pending').textContent === '0건',
 );
 if (!p('#courses').textContent.includes('1개 학습 완료')) throw Error('Missing progress');
 q('#revoke').click();

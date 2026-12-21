@@ -136,6 +136,17 @@ void main() {
       tester.widget<Text>(find.text('오답 노트')).style?.fontSize,
       greaterThanOrEqualTo(17),
     );
+    final menuField = find.descendant(
+      of: find.byType(AppDrawer),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(menuField, '오답노트');
+    await tester.pumpAndSettle();
+    expect(find.text('오답 노트'), findsOneWidget);
+    expect(find.text('레벨 테스트'), findsNothing);
+    await tester.tap(find.byTooltip('검색 지우기'));
+    await tester.pumpAndSettle();
+    expect(find.text('레벨 테스트'), findsOneWidget);
   });
 
   test('전체 메뉴 목적지가 학생 앱 중앙 라우트에 모두 등록돼 있다', () {

@@ -208,68 +208,49 @@ class NotebookCover extends StatelessWidget {
   final bool compact;
   final Widget? footer;
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: paper,
-      border: compact
-          ? const Border(bottom: BorderSide(color: ink))
-          : const Border(right: BorderSide(color: ink)),
-    ),
+  Widget build(BuildContext context) => ColoredBox(
+    color: ink,
     child: CustomPaint(
-      painter: const GridPaper(),
+      painter: const Construction(),
       child: Padding(
-        padding: EdgeInsets.all(compact ? 16 : 32),
+        padding: EdgeInsets.all(compact ? 20 : 34),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.menu_book_outlined, size: 26),
+                const Icon(Icons.auto_stories_outlined, color: Colors.white),
                 const SizedBox(width: 9),
                 const Text(
                   'AIFlow',
                   style: TextStyle(
-                    fontSize: 21,
+                    color: Colors.white,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: -.7,
-                    color: ink,
+                    fontSize: 22,
                   ),
                 ),
                 const Spacer(),
-                Text(
-                  role,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.w700,
-                    color: pencil,
-                  ),
-                ),
+                Text(role, style: const TextStyle(color: Colors.white)),
               ],
             ),
-            if (!compact) ...[
-              const SizedBox(height: 40),
-              const IndexRule('MATHEMATICS', end: 'VOL. 01'),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: ink,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 38,
-                  height: 1.25,
-                  letterSpacing: -1.8,
+            SizedBox(height: compact ? 60 : 188),
+            Text(
+              title,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: compact ? 23 : 42,
+                letterSpacing: -1.3,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            if (!compact && footer != null)
+              TextButtonTheme(
+                data: TextButtonThemeData(
+                  style: TextButton.styleFrom(foregroundColor: Colors.white),
                 ),
+                child: footer!,
               ),
-              const SizedBox(height: 18),
-              const SizedBox(
-                height: 156,
-                child: CustomPaint(painter: Construction()),
-              ),
-              if (footer != null) ...[const SizedBox(height: 20), footer!],
-            ],
           ],
         ),
       ),
@@ -300,34 +281,119 @@ class Construction extends CustomPainter {
   const Construction();
   @override
   void paint(Canvas c, Size s) {
-    final r = math.min(s.height * .39, s.width * .23);
-    final o = Offset(s.width * .48, s.height * .51);
+    c.save();
+    c.clipRect(Offset.zero & s);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..color = pencil;
-    c.drawCircle(o, r, p);
-    final a = o + Offset(-r, 0),
-        b = o + Offset(r, 0),
-        v = o + Offset(.6 * r, -.8 * r);
-    c.drawLine(o - Offset(1.75 * r, 0), o + Offset(1.85 * r, 0), p);
-    c.drawLine(o - Offset(0, r * 1.2), o + Offset(0, r * 1.2), p);
-    c.drawPath(
-      Path()
-        ..moveTo(a.dx, a.dy)
-        ..lineTo(v.dx, v.dy)
-        ..lineTo(b.dx, b.dy)
-        ..close(),
-      p
-        ..color = ink
-        ..strokeWidth = 2,
-    );
-    c.drawLine(v, o, p..strokeWidth = 1);
-    for (final point in [a, b, v, o]) {
-      c.drawCircle(point, 3, p..style = PaintingStyle.fill);
+      ..strokeWidth = .9;
+    for (var i = 0; i < 34; i++) {
+      final t = i / 33;
+      final y = s.height * (.66 - .32 * t);
+      c.drawPath(
+        Path()
+          ..moveTo(-10, y)
+          ..cubicTo(
+            s.width * .44,
+            s.height * (.03 + .32 * t),
+            s.width * .62,
+            s.height * (1.15 - 1.45 * t),
+            s.width + 12,
+            s.height * (.11 + .52 * t),
+          ),
+        p..color = Color.lerp(Colors.white54, Colors.white, t)!,
+      );
     }
+    c.restore();
   }
 
   @override
   bool shouldRepaint(Construction old) => false;
+}
+
+/// A single reading column on phones and a margin for the index on wide screens.
+class Spread extends StatelessWidget {
+  const Spread({super.key, required this.index, required this.page});
+  final Widget index, page;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, b) {
+      if (b.maxWidth < 740)
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [index, const SizedBox(height: 20), page],
+        );
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: math.min(324, b.maxWidth * .32), child: index),
+          const SizedBox(width: 32),
+          Expanded(child: page),
+        ],
+      );
+    },
+  );
+}
+
+class Chapter extends StatelessWidget {
+  const Chapter(
+    this.title,
+    this.subtitle,
+    this.icon,
+    this.open, {
+    super.key,
+    this.selected = false,
+  });
+  final String title, subtitle;
+  final IconData icon;
+  final VoidCallback open;
+  final bool selected;
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : ink;
+    return Material(
+      color: selected ? ink : Colors.white,
+      child: InkWell(
+        onTap: open,
+        child: Container(
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: rule)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Row(
+            children: [
+              Icon(icon, color: fg, size: 23),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: fg,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                        letterSpacing: -.5,
+                      ),
+                    ),
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: selected ? Colors.white70 : pencil,
+                          fontSize: 13,
+                          height: 1.55,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.north_east, size: 17, color: fg),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
