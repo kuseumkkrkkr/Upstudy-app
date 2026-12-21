@@ -705,3 +705,31 @@ footer span {
     font-size: 14px;
   }
 }
+#topics .hardlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+#topics .hardlinks button {
+  flex: 0 1 auto;
+  white-space: normal;
+  padding: 7px 12px;
+  font-size: 14px;
+}
+#topics .hardlinks .on {
+  background: #213971;
+  color: white;
+}
+@media print {
+  .paper.advanced article {
+    min-height: 0;
+    font-size: 13px;
+    padding: 10px 0;
+    line-height: 1.55;
+  }
+  .paper.advanced article:nth-of-type(4) {
+    break-before: page;
+    padding-top: 18px;
+  }
+}

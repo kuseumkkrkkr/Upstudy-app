@@ -1,6 +1,7 @@
 // Each exercise names the skill to revisit. Keep the assessment form separate.
 function manuscript(key, n) {
-  if (skills[key].unit) return unitTasks(key,n);
+  if (skills[key].hard) return skills[key].hard;
+  if (skills[key].unit) return unitTasks(key, n);
   const items = [];
   const add = (skill, text, value, why) => items.push({ skill, text, value, why });
   const f = (id, m = n) => {
@@ -57,7 +58,12 @@ function manuscript(key, n) {
     case 'log':
       f('domain');
       f('inverse');
-      add('inverse', `log₃ x = ${n}일 때 x는?`, 3 ** n, `x = 3의 ${n}제곱 = ${3 ** n}이고 양수예요.`);
+      add(
+        'inverse',
+        `log₃ x = ${n}일 때 x는?`,
+        3 ** n,
+        `x = 3의 ${n}제곱 = ${3 ** n}이고 양수예요.`,
+      );
       f('log');
       add(
         'log',

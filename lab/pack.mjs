@@ -6,7 +6,19 @@ const dir = fileURLToPath(new URL('.', import.meta.url));
 const read = (f) => fs.readFileSync(dir + f, 'utf8');
 import { compile } from './compile.mjs';
 const catalog = compile(read('units.txt'), JSON.parse(read('codes.json')));
-const code = catalog + read('model.js') + '\n' + read('atlas.js') + '\n' + read('workbook.js');
+import { challengeBank } from './challenge.mjs';
+const practiceSets = challengeBank(read('challenge.txt'), 0);
+const exams = new Map(challengeBank(read('challenge.txt'), 1).map((t) => [t.key, t.hard]));
+const code =
+  catalog +
+  'const challengeSets=' +
+  JSON.stringify(practiceSets) +
+  ';\n' +
+  read('model.js') +
+  '\n' +
+  read('atlas.js') +
+  '\n' +
+  read('workbook.js');
 const { skills, topics, pathOf, nextProbe, manuscript } = vm.runInNewContext(
   code + ';({skills,topics,pathOf,nextProbe,manuscript})',
 );
@@ -87,12 +99,12 @@ for (const t of topics) {
     scenarios++;
   }
   const practice = manuscript(t.key, 3),
-    exam = manuscript(t.key, t.rows ? assessmentInputs(t) : 5);
+    exam = exams.get(t.key) ?? manuscript(t.key, t.rows ? assessmentInputs(t) : 5);
   for (const [i, list] of [practice, exam].entries()) {
     assert.equal(list.length, 6);
     list.forEach((q, j) => {
       assert(path.includes(q.skill) && q.why);
-      if (!t.rows) assert.equal(q.value, answers[t.key][i][j]);
+      if (!t.rows && !t.hard) assert.equal(q.value, answers[t.key][i][j]);
       else assert(Number.isInteger(q.value) && q.value > 0);
     });
   }
@@ -104,61 +116,83 @@ for (const t of topics) {
     rows: t.rows,
     items: practice,
   });
-  const modules = ['기본 확인', '응용 도전'].map((title, j) => ({
-    id: 'step' + (j + 1),
-    type: 'problem_solve',
-    title,
-    pass_rate: j ? 100 : 66,
-    estimated_minutes: 8,
-    problem_ids: exam.slice(j * 3, j * 3 + 3).map((q, i) => {
-      const quest_id = t.id + '-' + (j * 3 + i + 1),
-        key = (problems.length * 3 + 2) % 5;
-      const opts = t.rows
-        ? distractors(q.value, j, problems.length)
-        : [
-            ...new Set([
-              Math.max(0, q.value - 2),
-              q.value + 1,
-              q.value * 2,
-              Math.max(0, q.value - 1),
-              q.value + 3,
-              q.value + 5,
-            ]),
-          ].slice(0, 4);
-      opts.splice(key, 0, q.value);
-      assert.equal(new Set(opts).size, 5);
-      if (t.rows) opts.sort((a, b) => a - b);
-      const tag = skills[q.skill].label;
-      const payload = {
-        header: { quest_id },
-        info: { hash_tag: [tag], difficulty_score: j ? 60 : 25 },
-        data: {
-          quest_title: {
-            blocks: [
-              {
-                type: 'text',
-                content:
-                  (t.key === 'dice' && j === 1
-                    ? '모든 주사위는 공정한 6면체이며 서로 독립이다. '
-                    : '') + q.text,
-              },
-            ],
+  const modules = (t.hard ? ['실전 1단계', '실전 2단계'] : ['기본 확인', '응용 도전']).map(
+    (title, j) => ({
+      id: 'step' + (j + 1),
+      type: 'problem_solve',
+      title,
+      pass_rate: j ? 100 : 66,
+      estimated_minutes: t.hard ? (j ? 45 : 30) : 8,
+      problem_ids: exam.slice(j * 3, j * 3 + 3).map((q, i) => {
+        const quest_id = t.id + '-' + (j * 3 + i + 1),
+          key = (problems.length * 3 + 2) % 5;
+        const opts = t.hard
+          ? distractors(q.value, false, problems.length)
+          : t.rows
+            ? distractors(q.value, j, problems.length)
+            : [
+                ...new Set([
+                  Math.max(0, q.value - 2),
+                  q.value + 1,
+                  q.value * 2,
+                  Math.max(0, q.value - 1),
+                  q.value + 3,
+                  q.value + 5,
+                ]),
+              ].slice(0, 4);
+        opts.splice(key, 0, q.value);
+        assert.equal(new Set(opts).size, 5);
+        if (t.rows || t.hard) opts.sort((a, b) => a - b);
+        const tag = skills[q.skill].label;
+        const payload = {
+          header: { quest_id },
+          info: {
+            hash_tag: [tag],
+            difficulty_score: t.hard
+              ? t.key === 'final-beyond'
+                ? 100
+                : [75, 78, 83, 88, 94, 98][j * 3 + i]
+              : j
+                ? 60
+                : 25,
           },
-          quest_options: opts.map(String),
-          choice_answer_index: opts.indexOf(q.value),
-          question_type: 'multiple_choice',
-        },
-        solves: [{ hash_tag: [tag], enter_huddle: j ? 4 : 2, explanation: q.why }],
-      };
-      problems.push({ quest_id, tag, tier: j ? 3 : 2, payload });
-      return quest_id;
+          data: {
+            quest_title: {
+              blocks: [
+                {
+                  type: 'text',
+                  content:
+                    (t.key === 'dice' && j === 1
+                      ? '모든 주사위는 공정한 6면체이며 서로 독립이다. '
+                      : '') + q.text,
+                },
+              ],
+            },
+            quest_options: opts.map(String),
+            choice_answer_index: opts.indexOf(q.value),
+            question_type: 'multiple_choice',
+          },
+          solves: [{ hash_tag: [tag], enter_huddle: j ? 4 : 2, explanation: q.why }],
+        };
+        problems.push({
+          quest_id,
+          tag,
+          tier: t.hard ? (j || t.key === 'final-beyond' ? 5 : 4) : j ? 3 : 2,
+          payload,
+        });
+        return quest_id;
+      }),
     }),
-  }));
+  );
   courses.push({
     id: t.id,
-    title: '수학 실험실 · ' + skills[t.key].label,
+    title: (t.hard ? '수능 심화 · ' : '수학 실험실 · ') + skills[t.key].label,
     subject: t.subject,
-    description: t.lead + ' 기본 3문항 중 2개 이상, 응용 3문항 모두 정답이면 완료됩니다.',
+    description:
+      t.lead +
+      (t.hard
+        ? ' 실전 1단계 2/3 이상, 2단계 3/3 정답이면 완료됩니다.'
+        : ' 기본 3문항 중 2개 이상, 응용 3문항 모두 정답이면 완료됩니다.'),
     modules,
   });
 }

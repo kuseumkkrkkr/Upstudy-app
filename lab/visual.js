@@ -382,3 +382,5 @@ function concrete(row, n) {
   } else return null;
   return { svg, keys };
 }
+
+for (const t of challengeSets) settings[t.key] = [];

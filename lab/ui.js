@@ -170,17 +170,17 @@ function head(title, sub) {
 let part = Math.max(0, topic.rows?.findIndex((r) => r.key === query.get('skill')) ?? 0);
 function restorePosition() {
   if (query.has('course')) return;
-  const previous = query.get('resume') === '1' && !query.has('unit')
-    ? store.read(scope + ':position') : null;
-  const saved = topics.find(t => t.id === previous?.id);
+  const previous =
+    query.get('resume') === '1' && !query.has('unit') ? store.read(scope + ':position') : null;
+  const saved = topics.find((t) => t.id === previous?.id);
   if (saved) {
     topic = saved;
-    part = Math.max(0, saved.rows?.findIndex(r => r.key === previous.skill) ?? 0);
+    part = Math.max(0, saved.rows?.findIndex((r) => r.key === previous.skill) ?? 0);
   }
   const view = query.get('view') ?? (saved ? previous.view : null);
   tab = Math.max(0, views.indexOf(view));
 }
-const category = (t) => (t.rows ? t.subject : '추천 실험');
+const category = (t) => (t.rows || t.hard ? t.subject : '추천 실험');
 const quickId = () => topic.rows?.[part].key || topic.key;
 function choose(t, k) {
   topic = t;
@@ -191,7 +191,7 @@ function choose(t, k) {
   window.scrollTo(0, 0);
 }
 function picker() {
-  const sections = [...new Set(topics.map(category))];
+  const sections = [...new Set(['수능 심화', ...topics.map(category)])];
   const options = (list, value) =>
     list
       .map(([v, name]) => `<option value="${v}" ${v === value ? 'selected' : ''}>${name}</option>`)
@@ -206,7 +206,9 @@ function picker() {
     topic.key,
   )}</select></label>
   <label>전체 ${topics.length}단원 찾기<input type="search" id="find" placeholder="개념, 과목, 기준 코드"></label>
-  </div><div id="matches" aria-live="polite"></div>`;
+  </div>
+  <div class="hardlinks">${topic.hard ? challengeSets.map((t) => btn('jump', t.name, t.id === topic.id ? 'on' : '', topics.findIndex((other) => other.id === t.id) + ':')).join('') : btn('jump', '수능 심화　4점 → 30번 너머　↗', 'on', topics.findIndex((t) => t.hard) + ':')}</div>
+  <div id="matches"  aria-live="polite"></div>`;
   $('subject').onchange = (e) => choose(topics.find((t) => category(t) === e.target.value));
   $('unit').onchange = (e) => choose(topics.find((t) => t.key === e.target.value));
   $('find').oninput = (e) => {
@@ -214,7 +216,8 @@ function picker() {
     const q = clean(e.target.value);
     const hits = topics.flatMap((t, i) => {
       const row = t.rows?.find((r) => clean(r.label + r.code).includes(q));
-      return row || clean(t.subject + t.name).includes(q)
+      return row ||
+        clean(t.subject + t.name + (t.hard?.map((x) => x.title).join('') || '')).includes(q)
         ? [
             btn(
               'jump',
@@ -260,7 +263,7 @@ function render() {
     );
   document.querySelectorAll('.on').forEach((b) => b.setAttribute('aria-current', 'page'));
   $('page').innerHTML = [explore, diagnosis, book, course][tab]();
-  if (tab === 0) updateGraph();
+  if (tab === 0 && !topic.hard) updateGraph();
   if (tab === 3 && learner) loadCourse(serial);
 }
 function recommended(c) {
@@ -326,7 +329,35 @@ function transfer() {
   return n ? btn('transfer', '다른 단원에서 확인한 ' + n + '개 반영하기', 'link') : '';
 }
 
+function challengeLesson() {
+  const c = current();
+  const i = Number.isInteger(c.problem) && topic.hard[c.problem] ? c.problem : 0;
+  const q = topic.hard[i];
+  return (
+    head(topic.name, topic.lead) +
+    `
+   <div class="parts">${topic.hard.map((task, j) => btn('drill', (c.work[j]?.ok ? '✓ ' : '') + '0' + (j + 1), j === i ? 'on' : '', j)).join('')}</div>
+   <div class="grid"><section id="item${i}" class="card">
+     <div class="between">${badge(q.level)}<span class="dim">단답형 · ${i + 1} / 6</span></div>
+     <h2 class="space">${q.title}</h2>
+     ${question(i, q, c.work[i], q.skill)}
+     <details><summary>첫 단서</summary><p>${q.hint}</p></details>
+     <details><summary>풀이와 정답</summary><p>${q.why}</p><b>정답　${q.value}</b></details>
+     <div class="actions">${i < 5 ? btn('drill', '다음 문제 →', 'primary', i + 1) : btn('tab', '실전 평가 →', 'primary', 3)}</div>
+   </section><aside class="stack">
+    <section class="card insight"><div class="kicker">수능 심화 · 창작 문항</div>
+    <h2>먼저 조건을 식으로 옮겨 보세요</h2>
+    <p>막히면 첫 단서만 확인하고 다시 풀어보세요. 코스 평가는 조건이 달라지는 별도 문항입니다.</p></section>
+    <section class="card"><h3>연결 개념 · ${skills[q.skill].label}</h3>
+    <div class="actions">${btn('review', '이 개념부터 진단', '', q.skill)}${unitLink(q.skill)}</div>
+    <p class="dim">난도는 출제 목표이며 실제 수능 정답률로 보정된 등급은 아닙니다.</p></section>
+   </aside></div>
+   <section class="card stage">${track()}</section>`
+  );
+}
+
 function explore() {
+  if (topic.hard) return challengeLesson();
   const c = current(),
     settingsHere = settings[topic.key];
   return (
@@ -359,7 +390,7 @@ function question(id, q, record, k) {
   let html = `<div class="question">${q.text}</div><div id="hint${id}"></div>`;
   if (!record?.ok) html += form(id);
   if (record) {
-    const hint = id === 'quick' ? feedback(k, 2, record.answer) : skills[k].hint;
+    const hint = id === 'quick' ? feedback(k, 2, record.answer) : q.hint || skills[k].hint;
     html += `<div role="status" class="${record.ok ? 'good' : 'bad'}"><b>${record.ok ? '정답 · ' + q.value : '다시 살펴봐요 · 내 답 ' + esc(record.answer)}</b>${record.ok || record.tries >= 2 ? q.why : hint}</div>`;
     if (!record.ok)
       html += `<div class="actions">${btn('review', skills[k].label + ' 진단 →', '', k)}</div>`;
@@ -455,8 +486,8 @@ function book() {
         ? '주사위는 공정한 6면체이며 서로 독립입니다. 답은 숫자로 입력하세요.'
         : '답을 입력해 확인하세요. 첫 실수에는 개념 힌트, 두 번째에는 풀이를 보여 줘요.',
     ) +
-    `<div class="between"><h3>연습 ${questions.filter((_, i) => w[i]?.ok).length} / 6</h3><div class="line">${btn('print', '이 단원 인쇄 · PDF')}${btn('printAll', '전 단원 인쇄 · PDF')}${btn('tab', '코스 평가 →', 'primary', 3)}</div></div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
- <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${skills[q.skill].label}</b>${badge(i < 3 ? '기본' : '응용')}</div>${question(i, q, w[i], q.skill)}<details><summary>해설 펼치기</summary><p>${q.why}</p></details></article>`).join('')}</div>`
+    `<div class="between"><h3>연습 ${questions.filter((_, i) => w[i]?.ok).length} / 6</h3><div class="line">${btn('print', '이 단원 인쇄 · PDF')}${topic.hard ? btn('printHard', '심화 전권 PDF') : btn('printAll', '전 단원 인쇄 · PDF')}${btn('tab', '코스 평가 →', 'primary', 3)}</div></div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
+ <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${q.title || skills[q.skill].label}</b>${badge(q.level || (i < 3 ? '기본' : '응용'))}</div>${question(i, q, w[i], q.skill)}<details><summary>해설 펼치기</summary><p>${q.why}</p><b>정답　${q.value}</b></details></article>`).join('')}</div>`
   );
 }
 function printBook(all) {
@@ -464,16 +495,16 @@ function printBook(all) {
   const out = document.createElement('div');
   out.className = 'print';
   for (const answers of [false, true])
-    for (const t of all ? topics : [topic]) {
+    for (const t of all === 'hard' ? challengeSets : all ? topics : [topic]) {
       out.insertAdjacentHTML(
         'beforeend',
-        `<section class="paper"><div class="kicker">AIFlow　·　${t.subject}　/　${answers ? '정답과 해설' : '연습 문제'}</div><h2>${t.name}</h2>${t.key === 'dice' ? '<p>주사위는 공정한 6면체이며 서로 독립입니다.</p>' : ''}${manuscript(
+        `<section class="paper ${t.hard ? 'advanced' : ''}"><div class="kicker">AIFlow　·　${t.subject}　/　${answers ? '정답과 해설' : '연습 문제'}</div><h2>${t.name}</h2>${t.key === 'dice' ? '<p>주사위는 공정한 6면체이며 서로 독립입니다.</p>' : ''}${manuscript(
           t.key,
           3,
         )
           .map(
             (q, i) =>
-              `<article><b class="num">0${i + 1}</b> ${q.text}${answers ? `<p>정답　${q.value}　·　${q.why}</p>` : ''}</article>`,
+              `<article><b class="num">0${i + 1}</b> ${q.title ? '<b>' + q.level + ' · ' + q.title + '</b><br>' : ''}${q.text}${answers ? `<p>정답　${q.value}　·　${q.why}</p>` : ''}</article>`,
           )
           .join('')}</section>`,
       );
@@ -488,8 +519,8 @@ function course() {
       skills[topic.key].label,
       '교재와 진단은 자유롭게 활용하세요. 코스 완료는 두 평가의 서버 채점 결과로만 결정돼요.',
     ) +
-    `<div class="grid"><section class="card" id="coursePanel" aria-live="polite">${learner ? '진도를 불러오고 있어요…' : `<h2>학생 계정으로 코스에 참여하세요</h2><p class="space">기본 확인과 응용 도전을 통과하면 학습 기록에 남아요. 로그인 전에도 교재와 진단, 문제집은 사용할 수 있어요.</p><div class="actions"><a href="${guest ? 'https://math-flow.pages.dev/' : '/'}">학생 로그인 →</a>${btn('tab', '문제집으로', '', 2)}</div>`}</section>
- <aside class="stack"><section class="card insight"><div class="kicker">코스 완료 조건</div><h2>두 단계 모두 통과</h2><p>01　기본 확인　·　3문제 중 2개 이상<br>02　응용 도전　·　3문제 모두 정답</p><p class="space">첫 선택이 저장돼요. 미통과 단계는 새 회차로 다시 도전할 수 있어요.</p></section><section class="card">${track()}<div class="actions">${btn('tab', '진단으로 돌아가기', '', 1)}</div></section></aside></div>`
+    `<div class="grid"><section class="card" id="coursePanel" aria-live="polite">${learner ? '진도를 불러오고 있어요…' : `<h2>학생 계정으로 코스에 참여하세요</h2><p class="space">두 단계를 통과하면 학습 기록에 남아요. 로그인 전에도 교재와 진단, 문제집은 사용할 수 있어요.</p><div class="actions"><a href="${guest ? 'https://math-flow.pages.dev/' : '/'}">학생 로그인 →</a>${btn('tab', '문제집으로', '', 2)}</div>`}</section>
+ <aside class="stack"><section class="card insight"><div class="kicker">코스 완료 조건</div><h2>두 단계 모두 통과</h2><p>01　${topic.hard ? '실전 1단계' : '기본 확인'}　·　3문제 중 2개 이상<br>02　${topic.hard ? '실전 2단계' : '응용 도전'}　·　3문제 모두 정답</p><p class="space">첫 선택이 저장돼요. 미통과 단계는 새 회차로 다시 도전할 수 있어요.</p></section><section class="card">${track()}<div class="actions">${btn('tab', '진단으로 돌아가기', '', 1)}</div></section></aside></div>`
   );
 }
 const panel = (html) => {
@@ -545,7 +576,7 @@ async function start(module) {
 }
 function showExam() {
   const q = exam.items[exam.i];
-  panel(`<div class="between"><h2>${exam.module_id === 'step1' ? '기본 확인' : '응용 도전'}</h2>${badge(exam.i + 1 + ' / ' + exam.items.length)}</div>${meter(exam.i, exam.items.length)}
+  panel(`<div class="between"><h2>${topic.hard ? (exam.module_id === 'step1' ? '실전 1단계' : '실전 2단계') : exam.module_id === 'step1' ? '기본 확인' : '응용 도전'}</h2>${badge(exam.i + 1 + ' / ' + exam.items.length)}</div>${meter(exam.i, exam.items.length)}
  <p class="question">${esc(q.data.quest_title.blocks[0].content)}</p><div class="choice">${q.data.quest_options.map((x, i) => btn('choose', esc(x), '', i)).join('')}</div><div id="submitBox"><p class="dim space">답을 고른 뒤 제출하세요.</p></div>`);
 }
 async function grade() {
@@ -640,6 +671,13 @@ document.addEventListener('click', (e) => {
       } while (destination === current().controls[0]);
       guide(current().controls[0]);
       return;
+    case 'printHard':
+      printBook('hard');
+      return;
+    case 'drill':
+      current().problem = +v;
+      save();
+      break;
     case 'part':
       part = +v;
       break;

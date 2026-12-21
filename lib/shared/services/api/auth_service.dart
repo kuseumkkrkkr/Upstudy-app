@@ -50,7 +50,7 @@ class AuthService {
     final response = await _client.post(
       uri,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': username, ...await loginFields(username, password)}),
+      body: jsonEncode({'username': username, ...await loginFields(username, password, studentLogin: true)}),
     );
     if (response.statusCode != 200) {
       throw Exception('로그인 실패 (status ${response.statusCode})');

@@ -66,3 +66,13 @@ for (const [key, parent] of Object.entries({
   distance: 47,
 }))
   skills[key].parents.push('s' + parent);
+
+for (const t of challengeSets) {
+  skills[t.key] = {
+    label: t.name,
+    unit: true,
+    parents: [...new Set(t.hard.map((q) => q.skill))],
+    hard: t.hard,
+  };
+  topics.push(t);
+}

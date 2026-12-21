@@ -19,14 +19,16 @@ def statements(content):
             difficulty_score=p['payload']['info']['difficulty_score'],quality_status='approved',
             tags=[p['tag']],payload=p['payload']))
     for c in content['courses']:
+        hard = c['id'].startswith('lab-v1-final-')
         yield insert('course_v2',dict(id=c['id'],title=c['title'],owner_user_id='aiflow-lab',
-            description=c['description'],tags=[c['subject'],'수학 실험실'],difficulty='기본·응용',
-            duration='16분',is_public=1,is_demo=0,modules_json=c['modules'],
+            description=c['description'],tags=[c['subject'],'수학 실험실'],difficulty='수능 심화' if hard else '기본·응용',
+            duration='75분' if hard else '16분',is_public=1,is_demo=0,modules_json=c['modules'],
             pass_policy_json={'all_modules':True},runtime_flags_json={'artifact':'/lab/'}))
 
 if __name__=='__main__':
     data=json.loads(Path(sys.argv[1]).read_text())
-    if '--extension' in sys.argv:
+    if '--extension' in sys.argv or '--challenge' in sys.argv:
+        prefix='lab-v1-unit' if '--extension' in sys.argv else 'lab-v1-final-'
         for collection, field in [('courses','id'),('problems','quest_id')]:
-            data[collection]=[x for x in data[collection] if x[field].startswith('lab-v1-unit')]
+            data[collection]=[x for x in data[collection] if x[field].startswith(prefix)]
     print('\n'.join(statements(data)))
