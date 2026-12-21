@@ -382,13 +382,18 @@ class _MainStudentPageState extends State<MainStudentPage> {
     }
   }
 
+  Future<void> _openStudentLab({LabSection? section, String? course}) async {
+    await showStudentLab(context, section: section, course: course);
+    if (mounted) setState(() => _courseLoaderKey = UniqueKey());
+  }
+
   Future<void> _handleCourseTap() async {
     final selected = await showCurriculumModal(context: context);
     if (!mounted) return;
     setState(() => _courseLoaderKey = UniqueKey());
     if (selected != null) {
       if (showMathLab && selected.id.startsWith('lab-v1-')) {
-        await openMathLab(selected.id);
+        await _openStudentLab(course: selected.id);
         return;
       }
       Navigator.of(context).push(
@@ -448,12 +453,38 @@ class _MainStudentPageState extends State<MainStudentPage> {
                           child: Material(
                             color: const Color(0xFFE7F2FF),
                             borderRadius: BorderRadius.circular(20),
-                            child: ListTile(
-                              leading: const Icon(Icons.auto_graph_rounded),
-                              title: const Text('수학 실험실'),
-                              subtitle: const Text('체험 교재 · 선수 진단 · 문제집 · 코스'),
-                              trailing: const Icon(Icons.arrow_forward_rounded),
-                              onTap: () => openMathLab(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ListTile(
+                                  title: const Text('수학 실험실'),
+                                  subtitle: const Text('중학·고등 수학 단원별 학습'),
+                                  trailing: const Icon(Icons.arrow_forward_rounded),
+                                  onTap: () => _openStudentLab(),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceEvenly,
+                                    spacing: 4,
+                                    runSpacing: 4,
+                                    children: [
+                                      for (final section in LabSection.values)
+                                        TextButton(
+                                          onPressed: () => _openStudentLab(section: section),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(section.icon),
+                                              const SizedBox(height: 4),
+                                              Text(section.title),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

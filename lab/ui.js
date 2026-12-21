@@ -22,6 +22,15 @@ const secret = () =>
   guest ? null : store.read('flutter.auth.jwt') || store.read('flutter.jwt_token');
 const session = secret();
 const query = new URLSearchParams(location.search);
+const views = ['explore', 'diagnosis', 'workbook', 'course'];
+const embedded = window.self !== window.top;
+if (embedded) {
+  // Home/login links must never load a second Flutter app inside this one.
+  const base = document.createElement('base');
+  base.target = '_top';
+  document.head.append(base);
+  $('brand').style.display = 'none';
+}
 let topic = topics.find((t) => t.id === (query.get('course') || query.get('unit'))) || topics[0],
   tab = query.has('course') ? 3 : 0;
 let learner = null,
@@ -151,6 +160,7 @@ async function init() {
       }
     } catch {}
   }
+  restorePosition();
   ready = true;
   render();
 }
@@ -158,6 +168,18 @@ function head(title, sub) {
   return `<section class="heading"><div class="kicker">${topic.subject}　/　${topic.name}</div><h1>${title}</h1><p>${sub}</p></section>`;
 }
 let part = Math.max(0, topic.rows?.findIndex((r) => r.key === query.get('skill')) ?? 0);
+function restorePosition() {
+  if (query.has('course')) return;
+  const previous = query.get('resume') === '1' && !query.has('unit')
+    ? store.read(scope + ':position') : null;
+  const saved = topics.find(t => t.id === previous?.id);
+  if (saved) {
+    topic = saved;
+    part = Math.max(0, saved.rows?.findIndex(r => r.key === previous.skill) ?? 0);
+  }
+  const view = query.get('view') ?? (saved ? previous.view : null);
+  tab = Math.max(0, views.indexOf(view));
+}
 const category = (t) => (t.rows ? t.subject : '추천 실험');
 const quickId = () => topic.rows?.[part].key || topic.key;
 function choose(t, k) {
@@ -223,6 +245,9 @@ function render() {
     .map((t, i) => btn('tab', t, i === tab ? 'on' : '', i))
     .join('');
   picker();
+  if (ready && !guest) {
+    store.write(scope + ':position', { id: topic.id, skill: quickId(), view: views[tab] });
+  }
   if (!guest)
     history.replaceState(
       null,
@@ -230,7 +255,8 @@ function render() {
       location.pathname +
         (tab === 3 ? '?course=' : '?unit=') +
         topic.id +
-        (topic.rows ? '&skill=' + quickId() : ''),
+        (topic.rows ? '&skill=' + quickId() : '') +
+        (tab === 1 || tab === 2 ? '&view=' + views[tab] : ''),
     );
   document.querySelectorAll('.on').forEach((b) => b.setAttribute('aria-current', 'page'));
   $('page').innerHTML = [explore, diagnosis, book, course][tab]();
