@@ -59,7 +59,7 @@ class CourseRuntimeStateView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: const Color(0xFFDDE7DF)),
                 boxShadow: const [
                   BoxShadow(
@@ -126,7 +126,7 @@ class CourseRuntimeStateView extends StatelessWidget {
                         minimumSize: const Size(double.infinity, 48),
                         backgroundColor: _ink,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                       icon: const Icon(Icons.refresh_rounded),

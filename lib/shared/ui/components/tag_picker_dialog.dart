@@ -189,7 +189,7 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
                   filled: true,
                   fillColor: const Color(0xFFF3F5F3),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -224,7 +224,7 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
                       backgroundColor: const Color(0xFF1B402B),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                     child: const Text('선택 완료'),

@@ -94,7 +94,7 @@ class _OxQuizPageState extends State<OxQuizPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: const Color(0xFFE5E7EB)),
                 boxShadow: const [
                   BoxShadow(
@@ -116,7 +116,7 @@ class _OxQuizPageState extends State<OxQuizPage> {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.zero,
                         ),
                         child: Text(
                           current.tag,

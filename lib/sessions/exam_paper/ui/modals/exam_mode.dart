@@ -514,7 +514,7 @@ class _ExamBuildModalState extends State<_ExamBuildModal> {
     ];
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
         child: SingleChildScrollView(
@@ -743,7 +743,7 @@ class _ExamBuildModalState extends State<_ExamBuildModal> {
                   height: 220,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF7F7F7),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: nodes.isEmpty
                       ? const Center(child: Text('검색 결과가 없습니다.'))

@@ -469,7 +469,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.error.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(
                   color: AppColors.error.withValues(alpha: 0.18),
                 ),
@@ -505,7 +505,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
                     backgroundColor: AppColors.surfaceMuted,
                     side: const BorderSide(color: AppColors.surfaceBorder),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.zero,
                     ),
                     labelStyle: const TextStyle(fontWeight: FontWeight.w600),
                   ),
@@ -517,7 +517,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
                 color: AppColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: AppColors.surfaceBorder),
               ),
               child: const Text(
@@ -543,7 +543,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
                   fontWeight: FontWeight.w800,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
             ),
@@ -592,7 +592,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
           if (!completed && !failed) ...[
             SizedBox(height: 12 * scale),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.zero,
               child: const LinearProgressIndicator(
                 minHeight: 4,
                 backgroundColor: AppColors.surfaceMuted,
@@ -681,7 +681,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
       padding: EdgeInsets.all(16 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
         boxShadow: const [kCourseShadow],
       ),
@@ -723,7 +723,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: kCourseGreen.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: kCourseGreen.withValues(alpha: 0.16)),
       ),
       child: Text(value, style: _valueBadgeStyle),
@@ -739,7 +739,7 @@ class _ExamPaperBuilderPageState extends State<ExamPaperBuilderPage> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: color.withValues(alpha: 0.16)),
       ),
       child: Row(
@@ -836,7 +836,7 @@ class _ExamTypeCapsule extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F0F2),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFD8D8DC)),
       ),
       child: Row(children: [_item('aiflow', 'AIFlow'), _item('csat', 'CSAT')]),
@@ -848,9 +848,9 @@ class _ExamTypeCapsule extends StatelessWidget {
     return Expanded(
       child: Material(
         color: selected ? Colors.black : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           onTap: () => onChanged(itemValue),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 13),
@@ -996,15 +996,15 @@ class _ExamTagPickerDialogState extends State<_ExamTagPickerDialog> {
               filled: true,
               fillColor: AppColors.surfaceMuted,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 borderSide: const BorderSide(color: AppColors.surfaceBorder),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 borderSide: const BorderSide(color: AppColors.surfaceBorder),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 borderSide: const BorderSide(color: kCourseLightGreen),
               ),
             ),

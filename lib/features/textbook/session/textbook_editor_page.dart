@@ -90,7 +90,7 @@ class _CreationCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: enabled ? Colors.white : const Color(0xFFF3F3F3),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: enabled ? const Color(0xFFE0E3E7) : const Color(0xFFEAEAEA),
           ),
@@ -109,7 +109,7 @@ class _CreationCard extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: enabled ? const Color(0xFF1B402B) : Colors.grey,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
               ),
               child: Icon(icon, color: Colors.white),
             ),
@@ -486,7 +486,7 @@ class _SectionCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF8F8F8),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E3E7)),
       ),
       child: Column(

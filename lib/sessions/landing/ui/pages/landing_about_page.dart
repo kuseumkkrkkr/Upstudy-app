@@ -100,7 +100,7 @@ class _LandingAboutPageState extends State<LandingAboutPage>
       builder: (_) => Dialog(
         backgroundColor: Colors.white,
         insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         child: const LoginPage(asDialog: true),
       ),
     );
@@ -349,7 +349,7 @@ class _HeaderButton extends StatelessWidget {
         ),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       child: Text(
         label,
@@ -555,7 +555,7 @@ class _MetricChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Column(
@@ -607,7 +607,7 @@ class _ActionButton extends StatelessWidget {
             : Colors.white.withValues(alpha: 0.13),
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       icon: Icon(icon, size: 18),
       label: Text(
@@ -635,7 +635,7 @@ class _ShowreelDevice extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: const Color(0xFF0D1510).withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                 boxShadow: const [
                   BoxShadow(
@@ -647,7 +647,7 @@ class _ShowreelDevice extends StatelessWidget {
               ),
               padding: const EdgeInsets.all(12),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -830,7 +830,7 @@ class _ProblemDemo extends StatelessWidget {
                           ? constraints.maxHeight - 68
                           : graphHeight,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.zero,
                         child: Stack(
                           children: [
                             Positioned.fill(
@@ -888,7 +888,7 @@ class _ProblemCard extends StatelessWidget {
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FBF8),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E8E0)),
       ),
       child: Text(
@@ -1005,7 +1005,7 @@ class _GraphDemo extends StatelessWidget {
                           ? constraints.maxHeight - 68
                           : graphHeight,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.zero,
                         child: CustomPaint(
                           painter: _GraphPainter(
                             scene: scene,
@@ -1049,7 +1049,7 @@ class _DemoCard extends StatelessWidget {
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E8E0)),
         boxShadow: const [
           BoxShadow(
@@ -1550,7 +1550,7 @@ class _ProcessCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: active ? const Color(0xFFF6FAF6) : Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: active ? step.color : const Color(0xFFE1E8E0),
           width: active ? 1.4 : 1,
@@ -1673,7 +1673,7 @@ class _ContactButton extends StatelessWidget {
         backgroundColor: const Color(0xFF45BF63),
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       icon: const Icon(Icons.mail_outline_rounded),
       label: const Text('aiflow683@gmail.com', overflow: TextOverflow.ellipsis),
@@ -1692,7 +1692,7 @@ class _StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: const Color(0xFF45BF63).withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: const Color(0xFF45BF63).withValues(alpha: 0.36),
         ),
@@ -1722,7 +1722,7 @@ class _FormulaPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Text(
@@ -1750,7 +1750,7 @@ class _ResultPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFF238B5E),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         label,
@@ -1775,7 +1775,7 @@ class _LivePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFF07110A).withValues(alpha: 0.68),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
       ),
       child: Text(

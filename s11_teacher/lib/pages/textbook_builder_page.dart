@@ -391,13 +391,13 @@ class _TextbookBuilderPageState extends State<TextbookBuilderPage> {
           top: pos.dy + 40,
           child: Material(
             elevation: 8,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.zero,
             child: Container(
               width: 200,
               constraints: const BoxConstraints(maxHeight: 280),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: Colors.grey.shade300),
               ),
               child: _buildSlashCommandList(index),
@@ -644,7 +644,7 @@ class _TextbookBuilderPageState extends State<TextbookBuilderPage> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: AppColors.surfaceBorder),
               ),
               child: StudentViewPreview(
@@ -660,7 +660,7 @@ class _TextbookBuilderPageState extends State<TextbookBuilderPage> {
                   padding: EdgeInsets.all(18 * scale),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: AppColors.surfaceBorder),
                   ),
                   child: Column(
@@ -733,7 +733,7 @@ class _TextbookBuilderPageState extends State<TextbookBuilderPage> {
                   padding: EdgeInsets.all(10 * scale),
                   decoration: BoxDecoration(
                     color: const Color(0xF7FFFFFF),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: AppColors.surfaceBorder),
                   ),
                   child: SafeArea(
@@ -777,10 +777,10 @@ class _TextbookCapsuleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.black,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           child: Row(

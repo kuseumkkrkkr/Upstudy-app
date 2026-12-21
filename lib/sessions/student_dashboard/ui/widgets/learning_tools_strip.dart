@@ -28,7 +28,7 @@ class LearningToolsStrip extends StatelessWidget {
       return Material(
         key: const ValueKey('learning-tools-mobile-group'),
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
@@ -114,7 +114,7 @@ class _MobileToolCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF2F2F4),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(icon, color: _toolInk, size: 23),
               ),
@@ -177,7 +177,7 @@ class _ToolItem extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),

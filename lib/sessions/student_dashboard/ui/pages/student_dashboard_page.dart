@@ -102,13 +102,13 @@ class BuildboxCopyWidget extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             child: Image.network(
               profileImageUrl,
               width: 200,
@@ -158,7 +158,7 @@ class BuildboxCopyWidget extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: Colors.grey.shade300),
               ),
               child: _buildGithubTiles(),
@@ -177,7 +177,7 @@ class BuildboxCopyWidget extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: List.generate(
@@ -207,7 +207,7 @@ class BuildboxCopyWidget extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: [
@@ -283,7 +283,7 @@ class BuildboxCopyWidget extends StatelessWidget {
                   height: 18,
                   decoration: BoxDecoration(
                     color: colorFor(level),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
               )

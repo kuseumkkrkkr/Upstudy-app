@@ -45,7 +45,7 @@ class MetaPill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F0F2),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE3E3E7)),
       ),
       child: Row(

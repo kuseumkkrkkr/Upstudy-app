@@ -24,7 +24,7 @@ Future<T?> showRatingDetailModal<T>({
       backgroundColor: const Color(0xFFF4F4F6),
       barrierColor: Colors.black.withValues(alpha: 0.4),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.92,
@@ -819,12 +819,12 @@ class _RatingSummaryStrip extends StatelessWidget {
       ),
     ];
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22 * scale),
+      borderRadius: BorderRadius.zero,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white,
           border: mobile ? null : Border.all(color: const Color(0xFFD8D8DC)),
-          borderRadius: BorderRadius.circular(22 * scale),
+          borderRadius: BorderRadius.zero,
           boxShadow: mobile
               ? [
                   BoxShadow(
@@ -993,7 +993,7 @@ class _SearchBody extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE9E9EC),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
                     '${suggestions.length}개',
@@ -1082,7 +1082,7 @@ class _ConceptSearchPanel extends StatelessWidget {
     padding: EdgeInsets.all(14 * scale),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18 * scale),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFD8D8DC)),
     ),
     child: Column(
@@ -1092,7 +1092,7 @@ class _ConceptSearchPanel extends StatelessWidget {
           height: 48 * scale,
           decoration: BoxDecoration(
             color: const Color(0xFFF4F4F6),
-            borderRadius: BorderRadius.circular(12 * scale),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE0E0E4)),
           ),
           child: TextField(
@@ -1190,9 +1190,9 @@ class _SearchTagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: isSelected ? const Color(0xFF111113) : const Color(0xFFF4F4F6),
-    borderRadius: BorderRadius.circular(30),
+    borderRadius: BorderRadius.zero,
     child: InkWell(
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.zero,
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -1256,14 +1256,14 @@ class _ConceptResultCard extends StatelessWidget {
 
     return Material(
       color: isSelected ? const Color(0xFF111113) : Colors.white,
-      borderRadius: BorderRadius.circular(16 * scale),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.all(14 * scale),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16 * scale),
+            borderRadius: BorderRadius.zero,
             border: Border.all(
               color: isSelected
                   ? const Color(0xFF111113)
@@ -1283,7 +1283,7 @@ class _ConceptResultCard extends StatelessWidget {
                       color: isSelected
                           ? Colors.white.withValues(alpha: .12)
                           : const Color(0xFFF0F0F2),
-                      borderRadius: BorderRadius.circular(8 * scale),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       '#',
@@ -1373,7 +1373,7 @@ class _ConceptResultCard extends StatelessWidget {
               ),
               SizedBox(height: 8 * scale),
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 3 * scale,
@@ -1602,7 +1602,7 @@ class _OvrRadarCard extends StatelessWidget {
           padding: EdgeInsets.all(20 * scale),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24 * scale),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFD8D8DC)),
             boxShadow: const [
               BoxShadow(
@@ -1649,7 +1649,7 @@ class _OvrRadarCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF5F5F7),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: const Color(0xFFD8D8DC)),
                     ),
                     child: Text(
@@ -1710,7 +1710,7 @@ class _CardShell extends StatelessWidget {
       padding: EdgeInsets.all(16 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             blurRadius: 6,
@@ -1750,7 +1750,7 @@ class _ActionButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14 * scale),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             blurRadius: 6,
@@ -1761,9 +1761,9 @@ class _ActionButton extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14 * scale),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14 * scale),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 14 * scale),
@@ -1798,7 +1798,7 @@ class _ReportSection extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: const Color(0xFFF5F5F7),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2122,7 +2122,7 @@ class _TagRatingProgressBarState extends State<_TagRatingProgressBar> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: Colors.black87,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(
           ovrText,

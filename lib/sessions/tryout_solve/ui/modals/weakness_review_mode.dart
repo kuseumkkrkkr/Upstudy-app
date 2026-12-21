@@ -553,7 +553,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
       padding: EdgeInsets.all(14 * scale),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F7),
-        borderRadius: BorderRadius.circular(12 * scale),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E3E6)),
       ),
       child: Column(
@@ -576,7 +576,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 ),
                 decoration: BoxDecoration(
                   color: green.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20 * scale),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   '${attempts.length}',
@@ -648,7 +648,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                               padding: EdgeInsets.all(12 * scale),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(10 * scale),
+                                borderRadius: BorderRadius.zero,
                                 border: Border.all(
                                   color: selected
                                       ? green.withValues(alpha: 0.5)
@@ -682,9 +682,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                                                         alpha: 0.08,
                                                       ),
                                                       borderRadius:
-                                                          BorderRadius.circular(
-                                                            6 * scale,
-                                                          ),
+                                                          BorderRadius.zero,
                                                     ),
                                                     child: Text(
                                                       t.startsWith('#')
@@ -753,9 +751,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                                             color: Colors.orange.withValues(
                                               alpha: 0.1,
                                             ),
-                                            borderRadius: BorderRadius.circular(
-                                              6 * scale,
-                                            ),
+                                            borderRadius: BorderRadius.zero,
                                           ),
                                           child: Text(
                                             '${item.retryCount}회 시도',
@@ -921,7 +917,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
             hintText: '태그를 검색해 보세요',
             prefixIcon: const Icon(Icons.search),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10 * scale),
+              borderRadius: BorderRadius.zero,
             ),
           ),
         ),
@@ -946,7 +942,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                       padding: EdgeInsets.all(14 * scale),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12 * scale),
+                        borderRadius: BorderRadius.zero,
                         border: Border.all(color: const Color(0xFFE5E7EB)),
                         boxShadow: const [
                           BoxShadow(
@@ -970,9 +966,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                                   color: const Color(
                                     0xFF1B402B,
                                   ).withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(
-                                    8 * scale,
-                                  ),
+                                  borderRadius: BorderRadius.zero,
                                 ),
                                 child: Text(
                                   card.tag,
@@ -1238,7 +1232,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
           padding: EdgeInsets.all(12 * scale),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12 * scale),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE5E7EB)),
           ),
           child: Column(
@@ -1429,7 +1423,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
       padding: EdgeInsets.all(14 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12 * scale),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E3E6)),
       ),
       child: SingleChildScrollView(
@@ -1463,7 +1457,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                       padding: EdgeInsets.symmetric(vertical: 7 * scale),
                       decoration: BoxDecoration(
                         color: selected ? green : const Color(0xFFF3F3F3),
-                        borderRadius: BorderRadius.circular(8 * scale),
+                        borderRadius: BorderRadius.zero,
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -1495,7 +1489,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 filled: true,
                 fillColor: const Color(0xFFF7F7F7),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8 * scale),
+                  borderRadius: BorderRadius.zero,
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: EdgeInsets.symmetric(vertical: 10 * scale),
@@ -1518,7 +1512,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                   disabledBackgroundColor: Colors.grey.shade200,
                   padding: EdgeInsets.symmetric(vertical: 10 * scale),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8 * scale),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
               ),
@@ -1545,7 +1539,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                   side: const BorderSide(color: Color(0xFF1B402B), width: 1),
                   padding: EdgeInsets.symmetric(vertical: 10 * scale),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8 * scale),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
               ),
@@ -1572,7 +1566,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                     disabledBackgroundColor: Colors.grey.shade200,
                     padding: EdgeInsets.symmetric(vertical: 10 * scale),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8 * scale),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   child: Text('선택 ${_selectedAttemptKeys.length}문제 다시풀기'),
@@ -1608,7 +1602,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFFF8F8F8),
-              borderRadius: BorderRadius.circular(12 * scale),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE5E7EB)),
             ),
             padding: EdgeInsets.all(12 * scale),
@@ -1634,7 +1628,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                       color: isTutor
                           ? Colors.white
                           : const Color(0xFF1B402B).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10 * scale),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(
                         color: isTutor
                             ? const Color(0xFFE5E7EB)
@@ -1661,10 +1655,10 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                   hintText: '약점을 입력하거나 질문을 남겨 보세요.',
                   prefixIcon: const Icon(Icons.chat_bubble_outline),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12 * scale),
+                    borderRadius: BorderRadius.zero,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12 * scale),
+                    borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
                   ),
                   contentPadding: EdgeInsets.symmetric(
@@ -1868,7 +1862,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 vertical: 14 * scale,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12 * scale),
+                borderRadius: BorderRadius.zero,
               ),
             ),
           ),
@@ -1901,12 +1895,12 @@ class _ReviewActionTile extends StatelessWidget {
     final inactiveColor = Colors.grey.shade700;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6 * scale),
+      borderRadius: BorderRadius.zero,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6 * scale),
+          borderRadius: BorderRadius.zero,
         ),
         padding: EdgeInsets.symmetric(
           horizontal: 6 * scale,
@@ -1923,7 +1917,7 @@ class _ReviewActionTile extends StatelessWidget {
               height: 2 * scale,
               decoration: BoxDecoration(
                 color: selected ? activeColor : Colors.transparent,
-                borderRadius: BorderRadius.circular(6 * scale),
+                borderRadius: BorderRadius.zero,
               ),
             ),
             SizedBox(height: 5 * scale),

@@ -80,7 +80,7 @@ class _SolveDebugPageState extends State<SolveDebugPage> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E0E0)),
       ),
       child: Column(
@@ -149,7 +149,7 @@ class _SolveDebugPageState extends State<SolveDebugPage> {
           ),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.zero,
             child: InteractiveViewer(
               minScale: 0.5,
               maxScale: 4.0,

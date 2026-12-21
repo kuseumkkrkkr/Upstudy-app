@@ -8,6 +8,8 @@ version: 1.0.0+1
 # Add dependencies section
 
 dependencies:
+  aiflow_notebook:
+    path: packages/aiflow_notebook
   aiflow_auth:
     path: packages/aiflow_auth
   flutter:

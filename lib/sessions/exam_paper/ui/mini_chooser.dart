@@ -11,7 +11,7 @@ class _MiniChooser extends StatelessWidget {
     return Material(
       color: Colors.white,
       elevation: 4,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: SizedBox(
@@ -40,7 +40,7 @@ class _MiniChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       child: child,
     );
   }

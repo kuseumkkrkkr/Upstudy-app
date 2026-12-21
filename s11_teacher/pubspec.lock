@@ -8,6 +8,13 @@ packages:
       relative: true
     source: path
     version: "0.0.0"
+  aiflow_notebook:
+    dependency: "direct main"
+    description:
+      path: "../packages/aiflow_notebook"
+      relative: true
+    source: path
+    version: "0.0.0"
   args:
     dependency: transitive
     description:

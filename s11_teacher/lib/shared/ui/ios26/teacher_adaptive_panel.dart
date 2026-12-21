@@ -141,7 +141,7 @@ class _TeacherAdaptivePanel<T> extends StatelessWidget {
                 ? constraints.maxHeight * 0.94
                 : constraints.maxHeight;
             final radius = mobile
-                ? const BorderRadius.vertical(top: Radius.circular(32))
+                ? const BorderRadius.vertical(top: Radius.zero)
                 : const BorderRadius.horizontal(left: Radius.circular(34));
 
             return Align(
@@ -230,7 +230,7 @@ class _PanelHeader extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               color: Colors.black,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(icon, color: Colors.white, size: 22),
           ),
@@ -325,10 +325,10 @@ class TeacherPanelAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: primary ? Colors.black : const Color(0xFFF0F0F2),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
@@ -373,7 +373,7 @@ class _DecisionSummary extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE3E3E7)),
       ),
       child: Column(

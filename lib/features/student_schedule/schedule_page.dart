@@ -192,7 +192,7 @@ class _SchedulePageState extends State<SchedulePage> {
                         height: 5,
                         decoration: BoxDecoration(
                           color: const Color(0xFF4B4B54),
-                          borderRadius: BorderRadius.circular(99),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                     ),
@@ -331,7 +331,7 @@ class _SchedulePageState extends State<SchedulePage> {
                         backgroundColor: const Color(0xFF202022),
                         minimumSize: const Size.fromHeight(56),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(17),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                       child: const Text(
@@ -584,7 +584,7 @@ class _ScheduleModeSwitch extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: const Color(0xFFE9E9EC),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFDADADD)),
       ),
       child: Row(
@@ -620,14 +620,14 @@ class _ModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: InkWell(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF202022) : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(
           label,
@@ -666,7 +666,7 @@ class _DailyScheduleCard extends StatelessWidget {
       decoration: mobile
           ? BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
             )
           : _cardDecoration(),
       child: Column(
@@ -768,12 +768,12 @@ class _MonthDayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       key: ValueKey('schedule-month-day-${_scheduleDateKey(date)}'),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       onTap: () => onTap(date),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: selected ? Colors.black : const Color(0xFFF7F7F8),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -833,7 +833,7 @@ class _TimelineItem extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: const Color(0xFFE0E0E2)),
               ),
               child: Stack(
@@ -857,7 +857,7 @@ class _TimelineItem extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: const Color(0xFFF7F7F8),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: Text(
                             type,
@@ -966,7 +966,7 @@ class _TodaySummaryCard extends StatelessWidget {
       decoration: mobile
           ? BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
             )
           : _cardDecoration(),
       child: Column(
@@ -991,7 +991,7 @@ class _TodaySummaryCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F7F8),
                   border: Border.all(color: const Color(0xFFE1E1E3)),
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   _weekdays[selectedDate.weekday - 1],
@@ -1009,7 +1009,7 @@ class _TodaySummaryCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               children: [
@@ -1038,7 +1038,7 @@ class _TodaySummaryCard extends StatelessWidget {
                         minHeight: 6,
                         color: Colors.black,
                         backgroundColor: const Color(0xFFE1E1E4),
-                        borderRadius: BorderRadius.circular(99),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ],
                   ),
@@ -1087,7 +1087,7 @@ class _TodaySummaryCard extends StatelessWidget {
                 backgroundColor: const Color(0xFF202022),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.zero,
                 ),
                 textStyle: const TextStyle(fontWeight: FontWeight.w900),
               ),
@@ -1133,7 +1133,7 @@ class _SummaryTaskItem extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: active ? const Color(0xFF202022) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: active ? const Color(0xFF202022) : const Color(0xFFE0E0E2),
         ),
@@ -1146,7 +1146,7 @@ class _SummaryTaskItem extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active ? Colors.white : const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE2E2E4)),
             ),
             child: Text(
@@ -1431,6 +1431,6 @@ String _timeFromDueDate(dynamic value) {
 /// 작동 원리는 모든 일정 섹션에 동일한 흰색 표면·둥근 모서리·얕은 테두리를 제공하는 것이다.
 BoxDecoration _cardDecoration() => BoxDecoration(
   color: Colors.white,
-  borderRadius: BorderRadius.circular(24),
+  borderRadius: BorderRadius.zero,
   border: Border.all(color: const Color(0xFFE1E1E3)),
 );

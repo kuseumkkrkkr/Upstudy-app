@@ -1003,15 +1003,15 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
           filled: true,
           fillColor: AppColors.surfaceMuted,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
             borderSide: const BorderSide(color: AppColors.surfaceBorder),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
             borderSide: const BorderSide(color: AppColors.surfaceBorder),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
             borderSide: const BorderSide(color: kCourseLightGreen, width: 2),
           ),
         ),
@@ -1164,7 +1164,7 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
       padding: EdgeInsets.all(14 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
         boxShadow: const [kCourseShadow],
       ),
@@ -1619,7 +1619,7 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
   /// 작동 원리: 손 도구일 때만 화면을 이동하고 연필 도구일 때만 노드 좌표를 변경한다.
   Widget _buildCanvasViewport([VoidCallback? refresh]) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: const Color(0xFFF7F7F8),
@@ -2179,7 +2179,7 @@ class _ProblemEditorPageState extends State<ProblemEditorPage> {
           decoration: BoxDecoration(
             color: const Color(0xFFF7F7F8),
             border: Border.all(color: AppColors.surfaceBorder),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(
             children: [
@@ -2618,7 +2618,7 @@ class _SummaryPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Row(
@@ -2663,7 +2663,7 @@ class _WorkflowStepChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: active ? const Color(0xFFF0F0F2) : Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: active ? kCourseGreen : const Color(0xFFE3E3E7),
         ),
@@ -2710,7 +2710,7 @@ class _StudioPanel extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
         boxShadow: const [kCourseShadow],
       ),
@@ -2769,13 +2769,13 @@ class _SimpleLevelTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       child: Container(
         width: 190,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFF0F0F2) : Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: selected ? kCourseGreen : AppColors.surfaceBorder,
           ),
@@ -2815,7 +2815,7 @@ class _PipelineSummary extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Text(
@@ -2848,7 +2848,7 @@ class _LogicNodeCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: selected ? color : const Color(0xFFE3E3E7),
           width: selected ? 2 : 1,
@@ -3315,7 +3315,7 @@ class _GenerationDocumentationExplorerState
               height: 44,
               decoration: BoxDecoration(
                 color: const Color(0xFFE4E4E7),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
               ),
               child: Icon(file.icon, color: kCourseGreen),
             ),
@@ -3380,7 +3380,7 @@ class _GenerationDocumentationExplorerState
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE3E3E7)),
             ),
             child: SelectableText('${index + 1}. ${file.examples[index]}'),
@@ -3403,7 +3403,7 @@ class _DocBlock extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F8),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE3E3E7)),
       ),
       child: Column(
@@ -3632,7 +3632,7 @@ class _SelectedQuestBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F0F2),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: kCourseGreen),
       ),
       child: Row(
@@ -3704,7 +3704,7 @@ class _TrayItemCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE3E3E7)),
       ),
       child: Column(
@@ -3765,13 +3765,13 @@ class _DbQuestRow extends StatelessWidget {
         : '';
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFF0F0F2) : Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: selected ? kCourseGreen : AppColors.surfaceBorder,
           ),

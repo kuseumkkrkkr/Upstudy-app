@@ -798,7 +798,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (context) {
         var tempColor = _penColor;
@@ -1385,7 +1385,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                 padding: const EdgeInsets.fromLTRB(28, 26, 28, 24),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFE4EAE3)),
                   boxShadow: const [
                     BoxShadow(
@@ -1406,7 +1406,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                           height: 48,
                           decoration: BoxDecoration(
                             color: _kGreen.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: const Icon(
                             Icons.auto_awesome_rounded,
@@ -1449,7 +1449,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                     ),
                     const SizedBox(height: 24),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.zero,
                       child: LinearProgressIndicator(
                         value: progressValue,
                         minHeight: 10,
@@ -1491,7 +1491,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE4EAE3)),
             boxShadow: const [
               BoxShadow(
@@ -1530,7 +1530,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               ),
               const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.zero,
                 child: LinearProgressIndicator(
                   value: progressValue,
                   minHeight: 6,
@@ -1849,7 +1849,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: _lineColor),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.zero,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
@@ -1877,7 +1877,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: Colors.black,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: Text(
                               (_currentProblemIndex + 1).toString().padLeft(
@@ -1924,7 +1924,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size(68, 46),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
+                                  borderRadius: BorderRadius.zero,
                                 ),
                               ),
                               child: const Text('힌트 2'),
@@ -2020,7 +2020,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               child: Material(
                 color: isSelected ? const Color(0xFFF3F3F4) : Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(compact ? 12 : 14),
+                  borderRadius: BorderRadius.zero,
                   side: BorderSide(
                     color: isSelected ? Colors.black : const Color(0xFFDADADD),
                     width: isSelected ? 2 : 1,
@@ -2100,7 +2100,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: const Color(0xFFD9D9DC)),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.zero,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: .05),
@@ -2298,7 +2298,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
         onSelected: _toggleChoice,
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           side: const BorderSide(color: _lineColor),
         ),
         itemBuilder: (context) => List.generate(optionCount, (index) {
@@ -2859,7 +2859,7 @@ class _SolveMetaPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
       color: dark ? Colors.black : const Color(0xFFF2F2F4),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       label,

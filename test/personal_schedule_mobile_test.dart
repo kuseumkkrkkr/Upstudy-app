@@ -134,13 +134,13 @@ void main() {
 
     await tester.tap(find.text('월간'));
     await tester.pump();
-    expect(find.text(_monthLabel(today)), findsOneWidget);
+    expect(find.text(_monthLabel(today)), findsNWidgets(2));
     await tester.tap(find.byKey(const ValueKey('schedule-next-month')));
     await tester.pump();
-    expect(find.text(_monthLabel(nextMonth)), findsOneWidget);
+    expect(find.text(_monthLabel(nextMonth)), findsNWidgets(2));
     await tester.tap(find.byKey(const ValueKey('schedule-previous-month')));
     await tester.pump();
-    expect(find.text(_monthLabel(today)), findsOneWidget);
+    expect(find.text(_monthLabel(today)), findsNWidgets(2));
 
     final selectedDay = DateTime(
       today.year,

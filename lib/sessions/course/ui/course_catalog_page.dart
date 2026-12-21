@@ -1765,7 +1765,7 @@ class _MobileCourseList extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: StudentDensityTokens.surface,
-      borderRadius: square ? BorderRadius.zero : BorderRadius.circular(20),
+      borderRadius: square ? BorderRadius.zero : BorderRadius.zero,
       border: Border.all(color: StudentDensityTokens.line),
     ),
     child: Column(
@@ -1776,9 +1776,9 @@ class _MobileCourseList extends StatelessWidget {
             borderRadius: square
                 ? BorderRadius.zero
                 : index == 0
-                ? const BorderRadius.vertical(top: Radius.circular(20))
+                ? const BorderRadius.vertical(top: Radius.zero)
                 : index == courses.length - 1
-                ? const BorderRadius.vertical(bottom: Radius.circular(20))
+                ? const BorderRadius.vertical(bottom: Radius.zero)
                 : BorderRadius.zero,
             child: SizedBox(
               height: square ? 82 : null,
@@ -1825,7 +1825,7 @@ class _MobileCourseStatusIcon extends StatelessWidget {
         color: active
             ? StudentDensityTokens.dark
             : StudentDensityTokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
       ),
       child: Icon(
         completed
@@ -1874,7 +1874,7 @@ class _CourseSearchDock extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: StudentDensityTokens.surface,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1899,7 +1899,7 @@ class _CourseSearchDock extends StatelessWidget {
                       backgroundColor: StudentDensityTokens.dark,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                     child: const Icon(Icons.search_rounded, size: 22),
@@ -2146,13 +2146,13 @@ class _SearchInput extends StatelessWidget {
           enabledBorder: mobile
               ? OutlineInputBorder(
                   borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 )
               : InputBorder.none,
           focusedBorder: mobile
               ? OutlineInputBorder(
                   borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 )
               : InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14),
@@ -2220,7 +2220,7 @@ class _StatusPill extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: StudentDensityTokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: StudentDensityTokens.line),
       ),
       child: Text(
@@ -2278,7 +2278,7 @@ class CourseCard extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: StudentDensityTokens.surfaceMuted,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.zero,
                         ),
                         child: Text(
                           score,
@@ -2428,7 +2428,7 @@ class _CourseMetaPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: StudentDensityTokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         label,

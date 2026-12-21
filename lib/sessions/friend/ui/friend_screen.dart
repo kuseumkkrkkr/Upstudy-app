@@ -240,7 +240,7 @@ class _SocialNoticeRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: const Color(0xFF202022),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(icon, color: Colors.white, size: 20),
           ),
@@ -393,7 +393,7 @@ class _SocialPersonRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: const Color(0xFF343438),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: Colors.white, width: 2),
               boxShadow: const [
                 BoxShadow(color: Color(0x33000000), blurRadius: 8),
@@ -1223,7 +1223,7 @@ class _SoWidgetState extends State<SoWidget> {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: chipBg ?? bgColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1517,7 +1517,7 @@ class _SoWidgetState extends State<SoWidget> {
                   fontWeight: FontWeight.w600,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: () async {
@@ -1614,7 +1614,7 @@ class _SoWidgetState extends State<SoWidget> {
       padding: padding,
       decoration: BoxDecoration(
         color: StudentDensityTokens.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: StudentDensityTokens.line),
         boxShadow: const [
           BoxShadow(
@@ -1817,15 +1817,15 @@ class _SoWidgetState extends State<SoWidget> {
                         vertical: 14,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.zero,
                         borderSide: BorderSide(color: _borderColor),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.zero,
                         borderSide: BorderSide(color: _borderColor),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.zero,
                         borderSide: const BorderSide(color: primaryColor),
                       ),
                     ),
@@ -1840,7 +1840,7 @@ class _SoWidgetState extends State<SoWidget> {
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.zero,
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                     ),
@@ -1875,7 +1875,7 @@ class _SoWidgetState extends State<SoWidget> {
               height: 240,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
               ),
               child: query.trim().isEmpty
                   ? _emptyState('닉네임을 입력해 주세요')
@@ -1967,7 +1967,7 @@ class _SoWidgetState extends State<SoWidget> {
                                     fontWeight: FontWeight.w700,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.zero,
                                   ),
                                 ),
                                 onPressed: requestPending
@@ -2030,7 +2030,7 @@ class _SoWidgetState extends State<SoWidget> {
                       Navigator.of(context).pop();
                       _openMessageThread(message);
                     },
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.zero,
                     child: Container(
                       padding: const EdgeInsets.all(11),
                       decoration: _listCardDeco(radius: 10),
@@ -2147,7 +2147,7 @@ class _SoWidgetState extends State<SoWidget> {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: () {
@@ -2169,7 +2169,7 @@ class _SoWidgetState extends State<SoWidget> {
                 side: const BorderSide(color: primaryColor),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: () {
@@ -2189,7 +2189,7 @@ class _SoWidgetState extends State<SoWidget> {
                 foregroundColor: Colors.red,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: () {
@@ -2295,7 +2295,7 @@ class _SoWidgetState extends State<SoWidget> {
             side: const BorderSide(color: primaryColor),
             padding: const EdgeInsets.symmetric(vertical: 13),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           onPressed: () {
@@ -2368,7 +2368,7 @@ class _SoWidgetState extends State<SoWidget> {
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: StudentDensityTokens.line),
     ),
     child: Row(
@@ -2559,15 +2559,15 @@ class _SoWidgetState extends State<SoWidget> {
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                             borderSide: BorderSide(color: _borderColor),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                             borderSide: BorderSide(color: _borderColor),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(color: primaryColor),
                           ),
                         ),
@@ -2581,7 +2581,7 @@ class _SoWidgetState extends State<SoWidget> {
                           backgroundColor: primaryColor,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 18),
                         ),
@@ -2615,15 +2615,15 @@ class _SoWidgetState extends State<SoWidget> {
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                             borderSide: BorderSide(color: _borderColor),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                             borderSide: BorderSide(color: _borderColor),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(color: primaryColor),
                           ),
                         ),
@@ -2637,7 +2637,7 @@ class _SoWidgetState extends State<SoWidget> {
                           foregroundColor: primaryColor,
                           side: const BorderSide(color: primaryColor),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.zero,
                           ),
                         ),
                         onPressed: isJoiningByCode ? null : joinGroupByCode,
@@ -2661,7 +2661,7 @@ class _SoWidgetState extends State<SoWidget> {
                   height: 240,
                   decoration: BoxDecoration(
                     color: bgColor,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: !hasSearched
                       ? _emptyState('스터디 이름을 입력해 주세요')
@@ -2697,7 +2697,7 @@ class _SoWidgetState extends State<SoWidget> {
                               ),
                               decoration: BoxDecoration(
                                 color: _surfaceWhite,
-                                borderRadius: BorderRadius.circular(9),
+                                borderRadius: BorderRadius.zero,
                               ),
                               child: Row(
                                 children: [
@@ -2752,7 +2752,7 @@ class _SoWidgetState extends State<SoWidget> {
                                         fontWeight: FontWeight.w600,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.zero,
                                       ),
                                     ),
                                     onPressed: joiningId == group.id
@@ -2827,7 +2827,7 @@ class _SoWidgetState extends State<SoWidget> {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(
       color: bgColor,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       text,
@@ -2937,7 +2937,7 @@ class _SoWidgetState extends State<SoWidget> {
       foregroundColor: StudentDensityTokens.ink,
       minimumSize: const Size.fromHeight(48),
       side: const BorderSide(color: StudentDensityTokens.line),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
     ),
   );
@@ -3334,7 +3334,7 @@ class _SoWidgetState extends State<SoWidget> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: const Color(0xFFF4F4F6),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
               ),
               child: Text(
                 '${index + 1}'.padLeft(2, '0'),
@@ -3471,7 +3471,7 @@ class _SoWidgetState extends State<SoWidget> {
                         color: rank.isMe
                             ? const Color(0xFFF0F0F2)
                             : const Color(0xFFFAFAFB),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Row(
                         children: [
@@ -3538,7 +3538,7 @@ class _SoWidgetState extends State<SoWidget> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: const Color(0xFF171719),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3573,7 +3573,7 @@ class _SoWidgetState extends State<SoWidget> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.white, width: 3),
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Text(
                         myTier,
@@ -3669,7 +3669,7 @@ class _SoWidgetState extends State<SoWidget> {
     final mobile = isStudentDensityMobile(context);
     return BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
       border: Border.all(
         color: mobile ? StudentDensityTokens.line : const Color(0xFFE0E0E2),
       ),
@@ -4512,9 +4512,7 @@ class _SoWidgetState extends State<SoWidget> {
                                                               message,
                                                             ),
                                                         borderRadius:
-                                                            BorderRadius.circular(
-                                                              10,
-                                                            ),
+                                                            BorderRadius.zero,
                                                         child: Container(
                                                           padding:
                                                               const EdgeInsets.symmetric(
@@ -4659,9 +4657,7 @@ class _SoWidgetState extends State<SoWidget> {
                                           fontWeight: FontWeight.w600,
                                         ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
+                                          borderRadius: BorderRadius.zero,
                                         ),
                                       ),
                                       onPressed: _openGroupSearchModal,
@@ -4681,9 +4677,7 @@ class _SoWidgetState extends State<SoWidget> {
                                           fontWeight: FontWeight.w600,
                                         ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
+                                          borderRadius: BorderRadius.zero,
                                         ),
                                       ),
                                       onPressed: _openGroupCreateModal,
@@ -4726,7 +4720,7 @@ class _SoWidgetState extends State<SoWidget> {
                                               onTap: () =>
                                                   _openGroupSpace(group),
                                               borderRadius:
-                                                  BorderRadius.circular(14),
+                                                  BorderRadius.zero,
                                               child: Container(
                                                 width: 220,
                                                 padding: const EdgeInsets.all(

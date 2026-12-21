@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -68,9 +69,19 @@ class _AssignedWorkState extends State<AssignedWork> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            for (final task in items)
+            nb.IndexRule(
+              'ASSIGNMENTS',
+              end:
+                  '제출 ${items.where((t) => t['submitted_at'] != null).length} / ${items.length}',
+            ),
+            const SizedBox(height: 16),
+            for (final (i, task) in items.indexed)
               Card(
                 child: ListTile(
+                  leading: Text(
+                    (i + 1).toString().padLeft(2, '0'),
+                    style: const TextStyle(fontFamily: 'monospace'),
+                  ),
                   title: Text(task['title']),
                   subtitle: Text(
                     task['submitted_at'] != null

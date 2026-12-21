@@ -969,7 +969,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.zero,
                       side: BorderSide(
                         color: mode == _layoutMode
                             ? kCourseGreen
@@ -1056,7 +1056,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.zero,
                             color: const Color(0xFFF2F2F4),
                             border: Border.all(color: const Color(0xFFD4D4D8)),
                           ),
@@ -1077,7 +1077,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         color: const Color(0xFFF7F7F8),
         border: Border.all(color: AppColors.surfaceBorder),
       ),
@@ -1244,11 +1244,11 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
   /// 작동 원리: 내부 기능에는 관여하지 않고 공통 카드 경계와 둥근 클리핑만 적용한다.
   Widget _buildEditorSurface(Widget child) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.zero,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: AppColors.surfaceBorder),
           boxShadow: const [kCourseShadow],
         ),
@@ -1301,7 +1301,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.white),
         boxShadow: const [kCourseShadow],
       ),
@@ -1317,7 +1317,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                       padding: EdgeInsets.symmetric(horizontal: 14 * scale),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: titleField,
                     ),
@@ -1343,7 +1343,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                       padding: EdgeInsets.symmetric(horizontal: 14 * scale),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: titleField,
                     ),
@@ -1444,7 +1444,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     return Tooltip(
       message: tooltip,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: SizedBox(
           width: 30 * scale,
@@ -1464,9 +1464,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       opacity: onTap == null ? 0.45 : 1,
       child: Material(
         color: const Color(0xFFF0F0F2),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(7, 6, 13, 6),
@@ -1479,7 +1479,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.zero,
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x12000000),
@@ -1751,7 +1751,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
           padding: EdgeInsets.all(14 * scale),
           decoration: BoxDecoration(
             color: const Color(0xFFFDFDFC),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE3E3E7)),
           ),
           child: Column(
@@ -1825,7 +1825,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
             padding: EdgeInsets.all(12 * scale),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE3E3E7)),
             ),
             child: Column(
@@ -1839,7 +1839,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: kCourseGreen.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Text(
                         '${index + 1}',
@@ -1940,7 +1940,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       ),
       decoration: BoxDecoration(
         color: const Color(0xFFF2F2F4),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFD4D4D8)),
       ),
       child: Text(
@@ -2248,7 +2248,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       padding: EdgeInsets.all(12 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: kCourseLightGreen, width: 2),
       ),
       child: Text(
@@ -2275,7 +2275,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       padding: EdgeInsets.all(14 * scale),
       decoration: BoxDecoration(
         color: highlighted ? const Color(0xFFF2F2F4) : const Color(0xFFFFFEFC),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: highlighted ? kCourseLightGreen : const Color(0xFFE3E3E7),
           width: highlighted ? 2 : 1,
@@ -2295,7 +2295,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                   ),
                   decoration: BoxDecoration(
                     color: kCourseGreen.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
                     '${item.displayIndex + 1}',
@@ -2428,14 +2428,14 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
 
   Widget _fontButton(IconData icon, VoidCallback onTap) {
     return InkWell(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       onTap: onTap,
       child: Ink(
         width: 24,
         height: 24,
         decoration: BoxDecoration(
           color: const Color(0xFFF4F4F5),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE3E3E7)),
         ),
         child: Icon(icon, size: 14, color: Colors.black54),

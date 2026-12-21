@@ -313,7 +313,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                 ),
                 border: OutlineInputBorder(
                   borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
             ),
@@ -444,7 +444,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.zero,
                           border: Border.all(color: const Color(0xFFE1E1E3)),
                         ),
                         child: Column(
@@ -516,9 +516,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                                       decoration: InputDecoration(
                                         hintText: '메시지 입력',
                                         border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
+                                          borderRadius: BorderRadius.zero,
                                         ),
                                       ),
                                     ),
@@ -530,7 +528,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                                       backgroundColor: const Color(0xFF202022),
                                       minimumSize: const Size(58, 54),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.zero,
                                       ),
                                     ),
                                     child: const Text('전송'),
@@ -576,7 +574,7 @@ class _LiveBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
       color: const Color(0xFFF5F5F7),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE2E2E5)),
     ),
     child: const Text(
@@ -602,7 +600,7 @@ class _ChatFeatureChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE1E1E3)),
     ),
     child: Text(

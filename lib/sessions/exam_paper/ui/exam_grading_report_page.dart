@@ -271,7 +271,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .1),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -306,7 +306,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: StudentDensityTokens.dark,
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.zero,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,7 +407,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
     ),
     child: Column(
       children: [
@@ -429,7 +429,7 @@ class ExamGradingReportPage extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         ClipRRect(
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.zero,
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 7,
@@ -476,7 +476,7 @@ class ExamGradingReportPage extends StatelessWidget {
     return Material(
       key: ValueKey('exam-result-mobile-question-${result.itemIndex}'),
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         tilePadding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
@@ -491,7 +491,7 @@ class ExamGradingReportPage extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: color.withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           child: Icon(
             result.isCorrect == true
@@ -526,7 +526,7 @@ class ExamGradingReportPage extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF7E8),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
               ),
               child: Text(
                 result.warnings.join(', '),
@@ -560,7 +560,7 @@ class ExamGradingReportPage extends StatelessWidget {
                   ),
                   minimumSize: const Size.fromHeight(44),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
               ),
@@ -708,7 +708,7 @@ class ExamGradingReportPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -740,7 +740,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
       border: Border.all(color: StudentDensityTokens.lineStrong),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       '$label $count',
@@ -899,7 +899,7 @@ class ExamGradingReportPage extends StatelessWidget {
                     color: StudentDensityTokens.lineStrong,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
               ),
@@ -917,7 +917,7 @@ class ExamGradingReportPage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: StudentDensityTokens.lineStrong),
       ),
       child: Text(
@@ -945,7 +945,7 @@ class _MobileEmptyResult extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Column(
       children: [
@@ -976,7 +976,7 @@ class _ExamIdLabel extends StatelessWidget {
     decoration: BoxDecoration(
       color: StudentDensityTokens.surface,
       border: Border.all(color: StudentDensityTokens.lineStrong),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       'EXAM ${examId.substring(0, math.min(8, examId.length)).toUpperCase()}',
@@ -1067,7 +1067,7 @@ class _ModuleSubmissionFooterState extends State<ModuleSubmissionFooter> {
               side: const BorderSide(color: StudentDensityTokens.lineStrong),
               minimumSize: const Size.fromHeight(46),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
               ),
             ),
           ),
@@ -1085,7 +1085,7 @@ class _ModuleSubmissionFooterState extends State<ModuleSubmissionFooter> {
             disabledForegroundColor: StudentDensityTokens.muted,
             minimumSize: const Size.fromHeight(48),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             textStyle: const TextStyle(fontWeight: FontWeight.w900),
           ),

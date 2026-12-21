@@ -56,7 +56,7 @@ class _TextbookActivityBlockState extends State<TextbookActivityBlock> {
       margin: const EdgeInsets.symmetric(vertical: 8),
       color: colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         side: BorderSide(color: colors.outlineVariant),
       ),
       child: Padding(

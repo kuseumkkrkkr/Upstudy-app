@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -203,7 +204,7 @@ class _ArenaPageState extends State<ArenaPage> {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.zero,
             boxShadow: const [
               BoxShadow(
                 color: Color(0x26000000),
@@ -222,7 +223,7 @@ class _ArenaPageState extends State<ArenaPage> {
                   height: 5,
                   decoration: BoxDecoration(
                     color: const Color(0xFFD6D6D8),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
               ),
@@ -249,7 +250,7 @@ class _ArenaPageState extends State<ArenaPage> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: const Color(0xFF171719),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Row(
                   children: [
@@ -258,7 +259,7 @@ class _ArenaPageState extends State<ArenaPage> {
                       height: 54,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: const Icon(
                         Icons.sports_mma_rounded,
@@ -300,7 +301,7 @@ class _ArenaPageState extends State<ArenaPage> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF3F3F4),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: const Text(
                   '실전 대결 결과는 티어와 레이팅에 반영될 수 있습니다.',
@@ -323,7 +324,7 @@ class _ArenaPageState extends State<ArenaPage> {
                     backgroundColor: const Color(0xFF202022),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(17),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   child: const Text(
@@ -411,7 +412,7 @@ class _ArenaPageState extends State<ArenaPage> {
         .where((queue) => queue['coming_soon'] != true)
         .toList(growable: false);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -577,13 +578,13 @@ class _ArenaMobileHeader extends StatelessWidget {
   const _ArenaMobileHeader();
 
   @override
-  Widget build(BuildContext context) => const Text(
-    '대결장',
-    style: TextStyle(
-      fontSize: 34,
-      letterSpacing: -1.8,
-      fontWeight: FontWeight.w900,
-    ),
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      nb.IndexRule('ARENA', end: '대결 기록'),
+      SizedBox(height: 10),
+      Text('대결장', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+    ],
   );
 }
 
@@ -613,7 +614,7 @@ class _ArenaMobileEntryCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: const Color(0xFF171719),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -644,9 +645,7 @@ class _ArenaMobileEntryCard extends StatelessWidget {
                 foregroundColor: Colors.black,
                 disabledBackgroundColor: Colors.white24,
                 disabledForegroundColor: Colors.white54,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               child: Text(
                 waiting ? '매칭 취소' : '대결 시작',
@@ -673,7 +672,7 @@ class _ArenaUnavailableCard extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.zero,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,7 +726,7 @@ class _ArenaErrorBanner extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
     decoration: BoxDecoration(
       color: const Color(0xFFFFF0EE),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE8AAA3)),
     ),
     child: Row(
@@ -826,7 +825,7 @@ class _ArenaHero extends StatelessWidget {
         LinearProgressIndicator(
           value: progress,
           minHeight: 7,
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.zero,
           color: Colors.black,
           backgroundColor: const Color(0xFFE8E8EB),
         ),
@@ -854,7 +853,7 @@ class _ArenaHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(26, 28, 26, 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE2E2E2)),
       ),
       child: desktop
@@ -931,7 +930,7 @@ class _ArenaRules extends StatelessWidget {
       padding: EdgeInsets.all(desktop ? 34 : 22),
       decoration: BoxDecoration(
         color: const Color(0xFFEEEEF1),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE2E2E2)),
       ),
       child: desktop
@@ -1066,7 +1065,7 @@ class _ArenaProfileCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         children: [
@@ -1090,7 +1089,7 @@ class _ArenaProfileCard extends StatelessWidget {
                 label: '대결장 랭킹 열기',
                 child: InkWell(
                   onTap: onTierTap,
-                  borderRadius: BorderRadius.circular(40),
+                  borderRadius: BorderRadius.zero,
                   child: TierBadge(tier: tier, size: 80),
                 ),
               ),
@@ -1154,7 +1153,7 @@ class _ArenaProfileCard extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: result == 'win' ? Colors.white : Colors.white12,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       result == 'win'
@@ -1254,7 +1253,7 @@ class _QueueCard extends StatelessWidget {
         padding: const EdgeInsets.all(30),
         decoration: BoxDecoration(
           color: featured ? const Color(0xFF171719) : Colors.white,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: featured ? const Color(0xFF171719) : const Color(0xFFE1E1E3),
           ),
@@ -1269,8 +1268,8 @@ class _QueueCard extends StatelessWidget {
                   height: 56,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: featured ? Colors.white : const Color(0xFFF4F4F6),
-                    borderRadius: BorderRadius.circular(18),
+                    color: featured ? Colors.white : const Color(0xFFFAFAF9),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: TierBadge(tier: tier, size: 42),
                 ),
@@ -1342,7 +1341,7 @@ class _QueueCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: featured ? const Color(0xFF171719) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: featured ? const Color(0xFF171719) : const Color(0xFFE1E1E3),
         ),
@@ -1379,9 +1378,7 @@ class _QueueCard extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: featured ? Colors.white : Colors.black,
               foregroundColor: featured ? Colors.black : Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             onPressed: disabled ? null : (waiting ? onCancel : onJoin),
             child: Text(comingSoon ? '준비 중' : (waiting ? '취소' : '매칭')),
@@ -1784,7 +1781,7 @@ class _ResumeMatchBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: const Color(0xFF171719),
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.zero,
     child: ListTile(
       leading: const Icon(Icons.play_circle_fill, color: Colors.white),
       title: const Text(
@@ -2161,9 +2158,9 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
     return PopScope(
       canPop: true,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4F6),
+        backgroundColor: const Color(0xFFFAFAF9),
         appBar: AppBar(
-          backgroundColor: const Color(0xFFF4F4F6),
+          backgroundColor: const Color(0xFFFAFAF9),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           automaticallyImplyLeading: true,
@@ -2197,7 +2194,7 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.zero,
                         border: Border.all(color: const Color(0xFFE1E1E3)),
                       ),
                       child: ListView(
@@ -2311,7 +2308,7 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
                                 ? 0
                                 : progressCount / questions.length,
                             minHeight: 6,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.zero,
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -2456,10 +2453,10 @@ class _ArenaResultPageState extends State<ArenaResultPage> {
         0;
     final analysis = result['analysis'] as List? ?? const [];
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       appBar: AppBar(
         title: const Text('경기 종료'),
-        backgroundColor: const Color(0xFFF4F4F6),
+        backgroundColor: const Color(0xFFFAFAF9),
         surfaceTintColor: Colors.transparent,
       ),
       body: RefreshIndicator(
@@ -2549,7 +2546,7 @@ class _ArenaResultSummary extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: const Color(0xFF171719),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         children: [
@@ -2650,7 +2647,7 @@ class _ArenaAnalysisCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E1E3)),
       ),
       child: Column(
@@ -2756,7 +2753,7 @@ class _ArenaWaitingForResult extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: const Color(0xFFF0F7FF),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Row(
       children: [
@@ -2809,7 +2806,7 @@ class _ArenaScoreBoard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: const Color(0xFF171719),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         children: [

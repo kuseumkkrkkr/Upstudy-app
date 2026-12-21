@@ -28,7 +28,7 @@ class MenuButton extends StatelessWidget {
                   image: NetworkImage(imageUrl),
                 )
               : null,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.zero,
         ),
         child: Align(
           alignment: Alignment.centerLeft,

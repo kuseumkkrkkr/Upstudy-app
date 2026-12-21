@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 /// 인증 화면에서 공통으로 사용하는 색상과 크기 토큰입니다.
 abstract final class AuthDesignTokens {
-  static const Color canvas = Color(0xFFEDF3FC);
+  static const Color canvas = Color(0xFFEEEEEC);
   static const Color surface = Color(0xFFFDFDFE);
   static const Color surfaceMuted = Color(0xFFF3F3F5);
-  static const Color ink = Color(0xFF122441);
-  static const Color muted = Color(0xFF526582);
+  static const Color ink = Color(0xFF161616);
+  static const Color muted = Color(0xFF565656);
   static const Color line = Color(0x1A09090B);
-  static const Color darkSurface = Color(0xFF122441);
+  static const Color darkSurface = Color(0xFF161616);
   static const Color darkMuted = Color(0xFF29292D);
   static const double mobileBreakpoint = 760;
   static const double contentMaxWidth = 1180;
@@ -37,17 +37,17 @@ InputDecoration authInputDecoration(String label, {String? hintText}) =>
       filled: true,
       fillColor: AuthDesignTokens.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.zero),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: AuthDesignTokens.line),
       ),
       disabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: AuthDesignTokens.line),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: AuthDesignTokens.ink, width: 1.5),
       ),
     );
@@ -72,10 +72,10 @@ class AuthPrimaryButton extends StatelessWidget {
     style: FilledButton.styleFrom(
       minimumSize: const Size(double.infinity, 50),
       elevation: 0,
-      backgroundColor: const Color(0xFF2459DC),
+      backgroundColor: AuthDesignTokens.ink,
       foregroundColor: Colors.white,
       disabledBackgroundColor: const Color(0xFFD4D4D8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w800,
@@ -129,7 +129,7 @@ class AuthProgress extends StatelessWidget {
       ),
       const SizedBox(height: 10),
       ClipRRect(
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.zero,
         child: LinearProgressIndicator(
           value: value.clamp(0, 1),
           minHeight: 6,
@@ -171,7 +171,7 @@ class AuthFlowScaffold extends StatelessWidget {
       decoration: BoxDecoration(
         color: AuthDesignTokens.surface.withValues(alpha: .92),
         border: Border.all(color: Colors.white.withValues(alpha: .9)),
-        borderRadius: BorderRadius.circular(mobile ? 26 : 32),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             color: Color(0x12000000),
@@ -292,7 +292,7 @@ class _AuthBrandBar extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AuthDesignTokens.ink,
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.zero,
         ),
         child: const Text(
           'A',

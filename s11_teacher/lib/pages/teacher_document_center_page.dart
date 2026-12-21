@@ -146,7 +146,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           child: ColoredBox(color: Colors.white, child: _buildBody()),
         ),
       ),
@@ -265,15 +265,15 @@ class _DocumentSearchField extends StatelessWidget {
         filled: true,
         fillColor: const Color(0xFFF4F4F6),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: Color(0xFFE2E2E6)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: Colors.black, width: 1.5),
         ),
       ),
@@ -298,10 +298,10 @@ class _FolderCapsule extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: active ? Colors.black : const Color(0xFFF3F3F5),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           child: Text(
@@ -358,7 +358,7 @@ class _FolderRail extends StatelessWidget {
                 final folder = folders[index];
                 final active = folder == selectedFolder;
                 return InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                   onTap: () => onChanged(folder),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -369,7 +369,7 @@ class _FolderRail extends StatelessWidget {
                       color: active
                           ? kCourseGreen.withValues(alpha: 0.10)
                           : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(
                         color: active
                             ? kCourseGreen.withValues(alpha: 0.14)
@@ -448,7 +448,7 @@ class _DocumentTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Ios26FrostedCard(
           radius: 22,
@@ -460,7 +460,7 @@ class _DocumentTile extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: kCourseLightGreen.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: const Icon(
                   Icons.auto_stories_rounded,
@@ -542,7 +542,7 @@ class _MiniChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: const Color(0xFFF2F2F4),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Row(

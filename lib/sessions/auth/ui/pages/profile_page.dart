@@ -271,7 +271,7 @@ class _ProfilePageState extends State<ProfilePage> {
       barrierColor: Colors.black.withValues(alpha: .48),
       builder: (dialogContext) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -396,15 +396,15 @@ class _ProfilePageState extends State<ProfilePage> {
         filled: true,
         fillColor: const Color(0xFFF7F7F4),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: Color(0xFFE3E5DF)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: Color(0xFFE3E5DF)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
@@ -419,7 +419,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             color: Color(0x12000000),
@@ -540,7 +540,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               backgroundColor: Colors.white,
                               side: const BorderSide(color: Color(0xFFE0E0E2)),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.zero,
                               ),
                             ),
                             child: const Text('설정'),
@@ -564,7 +564,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,7 +603,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF4F4F6),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.zero,
                               border: Border.all(
                                 color: const Color(0xFFE0E0E2),
                               ),
@@ -680,7 +680,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         backgroundColor: const Color(0xFF202022),
                         minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                       child: _saving
@@ -728,7 +728,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF7F6),
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.zero,
                         border: Border.all(color: const Color(0xFFF0B8B2)),
                       ),
                       child: Column(
@@ -890,9 +890,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                         ),
                                         minimumSize: const Size.fromHeight(52),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
+                                          borderRadius: BorderRadius.zero,
                                         ),
                                       ),
                                       child: _saving
@@ -1036,7 +1034,7 @@ class _ProfilePageState extends State<ProfilePage> {
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       color: const Color(0xFFFFF7F6),
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFF0B8B2)),
     ),
     child: Column(
@@ -1086,7 +1084,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(mobile ? 24 : 28),
+        borderRadius: BorderRadius.zero,
         side: mobile
             ? BorderSide.none
             : const BorderSide(color: Color(0xFFE0E0E2)),
@@ -1173,7 +1171,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFE1E1E3)),
                 ),
                 child: Column(
@@ -1184,7 +1182,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       height: 52,
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFECE9),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: const Icon(
                         Icons.person_off_outlined,
@@ -1219,7 +1217,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           backgroundColor: const Color(0xFF202022),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.zero,
                           ),
                         ),
                         icon: const Icon(Icons.refresh_rounded),
@@ -1297,7 +1295,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(32),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFE9E7DD)),
                 ),
                 child: Row(
@@ -1352,7 +1350,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF3F2),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: const Color(0xFFF0B5B0)),
                   ),
                   child: Text(
@@ -1418,7 +1416,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF7F7F4),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: const Color(0xFFE3E5DF)),
                     ),
                     child: Row(
@@ -1428,7 +1426,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           height: 42,
                           decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: const Icon(
                             Icons.auto_stories_rounded,
@@ -1493,7 +1491,7 @@ class _ProfilePageState extends State<ProfilePage> {
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFFFD4D0)),
                 ),
                 padding: const EdgeInsets.all(24),
@@ -1671,7 +1669,7 @@ class _ProfileHero extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: const Color(0xFF202022),
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1694,7 +1692,7 @@ class _ProfileHero extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
                     name.isEmpty ? '?' : name.characters.first,
@@ -1745,7 +1743,7 @@ class _ProfileHero extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       tag,
@@ -1762,7 +1760,7 @@ class _ProfileHero extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.white12),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.zero,
               ),
               child: Row(
                 children: [
@@ -1789,7 +1787,7 @@ class _ProfileHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       decoration: BoxDecoration(
         color: const Color(0xFF202022),
-        borderRadius: BorderRadius.circular(38),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1814,7 +1812,7 @@ class _ProfileHero extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   name.isEmpty ? '?' : name.characters.first,
@@ -1862,7 +1860,7 @@ class _ProfileHero extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               border: Border.all(color: Colors.white12),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               children: [

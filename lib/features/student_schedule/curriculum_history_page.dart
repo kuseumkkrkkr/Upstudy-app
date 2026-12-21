@@ -156,7 +156,7 @@ class _CurriculumHistoryPageState extends State<CurriculumHistoryPage> {
                                         : StudentDensityTokens.line,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(999),
+                                    borderRadius: BorderRadius.zero,
                                   ),
                                   onSelected: (_) =>
                                       setState(() => _selectedFilter = filter),
@@ -208,7 +208,7 @@ class _CurriculumHistoryCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: statusColor.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(Icons.history_rounded, color: statusColor, size: 20),
           ),
@@ -270,7 +270,7 @@ class _HistoryStatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: foreground.withValues(alpha: color == null ? .10 : .12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         label,

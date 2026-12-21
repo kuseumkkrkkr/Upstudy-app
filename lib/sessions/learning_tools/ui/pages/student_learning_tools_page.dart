@@ -24,7 +24,7 @@ Future<void> showStudentToolModal(BuildContext context, Widget page) {
           : const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(mobile ? 0 : 28),
+        borderRadius: BorderRadius.zero,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -214,7 +214,7 @@ class _ToolLaunchCard extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: StudentDensityTokens.surfaceMuted,
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: StudentDensityTokens.line),
           ),
           child: Icon(icon, color: StudentDensityTokens.ink),
@@ -339,7 +339,7 @@ class _ToolFeatureChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE1E1E3)),
     ),
     child: Text(

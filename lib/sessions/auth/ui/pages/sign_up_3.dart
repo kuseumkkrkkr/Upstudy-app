@@ -100,7 +100,7 @@ class _CompletionCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: AuthDesignTokens.surfaceMuted,
       border: Border.all(color: AuthDesignTokens.line),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Column(
       children: [

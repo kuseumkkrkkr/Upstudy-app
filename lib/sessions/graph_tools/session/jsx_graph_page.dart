@@ -617,7 +617,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
     return _SurfaceCard(
       padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         child: DecoratedBox(
           decoration: const BoxDecoration(color: Color(0xFFFAFAFB)),
           child: _catalogDialogOpen
@@ -667,7 +667,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: _kSurfaceTint,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: _kBorder),
             ),
             child: Row(
@@ -793,7 +793,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                     vertical: 14,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 icon: const Icon(Icons.stacked_line_chart_rounded),
@@ -825,7 +825,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(52),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 icon: _sampling
@@ -865,7 +865,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
             height: 52,
             decoration: BoxDecoration(
               color: _kSurfaceTint,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: _kBorder),
             ),
             child: Row(
@@ -912,7 +912,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(56),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               icon: _sampling
@@ -1237,7 +1237,7 @@ class _GraphCatalogDialogState extends State<_GraphCatalogDialog> {
       surfaceTintColor: Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1360, maxHeight: 820),
         child: Material(
@@ -1385,7 +1385,7 @@ class _ExplorerSidebar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Column(
@@ -1466,7 +1466,7 @@ class _ExplorerMainPane extends StatelessWidget {
     final listPane = Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Column(
@@ -1495,15 +1495,15 @@ class _ExplorerMainPane extends StatelessWidget {
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                       borderSide: const BorderSide(color: _kBorder),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                       borderSide: const BorderSide(color: _kBorder),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                       borderSide: const BorderSide(color: Color(0xFF89A489)),
                     ),
                   ),
@@ -1599,7 +1599,7 @@ class _ExplorerDetailPane extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Padding(
@@ -1649,7 +1649,7 @@ class _ExplorerDetailPane extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: _kSurfaceTint,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: _kBorder),
                     ),
                     child: Text(
@@ -1684,7 +1684,7 @@ class _ExplorerDetailPane extends StatelessWidget {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                       child: const Text('이 예제 불러오기'),
@@ -1739,7 +1739,7 @@ class _ExplorerDetailPane extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: _kSurfaceTint,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: _kBorder),
                     ),
                     child: const Text(
@@ -1788,12 +1788,12 @@ class _ExplorerNode extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: selected ? const Color(0xFFF2F7F2) : Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
               border: Border.all(
                 color: selected ? const Color(0xFF8DAC90) : Colors.transparent,
               ),
@@ -1876,12 +1876,12 @@ class _ExplorerFileRow extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: selected ? const Color(0xFFF6FAF6) : Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
               border: Border.all(
                 color: selected ? const Color(0xFF90AA91) : _kBorder,
               ),
@@ -1953,7 +1953,7 @@ class _ExplorerEmpty extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Text(
@@ -2021,7 +2021,7 @@ class _GraphEmbedDisabledForTesting extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: _kBorder),
             ),
             child: const Column(
@@ -2144,7 +2144,7 @@ class _PracticePanel extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Column(
@@ -2316,12 +2316,12 @@ class _CalculatorKeyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => onInsert(calculatorKey.value),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: _kBorder),
         ),
         child: Text(
@@ -2353,7 +2353,7 @@ class _MobileModeButton extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: Container(
           height: double.infinity,
           alignment: Alignment.center,
@@ -2399,7 +2399,7 @@ class _CoefficientField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: label,
           contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.zero),
         ),
       ),
     );
@@ -2459,7 +2459,7 @@ class _MiniBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: _kSurfaceTint,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Text(
@@ -2617,19 +2617,19 @@ class _FunctionDraftTileState extends State<_FunctionDraftTile> {
                   decoration: InputDecoration(
                     border: compact
                         ? OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(color: _kBorder),
                           )
                         : InputBorder.none,
                     enabledBorder: compact
                         ? OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(color: _kBorder),
                           )
                         : InputBorder.none,
                     focusedBorder: compact
                         ? OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(
                               color: Color(0xFF2F7CF6),
                               width: 1.5,
@@ -2707,7 +2707,7 @@ class _ExpressionPreview extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: _kBorder),
           ),
           child: Row(
@@ -2737,7 +2737,7 @@ class _ReadonlySeriesTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: _kSurfaceTint,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _kBorder),
       ),
       child: Row(

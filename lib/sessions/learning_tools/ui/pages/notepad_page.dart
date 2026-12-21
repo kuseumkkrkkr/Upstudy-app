@@ -323,7 +323,7 @@ class _NotepadPageState extends State<NotepadPage>
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.zero,
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x26000000),
@@ -342,7 +342,7 @@ class _NotepadPageState extends State<NotepadPage>
                         height: 5,
                         decoration: BoxDecoration(
                           color: const Color(0xFFD6D6D8),
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                     ),
@@ -459,7 +459,7 @@ class _NotepadPageState extends State<NotepadPage>
                           foregroundColor: const Color(0xFFB42318),
                           side: const BorderSide(color: Color(0xFFF0C8C4)),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.zero,
                           ),
                         ),
                         icon: const Icon(Icons.delete_outline_rounded),
@@ -487,7 +487,7 @@ class _NotepadPageState extends State<NotepadPage>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         title: const Text('모두 지우기'),
         content: const Text('모든 필기 내용을 삭제하시겠습니까?'),
         actions: [
@@ -738,7 +738,7 @@ class _NotepadPageState extends State<NotepadPage>
                           ),
                           decoration: BoxDecoration(
                             color: Colors.black87,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: const Text(
                             '웹에서는 저장되지 않습니다',
@@ -933,14 +933,14 @@ class _MobileNotepadAction extends StatelessWidget {
         label: tooltip,
         child: InkWell(
           onTap: effectiveEnabled ? onTap : null,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             constraints: const BoxConstraints(minHeight: 54),
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               color: selected ? const Color(0xFF202022) : Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1040,12 +1040,12 @@ class _MobileWidthChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.zero,
       child: Container(
         height: 48,
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF202022) : const Color(0xFFF4F4F5),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
         ),
         alignment: Alignment.center,
         child: Container(
@@ -1053,7 +1053,7 @@ class _MobileWidthChoice extends StatelessWidget {
           height: width.clamp(2, 9),
           decoration: BoxDecoration(
             color: selected ? Colors.white : const Color(0xFF414145),
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
           ),
         ),
       ),
@@ -1082,10 +1082,10 @@ class _MobileToolSettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: const Color(0xFFF5F5F6),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
           child: Row(
@@ -1095,7 +1095,7 @@ class _MobileToolSettingRow extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(icon, color: const Color(0xFF202022)),
               ),
@@ -1264,7 +1264,7 @@ class _RightSidebar extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(0, 12, 12, 12),
       decoration: BoxDecoration(
         color: sidebarBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: sidebarBorder, width: 1),
         boxShadow: [
           BoxShadow(
@@ -1453,7 +1453,7 @@ class _SidebarButton extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             color: selected ? selectedBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.zero,
           ),
           child: Stack(
             alignment: Alignment.center,
@@ -1529,7 +1529,7 @@ class _ColorPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF5F5F7),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: borderColor),
       ),
       child: Column(
@@ -1608,7 +1608,7 @@ class _WidthPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: chipBg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: borderColor),
       ),
       child: Column(
@@ -1628,7 +1628,7 @@ class _WidthPanel extends StatelessWidget {
                             ? const Color(0xFF4A4A4C)
                             : const Color(0xFFE8F5E9))
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(
                     color: penWidth == width
                         ? selectedColor
@@ -1677,7 +1677,7 @@ class _EraserPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF5F5F7),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: borderColor),
       ),
       child: Column(

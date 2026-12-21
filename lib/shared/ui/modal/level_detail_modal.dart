@@ -59,7 +59,7 @@ class LevelDetailModal extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -99,7 +99,7 @@ class LevelDetailModal extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.zero,
                 child: LinearProgressIndicator(
                   value: isMaxLevel ? 1 : account.levelProgress,
                   minHeight: 10,
@@ -127,7 +127,7 @@ class LevelDetailModal extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF7DE),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Row(
                   children: [

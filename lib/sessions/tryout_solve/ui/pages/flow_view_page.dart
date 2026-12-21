@@ -470,10 +470,10 @@ class _FlowViewPageState extends State<FlowViewPage> {
     required VoidCallback onPressed,
   }) => Material(
     color: Colors.white.withValues(alpha: .94),
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.zero,
     child: InkWell(
       onTap: onPressed,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
@@ -726,7 +726,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: const Color(0xFFF0F0F2),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       '${(_canvasScale * 100).round()}%',
@@ -760,7 +760,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.zero,
                   child: CustomPaint(
                     painter: const _FlowDotGridPainter(),
                     child: ColoredBox(
@@ -905,7 +905,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
       margin: EdgeInsets.zero,
       color: Colors.white,
       shadowColor: Colors.black.withValues(alpha: 0.08),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -998,7 +998,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () => _openConceptTextbook(tag),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.zero,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -1006,7 +1006,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF7F8FB),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.zero,
                           border: Border.all(color: const Color(0xFFE5E8EF)),
                         ),
                         child: Text(
@@ -1031,7 +1031,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: const Color(0xFFFDFEFF),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE6EAF2)),
         ),
         child: Column(
@@ -1141,7 +1141,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF6F8F3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFDDE4D4)),
       ),
       child: Column(
@@ -1394,7 +1394,7 @@ class _FlowNodeCard extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: style.background,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: style.border, width: selected ? 2 : 1),
             boxShadow: const [
               BoxShadow(
@@ -1479,7 +1479,7 @@ class _LegendChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: color.withValues(alpha: 0.6)),
       ),
       child: Row(
@@ -1614,7 +1614,7 @@ class _FormulaModal extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             color: Color(0x22000000),

@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -672,6 +673,8 @@ class _MobileCourseLearningBody extends StatelessWidget {
           const SizedBox(height: 14),
           _MobileCourseStats(course: course),
           const SizedBox(height: 30),
+          const nb.IndexRule('CONTENTS', end: '코스 목차'),
+          const SizedBox(height: 10),
           const Text(
             '학습 순서',
             style: TextStyle(
@@ -695,7 +698,7 @@ class _MobileCourseLearningBody extends StatelessWidget {
             key: const ValueKey('course-learning-mobile-route'),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.zero,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.05),
@@ -819,7 +822,7 @@ class _MobileCourseOverview extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -882,7 +885,7 @@ class _MobileCourseOverview extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -929,7 +932,7 @@ class _MobileCurrentLearningCard extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: StudentDensityTokens.dark,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.16),
@@ -990,9 +993,7 @@ class _MobileCurrentLearningCard extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(17),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
             ),
           ),
@@ -1028,7 +1029,7 @@ class _MobileCourseStats extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: [
@@ -1120,7 +1121,7 @@ class _MobileCourseUnitTile extends StatelessWidget {
                     color: locked
                         ? StudentDensityTokens.surfaceMuted
                         : StudentDensityTokens.dark,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: locked
                       ? const Icon(
@@ -1214,10 +1215,10 @@ class _MobileMissionRow extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Material(
         color: StudentDensityTokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
           onTap: locked ? null : onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
             child: Row(
@@ -1281,7 +1282,7 @@ class _LearningHero extends StatelessWidget {
     final compactDesktop = _isCourseLearningCompactDesktop(context);
     final tags = _courseContextLabels(course);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(mobile ? 22 : 28),
+      borderRadius: BorderRadius.zero,
       child: Container(
         height: mobile ? 130 : (compactDesktop ? 300 : 252),
         decoration: const BoxDecoration(
@@ -1375,7 +1376,7 @@ class _LearningHeading extends StatelessWidget {
         minimumSize: Size(mobile ? double.infinity : 88, 44),
         foregroundColor: StudentDensityTokens.ink,
         side: const BorderSide(color: StudentDensityTokens.line),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       child: const Text('코스 목록', style: TextStyle(fontWeight: FontWeight.w800)),
     );
@@ -1443,7 +1444,7 @@ class _LearningProgress extends StatelessWidget {
             ),
           ),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: course.progress,
               minHeight: 7,
@@ -1521,7 +1522,7 @@ class _LearningPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       label,
@@ -1564,7 +1565,7 @@ class _CurrentLearning extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: StudentDensityTokens.dark,
         minimumSize: const Size(108, 44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       child: Text(
         _missionActionLabel(mission),
@@ -1584,7 +1585,7 @@ class _CurrentLearning extends StatelessWidget {
             height: mobile ? 54 : 78,
             decoration: BoxDecoration(
               color: StudentDensityTokens.dark,
-              borderRadius: BorderRadius.circular(mobile ? 18 : 24),
+              borderRadius: BorderRadius.zero,
             ),
             alignment: Alignment.center,
             child: Text(
@@ -1673,7 +1674,7 @@ class _CurrentLearning extends StatelessWidget {
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(mobile ? 22 : 28),
+      borderRadius: BorderRadius.zero,
       child: Container(
         color: Colors.white,
         child: mobile
@@ -1828,7 +1829,7 @@ class _LearningUnitCard extends StatelessWidget {
       padding: EdgeInsets.all(16 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [_shadow],
       ),
       child: Column(
@@ -1842,7 +1843,7 @@ class _LearningUnitCard extends StatelessWidget {
                 height: 38 * scale,
                 decoration: BoxDecoration(
                   color: status.badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12 * scale),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(
                   status.icon,
@@ -1874,7 +1875,7 @@ class _LearningUnitCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: status.badgeColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14 * scale),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: Text(
                             status.label,
@@ -1915,7 +1916,7 @@ class _LearningUnitCard extends StatelessWidget {
                     if (unit.progress != null) ...[
                       SizedBox(height: 10 * scale),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6 * scale),
+                        borderRadius: BorderRadius.zero,
                         child: LinearProgressIndicator(
                           value: unit.progress,
                           minHeight: 6 * scale,
@@ -2002,7 +2003,7 @@ class _MissionList extends StatelessWidget {
             padding: EdgeInsets.all(14 * scale),
             decoration: BoxDecoration(
               color: _bgGrey,
-              borderRadius: BorderRadius.circular(14 * scale),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2042,7 +2043,7 @@ class _MissionList extends StatelessWidget {
                     foregroundColor: Colors.white,
                     minimumSize: Size(110 * scale, 38 * scale),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12 * scale),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   child: Text(
@@ -2081,7 +2082,7 @@ class _MetaPill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: _bgGrey,
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

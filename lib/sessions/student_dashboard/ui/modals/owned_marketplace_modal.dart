@@ -311,7 +311,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
             : () => _openItem(item),
         tileColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           side: const BorderSide(color: Color(0xFFE0E0E2)),
         ),
         leading: Icon(
@@ -344,7 +344,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(mobile ? 24 : 18),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0xFFE0E0E2)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -366,7 +366,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
                   color: completed
                       ? const Color(0xFFEAF7EF)
                       : const Color(0xFF202022),
-                  borderRadius: BorderRadius.circular(17),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(
                   completed ? Icons.check_rounded : Icons.play_arrow_rounded,
@@ -443,7 +443,7 @@ class _OwnedItemsStateCard extends StatelessWidget {
         padding: const EdgeInsets.all(26),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE0E0E2)),
         ),
         child: Column(
@@ -453,7 +453,7 @@ class _OwnedItemsStateCard extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 color: const Color(0xFF202022),
-                borderRadius: BorderRadius.circular(19),
+                borderRadius: BorderRadius.zero,
               ),
               child: Icon(icon, color: Colors.white, size: 28),
             ),

@@ -480,7 +480,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                               border: Border.all(
                                 color: AppColors.surfaceBorder,
                               ),
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: loading
                                 ? const Center(
@@ -506,7 +506,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                                           activeItem != null &&
                                           _questIdOf(activeItem!) == id;
                                       return InkWell(
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.zero,
                                         onTap: () => setDialogState(
                                           () => activeItem = item,
                                         ),
@@ -601,7 +601,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                               border: Border.all(
                                 color: AppColors.surfaceBorder,
                               ),
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: activeItem == null
                                 ? const Center(child: Text('왼쪽에서 문제를 선택하세요.'))
@@ -808,7 +808,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                       decoration: BoxDecoration(
                         color: const Color(0xFFF7F7F8),
                         border: Border.all(color: AppColors.surfaceBorder),
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: loading
                           ? const Center(child: CircularProgressIndicator())
@@ -826,7 +826,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                                     selected != null &&
                                     _examIdOf(selected!) == id;
                                 return InkWell(
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.zero,
                                   onTap: () =>
                                       setDialogState(() => selected = item),
                                   child: AnimatedContainer(
@@ -836,7 +836,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
                                       color: active
                                           ? const Color(0xFFF0F0F2)
                                           : Colors.white,
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.zero,
                                       border: Border.all(
                                         color: active
                                             ? kCourseGreen
@@ -1618,7 +1618,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
         padding: EdgeInsets.all(12 * scale),
         decoration: BoxDecoration(
           color: const Color(0xFFF4F4F5),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE3E3E7)),
         ),
         child: const Text(
@@ -1674,7 +1674,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
         padding: EdgeInsets.all(12 * scale),
         decoration: BoxDecoration(
           color: const Color(0xFFF4F4F5),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE3E3E7)),
         ),
         child: const Text(
@@ -1697,7 +1697,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
           padding: EdgeInsets.all(12 * scale),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: AppColors.surfaceBorder),
           ),
           child: Column(
@@ -1757,7 +1757,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
         padding: EdgeInsets.all(12 * scale),
         decoration: BoxDecoration(
           color: const Color(0xFFF4F4F5),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE3E3E7)),
         ),
         child: const Text(
@@ -1780,7 +1780,7 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
           padding: EdgeInsets.all(12 * scale),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: AppColors.surfaceBorder),
           ),
           child: Column(
@@ -1916,15 +1916,15 @@ class _CourseBuilderPageState extends State<CourseBuilderPage>
       filled: true,
       fillColor: AppColors.surfaceMuted,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: AppColors.surfaceBorder),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: AppColors.surfaceBorder),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: kCourseLightGreen, width: 2),
       ),
     );
@@ -1985,7 +1985,7 @@ class _BuilderTabSwitcher extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.88),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: AppColors.surfaceBorder),
         ),
         child: Row(
@@ -2003,9 +2003,9 @@ class _BuilderTabSwitcher extends StatelessWidget {
     return Expanded(
       child: Material(
         color: selected ? Colors.black : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           onTap: () => controller.animateTo(index),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

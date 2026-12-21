@@ -589,7 +589,7 @@ class _StatPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Row(
@@ -619,7 +619,7 @@ class _Badge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         label,
@@ -652,16 +652,16 @@ class _CapsuleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: primary ? Colors.black : Colors.white,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Container(
           height: 46,
           padding: const EdgeInsets.symmetric(horizontal: 17),
           decoration: BoxDecoration(
             border: Border.all(color: const Color(0xFFD7D7DB)),
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -723,14 +723,14 @@ class _CourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? const Color(0xFFF0F0F2) : Colors.white,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         onTap: onEdit,
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             border: Border.all(
               color: selected ? Colors.black : const Color(0xFFDADADD),
               width: selected ? 1.4 : 1,
@@ -881,10 +881,10 @@ class _FilterChoiceGroup<T> extends StatelessWidget {
             for (final option in options)
               Material(
                 color: option.$1 == value ? Colors.black : Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
                 child: InkWell(
                   onTap: () => onChanged(option.$1),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 15,
@@ -940,10 +940,10 @@ class _ViewSettingsSummary extends StatelessWidget {
     ].join(' · ');
     return Material(
       color: Colors.black,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
@@ -989,7 +989,7 @@ class _SelectionCommandDock extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFF111113),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
       ),
       child: Wrap(
         spacing: 10,

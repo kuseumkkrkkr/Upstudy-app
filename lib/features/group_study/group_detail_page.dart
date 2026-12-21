@@ -463,7 +463,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
         : _members.length;
     return Scaffold(
       key: const ValueKey('mobile-group-dashboard'),
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -576,7 +576,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
     final mobile = isStudentDensityMobile(context);
     if (mobile) return _buildMobileDashboard(group);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -707,7 +707,7 @@ class _MobileGroupOverview extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0x0D000000)),
         boxShadow: const [
           BoxShadow(
@@ -728,14 +728,14 @@ class _MobileGroupOverview extends StatelessWidget {
                 height: 62,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF3FF),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF315FD6), width: 2),
+                  color: const Color(0xFFF1F1EF),
+                  borderRadius: BorderRadius.zero,
+                  border: Border.all(color: const Color(0xFF161616), width: 2),
                 ),
                 child: Text(
                   name.characters.first,
                   style: const TextStyle(
-                    color: Color(0xFF315FD6),
+                    color: Color(0xFF161616),
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
                   ),
@@ -779,7 +779,7 @@ class _MobileGroupOverview extends StatelessWidget {
               Text(
                 group?.isPublic == true ? '공개 그룹' : '비공개 그룹',
                 style: const TextStyle(
-                  color: Color(0xFF315FD6),
+                  color: Color(0xFF161616),
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                 ),
@@ -799,12 +799,12 @@ class _MobileGroupOverview extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               minHeight: 5,
               value: capacity,
               backgroundColor: const Color(0xFFEDEEF2),
-              valueColor: const AlwaysStoppedAnimation(Color(0xFF315FD6)),
+              valueColor: const AlwaysStoppedAnimation(Color(0xFF161616)),
             ),
           ),
           const SizedBox(height: 18),
@@ -813,14 +813,14 @@ class _MobileGroupOverview extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(13, 11, 8, 11),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F9),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.calendar_today_outlined,
                   size: 18,
-                  color: Color(0xFF315FD6),
+                  color: Color(0xFF161616),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -874,7 +874,7 @@ class _MobileGroupOverview extends StatelessWidget {
                       foregroundColor: const Color(0xFF202022),
                       side: const BorderSide(color: Color(0xFFB9B9BE)),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                   ),
@@ -895,7 +895,7 @@ class _MobileGroupOverview extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF202022),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                   ),
@@ -1006,7 +1006,7 @@ class _GroupHero extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: teacherGroup ? Colors.white : const Color(0xFF202022),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: teacherGroup
             ? Border.all(color: const Color(0xFFE0E0E3))
             : null,
@@ -1022,7 +1022,7 @@ class _GroupHero extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(Icons.auto_awesome_rounded, color: foreground),
               ),
@@ -1127,7 +1127,7 @@ class _ResourceSwitch extends StatelessWidget {
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: mobile ? Colors.white : const Color(0xFFE9E9EC),
-      borderRadius: BorderRadius.circular(mobile ? 18 : 15),
+      borderRadius: BorderRadius.zero,
       border: mobile ? Border.all(color: const Color(0x0D000000)) : null,
     ),
     child: Row(
@@ -1170,17 +1170,17 @@ class _ResourceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: selected
               ? mobile
-                    ? const Color(0xFFEFF3FF)
+                    ? const Color(0xFFF1F1EF)
                     : const Color(0xFF202022)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(mobile ? 14 : 12),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1190,7 +1190,7 @@ class _ResourceButton extends StatelessWidget {
               style: TextStyle(
                 color: selected
                     ? mobile
-                          ? const Color(0xFF315FD6)
+                          ? const Color(0xFF161616)
                           : Colors.white
                     : Colors.black,
                 fontWeight: FontWeight.w900,
@@ -1202,7 +1202,7 @@ class _ResourceButton extends StatelessWidget {
               style: TextStyle(
                 color: selected
                     ? mobile
-                          ? const Color(0xFF315FD6)
+                          ? const Color(0xFF161616)
                           : Colors.white54
                     : Colors.black45,
                 fontSize: 9,
@@ -1266,7 +1266,7 @@ class _SharedResourcesCard extends StatelessWidget {
     padding: EdgeInsets.all(mobile ? 16 : 18),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(mobile ? 24 : 22),
+      borderRadius: BorderRadius.zero,
       border: Border.all(
         color: mobile ? const Color(0x0D000000) : const Color(0xFFE0E0E2),
       ),
@@ -1430,7 +1430,7 @@ class _SharedResourceTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: const Color(0xFFF8F8FA),
       border: Border.all(color: const Color(0xFFE4E4E8)),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1442,7 +1442,7 @@ class _SharedResourceTile extends StatelessWidget {
               height: 38,
               decoration: BoxDecoration(
                 color: const Color(0xFFEAEAFF),
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.zero,
               ),
               child: const Icon(
                 Icons.auto_stories_outlined,
@@ -1671,7 +1671,7 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
                     padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF6F6F8),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Row(
                       children: [
@@ -2227,7 +2227,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFE8E9EF),
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.zero,
                                     ),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(
@@ -2278,7 +2278,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                             vertical: 12,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.zero,
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -2583,7 +2583,7 @@ class _GroupActionRow extends StatelessWidget {
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
       color: const Color(0xFFF6F6F8),
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       children: [
@@ -2621,7 +2621,7 @@ class _MetaPill extends StatelessWidget {
       color: dark
           ? Colors.white.withValues(alpha: .14)
           : const Color(0xFFF5F5F6),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       label,

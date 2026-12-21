@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'shared/theme/teacher_monochrome_scope.dart';
@@ -30,9 +31,10 @@ class TeacherApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'AIFlow 선생님',
-      theme: buildTeacherTheme(),
-      builder: (context, child) =>
-          TeacherMonochromeScope(child: child ?? const SizedBox.shrink()),
+      theme: nb.notebookTheme(buildTeacherTheme()),
+      builder: (context, child) => nb.NotebookFrame(
+        child: TeacherMonochromeScope(child: child ?? const SizedBox.shrink()),
+      ),
       initialRoute: '/',
       routes: {
         '/': (context) => const AuthWrapper(),

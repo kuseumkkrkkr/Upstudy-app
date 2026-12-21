@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
 
 import 'package:s11/shared/services/api/api_client.dart';
@@ -152,7 +153,7 @@ class _GroupListPageState extends State<GroupListPage> {
   BoxDecoration _mobileCardDecoration({Color color = Colors.white}) =>
       BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0x0D000000)),
         boxShadow: const [
           BoxShadow(
@@ -219,12 +220,12 @@ class _GroupListPageState extends State<GroupListPage> {
                 width: 58,
                 height: 58,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEFF3FF),
+                  color: Color(0xFFF1F1EF),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.groups_2_rounded,
-                  color: Color(0xFF315FD6),
+                  color: Color(0xFF161616),
                   size: 28,
                 ),
               ),
@@ -266,7 +267,7 @@ class _GroupListPageState extends State<GroupListPage> {
       color: Colors.white,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0x0D000000)),
       ),
       child: Theme(
@@ -533,6 +534,10 @@ class _GroupListPageState extends State<GroupListPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.zero,
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      child: nb.IndexRule('GROUPS', end: '스터디 그룹'),
+                    ),
                     _MobileGroupHeading(
                       count: _groups.length,
                       onAdd: _openMobileAddSheet,
@@ -567,7 +572,7 @@ class _GroupListPageState extends State<GroupListPage> {
     final mobile = isStudentDensityMobile(context);
     if (mobile) return _buildMobilePage();
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       drawer: mobile ? null : const AppDrawer(),
       appBar: mobile
           ? AppBar(
@@ -575,7 +580,7 @@ class _GroupListPageState extends State<GroupListPage> {
                 '스터디 그룹',
                 style: TextStyle(fontWeight: FontWeight.w900),
               ),
-              backgroundColor: const Color(0xFFF4F4F6),
+              backgroundColor: const Color(0xFFFAFAF9),
               surfaceTintColor: Colors.transparent,
             )
           : null,
@@ -1118,9 +1123,7 @@ class _MobileGroupActions extends StatelessWidget {
               foregroundColor: const Color(0xFF202022),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               side: const BorderSide(color: Color(0xFFB9B9BE)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             child: const FittedBox(child: Text('찾기 · 코드 참가')),
           ),
@@ -1135,9 +1138,7 @@ class _MobileGroupActions extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF202022),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             child: const Text('그룹 만들기'),
           ),
@@ -1267,7 +1268,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
   @override
   Widget build(BuildContext context) => Dialog(
     insetPadding: const EdgeInsets.all(20),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
       child: Padding(
@@ -1339,7 +1340,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF7F7F8),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -1466,7 +1467,7 @@ class _GroupListCard extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFDEDEE1)),
                 ),
                 child: const Text(
@@ -1530,7 +1531,7 @@ class _GroupLoadError extends StatelessWidget {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.zero,
         ),
         child: content,
       );
@@ -1553,13 +1554,13 @@ class _GroupRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = isStudentDensityMobile(context);
     const accents = [
-      Color(0xFF315FD6),
+      Color(0xFF161616),
       Color(0xFFD68A12),
       Color(0xFFE34B2F),
       Color(0xFF23844B),
     ];
     const tints = [
-      Color(0xFFEFF3FF),
+      Color(0xFFF1F1EF),
       Color(0xFFFFF5DF),
       Color(0xFFFFEEE9),
       Color(0xFFEAF6EE),
@@ -1572,7 +1573,7 @@ class _GroupRow extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(mobile ? 24 : 0),
+        borderRadius: BorderRadius.zero,
         onTap: () => Navigator.pushNamed(
           context,
           '/group/detail',
@@ -1586,7 +1587,7 @@ class _GroupRow extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: mobile ? Colors.white : null,
-            borderRadius: mobile ? BorderRadius.circular(24) : null,
+            borderRadius: mobile ? BorderRadius.zero : null,
             border: mobile
                 ? Border.all(color: const Color(0x0D000000))
                 : const Border(bottom: BorderSide(color: Color(0xFFDEDEE1))),
@@ -1612,7 +1613,7 @@ class _GroupRow extends StatelessWidget {
                       : index == 0
                       ? const Color(0xFF202022)
                       : const Color(0xFFE8E8EB),
-                  borderRadius: BorderRadius.circular(mobile ? 20 : 13),
+                  borderRadius: BorderRadius.zero,
                   border: mobile ? Border.all(color: accent, width: 2) : null,
                 ),
                 child: Text(
@@ -1663,7 +1664,7 @@ class _GroupRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.zero,
                         child: LinearProgressIndicator(
                           value: capacity,
                           minHeight: 4,
@@ -1727,7 +1728,7 @@ class _GroupMetaBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: .7),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       label,
@@ -1849,7 +1850,7 @@ class _InviteCodeCardState extends State<_InviteCodeCard> {
       padding: EdgeInsets.all(compact ? 18 : 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E0E2)),
       ),
       child: compact
@@ -1971,7 +1972,7 @@ class _CreateGroupDialogState extends State<_CreateGroupDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       insetPadding: const EdgeInsets.all(20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
         child: Padding(

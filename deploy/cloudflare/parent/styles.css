@@ -1,20 +1,38 @@
-:root{font:17px system-ui,"Malgun Gothic",sans-serif;color:#171c1b;background:#f6f8f7}
+:root{font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;color:#191919;background:#efefed;word-break:keep-all}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-header{display:flex;align-items:center;gap:1rem;padding:.65rem max(1rem,calc((100% - 56rem)/2));background:white;border-bottom:1px solid #dce4e0}
-header a{color:inherit;font-size:1.25rem;font-weight:800;text-decoration:none}
-#logout{margin-left:auto}
-main{max-width:56rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
-h1{font-size:clamp(1.5rem,4vw,2rem)}
-h2{font-size:1.2rem}
-form,section{background:white;border:1px solid #dce4e0;border-radius:.75rem;padding:clamp(1rem,3vw,1.5rem)}
+header{display:flex;align-items:center;gap:1rem;padding:.8rem max(1rem,calc((100% - 54rem)/2));background:white;border-bottom:1px solid #191919}
+header a{color:inherit;font-size:1.4rem;font-weight:850;text-decoration:none;letter-spacing:-.04em}
+header a:before{content:"";display:inline-block;width:19px;height:17px;vertical-align:middle;margin-right:10px;background:linear-gradient(90deg,#191919 45%,white 45% 55%,#191919 55%)}
+header span{border-left:1px solid #ccc;padding-left:1rem;font-size:.9rem}
+header #logout{margin-left:auto}
+main{position:relative;width:min(92%,52rem);margin:clamp(1.2rem,6vw,5rem) auto;background:white;border:1px solid;padding:clamp(1.4rem,5vw,3.8rem);box-shadow:4px 4px #cdcdcb}
+main:before{content:"";position:absolute;inset:0 auto 0 0;width:20px;background:radial-gradient(circle,#ddd 3px,transparent 4px) center/18px 36px}
+.folio{display:flex;gap:1rem;align-items:center;font:700 12px monospace;color:#555;letter-spacing:.1em}
+.folio:after{content:"";flex:1;border-bottom:1px solid #bbb}
+h1{font-size:clamp(1.65rem,4vw,2.35rem);letter-spacing:-.06em;margin:.5rem 0 2rem;padding:1rem 0;border-bottom:2px solid;background:linear-gradient(90deg,#1111 1px,transparent 1px),linear-gradient(#1111 1px,transparent 1px);background-size:24px 24px}
+h2{font-size:1.2rem;border-bottom:1px solid;padding-bottom:.5rem}
+small{font:14px monospace;margin-right:.6rem}
 label{display:block;font-weight:700}
-#hint{color:#40514c}
+#hint{color:#565656;font-size:.94rem}
 .input{display:flex;gap:.5rem;flex-wrap:wrap}
-input,select,button{min-height:44px;font:inherit;padding:.45rem .7rem;border:1px solid #71877d;border-radius:.4rem}
-input{flex:1;min-width:0}
-button{background:#213d33;color:white;cursor:pointer}
-select{margin:.5rem 0 1rem;background:white}
-:focus-visible{outline:2px solid #235da4;outline-offset:3px}
+input,select,textarea,button{min-height:46px;max-width:100%;font:inherit;padding:.5rem .8rem;border:1px solid #888;border-radius:0}
+input:not([type=checkbox]),textarea,select{display:block;width:100%;background:white;font-weight:400;margin-top:.3rem}
+input[type=checkbox]{min-height:0}
+.input input{flex:1;min-width:10rem;margin:0}
+button{background:#191919;color:#fff;cursor:pointer;border-color:#191919;font-weight:700;padding-inline:1.4rem}
+button:hover{background:#444}
+#revoke,header button{background:white;color:#191919}
+#login br{display:none}
+#login label,form,details{margin-bottom:1.25rem}
+summary{cursor:pointer;font-weight:700;padding:.7rem 0;border-top:1px solid #ccc}
+:focus-visible{outline:2px solid #191919;outline-offset:3px}
 ul{margin:0 0 1.5rem;padding:0;list-style:none}
-li{padding:.7rem 0;border-bottom:1px solid #dce4e0;overflow-wrap:anywhere}
+li{padding:.8rem 0;border-bottom:1px solid #ccc;overflow-wrap:anywhere}
+output,p{overflow-wrap:anywhere}
+@media(max-width:560px){main{padding:20px}main:before{display:none}.input button{width:100%}header{gap:.55rem}header button{padding:.4rem .6rem}}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);margin:1.5rem 0 2rem;border-block:1px solid #191919}
+.counts div{padding:.85rem .4rem}
+.counts div+div{border-left:1px solid #ccc;padding-left:clamp(.4rem,2vw,1.5rem)}
+.counts dt{font-size:clamp(.75rem,2vw,.9rem);color:#565656}
+.counts dd{font-size:clamp(1.25rem,4vw,2rem);margin:0;font-weight:750;font-variant-numeric:tabular-nums}

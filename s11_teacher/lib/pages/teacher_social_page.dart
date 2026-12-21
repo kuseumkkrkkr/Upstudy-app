@@ -207,19 +207,19 @@ class _SocialSummaryCard extends StatelessWidget {
                   filled: true,
                   fillColor: AppColors.surfaceMuted,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(
                       color: AppColors.surfaceBorder,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(
                       color: AppColors.surfaceBorder,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(
                       color: Colors.black,
                       width: 1.5,
@@ -266,7 +266,7 @@ class _SocialPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Row(
@@ -313,7 +313,7 @@ class _FriendCard extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             child: const Icon(Icons.person_rounded, color: kCourseGreen),
           ),
@@ -382,15 +382,15 @@ class _SocialAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: dark ? Colors.black : AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         child: Container(
           height: 54,
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
             border: dark ? null : Border.all(color: AppColors.surfaceBorder),
           ),
           child: Row(

@@ -270,7 +270,7 @@ class _RuntimeHero extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
@@ -282,7 +282,7 @@ class _RuntimeHero extends StatelessWidget {
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(mobile ? 22 : 28),
+      borderRadius: BorderRadius.zero,
       child: SizedBox(
         height: mobile ? 126 : 190,
         child: Row(
@@ -309,7 +309,7 @@ class _RuntimePill extends StatelessWidget {
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
       border: Border.all(color: StudentDensityTokens.line),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       label,
@@ -473,7 +473,7 @@ class _RuntimeModuleRow extends StatelessWidget {
                 color: completed
                     ? StudentDensityTokens.dark
                     : StudentDensityTokens.surfaceMuted,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.zero,
               ),
               child: Icon(
                 completed
@@ -569,7 +569,7 @@ class _RuntimeModuleSheet extends StatelessWidget {
               height: 4,
               decoration: BoxDecoration(
                 color: StudentDensityTokens.lineStrong,
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.zero,
               ),
             ),
           ),

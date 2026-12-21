@@ -3,8 +3,8 @@
 }
 body {
   margin: 0;
-  background: #f4f6fa;
-  color: #152442;
+  background: #f6f6f6;
+  color: #1a1a1a;
   font:
     16px/1.65 'Pretendard',
     'Apple SD Gothic Neo',
@@ -27,16 +27,16 @@ a {
   touch-action: manipulation;
 }
 button {
-  border: 1px solid #dce2ee;
+  border: 1px solid #e2e2e2;
   background: white;
-  border-radius: 12px;
+  border-radius: 0;
   padding: 10px 16px;
   font-weight: 650;
   transition: background 0.16s;
 }
 button:hover {
-  background: #edf3ff;
-  border-color: #b7caff;
+  background: #f3f3f3;
+  border-color: #cccccc;
 }
 button:disabled {
   opacity: 0.56;
@@ -45,16 +45,16 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 3px solid #fe993a;
+  outline: 3px solid #535353;
   outline-offset: 2px;
 }
 a {
-  color: #2356d6;
+  color: #1a1a1a;
   text-decoration: none;
 }
 header {
   background: white;
-  border-bottom: 1px solid #e0e5ef;
+  border-bottom: 1px solid #e5e5e5;
 }
 .inner,
 main {
@@ -83,7 +83,7 @@ nav,
   font-size: 23px;
   gap: 9px;
   letter-spacing: -1px;
-  color: #152442;
+  color: #1a1a1a;
 }
 nav {
   gap: 22px;
@@ -94,15 +94,15 @@ nav button {
   border-radius: 0;
   border-bottom: 3px solid transparent;
   padding: 22px 5px 19px;
-  color: #59677e;
+  color: #1a1a1a;
 }
 nav .on {
-  border-color: #2759e4;
-  color: #204fd6;
+  border-color: #1a1a1a;
+  color: #1a1a1a;
 }
 #account {
   font-size: 14px;
-  color: #4e607b;
+  color: #1a1a1a;
 }
 #account a {
   font-weight: 700;
@@ -116,18 +116,18 @@ nav .on {
 #topics button {
   flex: 1;
   white-space: nowrap;
-  color: #485a74;
+  color: #1a1a1a;
   background: transparent;
   padding: 9px 12px;
-  border: 1px solid #dce2ec;
-  border-radius: 30px;
+  border: 1px solid #e2e2e2;
+  border-radius: 0;
   font-size: 15px;
 }
 #topics .on,
 #topics button:hover {
-  background: #172949;
+  background: #1a1a1a;
   color: white;
-  border-color: #172949;
+  border-color: #1a1a1a;
 }
 #topics small {
   margin-right: 7px;
@@ -156,12 +156,12 @@ h3 {
   font-size: 18px;
 }
 p {
-  color: #52627b;
+  color: #1a1a1a;
 }
 .kicker {
   font-size: 13px;
   font-weight: 750;
-  color: #2655cd;
+  color: #1a1a1a;
   letter-spacing: 0.03em;
 }
 .heading {
@@ -173,10 +173,10 @@ p {
 }
 .dot {
   display: inline-block;
-  border-radius: 100%;
+  border-radius: 0;
   width: 9px;
   height: 9px;
-  background: #16a482;
+  background: #535353;
   margin-right: 7px;
 }
 .grid {
@@ -188,10 +188,10 @@ p {
 .card {
   min-width: 0;
   background: white;
-  border: 1px solid #e0e6f0;
-  border-radius: 22px;
+  border: 1px solid #e6e6e6;
+  border-radius: 0;
   padding: 26px;
-  box-shadow: 0 6px 18px #1c385006;
+  box-shadow: none;
 }
 .stack {
   display: grid;
@@ -209,29 +209,29 @@ p {
   font-size: 13px;
   font-weight: 700;
   padding: 4px 11px;
-  border-radius: 8px;
+  border-radius: 0;
   display: inline-block;
-  background: #ebf1ff;
-  color: #2755ca;
+  background: #f1f1f1;
+  color: #1a1a1a;
 }
 .dim,
 small {
   font-size: 14px;
-  color: #63718a;
+  color: #1a1a1a;
 }
 .primary,
 .primary:hover {
-  background: #2557e9;
+  background: #1a1a1a;
   color: white;
-  border-color: #2557e9;
+  border-color: #1a1a1a;
 }
 .primary:hover {
-  background: #1641bf;
+  background: #1a1a1a;
 }
 .link {
   border: none;
   padding: 6px 8px;
-  color: #2454cc;
+  color: #1a1a1a;
   font-size: 14px;
   background: transparent;
 }
@@ -253,11 +253,11 @@ small {
   padding: 22px 24px;
 }
 .plot {
-  background: #f8faff;
-  border-radius: 16px;
+  background: #fafafa;
+  border-radius: 0;
   overflow: hidden;
   margin: 16px 0 10px;
-  border: 1px solid #e4eaf5;
+  border: 1px solid #eaeaea;
 }
 .plot svg {
   width: 100%;
@@ -272,14 +272,14 @@ small {
 .legend {
   gap: 16px;
   font-size: 13px;
-  color: #495d7a;
+  color: #1a1a1a;
   justify-content: center;
   flex-wrap: wrap;
 }
 .legend i {
   width: 10px;
   height: 10px;
-  border-radius: 4px;
+  border-radius: 0;
   margin-right: 6px;
   display: inline-block;
 }
@@ -295,38 +295,38 @@ small {
 }
 .controls output {
   font-variant-numeric: tabular-nums;
-  color: #2355dd;
-  background: #eff4ff;
-  border-radius: 7px;
+  color: #1a1a1a;
+  background: #f4f4f4;
+  border-radius: 0;
   min-width: 40px;
   text-align: center;
 }
 input[type='range'] {
-  accent-color: #2458ec;
+  accent-color: #1a1a1a;
   width: 100%;
   margin: 10px 0 0;
   height: 26px;
   cursor: ew-resize;
 }
 .insight {
-  background: #14294f;
+  background: #1a1a1a;
   color: white;
   border: 0;
   overflow: hidden;
   position: relative;
 }
 .insight .kicker {
-  color: #81e9cc;
+  color: #cdcdcd;
 }
 .insight p {
-  color: #dce8ff;
+  color: #e8e8e8;
 }
 .insight h2 {
   font-size: 26px;
   margin: 8px 0;
 }
 .insight .formula {
-  color: #89efd0;
+  color: #d3d3d3;
   font-size: 18px;
   margin-top: 12px;
 }
@@ -337,7 +337,7 @@ input[type='range'] {
   font-size: 19px;
   line-height: 1.6;
   margin: 13px 0;
-  color: #172949;
+  color: #1a1a1a;
   font-weight: 700;
 }
 form {
@@ -350,27 +350,27 @@ input[type='text'] {
   flex: 1;
   min-width: 90px;
   padding: 11px;
-  border: 1px solid #bccae0;
-  background: #fafbfe;
-  border-radius: 12px;
+  border: 1px solid #c9c9c9;
+  background: #fbfbfb;
+  border-radius: 0;
 }
 .good,
 .hint,
 .bad {
-  border-radius: 13px;
+  border-radius: 0;
   padding: 14px 16px;
-  color: #006654;
-  background: #e1f8f0;
+  color: #1a1a1a;
+  background: #f2f2f2;
   font-size: 15px;
   margin-top: 14px;
 }
 .bad {
-  background: #fff1e0;
-  color: #914610;
+  background: #f2f2f2;
+  color: #1a1a1a;
 }
 .hint {
-  background: #eef4ff;
-  color: #244da9;
+  background: #f4f4f4;
+  color: #1a1a1a;
 }
 .good b,
 .bad b,
@@ -391,18 +391,18 @@ input[type='text'] {
 }
 .path .ok,
 .ok {
-  background: #e1f8f0;
-  color: #03614d;
-  border-color: #b7e5d8;
+  background: #f2f2f2;
+  color: #1a1a1a;
+  border-color: #d8d8d8;
 }
 .path .gap,
 .gap {
-  color: #974711;
-  background: #fff2e2;
-  border-color: #ffcf9e;
+  color: #1a1a1a;
+  background: #f3f3f3;
+  border-color: #d5d5d5;
 }
 .path .current {
-  outline: 2px solid #2458ec;
+  outline: 2px solid #1a1a1a;
 }
 .stage {
   margin-top: 20px;
@@ -412,15 +412,15 @@ input[type='text'] {
 }
 .meter {
   height: 8px;
-  border-radius: 10px;
-  background: #e9eef7;
+  border-radius: 0;
+  background: #eeeeee;
   overflow: hidden;
   margin: 15px 0;
 }
 .meter span {
   display: block;
   height: 100%;
-  background: #3164ef;
+  background: #1a1a1a;
 }
 .step {
   display: block;
@@ -451,14 +451,14 @@ input[type='text'] {
 }
 .choice .chosen {
   color: white;
-  background: #2355de;
+  background: #1a1a1a;
 }
 .choice small {
   color: inherit;
 }
 .num {
   font: 700 14px monospace;
-  color: #2e60d9;
+  color: #1a1a1a;
   margin-right: 8px;
 }
 .compact {
@@ -473,7 +473,7 @@ details {
 summary {
   cursor: pointer;
   font-weight: 650;
-  color: #334c78;
+  color: #1a1a1a;
 }
 details p {
   padding: 5px 0;
@@ -486,7 +486,7 @@ details p {
 footer {
   text-align: center;
   font-size: 13px;
-  color: #62728b;
+  color: #1a1a1a;
   padding: 20px 12px 36px;
 }
 footer span {
@@ -598,7 +598,7 @@ footer span {
   .paper article {
     break-inside: avoid;
     min-height: 35mm;
-    border-top: 1px solid #acb8cd;
+    border-top: 1px solid #535353;
     padding: 12px 0;
     font-size: 15px;
   }
@@ -615,7 +615,7 @@ footer span {
 }
 .plot text {
   paint-order: stroke;
-  stroke: #f8faff;
+  stroke: #fafafa;
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -634,7 +634,7 @@ footer span {
 .pickers label {
   font-weight: 650;
   font-size: 13px;
-  color: #52627b;
+  color: #1a1a1a;
   min-width: 0;
 }
 .pickers select,
@@ -644,9 +644,9 @@ footer span {
   padding: 11px 12px;
   font: inherit;
   font-size: 15px;
-  color: #162743;
-  border: 1px solid #ced8ea;
-  border-radius: 12px;
+  color: #1a1a1a;
+  border: 1px solid #d8d8d8;
+  border-radius: 0;
   width: 100%;
   margin-top: 5px;
   text-overflow: ellipsis;
@@ -669,9 +669,9 @@ footer span {
   margin: 16px 0;
 }
 .parts button.on {
-  background: #2459ea;
+  background: #1a1a1a;
   color: white;
-  border-color: #2459ea;
+  border-color: #1a1a1a;
 }
 .parts button {
   font-size: 15px;
@@ -718,7 +718,7 @@ footer span {
   font-size: 14px;
 }
 #topics .hardlinks .on {
-  background: #213971;
+  background: #1a1a1a;
   color: white;
 }
 @media print {
@@ -733,3 +733,35 @@ footer span {
     padding-top: 18px;
   }
 }
+
+/* The notebook grid belongs to the paper, never to text or plotted data. */
+body{background:#fafaf9;color:#191919}
+header{border-color:#191919}
+nav{counter-reset:section}
+nav button{counter-increment:section;color:#494949}
+nav button::before{content:counter(section,decimal-leading-zero);font:12px monospace;margin-right:6px}
+nav .on{color:#141414;border-color:#141414}
+#topics{border:1px solid #cdcdcb;padding:16px;background:#fff}
+#topics .hardlinks .on,.primary,.primary:hover,.parts button.on,.choice .chosen{background:#191919;color:white;border-color:#191919}
+#topics .hardlinks button{min-height:42px}
+.heading{border-block:1px solid #191919;padding:22px;background:linear-gradient(90deg,#1616160b 1px,transparent 1px),linear-gradient(#1616160b 1px,transparent 1px),white;background-size:22px 22px}
+.heading p{margin-bottom:0;color:#373737}
+.folio{display:inline-block;background:#191919;color:white;padding:3px 9px;margin-right:8px}
+.card{border-color:#cececc;box-shadow:none}
+.insight{background:#202020;color:white}
+.insight :is(.formula,.kicker,p){color:#eee}
+#memo{border-block:1px solid #cdcdcb;background:white;padding:0 14px;margin:12px 0}
+#memo summary{font-weight:700;padding:10px 0;cursor:pointer}
+#memo label{font-weight:650}
+#memoText{display:block;box-sizing:border-box;width:100%;padding:0 12px;background:repeating-linear-gradient(#fff 0 29px,#ddd 29px 30px);line-height:30px;font-family:inherit;font-size:16px;border:1px solid #ccc;resize:vertical;margin:8px 0}
+#memoStatus{display:block;margin-bottom:12px}
+:focus-visible{outline:2px solid #171717;outline-offset:3px}
+@media(max-width:680px){
+  nav button::before{display:none}
+  #topics{padding:10px;margin-block:12px}
+  .heading{padding:16px 12px;margin:14px 0}
+  #topics .hardlinks{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  #topics .hardlinks button{flex:none;padding-inline:10px}
+  .pickers input,.pickers select{font-size:16px}
+}
+@media print{#memo:not([open]){display:none}.heading{background:white}}

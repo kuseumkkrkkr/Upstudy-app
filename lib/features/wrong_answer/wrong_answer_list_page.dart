@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ Future<T?> showWrongAnswerReviewPreview<T>({required BuildContext context}) {
       context: navigator.context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
@@ -128,7 +129,7 @@ class _ReviewPreviewDialog extends StatelessWidget {
     if (mobileSheet) {
       return Material(
         key: const ValueKey('review-preview-mobile-sheet'),
-        color: const Color(0xFFF4F4F6),
+        color: const Color(0xFFFAFAF9),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -164,7 +165,7 @@ class _ReviewPreviewDialog extends StatelessWidget {
                     color: Colors.white,
                     elevation: 2,
                     shadowColor: Colors.black.withValues(alpha: .10),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.zero,
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(20),
                       child: body,
@@ -178,7 +179,7 @@ class _ReviewPreviewDialog extends StatelessWidget {
                     minimumSize: const Size.fromHeight(56),
                     backgroundColor: Colors.black,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   child: const Text(
@@ -193,7 +194,7 @@ class _ReviewPreviewDialog extends StatelessWidget {
       );
     }
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       title: const Text(
         '오늘의 복습',
         style: TextStyle(fontWeight: FontWeight.w900),
@@ -517,6 +518,8 @@ class _WrongAnswerListPageState extends State<WrongAnswerListPage> {
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            const nb.IndexRule('REVIEW', end: '오답 노트'),
+                            const SizedBox(height: 12),
                             _AtlasReviewCenter(
                               plan: plan,
                               selectedPlan: _selectedPlan,
@@ -1078,6 +1081,8 @@ class _MobileReviewContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
+        const nb.IndexRule('REVIEW', end: '오답 노트'),
+        const SizedBox(height: 12),
         _AtlasReviewCenter(
           plan: plan,
           selectedPlan: selectedPlan,
@@ -1256,13 +1261,13 @@ class _MobileReviewRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white,
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.zero,
     child: InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       onTap: () => onAction(item.done ? '한 번 더 풀기' : '다시 풀기', item),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.zero),
         child: Row(
           children: [
             Container(
@@ -1271,7 +1276,7 @@ class _MobileReviewRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: StudentDensityTokens.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
               ),
               child: Text(
                 item.number,
@@ -1446,7 +1451,7 @@ class _ReviewRow extends StatelessWidget {
           height: 58,
           decoration: BoxDecoration(
             color: StudentDensityTokens.surfaceMuted,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1646,7 +1651,7 @@ class _Tag extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
     ),
     child: Text(
       label,

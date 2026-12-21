@@ -147,7 +147,7 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
     final academy = _academy;
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFFAFAF9),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -300,7 +300,7 @@ class _AcademyInfoCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: const Color(0xFF202022),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
               ),
               child: const Text(
                 'A',
@@ -529,7 +529,7 @@ class _AcademyTimetableCard extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               children: [
@@ -567,7 +567,7 @@ class _SmallBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
       color: const Color(0xFFF5F5F6),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE0E0E2)),
     ),
     child: Text(
@@ -635,6 +635,6 @@ class _AcademyTask {
 /// 작동 원리는 학원 섹션에 동일한 흰 표면·모서리·테두리를 적용하는 것이다.
 BoxDecoration _academyCardDecoration() => BoxDecoration(
   color: Colors.white,
-  borderRadius: BorderRadius.circular(22),
+  borderRadius: BorderRadius.zero,
   border: Border.all(color: const Color(0xFFE0E0E2)),
 );

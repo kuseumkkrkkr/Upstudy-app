@@ -159,7 +159,7 @@ class _GroupListPageState extends State<GroupListPage> {
                               color: const Color(
                                 0xFF27272A,
                               ).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: const Icon(
                               Icons.school_outlined,
@@ -198,7 +198,7 @@ class _GroupListPageState extends State<GroupListPage> {
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF0F0F2),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: const Text(
                               '교사 생성',
@@ -300,7 +300,7 @@ class _InfoChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
       ),
       child: Text(
@@ -379,7 +379,7 @@ class _CreateTeacherGroupDialogState extends State<_CreateTeacherGroupDialog> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE3E3E7)),
             ),
             child: Column(
@@ -412,7 +412,7 @@ class _CreateTeacherGroupDialogState extends State<_CreateTeacherGroupDialog> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE3E3E7)),
             ),
             child: Column(
@@ -427,7 +427,7 @@ class _CreateTeacherGroupDialogState extends State<_CreateTeacherGroupDialog> {
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -475,7 +475,7 @@ class _ShareDialog extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE3E3E7)),
           ),
           child: Column(
@@ -540,7 +540,7 @@ class _Ios26TeacherShell extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           child: ColoredBox(color: Colors.white, child: child),
         ),
       ),
@@ -567,7 +567,7 @@ class _GlassActionButton extends StatelessWidget {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surfaceMuted,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       icon: Icon(icon, size: 16),
       label: Text(label),
@@ -597,7 +597,7 @@ class _PanelSectionLabel extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Colors.black,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           child: Text(
             index,
@@ -648,10 +648,10 @@ class _ShareValueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onCopy,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -709,7 +709,7 @@ class _FooterButton extends StatelessWidget {
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
           ),
         ),
         child: child,
@@ -721,7 +721,7 @@ class _FooterButton extends StatelessWidget {
         foregroundColor: AppColors.primary,
         side: BorderSide(color: AppColors.primary.withValues(alpha: 0.22)),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       child: child,
     );
@@ -761,11 +761,11 @@ class _Ios26Field extends StatelessWidget {
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.72),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.06)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.06)),
         ),
       ),

@@ -335,7 +335,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 680),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (_) => _MarketplacePreviewSheet(
         item: item,
@@ -694,7 +694,7 @@ class _MobileMarketplaceBody extends StatelessWidget {
               foregroundColor: Colors.black,
               side: const BorderSide(color: Color(0xFFD4D4D8)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
               ),
             ),
             onPressed: loading ? null : onLoadMore,
@@ -874,12 +874,12 @@ class _MarketplaceResourceCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0xFFDEDEE2)),
       ),
       child: InkWell(
         onTap: () => onOpen(item),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -890,7 +890,7 @@ class _MarketplaceResourceCard extends StatelessWidget {
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   color: item.mobileAccent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -995,7 +995,7 @@ class _MobileMarketMessage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 42),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFDEDEE2)),
     ),
     child: Column(
@@ -1098,11 +1098,11 @@ class _SearchPanel extends StatelessWidget {
           vertical: 14,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: Color(0xFFDEDEE1)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: Colors.black, width: 1.2),
         ),
       ),
@@ -1117,7 +1117,7 @@ class _SearchPanel extends StatelessWidget {
         foregroundColor: Colors.black,
         side: const BorderSide(color: Color(0xFFBFC0C4)),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         textStyle: const TextStyle(fontWeight: FontWeight.w900),
       ),
     );
@@ -1150,7 +1150,7 @@ class _SearchPanel extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E0E2)),
       ),
       child: Column(
@@ -1186,10 +1186,10 @@ class _MarketplaceTypeTab extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     key: ValueKey('market-type-${category.filter}'),
     color: selected ? Colors.black : const Color(0xFFF6F6F7),
-    borderRadius: BorderRadius.circular(9),
+    borderRadius: BorderRadius.zero,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.zero,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 42),
         child: Padding(
@@ -1296,7 +1296,7 @@ class _MarketFilterSheetState extends State<_MarketFilterSheet> {
                 backgroundColor: const Color(0xFF202022),
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: () =>
@@ -1619,7 +1619,7 @@ class _MarketplacePreviewSheet extends StatelessWidget {
                       color: item.completed
                           ? const Color(0xFFEAF7EE)
                           : const Color(0xFFF2F2F4),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       item.completed ? '이수 완료' : '내 학습에 추가된 코스입니다.',
@@ -1635,7 +1635,7 @@ class _MarketplacePreviewSheet extends StatelessWidget {
                       backgroundColor: Colors.black,
                       minimumSize: const Size.fromHeight(56),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                     onPressed: onPurchase,
@@ -1712,7 +1712,7 @@ class _LearningPreviewStage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFDEDEE2)),
       ),
       child: Row(
@@ -1770,7 +1770,7 @@ class _PreviewProblemCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E0E2)),
       ),
       child: Column(

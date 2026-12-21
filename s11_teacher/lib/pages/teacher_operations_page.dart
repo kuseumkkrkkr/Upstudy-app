@@ -820,7 +820,7 @@ class _MetricCard extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(icon, color: color),
           ),
@@ -1084,7 +1084,7 @@ class _OpsSegment<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Row(
@@ -1095,10 +1095,10 @@ class _OpsSegment<T> extends StatelessWidget {
               padding: const EdgeInsets.only(right: 2),
               child: Material(
                 color: item.value == value ? Colors.black : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
                 child: InkWell(
                   onTap: () => onChanged(item.value),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.zero,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -1153,15 +1153,15 @@ class _OpsAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: dark ? Colors.black : Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
             border: dark ? null : Border.all(color: AppColors.surfaceBorder),
           ),
           child: Row(
@@ -1202,10 +1202,10 @@ class _OpsIconAction extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           child: SizedBox(width: 48, height: 48, child: Center(child: icon)),
         ),
       ),

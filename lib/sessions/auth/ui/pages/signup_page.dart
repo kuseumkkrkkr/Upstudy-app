@@ -491,7 +491,7 @@ class _SignupPageState extends State<SignupPage> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: compact ? const Color(0xFFF0F0F2) : const Color(0xFF202022),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -530,7 +530,7 @@ class _SignupPageState extends State<SignupPage> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: const Color(0xFFF5F5F6),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -556,7 +556,7 @@ class _SignupPageState extends State<SignupPage> {
     final form = Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0xFFE4E4E6)),
       ),
       child: Padding(
@@ -601,7 +601,7 @@ class _SignupPageState extends State<SignupPage> {
     style: FilledButton.styleFrom(
       backgroundColor: const Color(0xFF202022),
       minimumSize: const Size.fromHeight(50),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     child: _loading
         ? const SizedBox(
@@ -680,9 +680,9 @@ class _SignupPageState extends State<SignupPage> {
   /// 작동 원리는 16px 모서리와 엷은 회색 테두리를 회원가입 필드에 공유하는 것이다.
   InputDecoration _signupDecoration(String label) => InputDecoration(
     labelText: label,
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    border: OutlineInputBorder(borderRadius: BorderRadius.zero),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       borderSide: const BorderSide(color: Color(0xFFE0E0E2)),
     ),
   );
@@ -700,7 +700,7 @@ class _SignupLogo extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: const Color(0xFF202022),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Text(
       'A',
@@ -722,7 +722,7 @@ class _SignupSteps extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE4E4E6)),
     ),
     child: Row(

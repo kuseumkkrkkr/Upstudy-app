@@ -116,7 +116,7 @@ class Ios26TopBar extends StatelessWidget {
             right: compact ? 12 : 40,
           ),
           decoration: BoxDecoration(
-            color: StudentDensityTokens.background.withValues(alpha: 0.72),
+            color: Colors.white,
             border: Border(
               bottom: BorderSide(color: StudentDensityTokens.line),
             ),
@@ -157,18 +157,8 @@ class Ios26TopBar extends StatelessWidget {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: StudentDensityTokens.dark,
-                              borderRadius: BorderRadius.circular(
-                                compact ? 10 : 12,
-                              ),
                             ),
-                            child: const Text(
-                              'A',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
+                            child: const Icon(Icons.menu_book_outlined,color:Colors.white,size:21),
                           ),
                           const SizedBox(width: 9),
                           Text(
@@ -195,7 +185,7 @@ class Ios26TopBar extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.68),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: StudentDensityTokens.line),
                   ),
                   child: Row(
@@ -338,13 +328,13 @@ Future<void> _showStudentUtilityPanel({
       backgroundColor: const Color(0xFFF4F4F6),
       barrierColor: Colors.black.withValues(alpha: .30),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (context) => FractionallySizedBox(
         heightFactor: .88,
         child: Material(
           color: const Color(0xFFF4F4F6),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          borderRadius: const BorderRadius.vertical(top: Radius.zero),
           clipBehavior: Clip.antiAlias,
           child: child,
         ),
@@ -518,7 +508,7 @@ class _QuickSearchEmpty extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: const Color(0xFF202022),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -971,7 +961,7 @@ class _UtilityNoticeRow extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: mobile ? Colors.white : Colors.transparent,
-        borderRadius: mobile ? BorderRadius.circular(20) : null,
+        borderRadius: mobile ? BorderRadius.zero : null,
         border: mobile
             ? null
             : const Border(bottom: BorderSide(color: Color(0xFFE4E4E6))),
@@ -1033,7 +1023,7 @@ class _UtilityNoticeRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(mobile ? 20 : 0),
+        borderRadius: BorderRadius.zero,
         child: row,
       ),
     );
@@ -1097,7 +1087,7 @@ Future<void> showStudentNoticeDetail(
       showDragHandle: true,
       backgroundColor: const Color(0xFFF4F4F6),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (context) => FractionallySizedBox(
         heightFactor: .72,
@@ -1145,7 +1135,7 @@ Future<void> showStudentNoticeDetail(
                     color: Colors.white,
                     elevation: 2,
                     shadowColor: Colors.black.withValues(alpha: .10),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.zero,
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(20),
                       child: SelectableText(
@@ -1246,7 +1236,7 @@ class _Ios26LevelIndicatorState extends State<_Ios26LevelIndicator> {
 
         return InkWell(
           onTap: () => LevelDetailModal.show(context, account),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
           child: Container(
             width: widget.compact ? 40 : 132,
             height: widget.compact ? 40 : null,
@@ -1256,7 +1246,7 @@ class _Ios26LevelIndicatorState extends State<_Ios26LevelIndicator> {
             ),
             decoration: BoxDecoration(
               color: widget.brandColor.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.zero,
               border: Border.all(
                 color: widget.brandColor.withValues(alpha: 0.16),
               ),
@@ -1285,7 +1275,7 @@ class _Ios26LevelIndicatorState extends State<_Ios26LevelIndicator> {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.zero,
                           child: LinearProgressIndicator(
                             value: account.levelProgress,
                             minHeight: 6,
@@ -1327,7 +1317,7 @@ class _NavChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       key: ValueKey('student-top-nav-${item.label}'),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       onTap: item.onTap,
       child: Container(
         height: 30,
@@ -1335,7 +1325,7 @@ class _NavChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 15),
         decoration: BoxDecoration(
           color: item.active ? StudentDensityTokens.dark : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(
           item.label,
@@ -1374,7 +1364,7 @@ class _TopCircleButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -1422,13 +1412,13 @@ class _CompactProfile extends StatelessWidget {
     final initial = label.trim().isEmpty ? '학' : label.trim().characters.first;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: Container(
         constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.fromLTRB(4, 3, 11, 3),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.76),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: StudentDensityTokens.line),
         ),
         child: Row(
@@ -1477,14 +1467,14 @@ class _ActionIcon extends StatelessWidget {
     return Tooltip(
       message: item.label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         onTap: item.onTap,
         child: Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: StudentDensityTokens.line),
           ),
           child: Icon(

@@ -992,7 +992,7 @@ class _MiniBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F3EE),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1271,7 +1271,7 @@ class _TextbookContentBlockView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
       decoration: BoxDecoration(
         color: palette.$1,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: palette.$3),
       ),
       child: Column(
@@ -1346,7 +1346,7 @@ class _TextbookContentBlockView extends StatelessWidget {
         border: const Border(
           left: BorderSide(color: Color(0xFF1B402B), width: 3),
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1439,7 +1439,7 @@ class _TextbookGraphCard extends StatelessWidget {
       height: compact ? 225 : 286,
       decoration: BoxDecoration(
         color: const Color(0xFFF7FAF7),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0x22345D43)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1503,7 +1503,7 @@ class _BookVisualCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAF7),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: const Border(
           left: BorderSide(color: Color(0xFF3DBE68), width: 3),
           top: BorderSide(color: Color(0x1A1B402B)),
@@ -1647,7 +1647,7 @@ class _BookVisualCard extends StatelessWidget {
       return const Text('이미지 데이터가 없습니다.', style: TextStyle(fontSize: 12));
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       child: Image.network(
         visual.imageSource,
         width: double.infinity,

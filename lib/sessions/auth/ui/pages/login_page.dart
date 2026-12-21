@@ -198,13 +198,13 @@ class _LoginPageState extends State<LoginPage> {
         ElevatedButton.icon(
           onPressed: _loading ? null : _loginWithKakao,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFEE500),
+            backgroundColor: const Color(0xffefefed),
             foregroundColor: Colors.black,
             padding: const EdgeInsets.symmetric(vertical: 14),
             elevation: 0,
             minimumSize: const Size(double.infinity, 50),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           icon: _loading
@@ -240,7 +240,7 @@ class _LoginPageState extends State<LoginPage> {
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
                 side: const BorderSide(color: AuthDesignTokens.line),
               ),
             ),
@@ -316,7 +316,7 @@ class _LoginPageState extends State<LoginPage> {
       decoration: BoxDecoration(
         color: AuthDesignTokens.surface,
         borderRadius: mobile
-            ? BorderRadius.circular(28)
+            ? BorderRadius.zero
             : const BorderRadius.only(
                 topRight: Radius.circular(32),
                 bottomRight: Radius.circular(32),
@@ -334,7 +334,7 @@ class _LoginPageState extends State<LoginPage> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: AuthDesignTokens.ink,
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: const Text(
                     'A',
@@ -420,7 +420,7 @@ class _LoginPageState extends State<LoginPage> {
     if (widget.asDialog) {
       return Material(
         color: AuthDesignTokens.surface,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.zero,
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -441,7 +441,7 @@ class _LoginPageState extends State<LoginPage> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: AuthDesignTokens.ink,
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: const Text(
                         'A',
@@ -565,7 +565,7 @@ class _BrandMark extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Text(
       'A',
@@ -585,7 +585,7 @@ class _RestoreNotice extends StatelessWidget {
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: const Color(0xFF2C2C2F),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: Colors.white12),
     ),
     child: const Column(

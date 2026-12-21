@@ -24,7 +24,7 @@ Future<T?> showStudyModeModal<T>({required BuildContext context}) async {
             backgroundColor: const Color(0xFFF4F4F6),
             barrierColor: Colors.black.withValues(alpha: 0.38),
             shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+              borderRadius: BorderRadius.vertical(top: Radius.zero),
             ),
             builder: (_) => const FractionallySizedBox(
               heightFactor: 0.86,
@@ -72,7 +72,7 @@ class StudypageCopyWidget extends StatelessWidget {
       width: mobile ? double.infinity : 980,
       height: mobile ? double.infinity : 490,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(mobile ? 0 : 28),
+        borderRadius: BorderRadius.zero,
         child: Material(
           color: const Color(0xFFF9F9FA),
           child: Column(
@@ -340,13 +340,13 @@ class _ModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
       child: Container(
         constraints: const BoxConstraints(minHeight: 92),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: const Color(0xFFE0E0E3)),
         ),
         child: Row(
@@ -356,7 +356,7 @@ class _ModeCard extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: Colors.black,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
               ),
               child: Icon(icon, size: 24, color: Colors.white),
             ),

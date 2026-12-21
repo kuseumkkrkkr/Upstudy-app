@@ -100,14 +100,14 @@ Future<void> _showPlacementQuestionGrid(_BuildpageWidgetState state) async {
                       ? const Color(0xFFE8E8E6)
                       : Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.zero,
                     side: BorderSide(
                       color: current ? Colors.black : const Color(0xFFD8D8D5),
                     ),
                   ),
                   child: InkWell(
                     key: ValueKey('placement-question-${index + 1}'),
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.zero,
                     onTap: () {
                       Navigator.of(context).pop();
                       state._goToPlacementProblem(index);
@@ -183,7 +183,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                             color: timerUrgent
                                 ? const Color(0xFFFFE7E4)
                                 : const Color(0xFFF0F0EE),
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: Row(
                             children: [
@@ -252,7 +252,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: const Color(0xFFE2E2DF)),
                   ),
                   child: Column(
@@ -288,7 +288,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: const Color(0xFFE2E2DF)),
                     ),
                     child: Column(
@@ -328,17 +328,17 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                             filled: true,
                             fillColor: const Color(0xFFF5F5F3),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.zero,
                               borderSide: BorderSide.none,
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.zero,
                               borderSide: const BorderSide(
                                 color: Color(0xFFDADAD7),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.zero,
                               borderSide: const BorderSide(
                                 color: Colors.black,
                                 width: 1.5,
@@ -356,7 +356,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: const Color(0xFFE2E2DF)),
                   ),
                   child: Row(
@@ -522,7 +522,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                       onTap: state._analysisBusy
                           ? null
                           : () => _showPlacementQuestionGrid(state),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.zero,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
@@ -574,7 +574,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                               minimumSize: const Size(0, 50),
                               side: const BorderSide(color: Color(0xFFD3D3D0)),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.zero,
                               ),
                             ),
                           ),
@@ -618,7 +618,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 50),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.zero,
                               ),
                             ),
                           ),
@@ -1022,7 +1022,7 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
                     foregroundColor: Colors.black,
                     side: const BorderSide(color: Color(0xFFD8D8D6)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   icon: const Icon(Icons.draw_outlined, size: 19),
@@ -1049,7 +1049,7 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
                   backgroundColor: Colors.black,
                   disabledBackgroundColor: const Color(0xFFD8D8D6),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 icon: const Icon(Icons.check_rounded, size: 19),
@@ -1078,7 +1078,7 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE3E3E0)),
     ),
     child: Column(
@@ -1092,7 +1092,7 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.black,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
               ),
               child: const Text(
                 '2',
@@ -1161,15 +1161,15 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
               filled: true,
               fillColor: const Color(0xFFF5F5F3),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
                 borderSide: const BorderSide(color: Color(0xFFE1E1DE)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
                 borderSide: const BorderSide(color: Colors.black, width: 1.5),
               ),
             ),
@@ -1192,7 +1192,7 @@ Widget _renderMobileProblemCard(_BuildpageWidgetState state) {
     key: const ValueKey('mobile-solve-problem-card'),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE7E7E4)),
     ),
     child: Padding(
@@ -1271,7 +1271,7 @@ Widget _renderMobileNoteLauncher(_BuildpageWidgetState state) {
   return Material(
     key: const ValueKey('mobile-solve-note-launcher'),
     color: Colors.white,
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.zero,
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: state._toggleMobileNote,
@@ -1316,7 +1316,7 @@ Widget _renderMobileWritingSurface(
     key: const ValueKey('mobile-solve-writing-surface'),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE7E7E4)),
     ),
     child: Padding(
@@ -1356,7 +1356,7 @@ Widget _renderMobileWritingSurface(
           ),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.zero,
             child: AspectRatio(
               aspectRatio:
                   _BuildpageWidgetState._baseWidth /
@@ -1533,7 +1533,7 @@ class _MobileSolveTool extends StatelessWidget {
     height: 48,
     child: InkWell(
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.zero,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -1543,7 +1543,7 @@ class _MobileSolveTool extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               color: active ? const Color(0xFFEEEEEC) : Colors.transparent,
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(
               icon,
@@ -1595,7 +1595,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE3E3E0)),
       ),
       child: const Row(
@@ -1621,7 +1621,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE3E3E0)),
     ),
     child: Column(
@@ -1635,7 +1635,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.black,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
               ),
               child: const Text(
                 '1',
@@ -1701,7 +1701,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
               color: const Color(0xFFEAF6EF),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
             child: const Row(
               children: [
@@ -1819,7 +1819,7 @@ class _MobileFlowSlot extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: active ? const Color(0xFFEAF6EF) : const Color(0xFFF5F5F3),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: active ? const Color(0xFF2E7D57) : const Color(0xFFDADAD6),
             width: active ? 1.5 : 1,
@@ -1896,7 +1896,7 @@ class _MobileFlowDraggableNode extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFD5D5D2)),
         boxShadow: feedback
             ? const [
@@ -1964,7 +1964,7 @@ class _MobileFlowDraggableNode extends StatelessWidget {
       childWhenDragging: Opacity(opacity: .32, child: _card()),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         child: _card(),
       ),
     ),

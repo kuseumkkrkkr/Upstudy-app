@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -236,6 +237,8 @@ class _MobilePlacementBody extends StatelessWidget {
     key: const ValueKey('level-test-mobile-flat'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      const nb.IndexRule('PLACEMENT', end: '진단 기록'),
+      const SizedBox(height: 12),
       const Text(
         '레벨 테스트',
         style: TextStyle(
@@ -249,7 +252,7 @@ class _MobilePlacementBody extends StatelessWidget {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: StudentDensityTokens.dark,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -262,7 +265,7 @@ class _MobilePlacementBody extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: const Icon(Icons.speed_rounded, size: 24),
                 ),
@@ -299,7 +302,7 @@ class _MobilePlacementBody extends StatelessWidget {
                   backgroundColor: Colors.white,
                   foregroundColor: StudentDensityTokens.ink,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 child: loading
@@ -342,7 +345,7 @@ class _PlacementHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = isStudentDensityMobile(context);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(mobile ? 24 : 30),
+      borderRadius: BorderRadius.zero,
       child: Container(
         constraints: BoxConstraints(minHeight: mobile ? 230 : 430),
         decoration: const BoxDecoration(
@@ -516,7 +519,7 @@ class _MetaCell extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: .72),
       border: Border.all(color: StudentDensityTokens.line),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.zero,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,7 +677,7 @@ class _PlacementStatistics extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: StudentDensityTokens.line),
           ),
           child: Column(
@@ -686,7 +689,7 @@ class _PlacementStatistics extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               ClipRRect(
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.zero,
                 child: SizedBox(
                   height: 12,
                   child: Row(
@@ -743,7 +746,7 @@ class _PlacementStatistics extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: StudentDensityTokens.line),
           ),
           child: _EstimatedOvrChart(bands: estimates),
@@ -935,7 +938,7 @@ class _PlacementReady extends StatelessWidget {
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.zero,
       child: Container(
         color: Colors.white,
         child: mobile

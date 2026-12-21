@@ -125,7 +125,7 @@ class _GroupCreateDialogBodyState extends State<_GroupCreateDialogBody> {
             filled: true,
             fillColor: bgColor,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
               borderSide: BorderSide(color: primaryColor),
             ),
           ),
@@ -141,7 +141,7 @@ class _GroupCreateDialogBodyState extends State<_GroupCreateDialogBody> {
             filled: true,
             fillColor: bgColor,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
               borderSide: BorderSide(color: primaryColor),
             ),
           ),
@@ -161,7 +161,7 @@ class _GroupCreateDialogBodyState extends State<_GroupCreateDialogBody> {
             filled: true,
             fillColor: bgColor,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
               borderSide: BorderSide(color: primaryColor),
             ),
           ),
@@ -204,13 +204,13 @@ class _GroupCreateDialogBodyState extends State<_GroupCreateDialogBody> {
                   _selectedLogo = index;
                 });
               },
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
               child: Container(
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(
                     color: isSelected ? primaryColor : Colors.transparent,
                     width: 2,
@@ -256,7 +256,7 @@ class _GroupCreateDialogBodyState extends State<_GroupCreateDialogBody> {
               filled: true,
               fillColor: bgColor,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide(color: primaryColor),
               ),
             ),
@@ -335,7 +335,7 @@ class _FriendTile extends StatelessWidget {
             const SizedBox(width: 8),
             InkWell(
               onTap: onOpenActions,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.zero,
               child: const Padding(
                 padding: EdgeInsets.all(4),
                 child: Icon(Icons.more_horiz, color: Colors.black45),
@@ -493,7 +493,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: _green.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: _green.withValues(alpha: 0.25)),
       ),
       child: Row(
@@ -524,7 +524,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE8E8E8)),
       ),
       child: Column(
@@ -556,7 +556,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
                       ),
                       decoration: BoxDecoration(
                         color: _green.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Text(
                         t.startsWith('#') ? t : '#$t',
@@ -1046,7 +1046,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
                           color: checked
                               ? _green.withValues(alpha: 0.06)
                               : Colors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.zero,
                           border: Border.all(
                             color: checked
                                 ? _green.withValues(alpha: 0.35)
@@ -1105,7 +1105,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
                                                   alpha: 0.08,
                                                 ),
                                                 borderRadius:
-                                                    BorderRadius.circular(5),
+                                                    BorderRadius.zero,
                                               ),
                                               child: Text(
                                                 t.startsWith('#') ? t : '#$t',
@@ -1232,7 +1232,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
                       ),
                       decoration: BoxDecoration(
                         color: _bgGrey,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Row(
                         children: [
@@ -1276,7 +1276,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
           child: Container(
             decoration: BoxDecoration(
               color: _bgGrey,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
             child: _messages.isEmpty && _chatLoading
                 ? const Center(child: CircularProgressIndicator(color: _green))
@@ -1327,7 +1327,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
                   backgroundColor: _green,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 onPressed: _chatSending ? null : _sendMessage,
@@ -1783,7 +1783,7 @@ class _GroupDetailDialogState extends State<_GroupDetailDialog>
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: const Color(0xFFF2F8F3),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: _green.withValues(alpha: 0.35)),
         ),
         child: Row(
@@ -2219,7 +2219,7 @@ class _MessengerDialogState extends State<_MessengerDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: _bgGrey,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
               ),
               child: _initialLoading
                   ? const Center(
@@ -2264,7 +2264,7 @@ class _MessengerDialogState extends State<_MessengerDialog> {
                       vertical: 10,
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.zero,
                       borderSide: const BorderSide(color: Color(0x22000000)),
                     ),
                   ),
@@ -2278,7 +2278,7 @@ class _MessengerDialogState extends State<_MessengerDialog> {
                     backgroundColor: _green,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   onPressed: _sendMessage,

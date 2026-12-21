@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'dart:ui';
 
@@ -70,7 +71,7 @@ class TeacherStudioTabStrip extends StatelessWidget {
                         height: 3,
                         decoration: BoxDecoration(
                           color: Colors.black,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.zero,
                         ),
                       ),
                     ],
@@ -117,7 +118,7 @@ class TeacherStudioShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       endDrawer: endDrawer,
-      backgroundColor: const Color(0xFFEDEDEF),
+      backgroundColor: const Color(0xFFFAFAF9),
       body: Builder(
         builder: (scaffoldContext) => SafeArea(
           child: LayoutBuilder(
@@ -156,7 +157,7 @@ class TeacherStudioShell extends StatelessWidget {
       children: [
         Ios26TopBar(
           brandColor: AppColors.primary,
-          title: desktop ? 'AIFlow Teacher' : 'AIFlow',
+          title: desktop ? 'AIFlow  /  수업 노트' : 'AIFlow',
           onBack: onBack,
           onMenu: desktop
               ? null
@@ -245,22 +246,14 @@ class _StudioHero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          eyebrow,
-          style: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.8,
-            color: Color(0xFF66666C),
-          ),
-        ),
-        const SizedBox(height: 7),
+        nb.IndexRule(eyebrow, end: '교사 노트'),
+        const SizedBox(height: 10),
         Text(
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: mobile ? 28 : 36,
+            fontSize: mobile ? 24 : 32,
             height: 1.05,
             fontWeight: FontWeight.w900,
             letterSpacing: -1.2,
@@ -290,14 +283,20 @@ class _StudioHero extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         mobile ? 18 : 30,
-        mobile ? 22 : 28,
+        mobile ? 14 : 22,
         mobile ? 18 : 30,
         mobile ? 16 : 22,
       ),
       child: mobile
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [copy, const SizedBox(height: 18), actionBar],
+              children: [
+                copy,
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  actionBar,
+                ],
+              ],
             )
           : Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -323,15 +322,15 @@ class _StudioActionButton extends StatelessWidget {
     final foreground = action.primary ? Colors.white : Colors.black;
     return Material(
       color: action.primary ? Colors.black : Colors.white,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         onTap: action.onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFD7D7DB)),
           ),
           child: Row(
@@ -396,7 +395,7 @@ class _StudioSidebar extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: const Color(0xFF111113),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             color: Color(0x24000000),
@@ -478,7 +477,7 @@ class _StudioSidebar extends StatelessWidget {
             padding: EdgeInsets.all(expanded ? 12 : 7),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: Colors.white12),
             ),
             child: Row(
@@ -527,7 +526,7 @@ class _BrandMark extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.zero,
       ),
       child: const Text(
         'A',
@@ -550,7 +549,7 @@ class _SidebarToggle extends StatelessWidget {
     return Tooltip(
       message: expanded ? '사이드바 접기' : '사이드바 펼치기',
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Container(
           width: 32,
@@ -558,7 +557,7 @@ class _SidebarToggle extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           child: Icon(
             expanded
@@ -596,9 +595,9 @@ class _SidebarItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 5),
       child: Material(
         color: selected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           onTap: selected
               ? null
               : () => Navigator.of(context).pushReplacementNamed(route),
@@ -658,7 +657,7 @@ class _StudioBottomNavigation extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(27),
+        borderRadius: BorderRadius.zero,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
@@ -666,7 +665,7 @@ class _StudioBottomNavigation extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: const Color(0xEE171719),
-              borderRadius: BorderRadius.circular(27),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: Colors.white12),
             ),
             child: Row(
@@ -697,7 +696,7 @@ class _StudioBottomNavigation extends StatelessWidget {
                 ),
                 Expanded(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                     onTap: onMenu,
                     child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -743,9 +742,9 @@ class _BottomItem extends StatelessWidget {
           color: selected
               ? Colors.white.withValues(alpha: 0.15)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           child: InkWell(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
             onTap: selected
                 ? null
                 : () => Navigator.of(context).pushReplacementNamed(route),

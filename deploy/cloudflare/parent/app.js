@@ -20,6 +20,7 @@ function renderList(list, items, placeholder) {
 }
 function clearDetail(){
   detail.hidden = true;
+  for (const id of ['done','sent','pending']) byId(id).textContent = '';
   byId('courses').replaceChildren();
   byId('assignments').replaceChildren();
 }
@@ -44,6 +45,10 @@ async function loadChild() {
   try {
     const data = await get('/'+encodeURIComponent(children.value),token);
     if (revision !== seq) return;
+    const sent = data.assignments.filter(x => x.submitted).length;
+    byId('done').textContent = data.courses.reduce((n,x) => n + Number(x.completed), 0) + '개';
+    byId('sent').textContent = sent + '건';
+    byId('pending').textContent = (data.assignments.length - sent) + '건';
     renderList(byId('courses'), data.courses.map(x=>x.title+' · '+x.completed+'개 학습 완료'),'완료한 학습이 없습니다.');
     renderList(byId('assignments'), data.assignments.map(x=>(x.title || '제목 없는 과제')+' · '+(x.submitted ? '제출' : '미제출')+(x.due?' · 마감 '+x.due:'')),'배정된 과제가 없습니다.');
     detail.hidden = false;

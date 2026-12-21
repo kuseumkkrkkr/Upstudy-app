@@ -1,23 +1,24 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
 
 /// 학생 밀도 축소 시안에서 공통으로 사용하는 색상과 간격 토큰입니다.
 abstract final class StudentDensityTokens {
-  static const Color background = Color(0xFFF2F2F4);
+  static const Color background = Color(0xFFFAFAF9);
   static const Color surface = Colors.white;
-  static const Color surfaceMuted = Color(0xFFF6F6F8);
+  static const Color surfaceMuted = Color(0xFFF0F0EE);
   static const Color ink = Color(0xFF09090B);
-  static const Color muted = Color(0xFF71717A);
+  static const Color muted = Color(0xFF565656);
   static const Color faint = Color(0xFFA1A1AA);
-  static const Color line = Color(0x1A09090B);
+  static const Color line = Color(0xFFCECECC);
   static const Color lineStrong = Color(0x2E09090B);
   static const Color dark = Color(0xFF0A0A0B);
-  static const Color darkSecondary = Color(0xFF232326);
+  static const Color darkSecondary = Color(0xFF191919);
   static const double desktopMaxWidth = 1500;
   static const double mobileBreakpoint = 780;
-  static const double radiusSmall = 14;
-  static const double radiusMedium = 20;
-  static const double radius = 28;
-  static const double radiusExtraLarge = 38;
+  static const double radiusSmall = 0;
+  static const double radiusMedium = 0;
+  static const double radius = 0;
+  static const double radiusExtraLarge = 0;
 }
 
 /// 필요 변수: 현재 화면 너비.
@@ -94,21 +95,10 @@ class StudentDensitySurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
     final decorated = Ink(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(radius),
-        border: mobile ? null : Border.all(color: StudentDensityTokens.line),
-        boxShadow: mobile
-            ? null
-            : const [
-                BoxShadow(
-                  color: Color(0x0F000000),
-                  blurRadius: 44,
-                  offset: Offset(0, 14),
-                ),
-              ],
+        border: Border.all(color: StudentDensityTokens.line),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -171,18 +161,16 @@ class StudentDensityPageHeader extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!mobile) ...[
-          StudentDensityEyebrow(eyebrow),
-          const SizedBox(height: 10),
-        ],
+        nb.IndexRule(eyebrow),
+        const SizedBox(height: 10),
         Text(
           title,
           style: TextStyle(
             color: StudentDensityTokens.ink,
-            fontSize: mobile ? 32 : 52,
+            fontSize: mobile ? 26 : 38,
             height: 1.03,
             fontWeight: FontWeight.w900,
-            letterSpacing: mobile ? -1.8 : -2.8,
+            letterSpacing: mobile ? -1 : -1.6,
           ),
         ),
         if (description != null && (!mobile || showMobileDescription)) ...[
@@ -263,7 +251,7 @@ class StudentDensityButton extends StatelessWidget {
           vertical: mobile ? 14 : 12,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(mobile ? 18 : 16),
+          borderRadius: BorderRadius.zero,
         ),
         textStyle: TextStyle(
           fontSize: mobile ? 14 : 13,

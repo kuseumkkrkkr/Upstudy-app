@@ -35,7 +35,7 @@ Future<T?> showTodayTasksModal<T>({
       backgroundColor: const Color(0xFFF4F4F6),
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.68,
@@ -222,9 +222,9 @@ class _TodayTaskCard extends StatelessWidget {
     color: Colors.white,
     elevation: 2,
     shadowColor: Colors.black.withValues(alpha: 0.11),
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.zero,
     child: InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -236,7 +236,7 @@ class _TodayTaskCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: const Color(0xFFF1F1F3),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
               ),
               child: Icon(task.icon),
             ),

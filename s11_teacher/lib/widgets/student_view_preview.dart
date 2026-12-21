@@ -333,7 +333,7 @@ class _StudentViewPreviewState extends State<StudentViewPreview> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -584,11 +584,11 @@ class _StudentViewPreviewState extends State<StudentViewPreview> {
                         )
                       : null,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(color: _kBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(color: _kPrimary),
                   ),
                 ),
@@ -613,10 +613,10 @@ class _StudentViewPreviewState extends State<StudentViewPreview> {
                           final r = results[i];
                           return Material(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.zero,
                             child: ListTile(
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.zero,
                               ),
                               leading: const Icon(
                                 Icons.article_outlined,
@@ -1251,10 +1251,10 @@ class _SettingsTaskTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -1264,7 +1264,7 @@ class _SettingsTaskTile extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0F0F2),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(icon),
               ),
@@ -1399,7 +1399,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1441,7 +1441,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

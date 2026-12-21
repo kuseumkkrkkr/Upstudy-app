@@ -40,19 +40,19 @@ void main() {
     );
   });
 
-  testWidgets('랜딩 로그인 모달 시안 이미지', (tester) async {
+  testWidgets('노트 표지에서 로그인 폼을 바로 사용한다', (tester) async {
     await _pumpAuthPage(
       tester,
       size: const Size(1024, 900),
       page: const LandingPage(),
     );
-    await tester.tap(find.text('로그인'));
-    await tester.pumpAndSettle();
-    expect(find.text('학습을 이어가세요.'), findsOneWidget);
-
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text('학생 로그인'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(
-      find.byType(Dialog),
-      matchesGoldenFile('goldens/auth_landing_login_dialog.png'),
+      find.byKey(const Key('auth-golden')),
+      matchesGoldenFile('goldens/auth_landing_login_inline.png'),
     );
   });
 
@@ -63,10 +63,6 @@ void main() {
       page: const LandingPage(),
     );
     expect(find.text('새 계정 만들기'), findsNothing);
-    await tester.ensureVisible(find.text('로그인'));
-    await tester.pump();
-    await tester.tap(find.text('로그인'));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('처음 오셨나요? 회원가입'));
     await tester.pump();
     await tester.tap(find.text('처음 오셨나요? 회원가입'));

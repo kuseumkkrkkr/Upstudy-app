@@ -137,7 +137,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: AppColors.surfaceBorder),
                 boxShadow: [
                   BoxShadow(
@@ -159,7 +159,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         height: 80,
                         decoration: BoxDecoration(
                           color: AppColors.surfaceMuted,
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.zero,
                           border: Border.all(color: AppColors.surfaceBorder),
                         ),
                         child: const Icon(
@@ -180,16 +180,16 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           color: _primary,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: _themeColor,
                             width: 2,
@@ -198,7 +198,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         filled: true,
                         fillColor: AppColors.surfaceMuted,
                         errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
                       ),
@@ -215,16 +215,16 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           color: _primary,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: _themeColor,
                             width: 2,
@@ -233,7 +233,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         filled: true,
                         fillColor: AppColors.surfaceMuted,
                         errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
                       ),
@@ -263,16 +263,16 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           },
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: _themeColor,
                             width: 2,
@@ -281,7 +281,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         filled: true,
                         fillColor: AppColors.surfaceMuted,
                         errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
                       ),
@@ -312,16 +312,16 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           },
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: const BorderSide(
                             color: _themeColor,
                             width: 2,
@@ -330,7 +330,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         filled: true,
                         fillColor: AppColors.surfaceMuted,
                         errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.zero,
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
                       ),
@@ -341,7 +341,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.zero,
                           border: Border.all(color: Colors.red.shade200),
                         ),
                         child: Row(
@@ -434,10 +434,10 @@ class _RegisterAction extends StatelessWidget {
       opacity: onTap == null ? 0.5 : 1,
       child: Material(
         color: const Color(0xFF111113),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           child: SizedBox(height: 56, child: Center(child: child)),
         ),
       ),

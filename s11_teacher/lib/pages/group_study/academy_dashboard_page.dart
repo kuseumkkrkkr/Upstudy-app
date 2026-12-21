@@ -45,10 +45,10 @@ class _AcademyTabStrip extends StatelessWidget {
             final selected = controller.index == index;
             return Material(
               color: selected ? Colors.black : const Color(0xFFF1F1F3),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.zero,
               child: InkWell(
                 onTap: () => controller.animateTo(index),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.zero,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 17),
                   child: Center(
@@ -145,7 +145,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
       constraints: const BoxConstraints(minWidth: 180),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E1E5)),
         boxShadow: const [
           BoxShadow(
@@ -167,7 +167,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
                   height: 34,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF0F0F2),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Icon(icon, color: Colors.black, size: 18),
                 ),
@@ -214,7 +214,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           child: ColoredBox(color: Colors.white, child: child),
         ),
       ),
@@ -263,7 +263,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
       padding: const EdgeInsets.all(12),
       child: Card(
         color: AppColors.cardBg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         elevation: 0,
         child: DataTable(
           columns: const [
@@ -321,7 +321,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
         return Card(
           color: AppColors.cardBg,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           elevation: 0,
           margin: const EdgeInsets.only(bottom: 10),
@@ -378,7 +378,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
         return Card(
           color: AppColors.cardBg,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           elevation: 0,
           margin: const EdgeInsets.only(bottom: 10),
@@ -480,7 +480,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
         return Card(
           color: AppColors.cardBg,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           elevation: 0,
           margin: const EdgeInsets.only(bottom: 10),
@@ -561,7 +561,7 @@ class _AcademyDashboardPageState extends State<AcademyDashboardPage>
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
               color: const Color(0xFFF4F4F6),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.zero,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

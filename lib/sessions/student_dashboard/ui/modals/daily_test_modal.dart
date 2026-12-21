@@ -24,7 +24,7 @@ Future<T?> showDailyTestModal<T>({
       backgroundColor: const Color(0xFFF4F4F6),
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.86,
@@ -234,7 +234,7 @@ class _DailyTestModalState extends State<DailyTestModal> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(mobile ? 0 : 16),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +313,7 @@ class _DailyTestModalState extends State<DailyTestModal> {
                   ),
                   const SizedBox(height: 8),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 6,
@@ -387,7 +387,7 @@ class _RewardBurst extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
         decoration: BoxDecoration(
           color: const Color(0xFF1B402B),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           boxShadow: const [
             BoxShadow(
               color: Color(0x33000000),
@@ -441,7 +441,7 @@ class _DailyQuestRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: active ? Colors.black : Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: active ? Colors.black : const Color(0xFFDCDCE0),
         ),
@@ -454,7 +454,7 @@ class _DailyQuestRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active ? Colors.white : const Color(0xFFF4F4F6),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),
             child: Icon(

@@ -28,9 +28,9 @@ class TeacherDashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return TeacherStudioShell(
       currentRoute: '/dashboard',
-      eyebrow: 'TEACHER WORKSPACE',
-      title: '오늘의 작업',
-      description: '교재를 만들고 수업을 준비하거나 그룹별 진도를 확인하세요.',
+      eyebrow: 'INDEX   /   01',
+      title: '수업 노트',
+      description: '수업 준비, 과제 배정, 학습 기록을 순서대로 확인하세요.',
       endDrawer: _IosDashboardDrawer(onLogout: () => _logout(context)),
       actions: [
         TeacherStudioAction(
@@ -150,7 +150,7 @@ class _ActionGrid extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFE2E2E6)),
             ),
             child: horizontal
@@ -236,7 +236,7 @@ class _WorkflowPhaseView extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.black,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.zero,
               ),
               child: Text(
                 phase.index,
@@ -270,7 +270,7 @@ class _WorkflowPhaseView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 15),
-        for (final action in phase.actions) _WorkflowActionRow(action: action),
+        for (final action in phase.actions) ...[const Divider(height: 1), _WorkflowActionRow(action: action)],
       ],
     );
   }
@@ -287,7 +287,7 @@ class _WorkflowActionRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: action.onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
           child: Row(
@@ -296,7 +296,7 @@ class _WorkflowActionRow extends StatelessWidget {
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(action.icon, size: 20),
               ),
@@ -364,7 +364,7 @@ class _IosDashboardDrawer extends StatelessWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: const Icon(
                         Icons.person_rounded,

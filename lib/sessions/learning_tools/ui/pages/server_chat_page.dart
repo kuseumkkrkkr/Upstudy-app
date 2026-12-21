@@ -456,7 +456,7 @@ class _PromptChipStrip extends StatelessWidget {
             side: BorderSide.none,
             backgroundColor: const Color(0xFFF1F1F3),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.zero,
             ),
             labelStyle: const TextStyle(
               fontSize: 12,
@@ -481,7 +481,7 @@ class _LiveBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F5F7),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE2E2E5)),
       ),
       child: const Text(
@@ -742,12 +742,12 @@ class _PromptCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0xFFE1E1E3)),
       ),
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Row(
@@ -758,7 +758,7 @@ class _PromptCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF6F6F8),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFE1E1E3)),
                 ),
                 child: Text(
@@ -970,7 +970,7 @@ class _ChatComposer extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: const Color(0xFFF4F4F5),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE1E1E3)),
           ),
           child: Row(

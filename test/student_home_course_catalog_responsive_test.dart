@@ -48,7 +48,7 @@ Future<void> _pumpAt(WidgetTester tester, Size size, Widget page) async {
 }
 
 /// 필요한 변수는 현재 폭이 모바일 공용 셸인지 여부다.
-/// 작동 원리는 780px 이하에서 바텀 탭 대신 햄버거·드로어를, 데스크톱에서는 중앙 캡슐 메뉴를 검증하는 것이다.
+/// 작동 원리는 780px 이하에서 바텀 탭 대신 햄버거·드로어를, 데스크톱에서는 중앙 탭 메뉴를 검증하는 것이다.
 void _expectReferenceShell({required bool mobile}) {
   expect(find.byType(MobileStudentBottomAppBar), findsNothing);
   expect(find.byType(NavigationRail), findsNothing);
@@ -57,7 +57,7 @@ void _expectReferenceShell({required bool mobile}) {
   expect(
     find.descendant(
       of: find.byKey(const ValueKey('student-brand-home')),
-      matching: find.text('A'),
+      matching: find.byIcon(Icons.menu_book_outlined),
     ),
     findsOneWidget,
   );
@@ -158,10 +158,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(
-        find.textContaining(width <= 780 ? '바로 시작해요.' : '오늘도 시작해 볼까요?'),
-        findsOneWidget,
-      );
+      expect(find.text('오늘의 학습 노트'), findsOneWidget);
       expect(
         find.byKey(
           ValueKey(
@@ -279,14 +276,15 @@ void main() {
     final scrollable = tester.state<ScrollableState>(
       find.byType(Scrollable).first,
     );
-    // 62px 공용 상단 바를 추가해도 도구 목록까지 스크롤할 충분한 길이는 남는다.
-    expect(scrollable.position.maxScrollExtent, greaterThan(200));
+    expect(find.text('필기').hitTestable(), findsOneWidget);
+    expect(scrollable.position.maxScrollExtent, greaterThan(0));
     await tester.drag(
       find.byType(SingleChildScrollView),
       const Offset(0, -400),
     );
     await tester.pump();
     expect(scrollable.position.pixels, greaterThan(0));
+    expect(find.text('그래프').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

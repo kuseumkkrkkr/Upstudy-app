@@ -449,7 +449,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     final selected = !dimmed;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         constraints: const BoxConstraints(minHeight: 48),
@@ -462,7 +462,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
           border: Border.all(
             color: selected ? AuthDesignTokens.ink : AuthDesignTokens.line,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(
           text,

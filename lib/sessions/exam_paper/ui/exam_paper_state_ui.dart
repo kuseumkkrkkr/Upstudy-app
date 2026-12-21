@@ -136,7 +136,7 @@ mixin _ExamPaperUiMixin
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
               ),
               child: Text(
                 _formatRemaining(_remainingSeconds!),
@@ -190,9 +190,9 @@ mixin _ExamPaperUiMixin
 
         elevation: 4,
 
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           onTap: _openThumbnailsSheet,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -301,7 +301,7 @@ mixin _ExamPaperUiMixin
           }
         },
 
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,7 +315,7 @@ mixin _ExamPaperUiMixin
               decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
 
                 border: Border.all(
                   color: isSelected ? _kGreen : const Color(0xFFD0D0D0),
@@ -513,7 +513,7 @@ mixin _ExamPaperUiMixin
 
       elevation: 0,
 
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.zero,
 
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -578,7 +578,7 @@ mixin _ExamPaperUiMixin
               decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
 
                 boxShadow: const [
                   BoxShadow(
@@ -673,7 +673,7 @@ mixin _ExamPaperUiMixin
               decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
 
                 boxShadow: const [
                   BoxShadow(
@@ -722,7 +722,7 @@ mixin _ExamPaperUiMixin
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F5F5),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                         border: Border.all(color: const Color(0x22000000)),
                       ),
                       child: Column(
@@ -739,7 +739,7 @@ mixin _ExamPaperUiMixin
                           AspectRatio(
                             aspectRatio: previewAspect,
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.zero,
                               child: Image.memory(
                                 previewBytes,
                                 fit: BoxFit.contain,
@@ -788,7 +788,7 @@ mixin _ExamPaperUiMixin
       backgroundColor: Colors.white,
 
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
 
       builder: (context) {
@@ -1172,7 +1172,7 @@ mixin _ExamPaperUiMixin
       return Tooltip(
         message: tooltip,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: Container(
             width: 42,
@@ -1196,7 +1196,7 @@ mixin _ExamPaperUiMixin
     return Material(
       color: Colors.white.withValues(alpha: 0.96),
       elevation: 3,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Column(

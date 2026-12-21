@@ -64,7 +64,7 @@ class ActivityBadgeSummary extends StatelessWidget {
           ),
           SizedBox(height: 5 * scale),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: nextBadge.progress,
               minHeight: 6 * scale,
@@ -341,7 +341,7 @@ class _MobileActivityBadgeSheet extends StatelessWidget {
     return Material(
       key: const ValueKey('activity-badge-mobile-sheet'),
       color: const Color(0xFFF5F5F7),
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
+      borderRadius: const BorderRadius.vertical(top: Radius.zero),
       clipBehavior: Clip.antiAlias,
       child: CustomScrollView(
         controller: scrollController,
@@ -356,7 +356,7 @@ class _MobileActivityBadgeSheet extends StatelessWidget {
                     height: 5,
                     decoration: BoxDecoration(
                       color: const Color(0xFF4A4A52),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -470,7 +470,7 @@ class _ActivityBadgeDialog extends StatelessWidget {
     return Dialog(
       insetPadding: const EdgeInsets.all(14),
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: SizedBox(
         width: width,
         height: height,
@@ -665,7 +665,7 @@ class _TrophySectionCardState extends State<_TrophySectionCard> {
                         ),
                         SizedBox(height: 6 * scale),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.zero,
                           child: LinearProgressIndicator(
                             value: next?.progress ?? 1,
                             minHeight: (widget.mobile ? 7 : 6) * scale,
@@ -761,7 +761,7 @@ class _TrophyStepRail extends StatelessWidget {
                   color: items[index].isEarned
                       ? color
                       : Colors.black.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
             ),

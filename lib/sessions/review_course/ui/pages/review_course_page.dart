@@ -410,7 +410,7 @@ class _CourseListTile extends StatelessWidget {
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0xFFE1E6DF)),
       ),
       elevation: 0,
@@ -535,7 +535,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFFEFF5EA),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         text,
@@ -557,7 +557,7 @@ class _StatsHeader extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E5DD)),
       ),
       child: Wrap(
@@ -635,7 +635,7 @@ class _TaskTile extends StatelessWidget {
       elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: Color(0xFFE1E6DF)),
       ),
       child: ListTile(
@@ -665,7 +665,7 @@ class _EmptyCourseState extends StatelessWidget {
       padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE1E6DF)),
       ),
       child: Column(

@@ -53,7 +53,7 @@ class TeacherAppDrawer extends StatelessWidget {
                           height: 48,
                           decoration: BoxDecoration(
                             color: kCourseGreen.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.zero,
                           ),
                           child: const Icon(
                             Icons.person_rounded,
@@ -278,14 +278,14 @@ class _TeacherDrawerNavAction extends StatelessWidget {
         : AppColors.surfaceBorder;
     return Material(
       color: bgColor,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: borderColor),
           ),
           child: Row(
@@ -295,7 +295,7 @@ class _TeacherDrawerNavAction extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: kCourseGreen.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(icon, color: kCourseGreen),
               ),

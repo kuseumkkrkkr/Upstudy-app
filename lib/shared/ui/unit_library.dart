@@ -23,6 +23,7 @@ class UnitLibrary extends StatefulWidget {
 
 class _UnitLibraryState extends State<UnitLibrary> {
   String filter = '전체';
+  String query = '';
   String? opening;
   Future<List<Map<String, dynamic>>>? catalog;
 
@@ -98,6 +99,20 @@ class _UnitLibraryState extends State<UnitLibrary> {
       color: Colors.transparent,
       child: Column(
         children: [
+          if (filter != own || personal)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+              child: TextField(
+                key: ValueKey(filter),
+                onChanged: (v) =>
+                    setState(() => query = v.trim().toLowerCase()),
+                decoration: const InputDecoration(
+                  hintText: '단원명 또는 과목 검색',
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                ),
+              ),
+            ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -107,17 +122,20 @@ class _UnitLibraryState extends State<UnitLibrary> {
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      selectedColor: const Color(0xff224fc4),
+                      selectedColor: const Color(0xff191919),
                       showCheckmark: false,
                       labelStyle: TextStyle(
                         color: filter == name
                             ? Colors.white
-                            : const Color(0xff183050),
+                            : const Color(0xff191919),
                         fontWeight: FontWeight.bold,
                       ),
                       label: Text(name),
                       selected: filter == name,
-                      onSelected: (_) => setState(() => filter = name),
+                      onSelected: (_) => setState(() {
+                        if (filter != name) query = "";
+                        filter = name;
+                      }),
                     ),
                   ),
               ],
@@ -152,8 +170,17 @@ class _UnitLibraryState extends State<UnitLibrary> {
                             : subject == '수능 심화'
                             ? subject
                             : '고등';
-                        return personal || filter == '전체' || filter == group;
+                        return (personal ||
+                                filter == '전체' ||
+                                filter == group) &&
+                            "$subject ${book['topic']}".toLowerCase().contains(
+                              query,
+                            );
                       }).toList();
+                      if (books.isEmpty && query.isNotEmpty)
+                        return const Center(
+                          child: Text('일치하는 단원이 없어요. 다른 검색어를 입력해 보세요.'),
+                        );
                       if (personal && books.isEmpty) {
                         return const Center(
                           child: Text('문제를 풀면 이곳에서 이어갈 수 있어요.'),
@@ -163,13 +190,9 @@ class _UnitLibraryState extends State<UnitLibrary> {
                         key: ValueKey(filter),
                         padding: const EdgeInsets.all(12),
                         itemCount: books.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, __) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final item = books[index];
-                          final hard = item['subject'] == '수능 심화';
-                          final color = hard
-                              ? const Color(0xff6834ac)
-                              : const Color(0xff2055c8);
                           final hint = switch (widget.kind) {
                             '교재' => '개념 탐구',
                             '문제집' => '연습 ${item['count']}문항',
@@ -177,21 +200,22 @@ class _UnitLibraryState extends State<UnitLibrary> {
                           };
                           return Material(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.zero,
                             clipBehavior: Clip.antiAlias,
                             child: ListTile(
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 4,
                               ),
-                              leading: CircleAvatar(
-                                radius: 18,
-                                backgroundColor: color.withValues(alpha: .09),
-                                child: Icon(
-                                  hard
-                                      ? Icons.bolt_rounded
-                                      : Icons.functions_rounded,
-                                  color: color,
+                              leading: SizedBox(
+                                width: 34,
+                                child: Text(
+                                  (index + 1).toString().padLeft(2, '0'),
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                               title: Text(
@@ -199,14 +223,14 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xff14284b),
+                                  color: Color(0xff191919),
                                 ),
                               ),
                               subtitle: Text(
                                 "${item['subject']}  ·  $hint",
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xff526582),
+                                  color: Color(0xff565656),
                                 ),
                               ),
                               trailing: opening == item['id']

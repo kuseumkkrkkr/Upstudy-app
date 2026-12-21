@@ -139,7 +139,7 @@ class _ResultTopBar extends StatelessWidget {
             minimumSize: Size(0, compact ? 42 : 46),
             side: const BorderSide(color: _LevelResultTokens.line),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
             ),
           ),
         ),
@@ -368,7 +368,7 @@ class _ResultFact extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     decoration: BoxDecoration(
       color: const Color(0xFFF3F3F1),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       children: [
@@ -445,7 +445,7 @@ class _NextStepCard extends StatelessWidget {
         foregroundColor: Colors.white,
         minimumSize: Size(0, compact ? 50 : 52),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
     );
     if (stacked) return [copy, const SizedBox(height: 18), button];
@@ -586,7 +586,7 @@ class _TagGroup extends StatelessWidget {
                       color: positive
                           ? _LevelResultTokens.ink
                           : const Color(0xFFF0F0F0),
-                      borderRadius: BorderRadius.circular(99),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       rating == null
@@ -654,7 +654,7 @@ class _StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         label,
@@ -682,7 +682,7 @@ abstract final class _LevelResultTokens {
   static BoxDecoration cardDecoration({bool dark = false}) {
     return BoxDecoration(
       color: dark ? ink : Colors.white,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: dark ? ink : line),
       boxShadow: [
         BoxShadow(

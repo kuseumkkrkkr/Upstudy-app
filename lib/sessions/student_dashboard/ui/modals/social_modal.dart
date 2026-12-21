@@ -81,7 +81,7 @@ class _SocialItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: const Color(0xFFF1F1F1),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(text, style: const TextStyle(fontSize: 14)),
       ),

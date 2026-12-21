@@ -323,7 +323,7 @@ class _DetailButton extends StatelessWidget {
               ? BorderSide.none
               : const BorderSide(color: StudentDensityTokens.line),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.zero,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
@@ -376,7 +376,7 @@ class _MetricGrid extends StatelessWidget {
             ? (naturalExtent < 120 ? 120.0 : null)
             : (constraints.maxWidth < 900 ? 168.0 : null);
         return ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
           child: DecoratedBox(
             decoration: const BoxDecoration(
               color: Colors.white,
@@ -518,7 +518,7 @@ class _UnitRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: active ? StudentDensityTokens.dark : Colors.white,
         border: active ? null : Border.all(color: StudentDensityTokens.line),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: [
@@ -528,7 +528,7 @@ class _UnitRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: active ? Colors.white : StudentDensityTokens.surfaceMuted,
               border: Border.all(color: StudentDensityTokens.line),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
             ),
             alignment: Alignment.center,
             child: active
@@ -618,7 +618,7 @@ class _CourseInfo extends StatelessWidget {
             decoration: BoxDecoration(
               color: StudentDensityTokens.surfaceMuted,
               border: Border.all(color: StudentDensityTokens.line),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.zero,
             ),
             child: const Text(
               '등록 전 공개 메타와 등록 후 runtime state를 분리 조회합니다.',
@@ -649,7 +649,7 @@ class _Pill extends StatelessWidget {
       decoration: BoxDecoration(
         color: StudentDensityTokens.surfaceMuted,
         border: Border.all(color: StudentDensityTokens.line),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         label,

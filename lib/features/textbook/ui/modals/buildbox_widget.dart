@@ -351,7 +351,7 @@ class _BuildboxWidgetState extends State<BuildboxWidget> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,15 +450,15 @@ class _BuildboxWidgetState extends State<BuildboxWidget> {
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide.none,
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide.none,
               ),
             ),
@@ -491,7 +491,7 @@ class _BuildboxWidgetState extends State<BuildboxWidget> {
             backgroundColor: const Color(0xFF777777),
             minimumSize: const Size(200, 70),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.zero,
             ),
             elevation: 0,
           ),

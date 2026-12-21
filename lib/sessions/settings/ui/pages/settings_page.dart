@@ -96,7 +96,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE6E8DD)),
         boxShadow: const [
           BoxShadow(
@@ -150,7 +150,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       decoration: BoxDecoration(
         color: mobile ? const Color(0xFFF4F4F6) : const Color(0xFFF7F7F4),
-        borderRadius: BorderRadius.circular(mobile ? 18 : 20),
+        borderRadius: BorderRadius.zero,
         border: mobile ? null : Border.all(color: const Color(0xFFE8E6DC)),
       ),
       child: Row(
@@ -160,7 +160,7 @@ class _SettingsPageState extends State<SettingsPage> {
             height: mobile ? 42 : 46,
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(icon, color: AppColors.primary),
           ),
@@ -198,7 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (onTap == null) return tile;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(mobile ? 18 : 20),
+      borderRadius: BorderRadius.zero,
       child: tile,
     );
   }
@@ -258,7 +258,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     backgroundColor: Colors.white,
                     side: const BorderSide(color: Color(0xFFE0E0E2)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   child: const Text('프로필로 돌아가기'),
@@ -462,7 +462,7 @@ class _SettingsPageState extends State<SettingsPage> {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: const Color(0xFF202022),
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,7 +501,7 @@ class _SettingsPageState extends State<SettingsPage> {
     padding: const EdgeInsets.all(28),
     decoration: BoxDecoration(
       color: const Color(0xFF202022),
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Row(
       children: [
@@ -582,7 +582,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(32),
+              borderRadius: BorderRadius.zero,
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x20000000),
@@ -598,7 +598,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   height: 58,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: const Icon(
                     Icons.settings_rounded,
@@ -715,7 +715,7 @@ class _SettingsHeroIcon extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.zero,
     ),
     child: const Icon(Icons.settings_outlined, size: 20),
   );
@@ -743,7 +743,7 @@ class _SettingsPanel extends StatelessWidget {
       padding: EdgeInsets.all(mobile ? 14 : 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(mobile ? 24 : 28),
+        borderRadius: BorderRadius.zero,
         border: mobile ? null : Border.all(color: const Color(0xFFE0E0E2)),
       ),
       child: Column(
@@ -757,7 +757,7 @@ class _SettingsPanel extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xFF202022),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   number,

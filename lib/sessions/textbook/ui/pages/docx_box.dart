@@ -496,7 +496,7 @@ class _BookWidgetState extends State<BookWidget> {
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: Column(
                               children: [
@@ -544,7 +544,7 @@ class _BookWidgetState extends State<BookWidget> {
                               clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(22),
+                                borderRadius: BorderRadius.zero,
                                 border: Border.all(
                                   color: const Color(0x1F09090B),
                                 ),
@@ -588,10 +588,10 @@ class _BookWidgetState extends State<BookWidget> {
     return Material(
       key: const ValueKey('bookbag-mobile-featured'),
       color: const Color(0xFF202023),
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: item == null ? null : () => _openBigItem(item),
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -604,7 +604,7 @@ class _BookWidgetState extends State<BookWidget> {
                     height: 50,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Icon(
                       item == null
@@ -679,7 +679,7 @@ class _BookWidgetState extends State<BookWidget> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF0F0F2),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Icon(icon, size: 21),
                 ),
@@ -729,7 +729,7 @@ class _BookWidgetState extends State<BookWidget> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0F0F2),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(_bigItemIcon(item.type), size: 20),
               ),
@@ -1178,7 +1178,7 @@ class _BookWidgetState extends State<BookWidget> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F7F9),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: const Color(0xFFDDDDE1)),
                 ),
                 child: Icon(icon, color: Colors.black, size: 19),
@@ -1582,7 +1582,7 @@ class _BookWidgetState extends State<BookWidget> {
       margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         border: Border.all(
           color: BookWidget.primaryGreen.withValues(alpha: 0.2),
         ),
@@ -1682,7 +1682,7 @@ class _BookWidgetState extends State<BookWidget> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(
                         color: BookWidget.primaryGreen.withValues(alpha: 0.2),
                       ),
@@ -1864,7 +1864,7 @@ class _BookWidgetState extends State<BookWidget> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE0E0E2)),
         boxShadow: const [
           BoxShadow(
@@ -1892,7 +1892,7 @@ class _BookWidgetState extends State<BookWidget> {
                   ),
                   if (onArrowTap != null)
                     InkWell(
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: BorderRadius.zero,
                       onTap: onArrowTap,
                       child: const Padding(
                         padding: EdgeInsets.all(8),
@@ -1920,14 +1920,14 @@ class _BookWidgetState extends State<BookWidget> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         onTap: () => _showGlobalSearch(context),
         child: Container(
           width: isCompact ? 88 : 120,
           height: 46,
           decoration: BoxDecoration(
             color: Colors.black,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
           ),
           alignment: Alignment.center,
           child: const Text(
@@ -2647,11 +2647,11 @@ class _BookWidgetState extends State<BookWidget> {
       filled: true,
       fillColor: const Color(0xFFF4F5F7),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
@@ -2918,7 +2918,7 @@ class _DocGhostCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             color: Color(0x17000000),
@@ -3094,7 +3094,7 @@ class _BookbagMetricText extends StatelessWidget {
   /// 작동 원리는 한 항목을 작은 회색 보조 텍스트로 표시해 본문 시선을 방해하지 않는 것이다.
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(6),
+    borderRadius: BorderRadius.zero,
     onTap: onTap,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
@@ -3122,7 +3122,7 @@ class _BookbagCountBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: const Color(0xFFF7F7F9),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFDCDCE0)),
     ),
     child: Text(
@@ -3166,7 +3166,7 @@ class _BookbagLibraryAction extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F9),
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),
             child: Icon(icon, size: 21, color: Colors.black),
@@ -3220,7 +3220,7 @@ class _BookbagCourseItem extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F9),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),
             child: Icon(icon, color: Colors.black, size: 23),
@@ -3321,7 +3321,7 @@ class _LibraryLinkRow extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: const Color(0xFFF4F4F6),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),
             child: Icon(icon, color: Colors.black, size: 20),

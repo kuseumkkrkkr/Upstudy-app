@@ -255,7 +255,7 @@ class _CourseTextbookAnnotationCanvasState
     return Material(
       color: Colors.white.withValues(alpha: 0.94),
       elevation: 3,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

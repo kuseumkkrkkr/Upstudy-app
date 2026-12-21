@@ -163,7 +163,7 @@ class _TimerPageState extends State<TimerPage> {
       builder: (dialogContext) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.zero,
           ),
           title: const Text('타이머 종료'),
           content: const Text('설정한 시간이 모두 지났습니다.'),
@@ -349,7 +349,7 @@ class _TimerPageState extends State<TimerPage> {
                 ),
                 decoration: BoxDecoration(
                   color: accentSoft,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   _isTimerMode ? '남은 시간' : '경과 시간',
@@ -390,7 +390,7 @@ class _TimerPageState extends State<TimerPage> {
           if (progress != null) ...[
             const SizedBox(height: 18),
             ClipRRect(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.zero,
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 10,
@@ -541,7 +541,7 @@ class _TimerPageState extends State<TimerPage> {
                     color: isLatest
                         ? StudentDensityTokens.dark.withValues(alpha: 0.08)
                         : StudentDensityTokens.surfaceMuted,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Row(
                     children: [
@@ -632,13 +632,13 @@ class _ModeToggleButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFF09090B) : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -684,7 +684,7 @@ class _TimeInputField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: enabled ? const Color(0xFFF7F8F9) : const Color(0xFFF0F2F3),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFE4E4E7)),
       ),
       child: Column(
@@ -739,12 +739,12 @@ class _PresetChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: const Color(0xFFF4F4F5),
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE4E4E7)),
           ),
           child: Text(
@@ -797,7 +797,7 @@ class _ActionButton extends StatelessWidget {
           disabledForegroundColor: const Color(0xFF98A1A8),
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
             side: BorderSide(
               color: filled ? const Color(0xFF09090B) : const Color(0xFFE4E4E7),
             ),

@@ -1,6 +1,8 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11/shared/services/math_lab.dart';
 import 'assigned_work.dart';
-import 'package:s11/sessions/textbook/ui/pages/book_page.dart' show showBookLibraryModal;
+import 'package:s11/sessions/textbook/ui/pages/book_page.dart'
+    show showBookLibraryModal;
 import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -407,15 +409,6 @@ class _MainStudentPageState extends State<MainStudentPage> {
     final portraitMobile =
         mobile && MediaQuery.orientationOf(context) == Orientation.portrait;
     final todayTasks = [..._todayTeacherTasks, ..._todayPersonalTasks];
-    // 필요한 변수는 화면 방향과 인사 문구의 실제 높이다.
-    // 작동 원리: 세로형 모바일은 설명을 덜어낸 전용 히어로를 사용하고,
-    // 가로형·태블릿은 기존 정보형 히어로를 유지한다.
-    final heroExtent = portraitMobile
-        ? 156.0
-        : mobile
-        ? 250.0
-        : 294.0;
-
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -435,44 +428,10 @@ class _MainStudentPageState extends State<MainStudentPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _HeroSection(
+                      _NotebookIndex(
                         username: _displayName,
-                        height: heroExtent,
-                        portraitMobile: portraitMobile,
+                        course: _handleCourseTap,
                       ),
-                      if (showMathLab)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                          child: Row(children: [
-                            for (final action in <(String,IconData,Color,VoidCallback)>[
-                              ('교재',Icons.auto_stories_outlined,const Color(0xFF2055C8),()=>showBookLibraryModal(context:context)),
-                              ('문제집',Icons.edit_note_rounded,const Color(0xFF007360),()=>showOwnedMarketplaceModal(context:context,kind:'problem_set')),
-                              ('코스',Icons.route_outlined,const Color(0xFF663BB5),_handleCourseTap),
-                            ])
-                              Expanded(child: Padding(padding:const EdgeInsets.symmetric(horizontal:3),
-                                child:FilledButton.tonal(
-                                  style:FilledButton.styleFrom(backgroundColor:action.$3.withValues(alpha:.09),foregroundColor:action.$3,
-                                    padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18))),
-                                  onPressed:action.$4,child:Column(mainAxisSize:MainAxisSize.min,children:[
-                                    Icon(action.$2,size:26),const SizedBox(height:6),Text(action.$1,style:const TextStyle(fontWeight:FontWeight.w800)),
-                                  ])))),
-                          ]),
-                        ),
-                      if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: ListTile(
-                            leading: const Icon(Icons.assignment_outlined),
-                            title: const Text('배정된 과제'),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const AssignedWork(),
-                              ),
-                            ),
-                          ),
-                        ),
                       _CourseLoader(
                         key: _courseLoaderKey,
                         builder: (course) => _LearningSection(
@@ -630,20 +589,20 @@ class _AppBarLevelIndicatorState extends State<_AppBarLevelIndicator> {
 
         return InkWell(
           onTap: () => LevelDetailModal.show(context, account),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
           child: Container(
             width: 150,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: _green.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: _green.withValues(alpha: 0.16)),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.zero,
                     child: LinearProgressIndicator(
                       value: account.levelProgress,
                       minHeight: 6,
@@ -672,99 +631,144 @@ class _AppBarLevelIndicatorState extends State<_AppBarLevelIndicator> {
   }
 }
 
-class _HeroSection extends StatelessWidget {
-  const _HeroSection({
-    required this.username,
-    required this.height,
-    required this.portraitMobile,
-  });
+class _NotebookIndex extends StatelessWidget {
+  const _NotebookIndex({required this.username, required this.course});
   final String? username;
-  final double? height;
-  final bool portraitMobile;
-
-  /// 필요 변수: 로그인 사용자 이름과 화면 폭.
-  /// 작동 원리: 배경 사진과 통계 회전을 제거하고 최신 시안의 짧은 인사 문맥만 먼저 표시합니다.
+  final VoidCallback course;
   @override
   Widget build(BuildContext context) {
-    final name = username?.trim();
-    final hasDisplayName = name != null && name.isNotEmpty;
-    final greeting = portraitMobile
-        ? hasDisplayName
-              ? '$name님,\n바로 시작해요.'
-              : '오늘도,\n바로 시작해요.'
-        : hasDisplayName
-        ? '$name님,\n오늘도 시작해 볼까요?'
-        : isStudentDensityMobile(context)
-        ? '오늘도,\n학습을 시작해 볼까요?'
-        : '사용자님,\n오늘도 시작해 볼까요?';
     final now = DateTime.now();
     final mobile = isStudentDensityMobile(context);
-    const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-    return SizedBox(
+    final date =
+        '${now.year}. ${now.month.toString().padLeft(2, '0')}. ${now.day.toString().padLeft(2, '0')}  ${'월화수목금토일'[now.weekday - 1]}';
+    final actions = <(String, IconData, VoidCallback)>[
+      if (showMathLab) ...[
+        (
+          '교재',
+          Icons.auto_stories_outlined,
+          () => showBookLibraryModal(context: context),
+        ),
+        (
+          '문제집',
+          Icons.edit_note_outlined,
+          () =>
+              showOwnedMarketplaceModal(context: context, kind: 'problem_set'),
+        ),
+        ('코스', Icons.route_outlined, course),
+      ],
+      if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+        (
+          '배정된 과제',
+          Icons.assignment_outlined,
+          () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AssignedWork()),
+          ),
+        ),
+    ];
+    return StudentDensityPage(
       key: ValueKey(mobile ? 'student-home-mobile' : 'student-home-desktop'),
-      height: height,
-      child: StudentDensityPage(
-        padding: EdgeInsets.fromLTRB(
-          studentDensityHorizontalPadding(context),
-          portraitMobile ? 18 : studentDensityVerticalPadding(context),
-          studentDensityHorizontalPadding(context),
-          0,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: portraitMobile
-                ? 14
-                : mobile
-                ? 24
-                : 38,
-            vertical: portraitMobile
-                ? 14
-                : mobile
-                ? 24
-                : 30,
-          ),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                StudentDensityEyebrow(
-                  '${weekdays[now.weekday - 1]}DAY · ${now.month.toString().padLeft(2, '0')}.${now.day.toString().padLeft(2, '0')}',
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  greeting,
-                  style: TextStyle(
-                    color: StudentDensityTokens.ink,
-                    fontSize: portraitMobile
-                        ? 40
-                        : mobile
-                        ? 38
-                        : 56,
-                    height: portraitMobile ? 1.02 : 0.98,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: portraitMobile
-                        ? -2.2
-                        : mobile
-                        ? -2
-                        : -3.4,
-                  ),
-                ),
-                if (!portraitMobile) ...[
-                  SizedBox(height: mobile ? 9 : 12),
-                  Text(
-                    '어제 멈춘 학습과 오늘 일정은 아래 학습 영역에서 이어집니다.',
-                    style: TextStyle(
-                      color: StudentDensityTokens.muted,
-                      fontSize: mobile ? 11 : 14,
-                      height: 1.5,
+      padding: EdgeInsets.fromLTRB(
+        mobile
+            ? _mobileHomeContentInset(context)
+            : studentDensityHorizontalPadding(context),
+        mobile ? 18 : 28,
+        mobile
+            ? _mobileHomeContentInset(context)
+            : studentDensityHorizontalPadding(context),
+        mobile ? 0 : 16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          nb.IndexRule('STUDY LOG', end: date),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '오늘의 학습 노트',
+                      style: TextStyle(
+                        fontSize: mobile ? 28 : 40,
+                        height: 1.25,
+                        letterSpacing: -1.4,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
-                  ),
-                ],
-              ],
-            ),
+                    if (username?.trim().isNotEmpty == true)
+                      Text(
+                        '$username · 수학',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, color: nb.pencil),
+                      ),
+                  ],
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    showStudentToolModal(context, const NotepadPage()),
+                icon: const Icon(Icons.edit_outlined, size: 17),
+                label: const Text('필기'),
+              ),
+            ],
           ),
-        ),
+          const SizedBox(height: 17),
+          if (actions.isNotEmpty)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: nb.ink),
+              ),
+              child: Row(
+                children: [
+                  for (final (i, action) in actions.indexed)
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: action.$3,
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 76),
+                            decoration: BoxDecoration(
+                              border: i == 0
+                                  ? null
+                                  : const Border(
+                                      left: BorderSide(color: nb.rule),
+                                    ),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: mobile ? 2 : 18,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (!mobile) nb.IndexRule('0${i + 1}'),
+                                if (!mobile) const SizedBox(height: 8),
+                                Icon(action.$2, size: 22),
+                                const SizedBox(height: 5),
+                                Text(
+                                  action.$1,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: mobile ? 12 : 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -827,7 +831,7 @@ class _StatPagerState extends State<StatPager> {
           width: isActive ? 18 * scale : 8 * scale,
           height: 8 * scale,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.zero,
             color: isActive
                 ? const Color(0xFF27B24B)
                 : Colors.black.withValues(alpha: 0.35),
@@ -1358,7 +1362,7 @@ class _LearningSection extends StatelessWidget {
               color: portraitMobile
                   ? StudentDensityTokens.background
                   : StudentDensityTokens.surfaceMuted,
-              borderRadius: BorderRadius.circular(portraitMobile ? 0 : 34),
+              borderRadius: BorderRadius.zero,
               border: portraitMobile
                   ? null
                   : Border.all(color: StudentDensityTokens.line),
@@ -1394,7 +1398,7 @@ class _LearningSection extends StatelessWidget {
                         color: Colors.white,
                         elevation: 4,
                         shadowColor: Colors.black.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.zero,
                         clipBehavior: Clip.antiAlias,
                         child: toolCard,
                       ),
@@ -1437,7 +1441,7 @@ class _DashboardPill extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: StudentDensityTokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: StudentDensityTokens.line),
       ),
       child: Text(
@@ -1473,7 +1477,7 @@ class _MobileHomeStatusGroup extends StatelessWidget {
     color: Colors.white,
     elevation: 3,
     shadowColor: Colors.black.withValues(alpha: 0.12),
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: BorderRadius.zero,
     clipBehavior: Clip.antiAlias,
     child: Column(
       children: [
@@ -1522,7 +1526,7 @@ class _MobileHomeStatusRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: StudentDensityTokens.surfaceMuted,
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(icon, size: 22),
           ),
@@ -1688,7 +1692,7 @@ class _HomeFeatureCard extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: StudentDensityTokens.surfaceMuted,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: StudentDensityTokens.line),
                 ),
                 child: Icon(icon, color: StudentDensityTokens.ink, size: 24),
@@ -1724,7 +1728,7 @@ class _HomeFeatureCard extends StatelessWidget {
                         semanticsLabel: '코스 진행률',
                         color: StudentDensityTokens.ink,
                         backgroundColor: StudentDensityTokens.line,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ],
                   ],
@@ -1800,124 +1804,49 @@ class _LearnBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    return Container(
+    return Material(
       key: ValueKey(
         portraitMobile
             ? 'student-home-mobile-learn-banner'
             : 'student-home-learn-banner',
       ),
-      width: double.infinity,
-      constraints: BoxConstraints(
-        minHeight: portraitMobile
-            ? 118
-            : mobile
-            ? 118
-            : 150,
-      ),
-      decoration: BoxDecoration(
-        color: StudentDensityTokens.darkSecondary,
-        borderRadius: BorderRadius.circular(portraitMobile ? 24 : 28),
-        boxShadow: portraitMobile
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(portraitMobile ? 24 : 28),
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: portraitMobile
-                  ? 18
-                  : mobile
-                  ? 20
-                  : 28,
-              vertical: portraitMobile
-                  ? 14
-                  : mobile
-                  ? 17
-                  : 24,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (!portraitMobile) ...[
-                        const StudentDensityEyebrow(
-                          'LEARNING START',
-                          color: Color(0xFF9B9BA3),
-                        ),
-                        const SizedBox(height: 3),
-                      ],
-                      Text(
-                        title ?? (portraitMobile ? '학습 시작' : '학습하기'),
-                        style: TextStyle(
-                          fontSize: portraitMobile
-                              ? 26
-                              : mobile
-                              ? 26
-                              : 38,
-                          height: 1.1,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
+      color: nb.ink,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.play_arrow_outlined,
+                color: Colors.white,
+                size: 28,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title ?? '학습하기',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
                       ),
-                      if (description != null || !portraitMobile) ...[
-                        const SizedBox(height: 7),
-                        Text(
-                          description ?? '이어하기 · 코스보기 · 복습 · 문제세트 · 시험지 · 교재보기',
-                          maxLines: portraitMobile ? 2 : 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            height: 1.35,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFFAFAFB6),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                SizedBox(width: portraitMobile ? 14 : 18),
-                Container(
-                  width: portraitMobile
-                      ? 50
-                      : mobile
-                      ? 56
-                      : 58,
-                  height: portraitMobile
-                      ? 50
-                      : mobile
-                      ? 56
-                      : 58,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(
-                      portraitMobile ? 16 : 19,
                     ),
-                  ),
-                  child: Icon(
-                    portraitMobile
-                        ? Icons.arrow_forward_rounded
-                        : Icons.play_arrow_rounded,
-                    color: StudentDensityTokens.dark,
-                    size: portraitMobile ? 28 : 31,
-                  ),
+                    Text(
+                      description ?? '학습 방식을 선택하세요.',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const Icon(Icons.arrow_forward, color: Colors.white),
+            ],
           ),
         ),
       ),
@@ -2277,7 +2206,7 @@ class _MobileHomeInsights extends StatelessWidget {
                         color: Colors.white,
                         elevation: 3,
                         shadowColor: Colors.black.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.zero,
                         clipBehavior: Clip.antiAlias,
                         child: Column(
                           children: [
@@ -2356,7 +2285,7 @@ class _MobileInsightRow extends StatelessWidget {
               color: darkIcon
                   ? StudentDensityTokens.dark
                   : StudentDensityTokens.surfaceMuted,
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(
               icon,
@@ -2473,7 +2402,7 @@ class _HomeRatingCard extends StatelessWidget {
                         minHeight: 7,
                         color: StudentDensityTokens.dark,
                         backgroundColor: const Color(0xFFE4E4E7),
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                   ],
@@ -2550,7 +2479,7 @@ class _HomeRankBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: StudentDensityTokens.dark,
         border: Border.all(color: Colors.white, width: 4),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12)],
       ),
       child: const Text(
@@ -2790,7 +2719,7 @@ class _NoticePreviewRow extends StatelessWidget {
     return Material(
       color: active ? StudentDensityTokens.dark : Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         side: BorderSide(
           color: active ? StudentDensityTokens.dark : StudentDensityTokens.line,
         ),
@@ -2812,7 +2741,7 @@ class _NoticePreviewRow extends StatelessWidget {
                     color: active
                         ? Colors.white
                         : StudentDensityTokens.surfaceMuted,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(color: StudentDensityTokens.line),
                   ),
                   child: Text(
@@ -3181,7 +3110,7 @@ class _ActivityHistoryCardState extends State<_ActivityHistoryCard> {
                             ? StudentDensityTokens.dark
                             : StudentDensityTokens.surfaceMuted,
                         border: Border.all(color: StudentDensityTokens.line),
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: date == null
                           ? null
@@ -3242,7 +3171,7 @@ void showActivityHistoryDetail(BuildContext context) {
         child: Material(
           key: const ValueKey('activity-history-mobile-sheet'),
           color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: const BorderRadius.vertical(top: Radius.zero),
           clipBehavior: Clip.antiAlias,
           child: const _ActivityHistorySheet(),
         ),
@@ -3260,7 +3189,7 @@ void showActivityHistoryDetail(BuildContext context) {
       return Dialog(
         insetPadding: const EdgeInsets.all(14),
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         child: SizedBox(
           key: const ValueKey('activity-history-desktop-dialog'),
           width: width,
@@ -3319,7 +3248,7 @@ class _ActivityHistorySheetState extends State<_ActivityHistorySheet> {
                       height: 36 * scale,
                       decoration: BoxDecoration(
                         color: _green.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10 * scale),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Icon(
                         Icons.calendar_month,
@@ -3376,7 +3305,7 @@ class _ActivityHistorySheetState extends State<_ActivityHistorySheet> {
                       padding: EdgeInsets.all(14 * scale),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF7FAF8),
-                        borderRadius: BorderRadius.circular(14 * scale),
+                        borderRadius: BorderRadius.zero,
                         border: Border.all(
                           color: Colors.black.withValues(alpha: 0.05),
                         ),
@@ -3452,14 +3381,14 @@ class _ActivityHeatmap extends StatelessWidget {
                     child: Tooltip(
                       message: _activityTileSummary(record),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(4 * scale),
+                        borderRadius: BorderRadius.zero,
                         onTap: () => onSelected(index),
                         child: Container(
                           width: tileSize,
                           height: tileSize,
                           decoration: BoxDecoration(
                             color: _activityTileColorForScore(record.score),
-                            borderRadius: BorderRadius.circular(4 * scale),
+                            borderRadius: BorderRadius.zero,
                             border: Border.all(
                               color: isSelected
                                   ? Colors.black87
@@ -3550,7 +3479,7 @@ class _ActivityMiniMetric extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: _green.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12 * scale),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: [
@@ -3600,7 +3529,7 @@ class _ActivityDayDetail extends StatelessWidget {
       padding: EdgeInsets.all(15 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14 * scale),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
         boxShadow: [
           BoxShadow(
@@ -3634,7 +3563,7 @@ class _ActivityDayDetail extends StatelessWidget {
           ),
           SizedBox(height: 10 * scale),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: percent,
               minHeight: 7 * scale,
@@ -3705,7 +3634,7 @@ class _ActivityDetailTile extends StatelessWidget {
       padding: EdgeInsets.all(10 * scale),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAF8),
-        borderRadius: BorderRadius.circular(12 * scale),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
       ),
       child: Row(
@@ -3717,7 +3646,7 @@ class _ActivityDetailTile extends StatelessWidget {
               color: hasValues
                   ? _green.withValues(alpha: 0.1)
                   : Colors.black.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(8 * scale),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(
               icon,
@@ -3785,7 +3714,7 @@ class _SimpleProgressBar extends StatelessWidget {
     return SizedBox(
       width: width,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(6 * scale),
+        borderRadius: BorderRadius.zero,
         child: LinearProgressIndicator(
           value: value,
           minHeight: height ?? 6 * scale,

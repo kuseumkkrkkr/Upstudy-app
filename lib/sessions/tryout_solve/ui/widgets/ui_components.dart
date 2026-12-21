@@ -26,7 +26,7 @@ class _ToolbarIcon extends StatelessWidget {
         height: 50,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -66,7 +66,7 @@ class _ColorChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: Container(
         width: 42,
         height: 42,
@@ -98,13 +98,13 @@ class _WidthChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       child: Container(
         width: 54,
         height: 42,
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF1B402B) : const Color(0xFFE9E9E9),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
         ),
         alignment: Alignment.center,
         child: Container(

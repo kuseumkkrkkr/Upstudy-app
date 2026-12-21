@@ -18,13 +18,13 @@ class AppColors {
   static const Color border = Color(0xFFE1E1E5);
 
   /// 글래스 표면이 구분되는 앱 캔버스.
-  static const Color background = Color(0xFFF4F4F5);
+  static const Color background = Color(0xFFFAFAF9);
 
   /// 검색, 세그먼트, 비활성 영역의 중성 표면.
   static const Color surfaceMuted = Color(0xFFF0F0F2);
 
   /// 반투명 카드와 패널의 얇은 경계.
-  static const Color surfaceBorder = Color(0xFFE3E3E7);
+  static const Color surfaceBorder = Color(0xFFCECECC);
 
   /// 기존 이름을 사용하는 화면과의 호환용 헤더 색상.
   static const Color headerGreen = primary;
@@ -33,7 +33,7 @@ class AppColors {
   static const Color cardBg = Colors.white;
 
   /// 유리 표면 위에 사용하는 반투명 흰색.
-  static Color get glassSurface => Colors.white.withValues(alpha: 0.78);
+  static Color get glassSurface => Colors.white;
 
   /// 모달 뒤 콘텐츠를 낮추는 흑백 스크림.
   static Color get modalOverlay => Colors.black.withValues(alpha: 0.32);

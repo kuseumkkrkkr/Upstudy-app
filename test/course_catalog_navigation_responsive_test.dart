@@ -98,12 +98,13 @@ MockClient _catalogContractClient(List<http.Request> requests) {
   });
 }
 
-Finder _courseCard(String courseId) => find.byWidgetPredicate(
-  (widget) => widget is CourseCard && widget.course.id == courseId,
+Finder _activeRow(bool mobile) => find.byKey(
+  ValueKey(
+    mobile
+        ? 'course-mobile-row-$_activeCourseId'
+        : 'course-desktop-row-$_activeCourseId',
+  ),
 );
-
-Finder _mobileCourseRow(String title) =>
-    find.ancestor(of: find.text(title), matching: find.byType(InkWell));
 
 void _expectCatalogShell({required bool mobile}) {
   expect(
@@ -112,11 +113,13 @@ void _expectCatalogShell({required bool mobile}) {
     ),
     findsOneWidget,
   );
-  expect(find.byKey(const ValueKey('student-mobile-menu')), findsOneWidget);
   expect(
-    find.byKey(const ValueKey('student-top-nav-코스')),
-    mobile ? findsNothing : findsOneWidget,
+    find.byKey(
+      ValueKey(mobile ? 'course-mobile-top-bar' : 'course-desktop-toolbar'),
+    ),
+    findsOneWidget,
   );
+  expect(find.byTooltip('코스 검색'), findsOneWidget);
   expect(
     find.byKey(const ValueKey('course-catalog-mobile-redesign')),
     mobile ? findsOneWidget : findsNothing,
@@ -146,18 +149,9 @@ Future<void> _openActiveCourse(
   WidgetTester tester, {
   required bool mobile,
 }) async {
-  if (mobile) {
-    final continueButton = find.descendant(
-      of: find.byKey(const ValueKey('course-mobile-featured')),
-      matching: find.text('학습 이어하기'),
-    );
-    await tester.ensureVisible(continueButton);
-    await tester.tap(continueButton);
-  } else {
-    final activeCard = _courseCard(_activeCourseId);
-    await tester.ensureVisible(activeCard);
-    await tester.tap(activeCard);
-  }
+  final row = _activeRow(mobile);
+  await tester.ensureVisible(row);
+  await tester.tap(row);
   await tester.pumpAndSettle();
   expect(find.byType(CourseLearningPage), findsOneWidget);
   expect(find.byKey(const ValueKey('course-learning-screen')), findsOneWidget);
@@ -174,9 +168,13 @@ Future<void> _openCompletedCourse(
   WidgetTester tester, {
   required bool mobile,
 }) async {
-  final completedTarget = mobile
-      ? _mobileCourseRow('계약 완료 코스')
-      : _courseCard(_completedCourseId);
+  await tester.tap(find.byTooltip('코스 검색'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('완료 코스'));
+  await tester.tap(find.text('완료 코스'));
+  await tester.pumpAndSettle();
+  final completedTarget = find.text('계약 완료 코스');
+  expect(completedTarget, findsOneWidget);
   await tester.ensureVisible(completedTarget);
   await tester.tap(completedTarget);
   await tester.pumpAndSettle();
@@ -199,7 +197,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  testWidgets('CourseCatalog는 390·780 단일열과 1280 다열에서 실제 V2 카드 흐름을 유지한다', (
+  testWidgets('CourseCatalog는 모바일·데스크톱의 학습 중 목록과 완료 필터에서 실제 V2 상세로 이동한다', (
     tester,
   ) async {
     addTearDown(tester.view.resetPhysicalSize);
@@ -216,35 +214,9 @@ void main() {
       await _pumpCatalog(tester, size: size, requests: requests);
       _expectCatalogShell(mobile: mobile);
 
-      final activeCard = _courseCard(_activeCourseId);
-      final completedCard = _courseCard(_completedCourseId);
-      if (mobile) {
-        final featured = find.byKey(const ValueKey('course-mobile-featured'));
-        final completedRow = _mobileCourseRow('계약 완료 코스');
-        expect(featured, findsOneWidget);
-        expect(activeCard, findsNothing);
-        expect(completedCard, findsNothing);
-        expect(completedRow, findsOneWidget);
-        await tester.ensureVisible(featured);
-        final featuredRect = tester.getRect(featured);
-        await tester.ensureVisible(completedRow);
-        final completedRect = tester.getRect(completedRow);
-        expect(featuredRect.left, closeTo(completedRect.left, 1));
-        expect(featuredRect.width, closeTo(completedRect.width, 1));
-      } else {
-        expect(activeCard, findsOneWidget);
-        expect(completedCard, findsOneWidget);
-        await tester.ensureVisible(activeCard);
-        await tester.ensureVisible(completedCard);
-        final activeRect = tester.getRect(activeCard);
-        final completedRect = tester.getRect(completedCard);
-        expect(
-          (activeRect.top - completedRect.top).abs(),
-          lessThanOrEqualTo(1),
-        );
-        expect(activeRect.left, lessThan(completedRect.left));
-      }
-
+      expect(_activeRow(mobile), findsOneWidget);
+      expect(find.text('계약 완료 코스'), findsNothing);
+      expect(find.text('새 코스 찾기'), findsOneWidget);
       await _openActiveCourse(tester, mobile: mobile);
       await _returnToCatalog(tester);
       await _openCompletedCourse(tester, mobile: mobile);

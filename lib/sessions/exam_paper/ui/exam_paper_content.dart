@@ -549,7 +549,7 @@ class _ExamPaperContent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.black, width: 1),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         text,

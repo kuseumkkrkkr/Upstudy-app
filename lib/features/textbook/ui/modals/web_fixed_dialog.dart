@@ -13,7 +13,7 @@ class WebFixedDialog extends StatelessWidget {
         height: 320,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           boxShadow: const [
             BoxShadow(
               blurRadius: 30,
@@ -30,7 +30,7 @@ class WebFixedDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: const BoxDecoration(
                 color: Color(0xFFF3F4F6),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                borderRadius: BorderRadius.vertical(top: Radius.zero),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

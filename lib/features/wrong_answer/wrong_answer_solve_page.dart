@@ -110,7 +110,7 @@ class WrongAnswerSolvePage extends StatelessWidget {
                                       color: StudentDensityTokens.lineStrong,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.zero,
                                     ),
                                   ),
                                 ),

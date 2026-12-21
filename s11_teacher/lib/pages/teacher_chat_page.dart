@@ -89,10 +89,10 @@ class _TeacherChatPageState extends State<TeacherChatPage> {
             final course = courses[index];
             return Material(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.zero,
               child: InkWell(
                 onTap: () => Navigator.of(panelContext).pop(course),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -102,7 +102,7 @@ class _TeacherChatPageState extends State<TeacherChatPage> {
                         height: 42,
                         decoration: BoxDecoration(
                           color: AppColors.surfaceMuted,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.zero,
                         ),
                         child: const Icon(Icons.auto_stories_rounded),
                       ),
@@ -197,7 +197,7 @@ class _TeacherChatPageState extends State<TeacherChatPage> {
                             color: m.isMine
                                 ? kCourseGreen
                                 : AppColors.surfaceMuted,
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.zero,
                             border: Border.all(
                               color: m.isMine
                                   ? kCourseGreen
@@ -225,7 +225,7 @@ class _TeacherChatPageState extends State<TeacherChatPage> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: AppColors.surfaceBorder),
                   boxShadow: [
                     BoxShadow(
@@ -245,19 +245,19 @@ class _TeacherChatPageState extends State<TeacherChatPage> {
                           filled: true,
                           fillColor: Colors.transparent,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(
                               color: Colors.transparent,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(
                               color: Colors.transparent,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.zero,
                             borderSide: const BorderSide(
                               color: Colors.transparent,
                             ),
@@ -269,10 +269,10 @@ class _TeacherChatPageState extends State<TeacherChatPage> {
                     const SizedBox(width: 10),
                     Material(
                       color: Colors.black,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.zero,
                       child: InkWell(
                         onTap: _send,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.zero,
                         child: const SizedBox(
                           width: 56,
                           height: 54,

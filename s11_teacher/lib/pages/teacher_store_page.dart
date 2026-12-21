@@ -220,7 +220,7 @@ class _StoreItemCard extends StatelessWidget {
             height: 54,
             decoration: BoxDecoration(
               color: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(_iconFor(itemId), color: kCourseGreen, size: 30),
           ),
@@ -301,15 +301,15 @@ class _StoreAction extends StatelessWidget {
       opacity: onTap == null ? 0.48 : 1,
       child: Material(
         color: dark ? Colors.black : AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
           child: Container(
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.zero,
               border: dark ? null : Border.all(color: AppColors.surfaceBorder),
             ),
             child: Row(

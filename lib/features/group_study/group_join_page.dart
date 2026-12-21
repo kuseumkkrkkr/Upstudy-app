@@ -236,7 +236,7 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
                                 fontWeight: FontWeight.w900,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.zero,
                               ),
                             ),
                           ),
@@ -299,7 +299,7 @@ class _InviteMetaPill extends StatelessWidget {
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
       border: Border.all(color: StudentDensityTokens.line),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

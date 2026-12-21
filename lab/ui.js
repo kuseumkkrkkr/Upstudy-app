@@ -170,7 +170,7 @@ async function init() {
   render();
 }
 function head(title, sub) {
-  return `<section class="heading"><div class="kicker">${topic.subject}　/　${topic.name}</div><h1>${title}</h1><p>${sub}</p></section>`;
+  return `<section class="heading"><div class="kicker"><span class="folio">0${tab+1}　${tabs[tab]}</span> ${topic.subject}　/　${topic.name}</div><h1>${title}</h1><p>${sub}</p></section>`;
 }
 let part = Math.max(0, topic.rows?.findIndex((r) => r.key === query.get('skill')) ?? 0);
 function restorePosition() {
@@ -247,7 +247,27 @@ function unitLink(k) {
   return i < 0 ? '' : btn('jump', topics[i].name + ' 교재 열기 →', 'link', i + ':' + k);
 }
 
+// Keep drafts separate from graded data and from other learners on shared devices.
+function showMemo() {
+  const key = scope + ':memo:' + topic.id;
+  const field = $('memoText');
+  const status = $('memoStatus');
+  if (field.dataset.key === key) return;
+  field.dataset.key = key;
+  $('memoTitle').textContent = topic.name;
+  field.value = '';
+  status.textContent = '이 탭에서만 보관됩니다. 탭을 닫으면 지워집니다.';
+  try { field.value = sessionStorage.getItem(key) || ''; }
+  catch { status.textContent = '이 브라우저에서는 메모를 보관할 수 없어요.'; }
+  field.oninput = () => {
+    try {
+      sessionStorage.setItem(key, field.value);
+      status.textContent = '이 탭에 저장됨 · 탭을 닫으면 지워집니다.';
+    } catch { status.textContent = '저장하지 못했습니다. 메모를 복사해 두세요.'; }
+  };
+}
 function render() {
+  showMemo();
   serial++;
   document.querySelector('nav').innerHTML = tabs
     .map((t, i) => btn('tab', t, i === tab ? 'on' : '', i))

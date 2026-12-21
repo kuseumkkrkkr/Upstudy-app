@@ -24,7 +24,7 @@ Future<Course?> showCurriculumModal({required BuildContext context}) {
       backgroundColor: const Color(0xFFF4F4F6),
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
       builder: (_) => const FractionallySizedBox(
         heightFactor: 0.80,
@@ -401,7 +401,7 @@ class _CourseSelectCard extends StatelessWidget {
       color: Colors.white,
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(20 * scale),
+      borderRadius: BorderRadius.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -435,7 +435,7 @@ class _CourseSelectCard extends StatelessWidget {
                   ),
                   SizedBox(height: 14 * scale),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6 * scale),
+                    borderRadius: BorderRadius.zero,
                     child: LinearProgressIndicator(
                       value: course.progress,
                       minHeight: 6 * scale,
@@ -508,7 +508,7 @@ class _EditableCourseTile extends StatelessWidget {
       color: StudentDensityTokens.surfaceMuted,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18 * scale),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: StudentDensityTokens.line),
       ),
       child: ListTile(

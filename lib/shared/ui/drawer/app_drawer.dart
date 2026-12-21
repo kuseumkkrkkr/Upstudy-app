@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
@@ -217,7 +218,7 @@ class _MobileBottomDestination extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 9),
           decoration: BoxDecoration(
             color: active ? const Color(0xFF101012) : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -670,8 +671,8 @@ class _AppDrawerState extends State<AppDrawer> {
 
     return Drawer(
       width: drawerWidth,
-      elevation: 24,
-      backgroundColor: _background.withValues(alpha: 0.97),
+      elevation: 0,
+      backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
@@ -732,7 +733,7 @@ class _DrawerBrand extends StatelessWidget {
     return Stack(
       children: [
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.fromLTRB(8, 6, mobile ? 58 : 48, 18),
@@ -803,9 +804,9 @@ class _ResumeCard extends StatelessWidget {
         color: _AppDrawerState._ink,
         elevation: 8,
         shadowColor: Colors.black.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: SizedBox(
             height: mobile ? 112 : 82,
@@ -888,15 +889,7 @@ class _DrawerGroup extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 5),
-            child: Text(
-              group.label,
-              style: TextStyle(
-                color: _AppDrawerState._faint,
-                fontSize: mobile ? 12 : 10,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.1,
-              ),
-            ),
+            child: nb.IndexRule(group.label),
           ),
           for (final item in group.items)
             _DrawerNavItem(
@@ -931,9 +924,9 @@ class _DrawerNavItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Material(
         color: active ? _AppDrawerState._ink : Colors.transparent,
-        borderRadius: BorderRadius.circular(mobile ? 18 : 14),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(mobile ? 18 : 14),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: SizedBox(
             height: mobile ? 58 : 42,
@@ -984,15 +977,15 @@ class _ProfileChip extends StatelessWidget {
     final initial = data.username.characters.first.toUpperCase();
     return Material(
       color: Colors.white.withValues(alpha: 0.76),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.all(mobile ? 12 : 9),
           decoration: BoxDecoration(
             border: Border.all(color: _AppDrawerState._line),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(
             children: [

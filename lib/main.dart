@@ -1,3 +1,4 @@
+import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
@@ -94,7 +95,9 @@ class AIFlowApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'AIFlow',
-      theme: _studentDensityTheme(),
+      theme: nb.notebookTheme(_studentDensityTheme()),
+      builder: (_, child) =>
+          nb.NotebookFrame(child: child ?? const SizedBox.shrink()),
       initialRoute: initialToken.isNotEmpty
           ? AppRoutes.studentDashboard
           : AppRoutes.landing,

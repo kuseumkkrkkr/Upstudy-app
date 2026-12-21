@@ -182,7 +182,9 @@ async function personalStorage(request, env, user, path) {
 }
 
 const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIFlow 관리</title><h1>AIFlow 관리</h1>
+<title>AIFlow 관리</title><link rel="stylesheet" href="/parent/styles.css">
+<header><a href="/">AIFlow</a><span>관리자 노트</span></header>
+<main><div class="folio">ADMIN　/　운영 관리</div><h1>AIFlow 관리</h1>
 <form id="login"><label>아이디 <input name="username" autocomplete="username" required></label><br>
 <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label><br><button>로그인</button></form>
 <details id="first"><summary>최초 관리자 비밀번호 설정</summary>
@@ -206,7 +208,7 @@ const adminHtml = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta na
 <p><label>제목 <input name="title" maxlength="160" required></label></p>
 <p><label>본문 <textarea name="content" rows="5" maxlength="4000" required></textarea></label></p>
 <button>같은 제목으로 저장</button></form><ul id="feed"></ul><button id="logout">로그아웃</button></section>
-<script src="/backend/admin/ui.js" defer></script></html>`;
+</main><script src="/backend/admin/ui.js" defer></script></html>`;
 const adminJs = `
 const el=id=>document.getElementById(id);
 let token='',busy=false;
@@ -301,7 +303,7 @@ el('logout').onclick=()=>location.reload();
 window.addEventListener('pagehide',()=>{token='';el('result').textContent='';el('panel').hidden=true;});
 `;
 const assetHeaders = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
-  'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+  'Content-Security-Policy':"default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 
 export async function d1Api(request, env) {
   const url = new URL(request.url), path = url.pathname.slice('/backend'.length);

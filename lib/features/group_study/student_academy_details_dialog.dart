@@ -127,7 +127,7 @@ class _StudentAcademyDetailsDialogState
     return Dialog(
       insetPadding: const EdgeInsets.all(14),
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760, maxHeight: 820),
         child: Padding(
@@ -401,7 +401,7 @@ class _AcademyDetailHero extends StatelessWidget {
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: const Color(0xFFF5F5F7),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       children: [
@@ -411,7 +411,7 @@ class _AcademyDetailHero extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: const Color(0xFF202022),
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.zero,
           ),
           child: const Text(
             'A',
@@ -452,7 +452,7 @@ class _DetailRow extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.zero,
       border: Border.all(color: const Color(0xFFE1E1E4)),
     ),
     child: Row(

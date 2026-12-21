@@ -83,7 +83,7 @@ class SolveAnalysisPage extends StatelessWidget {
         backgroundColor: StudentDensityTokens.dark,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
       ),
     );
@@ -105,7 +105,7 @@ class SolveAnalysisPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         foregroundColor: StudentDensityTokens.ink,
         side: const BorderSide(color: StudentDensityTokens.lineStrong),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
     );
@@ -259,7 +259,7 @@ class SolveAnalysisPage extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: StudentDensityTokens.surfaceMuted,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
             ),
             child: ContentBlocksView(
               blocks: displayAnswer,
@@ -318,7 +318,7 @@ class SolveAnalysisPage extends StatelessWidget {
                   color: isOk
                       ? const Color(0xFFF4FAF5)
                       : const Color(0xFFFFF7F7),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(
                     color: isOk
                         ? const Color(0xFFB9D9BF)

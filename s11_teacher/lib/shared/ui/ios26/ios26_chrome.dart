@@ -66,7 +66,7 @@ class Ios26TopBar extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(compact ? 10 : 16, 10, compact ? 10 : 16, 0),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
@@ -77,12 +77,12 @@ class Ios26TopBar extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: AppColors.glassSurface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.72)),
+              borderRadius: BorderRadius.zero,
+              border: Border.all(color: AppColors.surfaceBorder),
               boxShadow: const [
                 BoxShadow(
                   blurRadius: 28,
-                  color: Color(0x12000000),
+                  color: Color(0x00000000),
                   offset: Offset(0, 10),
                 ),
               ],
@@ -188,13 +188,13 @@ class _NavChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.zero,
       onTap: item.onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: item.active ? AppColors.primary : AppColors.surfaceMuted,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: item.active ? AppColors.primary : AppColors.surfaceBorder,
           ),
@@ -223,14 +223,14 @@ class _ActionIcon extends StatelessWidget {
     return Tooltip(
       message: item.label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         onTap: item.onTap,
         child: Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             border: Border.all(
               color: item.active ? AppColors.primary : AppColors.surfaceBorder,
             ),
@@ -271,7 +271,7 @@ class Ios26FrostedCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.glassSurface,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.78)),
+            border: Border.all(color: AppColors.surfaceBorder),
             boxShadow: const [
               BoxShadow(
                 blurRadius: 28,

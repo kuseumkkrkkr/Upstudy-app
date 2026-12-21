@@ -80,7 +80,7 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: const Color(0xFF173B29),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +100,7 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
           ),
           const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -146,7 +146,7 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         boxShadow: const [
           BoxShadow(
             blurRadius: 6,
@@ -162,7 +162,7 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
           height: 44,
           decoration: BoxDecoration(
             color: const Color(0xFF1B402B).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
           ),
           child: Icon(
             icon,

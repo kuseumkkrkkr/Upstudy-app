@@ -144,7 +144,7 @@ class _ConceptTagDialogState extends State<ConceptTagDialog> {
     final filteredTags = _getFilteredTags(tags);
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: SizedBox(
         width: MediaQuery.of(context).size.width * 0.85,
         height: MediaQuery.of(context).size.height * 0.8,
@@ -191,7 +191,7 @@ class _ConceptTagDialogState extends State<ConceptTagDialog> {
                   hintText: '태그 검색...',
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.zero,
                   ),
                   filled: true,
                   fillColor: Colors.grey[100],

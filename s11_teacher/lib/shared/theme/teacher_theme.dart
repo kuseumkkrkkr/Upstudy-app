@@ -24,7 +24,7 @@ ThemeData buildTeacherTheme() {
       );
 
   final roundedInputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(18),
+    borderRadius: BorderRadius.zero,
     borderSide: const BorderSide(color: AppColors.surfaceBorder),
   );
 
@@ -51,7 +51,7 @@ ThemeData buildTeacherTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         side: const BorderSide(color: AppColors.surfaceBorder),
       ),
     ),
@@ -71,7 +71,7 @@ ThemeData buildTeacherTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         padding: const EdgeInsets.symmetric(horizontal: 18),
       ),
     ),
@@ -83,7 +83,7 @@ ThemeData buildTeacherTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         padding: const EdgeInsets.symmetric(horizontal: 18),
       ),
     ),
@@ -93,14 +93,14 @@ ThemeData buildTeacherTheme() {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surfaceMuted,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         padding: const EdgeInsets.symmetric(horizontal: 18),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
@@ -122,7 +122,7 @@ ThemeData buildTeacherTheme() {
               : AppColors.primary,
         ),
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
@@ -134,7 +134,7 @@ ThemeData buildTeacherTheme() {
         minimumSize: const Size(42, 42),
         backgroundColor: AppColors.surfaceMuted,
         foregroundColor: AppColors.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
     ),
     switchTheme: SwitchThemeData(
@@ -151,7 +151,7 @@ ThemeData buildTeacherTheme() {
       highlightElevation: 0,
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.surfaceMuted,
@@ -165,14 +165,14 @@ ThemeData buildTeacherTheme() {
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white.withValues(alpha: 0.96),
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(

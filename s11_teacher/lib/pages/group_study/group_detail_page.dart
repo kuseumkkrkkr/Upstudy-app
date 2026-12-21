@@ -142,17 +142,17 @@ class _GroupDetailPageState extends State<GroupDetailPage>
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.zero,
             ),
             child: QrImageView(data: inviteUrl, size: 220),
           ),
           const SizedBox(height: 14),
           Material(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.zero,
             child: InkWell(
               onTap: () => _copy(inviteUrl, '초대 링크'),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.zero,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -278,7 +278,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.64),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.zero,
               ),
               child: const Text('등록된 공지사항이 없습니다.'),
             )
@@ -289,7 +289,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.68),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(
                       color: Colors.black.withValues(alpha: 0.05),
                     ),
@@ -532,7 +532,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
       icon: Icons.visibility_rounded,
       maxWidth: 820,
       bodyBuilder: (_) => ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         child: ColoredBox(
           color: Colors.white,
           child: InAppWebView(
@@ -658,7 +658,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                         height: 48,
                         decoration: BoxDecoration(
                           color: AppColors.primaryLight.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.zero,
                         ),
                         child: const Icon(
                           Icons.school_outlined,
@@ -697,7 +697,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF4F4F5),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: const Color(0xFFD4D4D8)),
                     ),
                     child: Column(
@@ -762,7 +762,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                 unselectedLabelColor: Colors.black54,
                 indicator: BoxDecoration(
                   color: AppColors.primaryLight.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.zero,
                 ),
                 tabs: const [
                   Tab(text: '멤버'),
@@ -888,7 +888,7 @@ class _TeachingActionBoard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF111113),
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -951,10 +951,10 @@ class _TeachingActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: onTap == null ? Colors.white10 : Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -1035,7 +1035,7 @@ class _Ios26DetailShell extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           child: ColoredBox(color: Colors.white, child: child),
         ),
       ),
@@ -1160,9 +1160,9 @@ class _ChatRoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white.withValues(alpha: 0.76),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -1454,7 +1454,7 @@ class _ChatMessageList extends StatelessWidget {
               color: message.isMine
                   ? AppColors.primary.withValues(alpha: 0.14)
                   : Colors.white.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
               border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
             ),
             child: Column(
@@ -1501,7 +1501,7 @@ class _ChatInput extends StatelessWidget {
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.82),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide.none,
               ),
             ),
@@ -1625,7 +1625,7 @@ class _AssignmentRow extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
       ),
       child: Row(
@@ -1705,7 +1705,7 @@ class _StudentPickerDialogState extends State<_StudentPickerDialog> {
       children: [
         Material(
           color: Colors.black,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
           child: CheckboxListTile(
             value: _selected.length == widget.students.length,
             onChanged: (value) {
@@ -1741,7 +1741,7 @@ class _StudentPickerDialogState extends State<_StudentPickerDialog> {
               final selected = _selected.contains(student.userId);
               return Material(
                 color: selected ? const Color(0xFFE9E9EC) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.zero,
                 child: CheckboxListTile(
                   value: selected,
                   onChanged: (value) {
@@ -1848,10 +1848,10 @@ class _PickerResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.zero,
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Row(
@@ -1861,7 +1861,7 @@ class _PickerResultTile extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0F0F2),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Icon(icon),
               ),
@@ -1975,7 +1975,7 @@ class _StudentRatingTileState extends State<_StudentRatingTile> {
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.68),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
           ),
           child: Column(
@@ -2108,7 +2108,7 @@ class _MetricStrip extends StatelessWidget {
                       color: value > 0
                           ? AppColors.primary
                           : Colors.red.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                 ),
@@ -2133,7 +2133,7 @@ class _MetricChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFFF4F4F5),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
       ),
       child: Text(
         '$label $value',
@@ -2372,7 +2372,7 @@ class _SectionBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F8),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
       ),
       child: Column(
@@ -2415,7 +2415,7 @@ class _DetailActionButton extends StatelessWidget {
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.zero,
           ),
         ),
         icon: Icon(icon, size: 16),
@@ -2427,7 +2427,7 @@ class _DetailActionButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surfaceMuted,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       icon: Icon(icon, size: 16),
       label: Text(label),
