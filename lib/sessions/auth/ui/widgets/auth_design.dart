@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// 인증 화면에서 공통으로 사용하는 흑백 색상과 크기 토큰입니다.
+/// 인증 화면에서 공통으로 사용하는 색상과 크기 토큰입니다.
 abstract final class AuthDesignTokens {
-  static const Color canvas = Color(0xFFF0F0F2);
+  static const Color canvas = Color(0xFFEDF3FC);
   static const Color surface = Color(0xFFFDFDFE);
   static const Color surfaceMuted = Color(0xFFF3F3F5);
-  static const Color ink = Color(0xFF09090B);
-  static const Color muted = Color(0xFF71717A);
+  static const Color ink = Color(0xFF122441);
+  static const Color muted = Color(0xFF526582);
   static const Color line = Color(0x1A09090B);
-  static const Color darkSurface = Color(0xFF111113);
+  static const Color darkSurface = Color(0xFF122441);
   static const Color darkMuted = Color(0xFF29292D);
   static const double mobileBreakpoint = 760;
   static const double contentMaxWidth = 1180;
@@ -53,7 +53,7 @@ InputDecoration authInputDecoration(String label, {String? hintText}) =>
     );
 
 /// 필요한 변수는 버튼 문구, 실행 함수, 로딩 상태입니다.
-/// 작동 원리는 기본 행동을 48px 이상의 검은 캡슐 버튼으로 통일하는 것입니다.
+/// 작동 원리는 기본 행동을 48px 이상의 파란색 버튼으로 통일하는 것입니다.
 class AuthPrimaryButton extends StatelessWidget {
   const AuthPrimaryButton({
     super.key,
@@ -72,7 +72,7 @@ class AuthPrimaryButton extends StatelessWidget {
     style: FilledButton.styleFrom(
       minimumSize: const Size(double.infinity, 50),
       elevation: 0,
-      backgroundColor: AuthDesignTokens.ink,
+      backgroundColor: const Color(0xFF2459DC),
       foregroundColor: Colors.white,
       disabledBackgroundColor: const Color(0xFFD4D4D8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

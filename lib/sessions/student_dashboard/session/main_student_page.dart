@@ -1,5 +1,7 @@
 import 'package:s11/shared/services/math_lab.dart';
 import 'assigned_work.dart';
+import 'package:s11/sessions/textbook/ui/pages/book_page.dart' show showBookLibraryModal;
+import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -382,20 +384,11 @@ class _MainStudentPageState extends State<MainStudentPage> {
     }
   }
 
-  Future<void> _openStudentLab({LabSection? section, String? course}) async {
-    await showStudentLab(context, section: section, course: course);
-    if (mounted) setState(() => _courseLoaderKey = UniqueKey());
-  }
-
   Future<void> _handleCourseTap() async {
     final selected = await showCurriculumModal(context: context);
     if (!mounted) return;
     setState(() => _courseLoaderKey = UniqueKey());
     if (selected != null) {
-      if (showMathLab && selected.id.startsWith('lab-v1-')) {
-        await _openStudentLab(course: selected.id);
-        return;
-      }
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => CourseLearningPage(course: selected)),
       );
@@ -449,44 +442,21 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       ),
                       if (showMathLab)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                          child: Material(
-                            color: const Color(0xFFE7F2FF),
-                            borderRadius: BorderRadius.circular(20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                ListTile(
-                                  title: const Text('수학 실험실'),
-                                  subtitle: const Text('중학·고등 수학 단원별 학습'),
-                                  trailing: const Icon(Icons.arrow_forward_rounded),
-                                  onTap: () => _openStudentLab(),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                                  child: Wrap(
-                                    alignment: WrapAlignment.spaceEvenly,
-                                    spacing: 4,
-                                    runSpacing: 4,
-                                    children: [
-                                      for (final section in LabSection.values)
-                                        TextButton(
-                                          onPressed: () => _openStudentLab(section: section),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(section.icon),
-                                              const SizedBox(height: 4),
-                                              Text(section.title),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                          child: Row(children: [
+                            for (final action in <(String,IconData,Color,VoidCallback)>[
+                              ('교재',Icons.auto_stories_outlined,const Color(0xFF2055C8),()=>showBookLibraryModal(context:context)),
+                              ('문제집',Icons.edit_note_rounded,const Color(0xFF007360),()=>showOwnedMarketplaceModal(context:context,kind:'problem_set')),
+                              ('코스',Icons.route_outlined,const Color(0xFF663BB5),_handleCourseTap),
+                            ])
+                              Expanded(child: Padding(padding:const EdgeInsets.symmetric(horizontal:3),
+                                child:FilledButton.tonal(
+                                  style:FilledButton.styleFrom(backgroundColor:action.$3.withValues(alpha:.09),foregroundColor:action.$3,
+                                    padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18))),
+                                  onPressed:action.$4,child:Column(mainAxisSize:MainAxisSize.min,children:[
+                                    Icon(action.$2,size:26),const SizedBox(height:6),Text(action.$1,style:const TextStyle(fontWeight:FontWeight.w800)),
+                                  ])))),
+                          ]),
                         ),
                       if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
                         Padding(

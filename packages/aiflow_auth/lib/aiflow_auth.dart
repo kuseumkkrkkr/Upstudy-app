@@ -11,16 +11,16 @@ Future<Map<String, String>> loginFields(
     return {'password': password};
   }
   final bytes = utf8.encode(password);
-  // Allow a short PIN only for the unprivileged QA fixture on the isolated preview.
-  const qaHost = String.fromEnvironment('AIFLOW_QA_STUDENT_HOST');
-  final previewStudent =
+  // Sign-in only. Registration and privileged logins retain the full minimum.
+  final trialStudent =
       studentLogin &&
-      qaHost.isNotEmpty &&
-      qaHost == 'math-flow-classroom-641469e.pages.dev' &&
       Uri.base.scheme == 'https' &&
-      Uri.base.host == qaHost &&
+      const {
+        'math-flow.pages.dev',
+        'math-flow-classroom-641469e.pages.dev',
+      }.contains(Uri.base.host) &&
       login.trim().toLowerCase() == 'admin';
-  if (password.length < (previewStudent ? 4 : 12) || bytes.length > 256) {
+  if (password.length < (trialStudent ? 4 : 12) || bytes.length > 256) {
     throw const FormatException('비밀번호는 12자 이상, UTF-8 기준 256바이트 이하로 입력하세요.');
   }
   final key =

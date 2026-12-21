@@ -205,7 +205,7 @@ class _LandingEntry extends StatelessWidget {
         children: [
           if (mobile) ...[
             const _LandingBrand(light: false),
-            const SizedBox(height: 32),
+            const SizedBox(height: 22),
           ],
           Text(
             '학생 로그인',
@@ -218,7 +218,7 @@ class _LandingEntry extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            '로그인하고 지난 학습을 이어가세요.',
+            '교재로 개념을 익히고 코스에서 실력을 확인해요.',
             style: TextStyle(
               color: AuthDesignTokens.muted,
               fontSize: 14,

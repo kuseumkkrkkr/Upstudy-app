@@ -26,4 +26,4 @@
 
 - `python3 -m unittest discover -s tests -p test_challenge.py`로 두 벌의 정답을 대조한다. `node --test tests/math_lab_navigation.test.mjs`로 화면 이동을 확인한다.
 - 기존 코스가 설치된 환경에서는 `python3 lab/seed.py build/lab-content.json --challenge`로 추가분 49행만 준비한다. 실전 1단계 2/3, 2단계 3/3을 서버가 판정한다.
-- 프리뷰에서만 별도 학생 빌드에 `AIFLOW_QA_STUDENT_HOST`를 지정할 수 있다. 정확히 허용된 HTTPS 프리뷰 호스트와 테스트 학생 로그인이 모두 일치할 때만 짧은 PIN을 받는다. 운영 빌드에서는 이 값을 생략한다.
+- 운영 및 프리뷰의 지정된 HTTPS 호스트에서 체험 학생 admin 로그인에만 짧은 PIN을 허용한다. 비밀번호 검증과 권한 판정은 서버에서 수행한다.

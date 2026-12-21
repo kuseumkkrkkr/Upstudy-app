@@ -82,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorText = 'ID혹은 비밀번호가 다릅니다';
+        _errorText = '아이디와 비밀번호를 다시 확인해 주세요.';
       });
     } finally {
       if (mounted) {
@@ -152,6 +152,7 @@ class _LoginPageState extends State<LoginPage> {
         SizedBox(height: isAuthMobile(context) ? 16 : 28),
         TextFormField(
           controller: _idController,
+          textInputAction: TextInputAction.next,
           decoration: _authInputDecoration('아이디 또는 이메일'),
           validator: (value) =>
               (value == null || value.trim().isEmpty) ? '아이디를 입력하세요' : null,
@@ -159,6 +160,7 @@ class _LoginPageState extends State<LoginPage> {
         SizedBox(height: isAuthMobile(context) ? 12 : 16),
         TextFormField(
           controller: _pwController,
+          onFieldSubmitted: (_) { if (!_loading) _submit(); },
           decoration: _authInputDecoration('비밀번호').copyWith(
             suffixIcon: IconButton(
               tooltip: _passwordObscured ? '비밀번호 표시' : '비밀번호 숨기기',

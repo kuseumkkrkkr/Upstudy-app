@@ -1,3 +1,4 @@
+import 'package:s11/shared/ui/unit_library.dart';
 import 'dart:convert';
 import 'dart:ui';
 import 'dart:async';
@@ -513,6 +514,13 @@ class _BookLibraryLoader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (books == null && category == null && selectedTags.isEmpty) {
+      return UnitLibrary(kind:'교재', child: _existing(context));
+    }
+    return _existing(context);
+  }
+
+  Widget _existing(BuildContext context) {
     if (books != null) {
       return _BookLibraryBody(
         onSelect: onSelect,

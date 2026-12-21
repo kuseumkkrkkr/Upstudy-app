@@ -1,3 +1,4 @@
+import 'package:s11/shared/ui/unit_library.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -76,6 +77,7 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
     setState(() => _loading = true);
     try {
       final courses = await CourseService.fetchMyCourses();
+      if (!mounted) return;
       setState(() {
         // 완료 코스는 검색 필터의 미리보기에서만 확인하며 학습 선택 목록에서는 제외한다.
         _courses = courses
@@ -84,8 +86,8 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
         _loading = false;
       });
     } catch (_) {
-      setState(() => _loading = false);
       if (!mounted) return;
+      setState(() => _loading = false);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('코스를 불러오지 못했습니다.')));
@@ -268,7 +270,7 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
                   color: StudentDensityTokens.lineStrong,
                 ),
               Expanded(
-                child: _loading
+                child: UnitLibrary(kind:"코스",editing:_editMode, child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : _courses.isEmpty
                     ? _EmptyCourses(scale: scale)
@@ -309,7 +311,7 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
                             onTap: () => Navigator.of(context).pop(course),
                           );
                         },
-                      ),
+                      )),
               ),
               if (!_loading)
                 Padding(
@@ -328,7 +330,7 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        '최대 4개의 코스를 수강할 수 있습니다.',
+                        '코스를 선택하면 학습을 시작합니다.',
                         style: TextStyle(
                           fontSize: 12 * scale,
                           color: StudentDensityTokens.muted,

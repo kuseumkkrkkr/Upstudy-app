@@ -25,6 +25,11 @@ const query = new URLSearchParams(location.search);
 const views = ['explore', 'diagnosis', 'workbook', 'course'];
 const embedded = window.self !== window.top;
 if (embedded) {
+  if (query.get('reader') === '1') {
+    const style = document.createElement('style');
+    style.textContent = 'header,footer,#topics,[data-do="tab"][data-v="3"]{display:none!important}main{padding-top:12px}';
+    document.head.append(style);
+  }
   // Home/login links must never load a second Flutter app inside this one.
   const base = document.createElement('base');
   base.target = '_top';

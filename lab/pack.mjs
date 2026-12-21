@@ -218,3 +218,7 @@ const html = read('shell.html')
   .replace('/*SCRIPT*/', () => code + '\n' + read('visual.js') + '\n' + read('ui.js'));
 fs.mkdirSync(process.argv[2], { recursive: true });
 fs.writeFileSync(process.argv[2] + '/index.html', html);
+// Only public metadata belongs in the Flutter catalog.
+fs.writeFileSync(process.argv[2] + '/library.json', JSON.stringify(
+  books.map(({ id, topic, subject, items }) => ({ id, topic, subject, count: items.length })),
+));

@@ -1,3 +1,4 @@
+import 'package:s11/shared/ui/unit_library.dart';
 import 'package:flutter/material.dart';
 
 import 'package:s11/shared/services/api/api_client.dart';
@@ -152,7 +153,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.kind == 'exam' ? '시험지' : '문제세트';
+    final label = widget.kind == 'exam' ? '시험지' : '문제집';
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F6),
@@ -171,7 +172,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
         child: Column(
           children: [
             if (mobile) _buildMobileHeader(label),
-            Expanded(child: _buildItems(label, mobile: mobile)),
+            Expanded(child: widget.kind=='problem_set' ? UnitLibrary(kind:'문제집',child:_buildItems(label,mobile:mobile)) : _buildItems(label,mobile:mobile)),
           ],
         ),
       ),
@@ -208,7 +209,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
               ),
               const SizedBox(height: 6),
               Text(
-                '내 학습에 담은 $label를 선택해 바로 이어서 풀어요.',
+                widget.kind=='problem_set' ? '단원별 연습부터 수능 심화까지 풀어 보세요.' : '내 학습에 담은 시험지를 선택하세요.',
                 style: const TextStyle(
                   color: Colors.black54,
                   fontSize: 14,
