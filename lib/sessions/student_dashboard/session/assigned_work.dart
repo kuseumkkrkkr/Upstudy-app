@@ -1,5 +1,7 @@
 import 'package:aiflow_notebook/notebook.dart' as nb;
+
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:s11/shared/services/api/api_client.dart';
@@ -41,9 +43,9 @@ class _PendingAssignmentState extends State<PendingAssignment> {
     future: pending,
     builder: (context, snapshot) {
       if (!snapshot.hasData) return const SizedBox.shrink();
-      final tasks = (snapshot.data!['items'] as List)
-          .whereType<Map>()
-          .where((task) => task['submitted_at'] == null);
+      final tasks = (snapshot.data!['items'] as List).whereType<Map>().where(
+        (task) => task['submitted_at'] == null,
+      );
       if (tasks.isEmpty) return const SizedBox.shrink();
       final task = tasks.firstWhere(
         (t) => t['started_at'] != null,
@@ -52,12 +54,22 @@ class _PendingAssignmentState extends State<PendingAssignment> {
       return Material(
         color: const Color(0xffeef3ff),
         child: ListTile(
-          leading: const Icon(Icons.assignment_outlined, color: Color(0xff2457eb)),
-          title: Text(task['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
+          leading: const Icon(
+            Icons.assignment_outlined,
+            color: Color(0xff2457eb),
+          ),
+          title: Text(
+            task['title'] as String,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           subtitle: Text(task['started_at'] == null ? '배정된 과제 시작' : '과제 이어 풀기'),
           trailing: const Icon(Icons.arrow_forward),
           onTap: () async {
-            await Navigator.push(context, MaterialPageRoute(builder: (_) => _Solve(task)));
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => _Solve(task)),
+            );
             if (mounted) setState(() => pending = _request('/assignments'));
           },
         ),
@@ -276,17 +288,8 @@ class _SolveState extends State<_Solve> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '문제 ${i + 1}',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium,
-            ),
-            ContentBlocksView(
-              blocks: parseContentBlocks(
-                data['quest_title'],
-              ),
-            ),
+            Text('문제 ${i + 1}', style: Theme.of(context).textTheme.titleMedium),
+            ContentBlocksView(blocks: parseContentBlocks(data['quest_title'])),
             for (var n = 0; n < options.length; n++)
               ListTile(
                 tileColor: answers[id] == n ? const Color(0xffeef3ff) : null,
@@ -327,7 +330,10 @@ class _SolveState extends State<_Solve> {
                 if (qs == null && error == null)
                   const CircularProgressIndicator(),
                 if (qs != null) ...[
-                  LinearProgressIndicator(value: answers.length / qs.length, color: const Color(0xff2457eb)),
+                  LinearProgressIndicator(
+                    value: answers.length / qs.length,
+                    color: const Color(0xff2457eb),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(

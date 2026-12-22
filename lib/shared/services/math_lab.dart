@@ -37,5 +37,7 @@ Future<void> readUnit(
 Widget studyWorkspace() => mathLabFrame(
   Uri.base
       .resolve('/lab/')
-      .replace(queryParameters: const {'focus': '1', 'resume': '1', 'today': '1'}),
+      .replace(
+        queryParameters: const {'focus': '1', 'resume': '1', 'today': '1'},
+      ),
 );

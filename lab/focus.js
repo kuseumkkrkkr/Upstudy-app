@@ -105,6 +105,7 @@ function createStudyDesk() {
     if (a === 'hint') {
       hint = !hint;
       $('clue').hidden = !hint;
+      if (hint) $('clue').scrollIntoView({block:'nearest'});
       e.target.setAttribute('aria-expanded', String(hint));
       return;
     }

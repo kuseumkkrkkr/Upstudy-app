@@ -1,9 +1,12 @@
 import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11/shared/services/math_lab.dart';
+
 import 'assigned_work.dart';
+
 import 'package:s11/sessions/textbook/ui/pages/book_page.dart'
     show showBookLibraryModal;
 import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -390,9 +393,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
       case _TodayTaskTarget.group:
         final groupId = task.targetId?.trim();
         if (groupId == null || groupId.isEmpty) return;
-        Navigator.of(
-          context,
-        ).pushNamed(AppRoutes.groupDetail, arguments: groupId);
+        Navigator.of(context)
+            .pushNamed(AppRoutes.groupDetail, arguments: groupId);
         return;
       case _TodayTaskTarget.schedule:
         Navigator.of(context).pushNamed(AppRoutes.schedule);
@@ -476,8 +478,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                             : FontWeight.w500,
                         color: _tab == i
                             ? mobile
-                                ? royal
-                                : Colors.white
+                                  ? royal
+                                  : Colors.white
                             : nb.pencil,
                       ),
                     ),
@@ -505,21 +507,23 @@ class _MainStudentPageState extends State<MainStudentPage> {
                     ),
                     if (MediaQuery.viewInsetsOf(context).bottom == 0)
                       Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton(
-                          onPressed: () => _select(0),
-                          child: const Text('일정과 코스'),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const AssignedWork()),
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          TextButton(
+                            onPressed: () => _select(0),
+                            child: const Text('일정과 코스'),
                           ),
-                          child: const Text('배정된 과제'),
-                        ),
-                      ],
-                    ),
+                          TextButton(
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AssignedWork(),
+                              ),
+                            ),
+                            child: const Text('배정된 과제'),
+                          ),
+                        ],
+                      ),
                   ],
                 );
         final now = DateTime.now();
@@ -534,9 +538,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                 meta: const {'source': 'dashboard_tool'},
               ),
             );
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const JsxGraphPage()));
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const JsxGraphPage()));
           },
           onTutor: () => Navigator.of(context).push(
             MaterialPageRoute(
@@ -736,10 +739,10 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       ),
                       if (!showMathLab || _tab != 2)
                         OutlinedButton.icon(
-                        onPressed: write,
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('필기'),
-                      ),
+                          onPressed: write,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: const Text('필기'),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -805,9 +808,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) => MediaQuery(
-                        data: MediaQuery.of(
-                          context,
-                        ).copyWith(size: Size(c.maxWidth, c.maxHeight)),
+                        data: MediaQuery.of(context)
+                            .copyWith(size: Size(c.maxWidth, c.maxHeight)),
                         child: page,
                       ),
                     ),
@@ -1712,9 +1714,8 @@ class _BottomSection extends StatelessWidget {
       showRatingDetailModal(context: context);
       return;
     }
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const LevelTestHomePage()));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const LevelTestHomePage()));
   }
 
   /// 필요 변수는 모바일 여부와 공통 학생 화면의 본문 최대 폭·가로 여백이다.
