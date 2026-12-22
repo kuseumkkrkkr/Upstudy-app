@@ -14,9 +14,9 @@
 #sequence { display:flex; gap:5px }
 #sequence button { flex:1; padding:4px 0; border-bottom:2px solid #ccc; color:#555; font-weight:500 }
 #sequence button[aria-current=true],#desk .primary {
-  background:#171717; border-color:#171717; color:white; font-weight:700
+  background:#2457eb; border-color:#2457eb; color:white; font-weight:700
 }
-#desk .primary:hover { background:#333 }
+#desk .primary:hover { background:#173eb4 }
 #prompt { padding:clamp(22px,4vh,50px) 0 14px }
 #prompt .skillLabel { font-size:14px; font-weight:600; color:#626262 }
 #prompt h1 { font-size:clamp(21px,2.1vw,29px); font-weight:700; letter-spacing:-.035em; line-height:1.55; margin:10px 0; white-space:pre-line }
@@ -34,20 +34,62 @@
 #ink { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; background:radial-gradient(#ccc .8px,transparent 1px) 0 0/18px 18px }
 #steps { width:100%; resize:vertical; font:inherit; border:none; border-top:1px solid #ddd; border-radius:0; padding:10px 0 }
 #desk small { display:block; color:#666; font-size:12px; font-weight:400 }
-#desk [data-desk=note] { display:none }
 #unitList { width:min(520px,94vw); padding:16px; border:none }
 #unitList::backdrop { background:#0006 }
 #deskMatches { height:55vh; overflow:auto; margin-top:10px }
 #deskMatches button { width:100%; text-align:left; border-bottom:1px solid #eee; font-size:16px }
 #deskMatches button[aria-current=true] { background:#eee }
 @media(max-width:800px) {
-  #desk { display:block; padding:0 }
+  #desk { grid-template-columns:minmax(0,1fr); gap:0; padding:0 }
+  #problem { display:contents }
+  #sequence { order:1 }
+  #prompt { order:2; padding:12px 0 0 }
+  #paper { order:3; margin:8px 0; padding:0 12px 8px }
+  #tools { order:4 }
+  #clue,#result { order:5 }
+  #desk form,#problem>.primary { order:6 }
+  #links { order:7 }
   #deskBar { flex-wrap:wrap; margin-bottom:8px; gap:4px; font-size:12px }
   #deskBar a { width:100% }
   #deskBar button { flex:1 }
-  #desk [data-desk=note] { display:block; margin-left:auto }
-  #paper:not(.open) { display:none }
+
   #tools { gap:1px; flex-wrap:wrap }
   #desk .primary { padding-inline:16px }
   .focused main { padding:4px 16px 18px }
+}
+
+.focused { --blue:#2457eb; color:#101010 }
+#deskBar:empty { display:none }
+#daily { max-width:640px; margin:0 auto; font-size:17px }
+#daily h1 { font-size:clamp(26px,4vw,34px); margin:12px 0 18px }
+#daily section { background:#eef3ff; padding:20px; border-radius:14px; margin-bottom:16px }
+#daily h2 { font-size:clamp(23px,4vw,30px); line-height:1.32; margin:10px 0 }
+#daily progress { display:block; width:100%; height:12px; margin:12px 0; accent-color:var(--blue) }
+#daily svg { display:block; margin:auto; width:100%; height:clamp(96px,18vh,168px) }
+#daily button { width:100%; min-height:52px; font-size:17px; border:none; border-bottom:1px solid #e5e7eb; text-align:left }
+#daily .primary,#desk .primary { color:white; background:var(--blue); border-radius:10px; text-align:center; font-size:18px }
+#daily .primary { margin-top:12px }
+#result.retry,#clue { border-color:#c2410c; background:white }
+#result.success { border-color:var(--blue); background:#eef3ff }
+#result b { display:block }
+#desk input { border-radius:8px; border-color:#666; font-size:18px }
+#desk input:focus-visible,#daily button:focus-visible { outline:2px solid var(--blue) }
+#desk #tools button,#desk #sequence button,#desk #undo { min-height:48px }
+#paper { border-color:#e5e7eb; border-radius:10px }
+#paper summary { cursor:pointer; padding:10px 0; font-size:15px }
+#desk small { font-size:13px }
+@media(max-width:800px) {
+  #desk form { display:grid; grid-template-columns:minmax(0,1fr) }
+  #desk input { min-height:50px }
+  #prompt svg { height:112px }
+  #deskBar button { flex:auto }
+}
+
+#deskBar [data-desk="today"] { flex:none; color:var(--blue); min-height:48px }
+#daily .subject { color:#444 }
+#daily button:active,#desk .primary:active { background:#173eb4; color:white }
+#ink { max-width:min(100%,75vh); margin:auto }
+#desk #sequence button[aria-current=true] { background:var(--blue) }
+@media(max-height:480px) {
+  #paper #ink { max-width:50vh }
 }

@@ -412,20 +412,26 @@ class _MainStudentPageState extends State<MainStudentPage> {
     final mobile = isStudentDensityMobile(context);
     final tasks = [..._todayTeacherTasks, ..._todayPersonalTasks];
     final destinations = [
-      if (showMathLab) (3, '학습', Icons.edit_square),
-      (0, '오늘', Icons.today_outlined),
-      (1, '내 서재', Icons.auto_stories_outlined),
-      (2, '학습 기록', Icons.bar_chart_rounded),
+      if (showMathLab) ...[
+        (3, '오늘', Icons.home_outlined),
+        (1, '학습', Icons.auto_stories_outlined),
+        (2, '노트', Icons.edit_note_outlined),
+      ] else ...[
+        (0, '오늘', Icons.today_outlined),
+        (1, '내 서재', Icons.auto_stories_outlined),
+        (2, '학습 기록', Icons.bar_chart_rounded),
+      ],
       (4, '전체', Icons.grid_view_outlined),
     ];
     void write() => showStudentToolModal(context, const NotepadPage());
+    const royal = Color(0xff2457eb);
     final tabs = [
       for (final (i, title, icon) in destinations)
         Semantics(
           selected: _tab == i,
           button: true,
           child: Material(
-            color: !mobile && _tab == i ? nb.ink : Colors.white,
+            color: !mobile && _tab == i ? royal : Colors.white,
             child: InkWell(
               onTap: () => _select(i),
               child: Container(
@@ -438,7 +444,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       ? Border(
                           top: BorderSide(
                             width: 2,
-                            color: _tab == i ? nb.ink : nb.rule,
+                            color: _tab == i ? royal : nb.rule,
                           ),
                         )
                       : null,
@@ -452,7 +458,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       size: 22,
                       color: _tab == i
                           ? mobile
-                                ? nb.ink
+                                ? royal
                                 : Colors.white
                           : nb.pencil,
                     ),
@@ -466,8 +472,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                             : FontWeight.w500,
                         color: _tab == i
                             ? mobile
-                                  ? nb.ink
-                                  : Colors.white
+                                ? royal
+                                : Colors.white
                             : nb.pencil,
                       ),
                     ),
@@ -486,7 +492,30 @@ class _MainStudentPageState extends State<MainStudentPage> {
         if (_tab == 3)
           return ModalRoute.of(context)?.isCurrent == false
               ? const SizedBox.shrink()
-              : _focus;
+              : Column(
+                  children: [
+                    if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                      const PendingAssignment(),
+                    Expanded(child: _focus),
+                    if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                      Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                          onPressed: () => _select(0),
+                          child: const Text('일정과 코스'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const AssignedWork()),
+                          ),
+                          child: const Text('배정된 과제'),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
         final now = DateTime.now();
         final label =
             '${now.month}월 ${now.day}일  ${"월화수목금토일"[now.weekday - 1]}요일';
@@ -586,7 +615,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Material(
-              color: nb.ink,
+              color: royal,
               child: InkWell(
                 onTap: course == null
                     ? _handleCourseTap
@@ -689,7 +718,9 @@ class _MainStudentPageState extends State<MainStudentPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          ['오늘의 학습', '내 서재', '학습 기록'][_tab],
+                          (showMathLab
+                              ? ['일정과 코스', '학습', '내 노트']
+                              : ['오늘의 학습', '내 서재', '학습 기록'])[_tab],
                           style: TextStyle(
                             fontSize: mobile ? 29 : 40,
                             fontWeight: FontWeight.w900,
@@ -697,7 +728,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                           ),
                         ),
                       ),
-                      OutlinedButton.icon(
+                      if (!showMathLab || _tab != 2)
+                        OutlinedButton.icon(
                         onPressed: write,
                         icon: const Icon(Icons.edit_outlined, size: 18),
                         label: const Text('필기'),
@@ -718,6 +750,19 @@ class _MainStudentPageState extends State<MainStudentPage> {
                         ],
                       ),
                     ),
+                  if (_tab == 2 && showMathLab) ...[
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: royal,
+                        minimumSize: const Size(0, 52),
+                      ),
+                      onPressed: write,
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('노트패드 열기'),
+                    ),
+                    const SizedBox(height: 20),
+                    const nb.IndexRule('학습 기록'),
+                  ],
                   if (_tab == 2) const _BottomSection(),
                 ],
               ),
@@ -727,7 +772,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
       },
     );
     return Scaffold(
-      backgroundColor: nb.paper,
+      backgroundColor: Colors.white,
 
       body: SafeArea(
         child: Column(

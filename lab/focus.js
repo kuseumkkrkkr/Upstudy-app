@@ -1,8 +1,10 @@
 // The desk presents one exercise from the regular workbook. The existing submit
 // handler owns scoring, persistence and retries for both presentations.
 function createStudyDesk() {
-  let unit, index, supporting = false, hint = false, noteOpen = false;
+  let unit, index, supporting = false, hint = false;
   let original;
+  const dashboard = query.get('today') === '1';
+  let atHome = dashboard;
   document.body.classList.add('focused');
   $('reading').insertAdjacentHTML('afterbegin', '<div id="deskBar"></div>');
   const button = (action, label, extra = '') =>
@@ -53,6 +55,13 @@ function createStudyDesk() {
     };
     $('undo').onclick = () => { lines.pop(); paint(); update({lines}); };
   }
+  function unitDialog() {
+    return `<dialog id="unitList" aria-label="단원 변경">
+        <div><b>단원 변경</b>${button('close','닫기')}</div>
+        <input type="search" id="unitSearch" placeholder="과목 또는 단원 검색" aria-label="단원 검색">
+        <div id="deskMatches"></div>
+      </dialog>`;
+  }
   function pickerDialog() {
     const dialog = $('unitList');
     const search = $('unitSearch');
@@ -73,15 +82,26 @@ function createStudyDesk() {
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-desk]')?.dataset.desk;
     if (!a || !ready) return;
+    if (a === 'today') {
+      const items = manuscript(topic.key, 3);
+      const work = current().work;
+      if (work[index]?.ok) {
+        const next = items.map((_,i)=>(index+i+1)%items.length).find(i=>!work[i]?.ok);
+        if (next !== undefined) index = next;
+      }
+      hint = false;
+      atHome = true;
+    }
+    if (a === 'resume' || a === 'retry') {
+      atHome = false;
+      if (a === 'retry') {
+        index = manuscript(topic.key, 3).findIndex((_,i)=>current().work[i] && !current().work[i].ok);
+        if (index < 0) index = 0;
+        hint = false;
+      }
+    }
     if (a === 'pick') return pickerDialog();
     if (a === 'close') return $('unitList').close();
-    if (a === 'note') {
-      noteOpen = !noteOpen;
-      $('paper').classList.toggle('open', noteOpen);
-      e.target.setAttribute('aria-expanded', String(noteOpen));
-      if (noteOpen) $('paper').scrollIntoView({block:'nearest'});
-      return;
-    }
     if (a === 'hint') {
       hint = !hint;
       $('clue').hidden = !hint;
@@ -89,6 +109,7 @@ function createStudyDesk() {
       return;
     }
     if (a.startsWith('unit-')) {
+      atHome = false;
       $('unitList').close();
       return choose(topics[Number(a.slice(5))]);
     }
@@ -125,14 +146,36 @@ function createStudyDesk() {
       } catch {}
     }
     try { sessionStorage.setItem(cursor, String(index)); } catch {}
-    if (ready) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
+    if (ready && !atHome) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
     const q = qs[index], record = work[index], skill = skills[q.skill];
     const done = qs.filter((_,i)=>work[i]?.ok).length;
     const next = qs.map((_,i)=>(index+i+1)%qs.length).find(i=>!work[i]?.ok);
     const clue = q.hint || skill.hint;
     const correct = record?.ok;
     const label = q.title || skill.label;
-    $('deskBar').innerHTML = `${embedded?'':'<a href="/">AIFlow</a>'}
+    if (atHome) {
+      const mistakes = qs.filter((_,i)=>work[i] && !work[i].ok).length;
+      const complete = done === qs.length;
+      const started = qs.some((_,i)=>work[i]) || read().answer || read().lines?.length || read().text;
+      const action = complete ? '풀이 다시 보기' : started ? (index+1)+'번 이어 풀기' : '첫 문제 풀기';
+      $('deskBar').innerHTML = '';
+      $('page').innerHTML = `<div id="daily">
+        <h1>오늘의 학습</h1>
+        <section>
+          <div class="subject">${esc(topic.subject)} · 문제집</div>
+          <h2>${esc(topic.name)}</h2>
+          <div>${qs.length}문제 중 ${done}문제 정답</div>
+          <progress aria-label="연습 문제 진도" value="${done}" max="${qs.length}"></progress>
+          ${topic.key==='quad' && index===0 ? parabola() : '<p>'+esc(label)+'</p>'}
+          ${button('resume',action+' →','class="primary"')}
+        </section>
+        ${mistakes ? button('retry','오답 다시 풀기　'+mistakes+'문제 →') : ''}
+        ${button('pick','다른 단원 찾기　⌄')}
+      </div>`;
+      $('page').insertAdjacentHTML('beforeend',unitDialog());
+      return true;
+    }
+    $('deskBar').innerHTML = `${dashboard ? button('today','← 오늘') : embedded?'':'<a href="/">AIFlow</a>'}
       ${button('pick',esc(topic.subject)+'　/　'+esc(topic.name)+'　⌄','aria-haspopup="dialog"')}
       <span>${done} / ${qs.length} 정답</span>`;
     $('page').innerHTML = `<div id="desk">
@@ -148,12 +191,11 @@ function createStudyDesk() {
           ${topic.key==='quad' && index===0 ? parabola() : ''}
         </div>
         <div id="tools">${!correct && clue ? button('hint','힌트','aria-expanded="'+hint+'"'):''}
-          ${button('view-0','개념 보기')}${button('view-1','선수 진단')}
-          ${button('note','풀이 노트','aria-expanded="'+noteOpen+'"')}</div>
+          ${button('view-0','개념 보기')}${button('view-1','선수 진단')}</div>
         <div id="clue" ${hint && !correct?'':'hidden'}>${esc(clue||'')}</div>
-        ${record ? `<div id="result" role="status">${correct ?
+        ${record ? `<div id="result" class="${correct?'success':'retry'}" role="status">${correct ?
           '<b>정답이에요　'+record.answer+'</b><div>'+esc(q.why)+'</div>' :
-          '<b>'+record.answer+'은 정답이 아니에요.</b> '+(record.tries>1?
+          '<b>입력한 답 '+esc(record.answer)+' · 다시 풀어 보세요.</b> '+(record.tries>1?
           '<details><summary>해설 보기</summary>'+esc(q.why)+'</details>':esc(clue || '개념을 확인하고 다시 풀어보세요.'))}</div>`:''}
         ${correct ? (next===undefined ? button('view-3','모두 풀었어요 · 코스 확인 →','class="primary"') :
           button('go-'+next,(work[next]?'오답 다시 풀기':'다음 문제')+' →','class="primary"')) :
@@ -161,17 +203,13 @@ function createStudyDesk() {
           <button class="primary">${record?'다시 확인':'정답 확인'}</button></form>`}
         <div id="links">${button('view-2','문제집 전체')}${button('view-3','코스 · 평가')}</div>
       </div>
-      <div id="paper" class="${noteOpen?'open':''}">
+      <div id="paper">
         <div><b>풀이 노트</b><button id="undo">↶ 한 획 지우기</button></div>
         <canvas id="ink" width="1120" height="800" aria-label="손이나 펜으로 쓰는 연습장"></canvas>
-        <textarea id="steps" rows="3" maxlength="2000" aria-label="풀이 메모" placeholder="계산 과정이나 헷갈린 부분을 적어 보세요."></textarea>
+        <details><summary>글로 메모하기</summary><textarea id="steps" rows="3" maxlength="2000" aria-label="풀이 메모" placeholder="계산 과정이나 헷갈린 부분을 적어 보세요."></textarea></details>
         <small>이 문제의 필기와 메모는 이 탭을 닫을 때까지 남아요.</small>
       </div>
-      <dialog id="unitList" aria-label="단원 변경">
-        <div><b>단원 변경</b>${button('close','닫기')}</div>
-        <input type="search" id="unitSearch" placeholder="과목 또는 단원 검색" aria-label="단원 검색">
-        <div id="deskMatches"></div>
-      </dialog></div>`;
+      ${unitDialog()}</div>`;
     paper();
     if (!correct) {
       const input = $('response');

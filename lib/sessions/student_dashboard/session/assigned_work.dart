@@ -26,6 +26,46 @@ Future<Map<String, dynamic>> _request(
   return data['data'] ?? data;
 }
 
+// Only opens an attempt after the student explicitly selects it.
+class PendingAssignment extends StatefulWidget {
+  const PendingAssignment({super.key});
+  @override
+  State<PendingAssignment> createState() => _PendingAssignmentState();
+}
+
+class _PendingAssignmentState extends State<PendingAssignment> {
+  late Future<Map<String, dynamic>> pending = _request('/assignments');
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    future: pending,
+    builder: (context, snapshot) {
+      if (!snapshot.hasData) return const SizedBox.shrink();
+      final tasks = (snapshot.data!['items'] as List)
+          .whereType<Map>()
+          .where((task) => task['submitted_at'] == null);
+      if (tasks.isEmpty) return const SizedBox.shrink();
+      final task = tasks.firstWhere(
+        (t) => t['started_at'] != null,
+        orElse: () => tasks.first,
+      );
+      return Material(
+        color: const Color(0xffeef3ff),
+        child: ListTile(
+          leading: const Icon(Icons.assignment_outlined, color: Color(0xff2457eb)),
+          title: Text(task['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(task['started_at'] == null ? '배정된 과제 시작' : '과제 이어 풀기'),
+          trailing: const Icon(Icons.arrow_forward),
+          onTap: () async {
+            await Navigator.push(context, MaterialPageRoute(builder: (_) => _Solve(task)));
+            if (mounted) setState(() => pending = _request('/assignments'));
+          },
+        ),
+      );
+    },
+  );
+}
+
 class AssignedWork extends StatefulWidget {
   const AssignedWork({super.key});
   @override
@@ -234,7 +274,7 @@ class _SolveState extends State<_Solve> {
                 if (qs == null && error == null)
                   const CircularProgressIndicator(),
                 if (qs != null) ...[
-                  LinearProgressIndicator(value: answers.length / qs.length),
+                  LinearProgressIndicator(value: answers.length / qs.length, color: const Color(0xff2457eb)),
                   Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(
@@ -250,6 +290,8 @@ class _SolveState extends State<_Solve> {
                             data = q['data'],
                             options = data['quest_options'] as List;
                         return Card(
+                          color: Colors.white,
+                          elevation: 0,
                           margin: const EdgeInsets.all(12),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
@@ -269,6 +311,7 @@ class _SolveState extends State<_Solve> {
                                 ),
                                 for (var n = 0; n < options.length; n++)
                                   ListTile(
+                                    tileColor: answers[id] == n ? const Color(0xffeef3ff) : null,
                                     leading: Icon(
                                       answers[id] == n
                                           ? Icons.radio_button_checked

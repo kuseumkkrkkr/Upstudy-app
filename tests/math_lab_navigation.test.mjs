@@ -11,21 +11,23 @@ const script =
   compile(read('units.txt'), JSON.parse(read('codes.json'))) +
   ['model', 'atlas', 'workbook', 'visual', 'focus', 'ui'].map((f) => read(f + '.js')).join('\n');
 const storage = new Map();
-async function openLab(search, user) {
+async function openLab(search, user, controls) {
   const elements = {};
-  const get = (id) => (elements[id] ??= { style: {}, dataset: {}, setAttribute() {} });
+  const get = (id) => (elements[id] ??= { style: {}, dataset: {}, setAttribute() {}, insertAdjacentHTML(_,html){ this.innerHTML += html; } });
   const document = {
     body: { classList: { add() {} } },
     getElementById: get,
     querySelector: get,
     querySelectorAll: () => [],
-    addEventListener() {},
+    addEventListener(name, fn) { if (controls) (controls[name] ??= []).push(fn); },
     createElement: get,
     head: { append() {} },
   };
   get('reading').insertAdjacentHTML = () => {};
   get('ink').getContext = () => ({clearRect() {}});
   get('response').form = {};
+  get('result').scrollIntoView = () => {};
+  if (controls) controls.page = get('page');
   const localStorage = {
     getItem: (k) =>
       k === 'flutter.auth.jwt' && user ? JSON.stringify('session') : (storage.get(k) ?? null),
@@ -55,7 +57,7 @@ async function openLab(search, user) {
     localStorage,
     { search, pathname: '/lab/', protocol: 'https:' },
     { replaceState() {} },
-    { self: {}, top: {} },
+    { self: {}, top: {}, scrollTo() {} },
     URLSearchParams,
     fetch,
     () => ({matches: false, addEventListener() {}}),
@@ -80,3 +82,29 @@ assert.match(practice, /form data-q="0"/);
 assert.doesNotMatch(practice, /정답이에요/);
 assert.match(await openLab('?focus=1&unit=lab-v1-final-beyond'), /주기를 잃는 합성/);
 assert.deepEqual(await openLab('?resume=1','two'), ['lab-v1-quad','quad',2]);
+
+const home = await openLab('?focus=1&resume=1&today=1','two');
+assert.match(home, /오늘의 학습/);
+assert.match(home, /첫 문제 풀기/);
+assert.doesNotMatch(home, /form data-q/);
+assert.match(home, /id="unitList"/);
+
+const controls = {};
+await openLab('?focus=1&today=1', undefined, controls);
+const tap = desk => controls.click.forEach(fn => fn({
+  target: {closest: selector => selector === '[data-desk]' ? {dataset:{desk}} : null},
+}));
+const answer = value => controls.submit[0]({
+  preventDefault() {},
+  target: {dataset: {q:'0'}, querySelector: () => ({value})},
+});
+tap('resume');
+answer(4);
+assert.match(controls.page.innerHTML, /다시 확인/);
+tap('today');
+assert.match(controls.page.innerHTML, /오답 다시 풀기/);
+tap('retry');
+answer(12);
+assert.match(controls.page.innerHTML, /정답이에요/);
+tap('today');
+assert.match(controls.page.innerHTML, /2번 이어 풀기/);
