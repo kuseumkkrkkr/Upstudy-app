@@ -239,11 +239,15 @@ class MainStudentPage extends StatefulWidget {
 
 class _MainStudentPageState extends State<MainStudentPage> {
   late final Widget _focus = studyWorkspace();
+  Key _todayKey = UniqueKey();
   int _tab = showMathLab ? 3 : 0;
 
   void _select(int tab) {
     FocusScope.of(context).unfocus();
-    setState(() => _tab = tab);
+    setState(() {
+      if (tab == 3 && _tab == 3) _todayKey = UniqueKey();
+      _tab = tab;
+    });
     if (tab == 0) {
       unawaited(_refreshTeacherTasks());
       unawaited(_refreshPersonalTasks());
@@ -496,7 +500,9 @@ class _MainStudentPageState extends State<MainStudentPage> {
                   children: [
                     if (MediaQuery.viewInsetsOf(context).bottom == 0)
                       const PendingAssignment(),
-                    Expanded(child: _focus),
+                    Expanded(
+                      child: KeyedSubtree(key: _todayKey, child: _focus),
+                    ),
                     if (MediaQuery.viewInsetsOf(context).bottom == 0)
                       Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,

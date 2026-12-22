@@ -157,7 +157,7 @@ function createStudyDesk() {
       const mistakes = qs.filter((_,i)=>work[i] && !work[i].ok).length;
       const complete = done === qs.length;
       const started = qs.some((_,i)=>work[i]) || read().answer || read().lines?.length || read().text;
-      const action = complete ? '풀이 다시 보기' : started ? (index+1)+'번 이어 풀기' : '첫 문제 풀기';
+      const action = complete ? '풀이 다시 보기' : started ? (index+1)+'번 이어 풀기' : index === 0 ? '첫 문제 풀기' : (index+1)+'번 이어 풀기';
       $('deskBar').innerHTML = '';
       $('page').innerHTML = `<div id="daily">
         <h1>오늘의 학습</h1>

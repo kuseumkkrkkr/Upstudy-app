@@ -4,12 +4,13 @@ import { challengeBank } from '../lab/challenge.mjs';
 import { compile } from '../lab/compile.mjs';
 
 const read = (name) => fs.readFileSync(new URL('../lab/' + name, import.meta.url), 'utf8');
-const script =
+const bank =
   'const challengeSets=' +
   JSON.stringify(challengeBank(read('challenge.txt'), 0)) +
   ';' +
   compile(read('units.txt'), JSON.parse(read('codes.json'))) +
-  ['model', 'atlas', 'workbook', 'visual', 'focus', 'ui'].map((f) => read(f + '.js')).join('\n');
+  ['model', 'atlas', 'workbook', 'visual'].map((f) => read(f + '.js')).join('\n');
+const script = [bank, read('focus.js'), read('ui.js')].join('\n');
 const storage = new Map();
 async function openLab(search, user, controls) {
   const elements = {};
@@ -108,3 +109,33 @@ answer(12);
 assert.match(controls.page.innerHTML, /정답이에요/);
 tap('today');
 assert.match(controls.page.innerHTML, /2번 이어 풀기/);
+
+// Exercise the shipped practice set through the same submit and click handlers.
+const catalog = Function(bank + '\nreturn topics.map(t => [t.id, manuscript(t.key, 3)])')();
+assert.equal(catalog.length, 109);
+let count = 0;
+for (const [id, items] of catalog) {
+  const session = {};
+  storage.delete('lab-v1:guest');
+  await openLab('?focus=1&today=1&unit=' + id, undefined, session);
+  const go = desk => session.click.forEach(fn => fn({
+    target: { closest: s => s === '[data-desk]' ? { dataset: { desk } } : null },
+  }));
+  go('resume');
+  for (const [i, q] of items.entries()) {
+    count++;
+    if (i) go('go-' + i);
+    assert(session.page.innerHTML.includes('data-q="' + i + '"'), id);
+    for (const value of [q.value + 1, q.value]) {
+      session.submit[0]({
+        preventDefault() {},
+        target: { dataset: { q: String(i) }, querySelector: () => ({ value }) },
+      });
+      const expected = value === q.value ? '정답이에요' : '다시 확인';
+      assert(session.page.innerHTML.includes(expected), id);
+    }
+  }
+  go('today');
+  assert.match(session.page.innerHTML, /풀이 다시 보기/);
+}
+assert.equal(count, 654);

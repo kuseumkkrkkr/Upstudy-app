@@ -196,6 +196,9 @@ class _Solve extends StatefulWidget {
 class _SolveState extends State<_Solve> {
   final answers = <String, int>{};
   List? questions;
+  // Anchor once on load. Saving a choice must not move the student's screen.
+  final resumeKey = UniqueKey();
+  int start = 0;
   String? attempt, error;
   bool busy = false;
   Future<Map<String, dynamic>> call(
@@ -224,6 +227,10 @@ class _SolveState extends State<_Solve> {
         for (final a in d['answers']) {
           answers[a['quest_id']] = a['selected_index'];
         }
+        final firstOpen = questions!.indexWhere(
+          (q) => !answers.containsKey(q['header']['quest_id']),
+        );
+        start = firstOpen < 0 ? 0 : firstOpen;
         error = null;
       });
     } catch (_) {
@@ -255,6 +262,52 @@ class _SolveState extends State<_Solve> {
     }
   }
 
+  Widget question(List qs, int i) {
+    final q = qs[i],
+        id = q['header']['quest_id'] as String,
+        data = q['data'],
+        options = data['quest_options'] as List;
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      margin: const EdgeInsets.all(12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '문제 ${i + 1}',
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium,
+            ),
+            ContentBlocksView(
+              blocks: parseContentBlocks(
+                data['quest_title'],
+              ),
+            ),
+            for (var n = 0; n < options.length; n++)
+              ListTile(
+                tileColor: answers[id] == n ? const Color(0xffeef3ff) : null,
+                leading: Icon(
+                  answers[id] == n
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                ),
+                title: ContentBlocksView(
+                  blocks: parseContentBlocks(options[n]),
+                ),
+                onTap: busy || answers.containsKey(id)
+                    ? null
+                    : () => send(id, n),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final qs = questions;
@@ -282,53 +335,20 @@ class _SolveState extends State<_Solve> {
                     ),
                   ),
                   Expanded(
-                    child: ListView.builder(
-                      itemCount: qs.length,
-                      itemBuilder: (context, i) {
-                        final q = qs[i],
-                            id = q['header']['quest_id'] as String,
-                            data = q['data'],
-                            options = data['quest_options'] as List;
-                        return Card(
-                          color: Colors.white,
-                          elevation: 0,
-                          margin: const EdgeInsets.all(12),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  '문제 ${i + 1}',
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                ContentBlocksView(
-                                  blocks: parseContentBlocks(
-                                    data['quest_title'],
-                                  ),
-                                ),
-                                for (var n = 0; n < options.length; n++)
-                                  ListTile(
-                                    tileColor: answers[id] == n ? const Color(0xffeef3ff) : null,
-                                    leading: Icon(
-                                      answers[id] == n
-                                          ? Icons.radio_button_checked
-                                          : Icons.radio_button_off,
-                                    ),
-                                    title: ContentBlocksView(
-                                      blocks: parseContentBlocks(options[n]),
-                                    ),
-                                    onTap: busy || answers.containsKey(id)
-                                        ? null
-                                        : () => send(id, n),
-                                  ),
-                              ],
-                            ),
+                    child: CustomScrollView(
+                      center: resumeKey,
+                      slivers: [
+                        if (start > 0)
+                          SliverList.builder(
+                            itemCount: start,
+                            itemBuilder: (_, i) => question(qs, start - i - 1),
                           ),
-                        );
-                      },
+                        SliverList.builder(
+                          key: resumeKey,
+                          itemCount: qs.length - start,
+                          itemBuilder: (_, i) => question(qs, start + i),
+                        ),
+                      ],
                     ),
                   ),
                   Padding(
