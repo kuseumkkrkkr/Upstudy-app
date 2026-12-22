@@ -1,6 +1,7 @@
 """Build both AIFlow apps for Cloudflare Pages, with an optional API gateway."""
 
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -44,6 +45,26 @@ def main():
     package_site(gateway=not args.api)
 
 
+def pin_student_scripts(output):
+    """Keep canonical assets for open tabs, pin new loads to one release."""
+    index = output / "index.html"
+    bootstrap = output / "flutter_bootstrap.js"
+    main = output / "main.dart.js"
+    if not bootstrap.exists() or not main.exists():
+        return
+    html = index.read_text()
+    script = bootstrap.read_text()
+    if 'src="flutter_bootstrap.js"' not in html or '"main.dart.js"' not in script:
+        raise ValueError("Check Flutter bootstrap layout before publishing")
+    version = hashlib.sha256(main.read_bytes()).hexdigest()[:16]
+    bundle = f"student-{version}.js"
+    shutil.copyfile(main, output / bundle)
+    script = script.replace('"main.dart.js"', f'"{bundle}"')
+    entry = "start-" + hashlib.sha256(script.encode()).hexdigest()[:16] + ".js"
+    (output / entry).write_text(script)
+    index.write_text(html.replace('src="flutter_bootstrap.js"', f'src="{entry}"'))
+
+
 def package_site(*, gateway):
     site = ROOT / "build/pages"
     config = ROOT / "deploy/cloudflare"
@@ -54,6 +75,7 @@ def package_site(*, gateway):
             if target != output:
                 exclude.append("canvaskit")
             shutil.copytree(source / "build/web", target, ignore=shutil.ignore_patterns(*exclude))
+        pin_student_scripts(output)
         for file in ("_redirects", "_headers"):
             shutil.copyfile(config / file, output / file)
         if gateway:

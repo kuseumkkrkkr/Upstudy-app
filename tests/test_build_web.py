@@ -35,3 +35,21 @@ class WebPackageTest(unittest.TestCase):
                     self.assertFalse(list(site.rglob("*.symbols")))
                     self.assertIn("/teacher/canvaskit/* /canvaskit/:splat 200",
                                   (site / "_redirects").read_text())
+
+    def test_student_script_pair_is_versioned_together(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            bootstrap = root / "flutter_bootstrap.js"
+            bootstrap.write_text('{"mainJsPath":"main.dart.js"}')
+            entries = []
+            for content in ("first", "second"):
+                (root / "main.dart.js").write_text(content)
+                index = root / "index.html"
+                index.write_text('<script src="flutter_bootstrap.js"></script>')
+                build_web.pin_student_scripts(root)
+                entry = root / index.read_text().split('"')[1]
+                entries.append(entry)
+                bundle = root / entry.read_text().split('"')[3]
+                self.assertEqual(bundle.read_text(), content)
+            self.assertNotEqual(*entries)
+            self.assertIn('main.dart.js', bootstrap.read_text())
