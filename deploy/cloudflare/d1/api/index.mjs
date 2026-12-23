@@ -1,3 +1,4 @@
+import { isResource, resource } from './teacher_resources.mjs';
 import {drills} from './drills.mjs';
 import {restored,restore} from './restore.mjs';
 import {dashboard,dashboardPath} from './dashboard.mjs';
@@ -368,6 +369,10 @@ export async function d1Api(request, env) {
       return json({available:!await env.APP_DB.prepare('SELECT 1 FROM users WHERE username=?').bind(login).first()});
     }
     const assigned=env.D1_CLASSROOM==='enabled';
+    if (assigned && isResource(path)) {
+      const user = await currentUser(request, env);
+      return user ? await resource(request, env.APP_DB, user, path, {body, json, fail}) : fail(401,'로그인이 필요합니다.');
+    }
     if (assigned && path==='/student/drills') return await drills(request,env.APP_DB,await currentUser(request,env),body,json,fail);
     if (env.D1_DASHBOARD==='enabled' && method==='GET' && path==='/courses') {
       const user=await currentUser(request,env);

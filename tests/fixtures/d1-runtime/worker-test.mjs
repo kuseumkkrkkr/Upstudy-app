@@ -226,6 +226,46 @@ export default {async test(_controller,env) {
   await must(await call(papers,privateDraft,teacher.token),200);
   const otherSearch=await must(await call('/exam-editor/problems/search?quest_id='+manual.quest_id,null,stranger),200);
   if(otherSearch.items.length)throw Error('private teacher question leaked');
+  {
+    const api=(path,data=null,token=teacher.token,status=200)=>call(path,data,token).then(r=>must(r,status));
+    for(const key of ['/teacher/documents','/courses/hash-tags','/quests/generation-tags','/quests/tray'])
+      await api(key,null,null,401);
+    await api('/teacher/documents',null,student.token,403);
+    await api('/quests/tray',null,student.token,403);
+    await env.APP_DB.prepare("UPDATE course_v2 SET focus_tags=? WHERE id='fresh-private'").bind('["교사 태그"]').run();
+    const tags=await api('/courses/hash-tags');
+    if(!tags.tags.includes('교사 태그') || !tags.tags.includes('수학'))throw Error('course tags');
+    for(const who of [student.token,stranger]){
+      if((await api('/courses/hash-tags',null,who)).tags.includes('교사 태그'))throw Error('tag leak');
+    }
+    const groups=await api('/quests/generation-tags');
+    if(groups.groups.length!==6 || !groups.groups.every(g=>g.tags.length&&g.label))throw Error('curriculum groups');
+    const doc='/teacher/documents?type=exam';
+    if(!(await api(doc)).textbooks.some(x=>x.exam_id===paper.paper_id))throw Error('exam missing');
+    if((await api(doc,null,stranger)).textbooks.length)throw Error('exam leak');
+    for(const state of ['draft','published']){
+      await env.APP_DB.prepare("INSERT INTO d1_catalog_content(content_id,kind,title,state,source_hash,payload) VALUES (?,'textbook','함수',?,?,?)")
+        .bind('textbook:'+state,state,'0'.repeat(64),JSON.stringify({subject:'공통수학',chapters:[{title:'그래프'}]})).run();
+    }
+    const books=await api('/teacher/documents?type=textbook&tag='+encodeURIComponent('공통수학'));
+    if(books.textbooks.length!==1 || books.textbooks[0].textbook_id!=='textbook:published')throw Error('book visibility');
+    if((await api('/teacher/documents?category=unknown')).textbooks.length)throw Error('category');
+    const tray='/quests/tray',bookmark={quest_id:manual.quest_id,payload:{mode:'simple'}};
+    await api(tray,bookmark,stranger,404);
+    await api(tray,{quest_id:'private-foreign'},teacher.token,404);
+    await api(tray,{quest_id:questions[0]});
+    const first=await api(tray,bookmark);
+    const again=await api(tray,bookmark);
+    const marks=(await api(tray)).items;
+    if(!first.id || first.id!==again.id || marks.length!==2 ||
+      !marks.some(x=>x.id===first.id && x.payload.mode==='simple') || JSON.stringify(marks).includes('hidden solution'))
+      throw Error('tray item contract');
+    if((await api(tray,null,stranger)).items.length)throw Error('tray leak');
+    await api(tray+'?limit=0',null,teacher.token,400);
+    if((await api(tray+'?limit=1')).items.length!==1)throw Error('tray cap');
+    await api('/user/storage/%01tray:'+manual.quest_id,null,teacher.token,400);
+    console.log('D1 teacher resources: books, papers, tags and isolated tray passed');
+  }
   const deploy={username:'runtime.fixture',expected_updated_at:savedPaper.updated_at};
   await must(await call(paperPath+'/deploy',deploy,stranger),404);
   await must(await call(paperPath+'/deploy',deploy,student.token),403);
