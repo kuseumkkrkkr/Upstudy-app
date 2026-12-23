@@ -121,7 +121,7 @@
    }
    feedback()
    const buttons=r.querySelectorAll('.choiceSet button')
-   buttons.forEach((b,i)=>b.onclick=()=>{trial.choice=i;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));feedback()})
+   buttons.forEach((b,i)=>b.onclick=()=>{trial.choice=i;if(dialog.contains(r))studyStatus.logChoice(ix,i);buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));feedback()})
  }
  for(const k of ['assign','assignment','submit','review','taskinbox','tasksolve','taskgrid','tasksaved','taskdone','taskerror'])live[k]=(r,s)=>{
    const row=trial.sent?trial:exampleAssignment(k)

@@ -4,7 +4,7 @@
  const stat=(num,text)=>'<div><b>'+num+'</b><small>'+text+'</small></div>'
  const metrics=(...rows)=>'<div class="metrics">'+rows.map(row=>stat(...row)).join('')+'</div>'
  const chart='<svg class="quad" viewBox="0 0 142 110" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".24"><path d="M0 20H142 M0 40H142 M0 60H142 M0 80H142 M0 100H142 M20 0V110 M40 0V110 M60 0V110 M80 0V110 M100 0V110 M120 0V110"/></g><path d="M4 80H140 M40 2V106" stroke="currentColor" opacity=".65"/><path d="M7 4 Q65 180 123 4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="65" cy="92" r="4" fill="currentColor"/></svg>'
- const spark=days=>'<div class="weekplot">'+days.map((n,i)=>'<div><span>'+n+'</span><i style="height:'+n*5+'px"></i><small>'+'월화수목금토일'[i]+'</small></div>').join('')+'</div>'
+ const spark=days=>'<div class="weekplot">'+days.map(({total,label},i)=>'<div><span>'+total+'</span><i style="height:'+Math.min(60,total*8)+'px;background:'+(i===6?'var(--b)':'#cfdbff')+'"></i><small>'+(i===6?'오늘':label)+'</small></div>').join('')+'</div>'
  const tiles=(entries)=>'<div class="dock">'+entries.map(([k,l,g])=>'<button data-to="'+k+'">'+icon(g||k)+esc(l)+'</button>').join('')+'</div>'
  const current=()=>trial.sent?.title||'이차함수의 그래프'
  live.home=root=>{
@@ -14,7 +14,7 @@
      go('assign',current(),trial.done?'제출 완료 · 결과 보기':'오늘 18:00까지 · '+(trial.sent?.ids.length||3)+'문항','assign')+
      go('wrong','오답 다시 풀기',errors?'다시 풀 문제 · '+errors+'개':'복습 완료','undo')+
      head('바로 가기')+tiles([['mycourse','내 코스','course'],['text','교재','learn'],['book','문제집','notes'],['timer','집중']])+
-     head('이번 주 풀이','하루 단위 · 예시')+spark([6,9,4,11,7,2,0])
+     head('최근 7일 풀이','예시 포함 · 시도 횟수')+spark(studyStatus.week())+go('activity','날짜별 기록 보기','','cal')
    root.querySelector('.resumeUnit').onclick=studyStatus.resume
  }
  live.learn=root=>{

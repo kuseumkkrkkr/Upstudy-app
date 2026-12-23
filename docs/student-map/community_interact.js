@@ -44,14 +44,25 @@
     }
   }
   let day=6,post=0,person='math02',owner='math01'
-  const counts=[8,0,10,0,18,0,6]
-  ui('activity day',({id,info,btn,links,again})=>{
-    if(id==='activity')links(counts.map((n,i)=>[(i+4)+'일 · '+n+'개',()=>{day=i;again()}]))
-    const n=counts[day]
-    info('6월 '+(day+4)+'일 · '+(n?'정답 '+(n-2)+'개 · 오답 2개':'풀이 기록 없음'))
-    if(n)btn('오답 복습','wrong',true)
-    if(id==='activity')btn('선택한 날짜 보기','day')
-    else btn('다른 날 보기','activity')
+  ui('activity day',({id,root,info,btn,links,again})=>{
+    const week=studyStatus.week()
+    if(id==='activity'){
+      const row=document.createElement('div')
+      row.className='flex';root.append(row)
+      week.forEach(({label,total},i)=>{
+        const pick=btn((i===6?'오늘':label)+' · '+total+'회',()=>{day=i;again()},false,row)
+        pick.setAttribute('aria-pressed',String(i===day))
+      })
+    }
+    const {total,right,date}=week[day]
+    info(date+' · '+(total?'정답 '+right+'회 · 오답 '+(total-right)+'회':'풀이 기록 없음'))
+    if(id==='activity'){
+      if(total)btn('선택한 날짜 보기','day')
+      links([['모든 풀이 보기','history'],['오답 복습','wrong'],['업적','badges']])
+    }else{
+      if(total)studyStatus.day(root,date)
+      btn('다른 날 보기','activity')
+    }
   })
   ui('rating ratingreport',({info,el,links})=>{
     for(const [name,score,delta] of [['다항식',1240,'+30'],['이차함수',1080,'−10']]){
@@ -61,16 +72,19 @@
     links([['변화 기록','activity'],['진단하기','level'],['보완 단원 연습','work']])
   })
   ui('badges badge',({id,el,info,btn,field})=>{
+    const count=42+studyStatus.newQuestions(),left=Math.max(0,50-count)
+    const milestone='해답 항해 · '+count+' / 50문제'
     if(id==='badge'){
-      info('해답 항해 · 42 / 50문제')
+      info(milestone+(left?'':' · 달성'))
       el('p','정답을 확인한 서로 다른 문제를 세요. 같은 문제의 다시 풀이는 제외해요.')
-      btn('남은 8문제 연습하기','paperone',true)
+      el('small','이전 학습 예시 42문제에 이번 탭의 새 문제를 더해요.')
+      if(left)btn('남은 '+left+'문제 연습하기','owned',true)
       btn('업적 목록','badges')
       return
     }
     const filter=field('조건','진행 중',['진행 중','달성'])
     const line=info('')
-    filter.onchange=()=>line.textContent=filter.selectedIndex?'해답 항해 · 35문제 단계 달성':'해답 항해 · 42 / 50문제 · 8문제 남음'
+    filter.onchange=()=>line.textContent=filter.selectedIndex?(left?'해답 항해 · 35문제 단계 달성':milestone+' · 달성'):(left?milestone+' · '+left+'문제 남음':'진행 중인 업적이 없어요.')
     filter.onchange();btn('달성 조건 보기','badge',true);btn('누적 풀이 확인','activity')
   })
   const notices=[['수업 · 이차함수 과제','6월 12일 금요일까지 연습 3문제를 제출하세요.'],['서비스 · 간편풀이 안내','설정에서 모바일 간편풀이를 켜면 한 문제씩 열려요.']]

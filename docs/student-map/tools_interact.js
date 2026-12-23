@@ -178,12 +178,4 @@ const studyGroup={name:'수요일 수학 모임'}
       root.querySelector('output').textContent=label+(e.checked?' 켜짐':' 꺼짐')+' · 체험 중에만 유지'
     })
   }
-  live.history=root=>{
-    const results=['18:20 · 이차함수 · 오답','18:12 · 다항식 · 정답','18:05 · 유리식 · 정답']
-    const render=filter=>{
-      root.innerHTML=row(...['전체','정답','오답'].map(x=>button(x,x,x===filter)))+results.filter(x=>filter==='전체'||x.endsWith(filter)).map(x=>'<p>'+x+'</p>').join('')
-      root.querySelectorAll('button').forEach(b=>b.onclick=()=>render(b.dataset.tool))
-    }
-    render('전체')
-  }
 })()

@@ -66,6 +66,8 @@ function snapshot(){
 }
 function route(){
  const hash=location.hash.slice(1)
+ if(hash==='connect'&&typeof openPreviewAccess==='function')return openPreviewAccess()
+ if((hash==='study'||hash.startsWith('study/'))&&typeof openStudy==='function')return openStudy(hash)
  if(['lesson','practice','edit','inbox','results','family'].some(x=>hash==='try-'+x))startDemo(hash.slice(4))
  else show(hash)
 }
@@ -209,7 +211,7 @@ document.addEventListener('click',e=>{
   case 'submit':
    if(t.sent.ids.every(id=>id in t.answers)){t.done=true;t.submittedAt=new Date().toLocaleString('ko-KR');draw('done')}
    return
-  case 'pick':t.choice=i;return draw('practice')
+  case 'pick':t.choice=i;studyStatus.logChoice(t.practice,i);return draw('practice')
   case 'advance':t.choice=null;t.practice=(t.practice+1)%3;return draw(t.practice?'practice':'finish')
   default:draw(op)
  }

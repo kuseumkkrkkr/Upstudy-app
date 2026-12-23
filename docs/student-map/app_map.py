@@ -57,6 +57,7 @@ modules = ['assessment','catalog','entry','teacher','tools','community','review'
            'classroom','dashboard','outcomes']
 sources = [here/'interactive.js', *(here/(name+'_interact.js') for name in modules)]
 assert set(sources[1:]) == set(here.glob('*_interact.js'))
+sources.append(here/'parent_flow.js')
 html=html.replace('/*LIVE*/','\n;\n'.join(path.read_text() for path in sources))
 for token,suffix in [('STYLE','css'),('DEVICE','js')]:
     names=(['interactive'] if suffix=='css' else [])+['deskpad','deskwork','devices','writing']
@@ -64,6 +65,13 @@ for token,suffix in [('STYLE','css'),('DEVICE','js')]:
 for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
     html=html.replace('/*'+key+'*/',dump(value))
 assert not any(term in html for term in ['data:image','/workspace/','@example','runtime.fixture','fetch('])
-(out/'index.html').write_text(html)
 (out/'_headers').write_text('/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n')
+if '--connected' in sys.argv:
+    from connected_build import build, protect
+    build(here,root,out)
+    html=html.replace('</style>',(here/'study.css').read_text()+'</style>',1)
+    html=html.replace('<script>', '<script src="/preview_access.js"></script><script src="/study.js"></script><script>',1)
+    html=html.replace('<div class="shortcuts">','<div class="shortcuts"><a class="studyStart" href="#study">전 단원 학습</a><a class="qaStart" href="#connect">검토 계정 조회</a>',1)
+    protect(out, html)
+(out/'index.html').write_text(html)
 print(collections.Counter(s['role'] for s in data.values()),counts)

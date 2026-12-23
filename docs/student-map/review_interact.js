@@ -452,7 +452,40 @@
   ['구간의 최댓값','0 ≤ x ≤ 5에서 (x − 1)²의 최댓값은?',16,'축에서 가장 먼 끝점을 골라요.','x = 5에서 4² = 16']
  ].map(([title,text,value,hint,why])=>({title,text,value,hint,why,level:'단원 연습'}))}
  const books=[basic,...advanced],all=books.flatMap(x=>x.hard)
- const state=new Map([[all[2],{answer:'3',ok:false}],[all[4],{answer:'12',ok:false}]])
+ // Like /history/solve, retain each attempt. The latest result alone controls the retry queue.
+ const state=new Map(), journal=[]
+ const dayKey=at=>new Date(at+9*3600000).toISOString().slice(0,10)
+ const dayBefore=n=>dayKey(Date.now()-n*86400000)
+ const clock=at=>new Date(at+9*3600000).toISOString().slice(11,16)
+ function record(q,answer,ok,at=Date.now(),sample=false){
+   state.set(q,{answer,ok})
+   journal.push({q,answer,ok,at,sample})
+ }
+ record(all[2],'3',false,Date.now()-4*86400000,true)
+ record(all[4],'12',false,Date.now()-2*86400000,true)
+ const choiceItems=questions.map((q,i)=>({title:['꼭짓점','y절편','두 교점의 합'][i],text:q.q,why:q.why,choiceIndex:i}))
+ studyStatus.logChoice=(index,choice)=>{
+   const q=questions[index]
+   record(choiceItems[index],q.opts[choice],q.answer===choice)
+ }
+ const unitItems=new Map(),track=[...all,...choiceItems]
+ studyStatus.logUnit=({id,topic,title,text,answer,ok,why='',reopen})=>{
+   if(!id||!topic||!title||!text||typeof ok!=='boolean'||typeof reopen!=='function')return false
+   if(!unitItems.has(id)){
+     const q={topic,title,text,why,reopen}
+     unitItems.set(id,q)
+     track.push(q)
+   }
+   const q=unitItems.get(id)
+   q.reopen=reopen
+   record(q,String(answer),ok)
+   return true
+ }
+ studyStatus.week=()=>Array.from({length:7},(_,i)=>{
+   const date=dayBefore(6-i),entries=journal.filter(x=>dayKey(x.at)===date)
+   return {date,label:date.slice(5).replace('-','/'),total:entries.length,right:entries.filter(x=>x.ok).length}
+ })
+ studyStatus.newQuestions=()=>new Set(journal.filter(x=>!x.sample&&x.q!==all[2]&&x.q!==all[4]).map(x=>x.q)).size
  let selected=all[2],volume=basic,quota=3,drill=[],pos=0
  const el=(r,tag,text,c='')=>{
    const x=document.createElement(tag)
@@ -468,7 +501,16 @@
  }
  const goes=(r,items)=>items.forEach(([l,k])=>btn(r,l,k,'navrow'))
  const pick=(q,key)=>{selected=q;volume=books.find(v=>v.hard.includes(q));show(key)}
- const misses=()=>all.filter(q=>state.get(q)?.ok===false)
+ const misses=()=>track.filter(q=>state.get(q)?.ok===false)
+ function reopen(q){
+   if(q.reopen)return q.reopen()
+   if(q.choiceIndex!==undefined){
+     trial.practice=q.choiceIndex
+     trial.choice=null
+     return show('solve')
+   }
+   pick(q,state.get(q)?.ok===false?'retryone':basic.hard.includes(q)?'paperone':'hardlesson')
+ }
  studyStatus.unit=()=>({
    attempts:basic.hard.filter(q=>state.get(q)?.answer!==undefined).length,
    correct:basic.hard.filter(q=>state.get(q)?.ok).length,
@@ -493,7 +535,7 @@
      if(!s?.ok)return
      if(mode==='retryone'){
        const list=misses()
-       btn(next,list.length?'다음 오답 풀기':'오답 복습 완료',list.length?()=>pick(list[0],'retryone'):'noretries','primary')
+       btn(next,list.length?'다음 오답 풀기':'오답 복습 완료',list.length?()=>reopen(list[0]):'noretries','primary')
      }else if(mode==='shuffle'){
        btn(next,pos<2?'다음 연습 문제':'세 문제 완료',pos<2?()=>{pos++;show('shuffle')}:'allowance','primary')
      }else if(mode!=='quickcheck'){
@@ -505,7 +547,8 @@
    input.oninput=()=>{state.set(q,{...state.get(q),draft:input.value});feedback.textContent='';next.replaceChildren()}
    const submit=()=>{
      if(!Number.isFinite(input.valueAsNumber)){feedback.textContent='숫자를 입력해 주세요.';input.focus();return}
-     state.delete(q);state.set(q,{answer:input.value,ok:input.valueAsNumber===q.value})
+     if(mode==='quickcheck')state.set(q,{answer:input.value,ok:input.valueAsNumber===q.value})
+     else record(q,input.value,input.valueAsNumber===q.value)
      render()
    }
    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}}
@@ -561,34 +604,120 @@
    btn(r,'개념으로 돌아가기','skillinfo')
  }
  live.retryone=r=>{
-   if(!misses().includes(selected))selected=misses()[0]||selected
-   if(!misses().length)return live.noretries(r)
+   const pending=misses().filter(q=>all.includes(q))
+   if(!pending.length)return misses().length?live.retrylist(r,{k:'retrylist'}):live.noretries(r)
+   if(!pending.includes(selected))selected=pending[0]
    volume=books.find(v=>v.hard.includes(selected))
    question(r,selected,'retryone')
  }
- live.wrong=live.retrylist=live.weak=(r,s)=>{
-   if(s.k==='weak')el(r,'strong','보충할 개념 · 최근 오답 기준')
-   if(s.k==='wrong')btn(r,'기간별 풀이 기록','period')
+ live.wrong=live.retrylist=(r,s)=>{
    const list=misses()
    if(!list.length)return live.noretries(r)
    el(r,'h3','다시 풀 문제 '+list.length+'개')
-   btn(r,'첫 오답부터 풀기',()=>pick(list[0],'retryone'),'primary')
-   for(const v of books){
+   btn(r,'첫 오답부터 풀기',()=>reopen(list[0]),'primary')
+   if(s.k==='wrong')goes(r,[['약점별 복습','weak'],['기간별 풀이 기록','period']])
+   const units=new Map()
+   for(const q of list.filter(q=>q.reopen)){
+     if(!units.has(q.topic))units.set(q.topic,{name:q.topic,hard:[]})
+     units.get(q.topic).hard.push(q)
+   }
+   for(const v of [...books,{name:'그래프 읽기',hard:choiceItems},...units.values()]){
      const qs=v.hard.filter(q=>list.includes(q))
      if(!qs.length)continue
      el(r,'strong',v.name)
-     qs.forEach(q=>btn(r,(v.hard.indexOf(q)+1)+'번 · '+q.title,()=>pick(q,'retryone'),'navrow'))
+     qs.forEach(q=>btn(r,q.reopen?q.title:(v.hard.indexOf(q)+1)+'번 · '+q.title,()=>reopen(q),'navrow'))
    }
    btn(r,'풀이 기록','reviewlog')
  }
- live.noretries=r=>goes(r,[['연습할 단원 찾기','owned'],['수능 심화','hard']])
- let newest=true,range=7
- live.period=r=>[1,7,30].forEach(n=>btn(r,'최근 '+n+'일',()=>{range=n;show('reviewlog')}))
+ live.noretries=r=>{
+   panel(r,'다시 풀 문제가 없어요. 이전 오답은 풀이 기록에서 볼 수 있어요.')
+   goes(r,[['풀이 기록','reviewlog'],['연습할 단원 찾기','owned'],['수능 심화','hard']])
+ }
+ let newest=true,range=7,dates=null
+ const selectedPeriod=()=>dates?dates.join(' ~ '):'최근 '+range+'일'
+ const inPeriod=x=>dates?dayKey(x.at)>=dates[0]&&dayKey(x.at)<=dates[1]:dayKey(x.at)>=dayBefore(range-1)
+ live.period=r=>{
+   const row=flex(r)
+   for(const n of [1,7,30]){
+     const b=btn(row,'최근 '+n+'일',()=>{range=n;dates=null;show('reviewlog')})
+     b.setAttribute('aria-pressed',String(!dates&&range===n))
+   }
+   const start=field(r,'시작일',dates?.[0]||dayBefore(range-1),'date'),end=field(r,'종료일',dates?.[1]||dayBefore(0),'date')
+   start.max=end.max=dayBefore(0)
+   const out=el(r,'output','')
+   btn(r,'선택한 기간 보기',()=>{
+     if(!start.value||!end.value||!start.checkValidity()||!end.checkValidity()||start.value>end.value){
+       out.textContent='시작일부터 오늘까지의 날짜를 순서대로 선택해 주세요.'
+       return
+     }
+     dates=[start.value,end.value];show('reviewlog')
+   },'primary')
+ }
+ function historyRows(r,entries,limit){
+   const line=flex(r),summary=el(r,'output',''),list=el(r,'div',null)
+   summary.setAttribute('aria-live','polite')
+   const filterNames=['전체','정답','오답']
+   let filter=0
+   const controls=filterNames.map((title,i)=>btn(line,title,()=>{filter=i;render()}))
+   const order=btn(line,'',()=>{newest=!newest;render()})
+   function render(){
+     order.textContent=newest?'최신순':'오래된순'
+     controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(filter===i)))
+     const sorted=entries.slice().reverse().slice(0,limit).filter(x=>!filter||x.ok===(filter===1))
+     if(!newest)sorted.reverse()
+     summary.textContent=filterNames[filter]+' '+sorted.length+'건 · 한국 시간'
+     list.replaceChildren()
+     if(!sorted.length)el(list,'p','조건에 맞는 풀이가 없어요. 기간이나 정오답을 바꿔 보세요.')
+     for(const x of sorted.slice(0,shown)){
+       const {q,ok,at,answer}=x
+       const recovered=!ok&&state.get(q)?.ok
+       const label=dayKey(at).slice(5).replace('-','/')+' '+clock(at)+' · '+(ok?'정답':recovered?'오답 → 해결':'오답')+' · '+q.title
+       const detail=el(list,'details',null)
+       el(detail,'summary',label+(x.sample?' · 예시':''))
+       el(detail,'p',q.text)
+       el(detail,'strong','당시 답 · '+answer)
+       if(q.why){
+         const reveal=el(detail,'details',null)
+         el(reveal,'summary','해설 보기')
+         el(reveal,'p',q.why)
+       }
+       btn(detail,'같은 문제 열기',()=>reopen(q)).setAttribute('aria-label','같은 문제 열기')
+     }
+     if(sorted.length>shown)btn(list,'더 보기 · '+(sorted.length-shown)+'건',()=>{shown+=10;render()})
+   }
+   let shown=10
+   render()
+ }
  live.reviewlog=r=>{
-   btn(r,'최근 '+range+'일','period')
-   btn(r,newest?'최신순':'오래된순',()=>{newest=!newest;opts(r,()=>live.reviewlog(r))})
-   const attempts=[...state].filter(([q,s])=>all.includes(q)&&typeof s.ok==='boolean')
-   for(const [q,s] of newest?attempts.reverse():attempts)btn(r,(s.ok?'정답':'다시 풀기')+' · '+q.title,()=>pick(q,s.ok?'paperone':'retryone'),'navrow')
+   btn(r,selectedPeriod(),'period')
+   btn(r,'이 기간의 약점 보기','weak')
+   historyRows(r,journal.filter(inPeriod),500)
+ }
+ live.history=r=>{
+   el(r,'small','문제집 · 단원 연습 · 시험지　최근 30일 · 최대 200건')
+   historyRows(r,journal.filter(x=>dayKey(x.at)>=dayBefore(29)),200)
+   goes(r,[['다른 기간 보기','period'],['일정으로','cal']])
+ }
+ studyStatus.day=(r,date)=>historyRows(r,journal.filter(x=>dayKey(x.at)===date),500)
+ live.weak=r=>{
+   btn(r,selectedPeriod(),'period')
+   const byTopic=new Map()
+   for(const {q,ok} of journal.filter(inPeriod)){
+     if(ok)continue
+     const topic=q.topic||(q.choiceIndex!==undefined?'그래프 읽기':books.find(v=>v.hard.includes(q)).name)
+     if(!byTopic.has(topic))byTopic.set(topic,[])
+     byTopic.get(topic).push(q)
+   }
+   if(!byTopic.size)panel(r,'선택한 기간에 틀린 문제가 없어요.')
+   for(const [topic,attempts] of [...byTopic].sort((a,b)=>b[1].length-a[1].length)){
+     const unique=[...new Set(attempts)]
+     const unresolved=unique.filter(q=>!state.get(q).ok)
+     el(r,'h3',topic+' · 오답 '+attempts.length+'회')
+     el(r,'small','서로 다른 '+unique.length+'문제 · 현재 미해결 '+unresolved.length+'개')
+     for(const q of unresolved)btn(r,q.title+' · 다시 풀기',()=>reopen(q),'navrow')
+     if(!unresolved.length)panel(r,'이 단원은 모두 다시 맞혔어요.')
+   }
+   goes(r,[['기간별 풀이 기록','reviewlog'],['전체 오답 노트','wrong']])
  }
  live.allowance=r=>{
    panel(r,'개인 · 오늘 '+quota+'/3회 남음')
@@ -832,7 +961,7 @@
    paper.forEach((q,i)=>btn(r,(i+1)+'번 · '+(answers[i]||'미응답'),()=>{index=i;show('exam')},'navrow'))
    if(missing)btn(r,'첫 미응답으로',()=>{index=paper.findIndex((_,i)=>!answers[i]);show('exam')})
    btn(r,'채점하기',()=>{
-     paper.forEach((q,i)=>{if(answers[i])state.set(q,{answer:answers[i],ok:Number(answers[i])===q.value})})
+     paper.forEach((q,i)=>{if(answers[i])record(q,answers[i],Number(answers[i])===q.value)})
      show('report')
    },'primary')
  }

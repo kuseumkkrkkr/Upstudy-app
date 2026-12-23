@@ -1,0 +1,92 @@
+"""Verify attempts, KST date filters, retry routing and per-question badge counts."""
+import sys
+from check_devices import serve, sync_playwright
+
+with serve(sys.argv[1]) as url, sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    page = browser.new_page(viewport={'width': 320, 'height': 680}, ignore_https_errors=True)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.set_default_timeout(12000)
+    page.goto(url+'?device=mobile',timeout=90000)
+    live = page.locator('dialog .live')
+    def go(key):
+        page.evaluate('k=>show(k)', key)
+    def click(label):
+        live.get_by_role('button', name=label, exact=True).first.click()
+    def expect(label):
+        assert label in live.inner_text(), (label, live.inner_text())
+
+    go('history')
+    expect('전체 2건')
+    go('solve')
+    for i in [0, 2, 1]:
+        live.locator('.choiceSet button').nth(i).click()
+    go('weak')
+    expect('그래프 읽기 · 오답 2회')
+    expect('현재 미해결 0개')
+    go('period')
+    click('최근 1일')
+    expect('전체 3건')
+    click('오답')
+    expect('오답 2건')
+    expect('오답 → 해결')
+    live.locator('summary').first.click()
+    expect('당시 답 · (2, −1)')
+    click('최신순')
+    live.locator('summary').first.click()
+    expect('당시 답 · (−2, 1)')
+    click('같은 문제 열기')
+    live.locator('.choiceSet button').nth(0).click()
+    go('wrong')
+    live.get_by_text('1번 · 꼭짓점', exact=True).click()
+    live.locator('.choiceSet button').nth(1).click()
+    go('badge')
+    expect('43 / 50')
+    go('activity')
+    expect('정답 2회 · 오답 3회')
+    click('선택한 날짜 보기')
+    expect('전체 5건')
+    go('period')
+    live.locator('input').first.fill('2001-02-02')
+    live.locator('input').last.fill('2001-02-01')
+    click('선택한 기간 보기')
+    expect('순서대로')
+    live.locator('input').last.fill('2001-02-02')
+    click('선택한 기간 보기')
+    expect('전체 0건')
+    go('paperone')
+    live.locator('.questionTabs button').first.click()
+    live.locator('input').fill('12')
+    click('정답 확인')
+    go('history')
+    expect('전체 8건')
+    click('정답')
+    expect('정답 3건')
+    go('badge')
+    expect('44 / 50')
+    go('hardlesson')
+    expect('정수인 두 진수')
+    live.locator('input').fill('108')
+    click('정답 확인')
+    go('history')
+    live.locator('summary').filter(has_text='정수인 두 진수').first.click()
+    click('같은 문제 열기')
+    expect('정수인 두 진수')
+    assert live.locator('input').input_value() == '108'
+    page.evaluate('''()=>{
+      const report = ok => studyStatus.logUnit({
+        id:'test:u:1',topic:'확률', title:'조건부 확률',text:'확률을 구하세요.',
+        answer:ok?'0.5':'0',ok,reopen:()=>show('book')})
+      report(false)
+      report(false)
+    }''')
+    go('period')
+    click('최근 7일')
+    click('이 기간의 약점 보기')
+    expect('확률 · 오답 2회')
+    live.get_by_text('조건부 확률 · 다시 풀기', exact=True).click()
+    assert page.locator('dialog').get_attribute('data-current') == 'book'
+    assert not errors, errors
+    print('PASS attempts, filters, dates, weak topics, retry routes and badges')
+    browser.close()

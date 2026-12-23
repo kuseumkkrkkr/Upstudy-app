@@ -107,7 +107,7 @@ function configureWriting(trialPage){
    if(detach)detach()
    detach=attachDeskPad(slot,key)
  }
- if(trialPage==='practice'||keyName==='solve')slot.dataset.key='practice-'+trial.practice
+ if((trialPage==='practice'&&!slot.dataset.key.startsWith('study:'))||keyName==='solve')slot.dataset.key='practice-'+trial.practice
  if(trialPage==='solve')slot.dataset.key='task-'+trial.sent.round+'-'+trial.sent.ids[trial.index]+'-'+trial.sent.title+'-'+(trial.sent.items||questions)[trial.sent.ids[trial.index]].q
  mount()
  if(['pen','clearpad'].includes(dialog.dataset.current)&&solo)slot.querySelector('[data-pad=more]').click()

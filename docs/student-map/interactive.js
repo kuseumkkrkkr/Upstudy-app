@@ -59,6 +59,7 @@ function populate(s,host=dialog){
    if(demo&&(!custom||['text','book'].includes(s.k)))root.insertAdjacentHTML('afterbegin',demoButton(s.k))
  }
  if(root){
+   if(host===dialog && typeof studyEntry==='function')studyEntry(s.k,root)
    for(const el of root.querySelectorAll('output'))el.setAttribute('aria-live','polite')
  }
  if((custom||demo)&&items.length){

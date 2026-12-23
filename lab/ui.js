@@ -1,17 +1,18 @@
 const $ = (id) => document.getElementById(id);
 const tabs = ['탐구 교재', '선수 진단', '문제집', '코스'];
 const guest = location.protocol === 'file:';
+const gallery = document.documentElement.hasAttribute('data-study-preview');
 const store = {
   read(k) {
     try {
-      return JSON.parse(localStorage.getItem(k));
+      return JSON.parse((gallery ? sessionStorage : localStorage).getItem(k));
     } catch {
       return null;
     }
   },
   write(k, v) {
     try {
-      localStorage.setItem(k, JSON.stringify(v));
+      (gallery ? sessionStorage : localStorage).setItem(k, JSON.stringify(v));
       return true;
     } catch {
       return false;
@@ -20,7 +21,7 @@ const store = {
 };
 const secret = () =>
   guest ? null : store.read('flutter.auth.jwt') || store.read('flutter.jwt_token');
-const session = secret();
+const session = gallery ? null : secret();
 const query = new URLSearchParams(location.search);
 const views = ['explore', 'diagnosis', 'workbook', 'course'];
 const embedded = window.self !== window.top;
@@ -135,6 +136,7 @@ function valid(x) {
 async function init() {
   let note = '';
   if (guest) $('brand').href = '#';
+  if (gallery) $('brand').href = '/#study';
   if (session) {
     try {
       const user = await api('/auth/me');
@@ -151,7 +153,7 @@ async function init() {
     }
   }
   if (!learner && valid(store.read(scope))) state = store.read(scope);
-  $('account').innerHTML = learner
+  $('account').innerHTML = gallery ? '탭에서만 유지' : learner
     ? '<span class="dot"></span>학생 계정 · <a href="/">홈으로</a>'
     : '체험 모드' + (guest ? '' : '<a href="/">학생 로그인 →</a>');
   $('sync').textContent =
@@ -275,6 +277,11 @@ function showMemo() {
 }
 let desk = query.get('focus') === '1' ? createStudyDesk() : null;
 function render() {
+  if (gallery && tab === 3) {
+    if (embedded) window.parent.postMessage({ studyCourse: topic.id }, location.origin);
+    else location.assign('/#study/' + encodeURIComponent(topic.id));
+    return;
+  }
   if (desk?.draw()) { serial++; return; }
   showMemo();
   serial++;
