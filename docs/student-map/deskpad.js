@@ -4,7 +4,7 @@ const deskPadMounts = new WeakMap()
 
 function attachDeskPad(root, key) {
   deskPadMounts.get(root)?.()
-  const blank = () => ({ steps: [], note: '' })
+  const blank = () => ({ steps: [], redo: [], note: '' })
   if (!deskPadPages.has(key)) {
     deskPadPages.set(key, {
       pages: [blank()], index: 0, tool: 'pen', color: '#16181c', width: 2, stylus: false, paper: 'dots'
@@ -22,10 +22,12 @@ function attachDeskPad(root, key) {
       ${tool('pen','펜',icon('notes'))}
       ${tool('erase','지우개',icon('erase'))}
       ${tool('undo','되돌리기',icon('undo'))}
+      ${tool('redo','다시 실행',icon('undo'))}
       ${tool('highlight','형광펜',glyph('M6 12 16 2l6 6-10 10zM7 13l-4 5h8M2 22h19'))}
       ${tool('memo','메모',glyph('M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4'))}
       ${tool('more','더보기',icon('settings'))}
     </div>
+    <span class="dp-feedback" role="status" aria-live="polite"></span>
     <div class="dp-more" hidden>
       <div class="dp-colors">
         <button type="button" data-pad="#16181c">검정</button>
@@ -41,10 +43,10 @@ function attachDeskPad(root, key) {
         <button type="button" data-pad="add">페이지 추가</button>
       </div>
       <button type="button" data-pad="clear" title="현재 페이지 필기 전체 삭제">전체 삭제</button>
-      <span role="status"></span>
+
     </div>
     <div class="dp-sheet">
-      <canvas aria-label="풀이를 쓰는 필기장"></canvas>
+      <canvas tabindex="0" aria-label="풀이를 쓰는 필기장"></canvas>
       <div class="dp-empty">여기에 풀이를 써 보세요</div>
     </div>
     <label class="dp-memo" hidden>풀이 메모<textarea rows="3" maxlength="2000" spellcheck="false" autocomplete="off" placeholder="헷갈린 공식이나 다음에 확인할 점"></textarea></label>`
@@ -55,7 +57,8 @@ function attachDeskPad(root, key) {
   const note = find('textarea'), width = find('.dp-width input'), stylus = find('.dp-stylus input')
   const buttons = Object.fromEntries(Array.from(root.querySelectorAll('[data-pad]'), b => [b.dataset.pad, b]))
   note.value = page.note
-  note.oninput = () => { page.note = note.value }
+  note.oninput = () => { page.note = note.value; markMemo() }
+  const markMemo = () => buttons.memo.classList.toggle('hasNote', !!page.note.trim())
   const paper = find('.dp-more select')
   paper.value = book.paper
   paper.onchange = () => { canvas.dataset.paper = book.paper = paper.value }
@@ -68,11 +71,21 @@ function attachDeskPad(root, key) {
   }
   width.oninput()
 
-  let drawing = null, scale = 1
+  let drawing = null, scale = 1, feedbackTimer
+  const feedback = find('.dp-feedback')
+  function announce(message) {
+    clearTimeout(feedbackTimer)
+    feedback.textContent = message
+    feedbackTimer = setTimeout(() => { feedback.textContent = '' }, 1600)
+  }
   function update(message = '') {
     const clear = !page.steps.length || page.steps.at(-1).tool === 'clear'
     find('.dp-empty').hidden = !clear || !!drawing
-    find('[role=status]').textContent = message
+    markMemo()
+    if (message) announce(message)
+    buttons.redo.disabled = !page.redo.length || !!drawing
+    buttons.pen.style.setProperty('--ink',book.color)
+    buttons.pen.title = '펜 · '+buttons[book.color].textContent+' '+book.width+'px'
     find('.dp-pages span').textContent = (book.index+1)+' / '+book.pages.length
     buttons.prev.disabled = book.index === 0
     buttons.next.disabled = book.index === book.pages.length - 1
@@ -141,10 +154,15 @@ function attachDeskPad(root, key) {
     button.onclick = () => {
       if (drawing) return
       if (name === 'undo') {
-        page.steps.pop()
+        page.redo.push(page.steps.pop())
         resize()
         update('되돌렸어요')
+      } else if (name === 'redo') {
+        page.steps.push(page.redo.pop())
+        resize()
+        update('다시 실행했어요')
       } else if (name === 'clear') {
+        page.redo.length = 0
         page.steps.push({tool:'clear'})
         resize()
         update('필기를 지웠어요')
@@ -155,7 +173,7 @@ function attachDeskPad(root, key) {
         } else book.index += name === 'prev' ? -1 : 1
         page = book.pages[book.index]
         note.value = page.note
-        update()
+        update((book.index+1)+' / '+book.pages.length+'쪽')
         resize()
       } else if (name === 'memo' || name === 'more') {
         const panel = name === 'memo' ? memo : more
@@ -195,15 +213,20 @@ function attachDeskPad(root, key) {
     if (!frame) frame=requestAnimationFrame(()=>{frame=0;repaint()})
   }
   canvas.onpointerdown = e => {
-    if (book.stylus && e.pointerType !== 'pen') return
+    if (book.stylus && e.pointerType !== 'pen') {
+      if (e.pointerType==='mouse') announce('더보기에서 스타일러스 전용을 해제하세요')
+      return
+    }
     if (drawing || !e.isPrimary || (e.button!==0 && !(e.pointerType==='pen' && e.button===5))) return
     const tool = e.button===5 ? 'erase' : book.tool
     if (tool==='erase' && buttons.clear.disabled) return
     const pressure = e.pointerType==='pen' && e.pressure ? .75+e.pressure*.5 : 1
     const size = tool==='erase' ? 21 : tool==='highlight' ? 10+book.width*2 : book.width*pressure
+    canvas.focus({preventScroll:true})
     canvas.setPointerCapture(e.pointerId)
     const step = {tool,color:book.color,width:size/scale,points:[],right:0,bottom:0}
     drawing = {id:e.pointerId,step}
+    page.redo.length = 0
     page.steps.push(step)
     append(e)
     update()
@@ -218,12 +241,38 @@ function attachDeskPad(root, key) {
     update()
   }
   canvas.oncontextmenu = e => e.preventDefault()
+  const host = root.closest('dialog')
+  function dismissPanel(e) {
+    if (memo.hidden && more.hidden) return
+    e.preventDefault()
+    const trigger = memo.hidden ? buttons.more : buttons.memo
+    trigger.click()
+    trigger.focus()
+  }
+  function shortcut(e) {
+    if (e.defaultPrevented || e.isComposing || !root.getClientRects().length) return
+    if (e.key==='Escape') return dismissPanel(e)
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return
+    const key = e.key.toLowerCase()
+    if (key !== 'z' && key !== 'y') return
+    e.preventDefault()
+    const action = key === 'y' || e.shiftKey ? buttons.redo : buttons.undo
+    action.click()
+  }
+  // A just-disabled Clear button can lose focus before Escape is dispatched.
+  host?.addEventListener('cancel', dismissPanel)
+  host?.addEventListener('keydown', shortcut)
+  buttons.undo.setAttribute('aria-keyshortcuts','Control+Z Meta+Z')
+  buttons.redo.setAttribute('aria-keyshortcuts','Control+Shift+Z Meta+Shift+Z Control+Y')
   const observer = new ResizeObserver(resize)
   try { observer.observe(canvas,{box:'device-pixel-content-box'}) }
   catch { observer.observe(canvas) }
   update()
   resize()
   function detach() {
+    host?.removeEventListener('cancel', dismissPanel)
+    host?.removeEventListener('keydown', shortcut)
+    clearTimeout(feedbackTimer)
     cancelAnimationFrame(frame)
     observer.disconnect()
     if (deskPadMounts.get(root)===detach) deskPadMounts.delete(root)

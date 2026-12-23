@@ -105,16 +105,22 @@
      r.querySelectorAll('button:not([data-to])').forEach((b,i)=>b.onclick=()=>{if(ix!==i)trial.choice=null;trial.practice=i;show('solve')})
      return
    }
-   r.innerHTML=mark('단원 연습　'+(ix+1)+' / 3','notes')+'<p>'+esc(q.q)+'</p><div class="flex">'+q.opts.map((x,i)=>'<button aria-pressed="'+(i===trial.choice)+'">'+esc(x)+'</button>').join('')+'</div><output role="status"></output><button class="primary"></button>'+link('answer','단계별 풀이 보기')+link('read','개념 다시 보기')
+   r.classList.add('practiceCard')
+   r.innerHTML='<div class="practiceMeta"><b>이차함수 · 단원 연습</b><span>'+(ix+1)+' / '+questions.length+'</span></div>'+
+     '<div class="practiceSteps" aria-hidden="true">'+questions.map((_,i)=>'<i class="'+(i===ix?'current':'')+'"></i>').join('')+'</div>'+
+     answerBlock(q,trial.choice)+'<output role="status"></output><button class="primary"></button>'+
+     '<div class="practiceLinks">'+link('answer','단계별 풀이 보기')+link('read','개념 다시 보기')+'</div>'
    const feedback=()=>{
      const ok=trial.choice===q.answer
-     r.querySelector('output').textContent=trial.choice===null?'답을 선택해 보세요.':ok?'정답이에요.':'다시 생각해 보세요. '+hints[ix]
+     const message=r.querySelector('output')
+     message.dataset.state=trial.choice===null?'empty':ok?'correct':'retry'
+     message.textContent=trial.choice===null?'보기를 누르면 바로 채점돼요.':ok?'정답이에요. '+q.why:practiceHints[ix][trial.choice]
      const btn=r.querySelector('.primary')
      btn.textContent=ok?(ix===2?'연습 마치기':'다음 문제'):trial.choice===null?'첫 단서':'다시 풀기'
      btn.onclick=ok?advance:trial.choice===null?()=>show('hint'):()=>{trial.choice=null;show('solve')}
    }
    feedback()
-   const buttons=r.querySelectorAll('.flex button')
+   const buttons=r.querySelectorAll('.choiceSet button')
    buttons.forEach((b,i)=>b.onclick=()=>{trial.choice=i;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));feedback()})
  }
  for(const k of ['assign','assignment','submit','review','taskinbox','tasksolve','taskgrid','tasksaved','taskdone','taskerror'])live[k]=(r,s)=>{

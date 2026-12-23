@@ -12,6 +12,18 @@ const questions=[
  {q:'y = (x − 2)² + 1의 그래프가 y축과 만나는 점의 y좌표는?',opts:['1','2','3','4','5'],answer:4,why:'y축 위에서는 x = 0이므로 y = 4 + 1 = 5예요.'},
  {q:'y = (x − 2)² + 1에서 y = 10인 두 점의 x좌표의 합은?',opts:['0','2','4','6','8'],answer:2,why:'x − 2 = ±3이므로 x는 −1과 5예요. 두 수의 합은 4예요.'}
 ]
+// Keep short coordinates together. Long teacher-authored choices use full rows.
+function answerBlock(q, choice, action='', locked=false) {
+ const compact=q.opts.length===5&&q.opts.every(v=>String(v).length<=7)
+ const prompt=esc(q.q).replace(/^y = \(x − 2\)² \+ 1/,m=>'<span class="mathExpr">'+m+'</span>')
+ return '<div class="questionPrompt">'+prompt+'</div><div class="choiceSet '+(compact?'shortSet':'')+'" role="group" aria-label="답 선택">'+
+  q.opts.map((o,i)=>'<button type="button" '+(action?'data-act="'+action+i+'" ':'')+'aria-pressed="'+(choice===i)+'" '+disabled(locked)+'><span class="optionIndex">'+(i+1)+'</span><span>'+esc(o)+'</span></button>').join('')+'</div>'
+}
+const practiceHints=[
+ ['괄호 안의 부호를 확인해요. x − 2가 0이 되는 값은 무엇일까요?', '', '제곱한 값에 1을 더하면 그래프가 어느 방향으로 움직일까요?', '괄호 안의 수는 가로 이동, 밖의 수는 세로 이동을 나타내요.', 'x가 0일 때와 제곱항이 0일 때를 구분해 보세요.'],
+ ['꼭짓점의 높이와 y축에서의 높이를 구분해 보세요.', 'y축 위에서는 x = 0이에요. 식에 대입해 보세요.', '음수를 제곱하면 양수가 돼요. (−2)²을 다시 계산해 보세요.', '제곱항 뒤에 더하는 수까지 반영했나요?', ''],
+ ['두 점은 y축이 아니라 그래프의 대칭축에서 같은 거리만큼 떨어져요.', '두 수의 평균을 구했나요? 문제는 합을 묻고 있어요.', '', '두 x좌표의 차와 합을 구분해 보세요.', 'x − 2의 두 값에 각각 2를 더한 뒤 합해 보세요.']
+]
 function fresh(){
  return {paper:[0,1,2],title:'이차함수의 그래프',sent:null,answers:{},drafts:{},submittedAt:'',previous:[],index:0,done:false,h:2,v:1,note:'',practice:0,choice:null,child:1,student:'student01'}
 }
@@ -81,8 +93,8 @@ function draw(page,msg=''){
  }else if(page==='practice'){
   const q=questions[t.practice],ok=t.choice===q.answer
   title='연습 '+(t.practice+1)+' / 3'
-  body='<small>반복 연습 · 다시 선택할 수 있어요.</small><b>'+esc(q.q)+'</b>'+q.opts.map((o,i)=>btn('pick'+i,o,'wide '+(t.choice===i?'on':''))).join('')+
-   (t.choice===null?'':panel((ok?'정답이에요. ':'다시 생각해 보세요. ')+q.why))+
+  body=answerBlock(q,t.choice,'pick')+
+   (t.choice===null?'':panel(ok?'정답이에요. '+q.why:'다시 생각해 보세요. '+practiceHints[t.practice][t.choice]))+
    (ok?mainBtn('advance',t.practice===2?'연습 마치기':'다음 문제'):'')+btn('lesson','교재와 메모 보기')
  }else if(page==='finish'){
   title='연습 3문제 완료'
@@ -118,9 +130,15 @@ function draw(page,msg=''){
  }else if(page==='solve'){
   const id=a.ids[t.index],q=(a.items||questions)[id],locked=id in t.answers,choice=t.answers[id]??t.drafts[id]
   title='문제 '+(t.index+1)+' / '+n
-  body='<div class="flex">'+a.ids.map((v,i)=>btn('go'+i,(i+1)+(v in t.answers?' ✓':v in t.drafts?' · 선택':''),i===t.index?'on':'')).join('')+
-   '<progress value="'+saved+'" max="'+n+'"></progress><small role="status">'+saved+' / '+n+' 저장 · '+(locked?'답안 저장 완료':'확정 전에는 답을 바꿀 수 있어요.')+'</small><b>'+esc(q.q)+'</b>'+
-   q.opts.map((o,i)=>btn('save'+i,o,'wide '+(choice===i?'on':''),'aria-pressed="'+(choice===i)+'" '+disabled(locked))).join('')+
+  const review=saved===n
+  if(review)title='제출 전 확인'
+  const summary=review?'<div class="answerReview">'+a.ids.map((v,i)=>{
+    const item=(a.items||questions)[v],picked=t.answers[v]
+    return '<button data-act="go'+i+'" '+(i===t.index?'aria-current="step"':'')+'><span>'+ (i+1)+'번</span><small>보기 '+(picked+1)+'</small><b>'+esc(item.opts[picked])+'</b></button>'
+  }).join('')+'</div>':''
+  body=(review?'':'<div class="flex taskSteps">'+a.ids.map((v,i)=>btn('go'+i,(i+1)+(v in t.answers?' ✓':v in t.drafts?' · 선택':''),i===t.index?'on':'',i===t.index?'aria-current="step"':'')).join('')+'</div>')+
+   '<progress aria-label="저장한 답안" value="'+saved+'" max="'+n+'"></progress><small role="status">'+saved+' / '+n+' 저장 · '+(review?'문항을 누르면 문제가 보여요.':locked?'답안 저장 완료':'확정 전에는 답을 바꿀 수 있어요.')+'</small>'+
+   (review?summary+'<div class="reviewPrompt"><b>'+(t.index+1)+'번</b> '+esc(q.q)+'</div>':answerBlock(q,choice,'save',locked))+
    (saved===n?mainBtn('submit','과제 제출'):locked?mainBtn('resume','남은 문제 풀기'):
     mainBtn('confirm',choice===undefined?'답 선택 후 확정':(choice+1)+'번 확정 · 이후 변경 불가',disabled(choice===undefined)))+
    btn('inbox','목록으로')+btn('fail','연결 오류 체험')
@@ -173,7 +191,6 @@ document.addEventListener('click',e=>{
    t.drafts[id]=i
    const root=el.closest('.trial')
    root.querySelectorAll('[data-act^=save]').forEach(b=>{
-     b.classList.toggle('on',b===el)
      b.setAttribute('aria-pressed',String(b===el))
    })
    const confirm=root.querySelector('[data-act=confirm]')

@@ -121,3 +121,56 @@ body .workplane canvas[data-paper=blank]{background-image:none}
 @media screen and (max-width:700px) and (orientation:portrait){
  body #detail.reduced .workplane:not(.freepaper)[data-mode=split]{grid-template-areas:"task" "grip" "sheet";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--problem)) 18px minmax(0,1fr)}
 }
+
+/* One readable choice strip on phones. Allow full rows for longer custom answers. */
+.practiceMeta,.practiceSteps,.practiceLinks{display:flex;align-items:center;gap:8px}
+.practiceMeta{justify-content:space-between;font-size:14px;color:#384458}
+.practiceMeta span{font-variant-numeric:tabular-nums;color:#204ed5;font-weight:700}
+.practiceSteps{margin:9px 0 0;gap:5px}
+.practiceSteps i{flex:1;height:4px;background:#e6eaf2;border-radius:2px}
+.practiceSteps .current{background:var(--b)}
+body #detail .workplane .inner:has(.practiceCard) h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body .workplane .questionPrompt{font-weight:600;color:#131821;font-size:clamp(17px,1.6vw,21px);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;margin:18px 0 14px}
+.mathExpr{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:1.2em;letter-spacing:0}
+.choiceSet{display:grid;gap:6px;container-type:inline-size;grid-template-columns:1fr}
+.shortSet{grid-template-columns:repeat(5,minmax(0,1fr))}
+body .workplane .choiceSet button{display:flex;align-items:center;gap:8px;min-width:0;min-height:46px;padding:8px 10px;margin:0;border:1px solid #d5dce9;border-radius:10px;font-size:16px;word-break:normal;overflow-wrap:anywhere;text-align:left;color:#1a2436;line-height:1.35;letter-spacing:0;background:white}
+body .workplane .shortSet button{flex-direction:column;justify-content:center;padding:8px 0;gap:5px;font-size:clamp(14px,4.35cqi,17px)}
+.optionIndex{display:grid;place-items:center;font-size:12px;font-weight:700;border-radius:50%;color:#58657c;background:#f1f4f9;min-width:21px;height:21px}
+body .workplane .choiceSet button[aria-pressed=true]{background:#edf3ff;color:#123fbd;border-color:#2453df;box-shadow:inset 0 0 0 1px #2453df;font-weight:700;opacity:1}
+.choiceSet [aria-pressed=true] .optionIndex{background:#204eda;color:white}
+body #detail .practiceCard output{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.5;background:#f0f5ff;color:#163fba;padding:10px 12px;border-radius:8px;margin:12px 0 8px;word-break:keep-all}
+body #detail .practiceCard output[data-state=empty]{background:transparent;color:#576478;justify-content:center;padding:3px 0}
+.practiceCard output:before{font-weight:bold;font-size:16px}
+.practiceCard output[data-state=correct]:before{content:'✓'}
+.practiceCard output[data-state=retry]:before{content:'↻'}
+body #detail .practiceLinks .navrow{font-size:14px;justify-content:center;color:#394967;border:0;min-height:44px;padding:4px 0;gap:4px}
+.practiceLinks .navrow:after{font-size:16px}
+.practiceLinks:before{content:'';order:1;width:1px;height:14px;background:#d8dfe9}
+.practiceLinks button:last-child{order:2}
+body #detail .practiceCard>.primary{min-height:44px;margin:6px 0 2px}
+.answerReview{margin:14px 0 8px}
+body #detail .answerReview button{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;text-align:right;width:100%;margin:4px 0;padding:6px 10px;border:1px solid #dde4ee}
+body #detail .answerReview small{margin:0;font-size:13px}
+.answerReview b{overflow-wrap:anywhere;min-width:0}
+body #detail .answerReview [aria-current]{color:#1949d0;background:#eff4ff}
+.workplane :is(button,.inkDivider):focus-visible{outline:2px solid #1844cb;outline-offset:1px}
+@media(hover:hover){body .workplane .choiceSet button:enabled:hover{border-color:#2453df}}
+@media(max-width:700px){
+ body .workplane .questionPrompt{margin:12px 0}
+ .choiceSet{gap:4px}
+}
+body .workplane .dp-tools{justify-content:safe center}
+body .workplane .dp-tools button{position:relative;flex:0 0 min(14%,54px)}
+.workplane [data-pad=redo] svg{transform:scaleX(-1)}
+.workplane [data-pad=pen]:after,.workplane .hasNote:after{content:'';position:absolute;border-radius:8px;background:var(--ink,#1f50ed)}
+.workplane [data-pad=pen]:after{width:15px;height:3px;bottom:5px}
+.workplane .hasNote:after{width:7px;height:7px;top:6px;right:15%;border:1px solid white}
+.dp-feedback{position:absolute;z-index:5;bottom:12px;left:50%;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:92%;font-size:13px;color:white;background:#182338;border-radius:7px;padding:6px 12px}
+.dp-feedback:empty{display:none}
+body #detail .trial:has(.answerReview) progress{display:block;height:7px}
+body #detail .trial .reviewPrompt{font-size:15px;line-height:1.5;overflow-wrap:anywhere;color:#3a475e}
+body #detail .trial .reviewPrompt b{margin-right:5px}
+body #detail .trial .answerReview{margin:6px 0 10px}
+body #detail .trial:has(.answerReview) .primary{margin:10px 0 5px}
+.workplane canvas:focus-visible{outline:2px solid var(--b);outline-offset:-2px}

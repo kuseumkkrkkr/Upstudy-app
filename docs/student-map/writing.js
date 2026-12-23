@@ -2,6 +2,7 @@
 const writingKeys=new Set(('pad quick pen clearpad read reader memo solve hardlesson paperone retryone quickcheck shuffle repair diag labquestion levelsolve exam flowbuild graph graphexample match ox').split(' '))
 const freeKeys=new Set(['pad','quick','pen','clearpad'])
 const splitPrefs=new Map()
+let paperOnLeft=false
 function markWorkspace(face,s){
  if(!writingKeys.has(s.k))return
  face.classList.add('workplane')
@@ -67,13 +68,14 @@ function configureWriting(trialPage){
    const percent=ratio()
    plane.style.setProperty('--problem',percent+'%')
    plane.classList.toggle('stacked',vertical())
+   plane.classList.toggle('swapSides',paperOnLeft&&!vertical())
    divider.setAttribute('aria-orientation',vertical()?'horizontal':'vertical')
    divider.setAttribute('aria-valuenow',String(percent))
    for(const el of top.querySelectorAll('[data-layout]'))el.setAttribute('aria-pressed',String(el.dataset.layout===layout))
    top.querySelector('.workFlip').hidden=solo||vertical()||layout!=='split'
    top.querySelector('.workFlip').setAttribute('aria-pressed',String(plane.classList.contains('swapSides')))
  }
- top.querySelector('.workFlip').onclick=()=>{plane.classList.toggle('swapSides');place()}
+ top.querySelector('.workFlip').onclick=()=>{paperOnLeft=!paperOnLeft;place()}
  for(const b of top.querySelectorAll('[data-layout]'))b.onclick=()=>{layout=b.dataset.layout;place()}
  const adjust=n=>{splitPrefs.set(pref(),Math.max(18,Math.min(78,Math.round(n))));place()}
  divider.onpointerdown=e=>{
