@@ -348,14 +348,17 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                                             if (c.isEnrolled &&
                                                 !c.isCompleted) ...[
                                               const SizedBox(height: 10),
-                                              LinearProgressIndicator(
-                                                value: c.progress.clamp(
-                                                  0.0,
-                                                  1.0,
-                                                ),
-                                                color: _blue,
-                                                backgroundColor: const Color(
-                                                  0xffedeff4,
+                                              // Progress is already announced in the row label.
+                                              ExcludeSemantics(
+                                                child: LinearProgressIndicator(
+                                                  value: c.progress.clamp(
+                                                    0.0,
+                                                    1.0,
+                                                  ),
+                                                  color: _blue,
+                                                  backgroundColor: const Color(
+                                                    0xffedeff4,
+                                                  ),
                                                 ),
                                               ),
                                             ],

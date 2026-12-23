@@ -45,23 +45,83 @@ void main() {
     await ApiClient.instance.clearToken();
   });
 
-  testWidgets('커리큘럼 이력은 모바일 공용 셸과 명명 홈 이동을 쓴다', (tester) async {
-    _setViewport(tester, const Size(390, 844));
+  testWidgets('커리큘럼 이력은 실패 후 재시도하며 빈 목록을 표시한다', (tester) async {
+    _setViewport(tester, const Size(320, 700));
+    await ApiClient.instance.setToken('history-empty');
+    var reads = 0;
+    ApiClient.instance.setHttpClientForTest(
+      MockClient((request) async {
+        if (request.url.path != '/history/solve')
+          return http.Response('{}', 200);
+        reads++;
+        return reads == 1
+            ? http.Response('{}', 503)
+            : http.Response('{"data":{"items":[]},"success":true}', 200);
+      }),
+    );
     await tester.pumpWidget(_withRoutes(const CurriculumHistoryPage()));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('학습 기록을 불러오지 못했어요.'), findsOneWidget);
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(reads, 2);
+    expect(find.text('최근 30일 동안 풀이 기록이 없어요.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('커리큘럼 이력은 내 채점 결과와 한국 시간, 오답 필터, 명명 홈 이동을 쓴다', (tester) async {
+    _setViewport(tester, const Size(390, 844));
+    await ApiClient.instance.setToken('history-student');
+    ApiClient.instance.setHttpClientForTest(
+      MockClient((request) async {
+        if (request.url.path != '/history/solve')
+          return http.Response('{}', 200);
+        expect(request.headers['Authorization'], 'Bearer history-student');
+        expect(request.url.queryParameters, {'days': '30', 'limit': '200'});
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'items': [
+                  {
+                    'created_at': '2026-01-02T15:05:00Z',
+                    'data': {
+                      'quest_title': '도함수 계산',
+                      'is_correct': false,
+                      'tags': ['미분법'],
+                    },
+                  },
+                  {
+                    'created_at': '2026-01-02T14:00:00Z',
+                    'data': {
+                      'quest_title': '넓이 계산',
+                      'is_correct': true,
+                      'tags': ['적분법'],
+                    },
+                  },
+                ],
+              },
+            }),
+          ),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    );
+    await tester.pumpWidget(_withRoutes(const CurriculumHistoryPage()));
+    await tester.pumpAndSettle();
 
     expect(find.byType(AppBar), findsNothing);
     expect(find.byKey(const ValueKey('student-mobile-menu')), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('curriculum-history-filter-실패')),
-      findsOneWidget,
-    );
-
+    expect(find.text('2026. 01. 03.  00:05'), findsOneWidget);
+    expect(find.text('적분법'), findsOneWidget);
     await tester.tap(
-      find.byKey(const ValueKey('curriculum-history-filter-실패')),
+      find.byKey(const ValueKey('curriculum-history-filter-오답')),
     );
-    await tester.pump();
-    expect(find.text('영어 독해 연습 (3지문)'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('미분법'), findsOneWidget);
+    expect(find.text('적분법'), findsNothing);
 
     final onTitleTap = tester
         .widget<Ios26TopBar>(find.byType(Ios26TopBar).first)

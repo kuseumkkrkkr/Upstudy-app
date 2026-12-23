@@ -156,7 +156,13 @@ void main() {
         find.byKey(const ValueKey('bookbag-bottom-stacked')),
         findsOneWidget,
       );
-      expect(find.textContaining('찾고, 고정하고'), findsOneWidget);
+      if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+        expect(find.textContaining('찾고, 고정하고'), findsNothing);
+        expect(find.widgetWithText(TextButton, '문제집'), findsOneWidget);
+        expect(find.widgetWithText(TextButton, '코스'), findsOneWidget);
+      } else {
+        expect(find.textContaining('찾고, 고정하고'), findsOneWidget);
+      }
       expect(find.text('진행 중인 코스'), findsOneWidget);
     }
   });
@@ -187,7 +193,13 @@ void main() {
       find.byKey(const ValueKey('bookbag-bottom-columns')),
       findsOneWidget,
     );
-    expect(find.textContaining('찾고, 고정하고'), findsOneWidget);
+    if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+      expect(find.textContaining('찾고, 고정하고'), findsNothing);
+      expect(find.widgetWithText(TextButton, '문제집'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, '코스'), findsOneWidget);
+    } else {
+      expect(find.textContaining('찾고, 고정하고'), findsOneWidget);
+    }
     expect(find.text('진행 중인 코스'), findsOneWidget);
   });
 

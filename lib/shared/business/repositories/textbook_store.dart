@@ -98,7 +98,10 @@ class TextbookStore {
     ),
   ];
 
-  static const List<BookData> fallbackBooks = _seedBooks;
+  static const _classroom = bool.fromEnvironment('AIFLOW_D1_CLASSROOM');
+  static const List<BookData> fallbackBooks = _classroom ? [] : _seedBooks;
+  static bool _placeholder(String id) =>
+      _classroom && _seedBooks.any((book) => book.id == id);
 
   static List<BookData> _cache = <BookData>[];
   static Future<List<BookData>>? _loadFuture;
@@ -145,6 +148,7 @@ class TextbookStore {
   }
 
   static Future<BookData?> getById(String id) async {
+    if (_placeholder(id)) return null;
     // 내장 개념서는 네트워크와 로컬 캐시를 거치지 않고 즉시 반환한다.
     // 교재보기에서 기본 개념서를 열 때 불필요한 DB/API 요청을 만들지 않는다.
     final concept = kConceptTextbooks[id];
@@ -257,7 +261,10 @@ class TextbookStore {
   static Future<List<BookData>> _fetchRemote() async {
     try {
       final raw = await ApiClient.instance.listTextbooks();
-      final books = raw.map(BookData.fromJson).toList();
+      final books = raw
+          .map(BookData.fromJson)
+          .where((book) => !_placeholder(book.id))
+          .toList();
       _cache = books;
       return _cache;
     } catch (_) {}
@@ -318,8 +325,16 @@ class TextbookStore {
 
     try {
       final raw = await ApiClient.instance.listTextbooks();
-      final books = raw.map(BookData.fromJson).toList();
+      final books = raw
+          .map(BookData.fromJson)
+          .where((book) => !_placeholder(book.id))
+          .toList();
       final meta = books.map(_stripToLibraryMeta).toList();
+      // A catalogue read must not replace the student’s saved library on D1.
+      if (_classroom) {
+        _libraryCache = meta;
+        return meta;
+      }
       await saveLibraryMeta(meta);
       return meta;
     } catch (_) {}
@@ -333,7 +348,7 @@ class TextbookStore {
     }
 
     await _seedLibrary();
-    _libraryCache = _seedBooks.map(_stripToLibraryMeta).toList();
+    _libraryCache = fallbackBooks.map(_stripToLibraryMeta).toList();
     return _libraryCache!;
   }
 
@@ -445,6 +460,7 @@ class TextbookStore {
   }
 
   static Future<void> _seedLibrary() async {
+    if (_classroom) return;
     final library = await _loadLibraryMetaEntries();
     if (library.isNotEmpty) return;
     final seededMeta = _seedBooks.map(_stripToLibraryMeta).toList();
@@ -474,7 +490,7 @@ class TextbookStore {
             );
           }
         }
-        return items;
+        return items.where((book) => !_placeholder(book.id)).toList();
       }
     } catch (_) {}
     return null;

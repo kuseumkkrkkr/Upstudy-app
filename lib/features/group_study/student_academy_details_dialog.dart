@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
@@ -68,6 +69,45 @@ class _StudentAcademyDetailsDialogState
       _error = null;
     });
     try {
+      if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+        final api = ApiClient.instance;
+        final groups =
+            (await api.listAcademyGroups(
+              academyId: widget.academyId,
+            )).data?.where((g) => g.academyId == widget.academyId).toList() ??
+            <AcademyGroup>[];
+        final ids = groups.map((g) => g.groupId).toSet();
+        final tasks =
+            (await api.listMyAssignments()).data
+                ?.where((a) => ids.contains(a.assignment.groupId))
+                .toList() ??
+            <StudentAssignmentTask>[];
+        final plans = <TimetablePlan>[];
+        for (final g in groups) {
+          try {
+            plans.addAll((await api.listTimetablePlans(g.groupId)).data ?? []);
+          } on ApiException catch (e) {
+            if (e.statusCode != 403) rethrow;
+          }
+        }
+        final graded = tasks
+            .where((a) => a.submission.status == 'graded')
+            .firstOrNull;
+        final report = graded == null
+            ? null
+            : (await api.getReportBySubmission(
+                graded.submission.submissionId,
+              )).data;
+        if (!mounted) return;
+        setState(() {
+          _groups = groups;
+          _submissions = tasks.map((a) => a.submission).toList();
+          _plans = plans;
+          _report = report;
+          _loading = false;
+        });
+        return;
+      }
       final profile = await ApiClient.instance.getMyProfile();
       final responses = await Future.wait<dynamic>([
         ApiClient.instance.listAcademyGroups(academyId: widget.academyId),
@@ -92,7 +132,7 @@ class _StudentAcademyDetailsDialogState
         if (groups.isNotEmpty)
           ApiClient.instance.listTimetablePlans(groups.first.groupId),
         if (submissions.isNotEmpty)
-          ApiClient.instance.getSubmissionReport(
+          ApiClient.instance.getReportBySubmission(
             submissions.first.submissionId,
           ),
       ]);
@@ -127,7 +167,7 @@ class _StudentAcademyDetailsDialogState
     return Dialog(
       insetPadding: const EdgeInsets.all(14),
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760, maxHeight: 820),
         child: Padding(
@@ -138,33 +178,15 @@ class _StudentAcademyDetailsDialogState
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'ACADEMY',
-                          style: TextStyle(
-                            fontSize: 10,
-                            letterSpacing: 1.7,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        SizedBox(height: 7),
-                        Text(
-                          '학원 정보',
-                          style: TextStyle(
-                            fontSize: 27,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          '소속 학원과 출석·시간표·제출·보고서를 확인합니다.',
-                          style: TextStyle(color: Colors.black45),
-                        ),
-                      ],
+                  Expanded(
+                    child: Text(
+                      widget.academyName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -175,27 +197,35 @@ class _StudentAcademyDetailsDialogState
                 ],
               ),
               const SizedBox(height: 16),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
+              if (MediaQuery.sizeOf(context).width < 420)
+                DropdownButtonFormField<_AcademyDetailTab>(
+                  initialValue: _tab,
+                  isExpanded: true,
+                  items: [
+                    for (final t in _AcademyDetailTab.values)
+                      DropdownMenuItem(value: t, child: Text(t.label)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _tab = v);
+                  },
+                )
+              else
+                Wrap(
+                  spacing: 6,
                   children: [
-                    for (final tab in _AcademyDetailTab.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 7),
-                        child: ChoiceChip(
-                          label: Text(tab.label),
-                          selected: _tab == tab,
-                          onSelected: (_) => setState(() => _tab = tab),
-                          selectedColor: const Color(0xFF1f50ed),
-                          labelStyle: TextStyle(
-                            color: _tab == tab ? Colors.white : Colors.black87,
-                            fontWeight: FontWeight.w800,
-                          ),
+                    for (final t in _AcademyDetailTab.values)
+                      ChoiceChip(
+                        label: Text(t.label),
+                        showCheckmark: false,
+                        selected: _tab == t,
+                        selectedColor: const Color(0xff1f50ed),
+                        labelStyle: TextStyle(
+                          color: _tab == t ? Colors.white : Colors.black,
                         ),
+                        onSelected: (_) => setState(() => _tab = t),
                       ),
                   ],
                 ),
-              ),
               const SizedBox(height: 14),
               Expanded(child: _buildBody()),
             ],
@@ -206,8 +236,15 @@ class _StudentAcademyDetailsDialogState
   }
 
   /// 필요한 변수는 로딩·오류·미리보기 상태다.
-  /// 작동 원리는 네트워크 상태를 먼저 처리하고 선택 탭의 실제 또는 안전한 예시 데이터를 표시한다.
+  /// 작동 원리는 네트워크 상태를 먼저 처리하고 선택 탭의 실제 데이터를 표시한다.
   Widget _buildBody() {
+    if (_tab == _AcademyDetailTab.info) return ListView(children: _infoRows());
+    if (!widget.preview &&
+        const bool.fromEnvironment('AIFLOW_D1_CLASSROOM') &&
+        (_tab == _AcademyDetailTab.snapshot ||
+            _tab == _AcademyDetailTab.attendance)) {
+      return const Center(child: Text('학생 계정에서는 이 기록을 조회할 수 없습니다.'));
+    }
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return Center(
@@ -232,18 +269,17 @@ class _StudentAcademyDetailsDialogState
   /// 작동 원리는 세 핵심 소속 정보를 강조 행으로 표시한다.
   List<Widget> _infoRows() => [
     _AcademyDetailHero(name: widget.academyName),
-    _DetailRow(title: '소속 반', detail: widget.subtitle, meta: '활성'),
-    _DetailRow(title: '담당 교사', detail: widget.teacher, meta: '연결됨'),
+    if (widget.subtitle.isNotEmpty)
+      _DetailRow(title: '학원 안내', detail: widget.subtitle, meta: ''),
+    if (widget.teacher.isNotEmpty)
+      _DetailRow(title: '담당 교사', detail: widget.teacher, meta: ''),
   ];
 
   /// 필요한 변수는 최근 출석 로그다.
-  /// 작동 원리는 최신 기록부터 최대 12개를 표시하고 미리보기에서는 시안 상태를 제공한다.
+  /// 작동 원리는 최신 기록부터 최대 12개를 표시하고 비어 있으면 기록이 없음을 표시한다.
   List<Widget> _attendanceRows() {
     if (_attendance.isEmpty) {
-      return const [
-        _DetailRow(title: '오늘 출석', detail: '18:54 입실이 기록되었습니다.', meta: '출석'),
-        _DetailRow(title: '최근 30일', detail: '출석 11 · 지각 1 · 결석 0', meta: '92%'),
-      ];
+      return const [Text('출석 기록이 없습니다.')];
     }
     return _attendance
         .take(12)
@@ -259,13 +295,35 @@ class _StudentAcademyDetailsDialogState
 
   /// 필요한 변수는 시간표 계획 또는 현재 코스 일정이다.
   /// 작동 원리는 서버 계획을 우선하고 없으면 학생 화면에서 이미 받은 일정만 재사용한다.
+  String _times(String raw) {
+    try {
+      final sessions = jsonDecode(raw)['sessions'] as List;
+      const days = {
+        'mon': '월',
+        'tue': '화',
+        'wed': '수',
+        'thu': '목',
+        'fri': '금',
+        'sat': '토',
+        'sun': '일',
+      };
+      final rows = [
+        for (final slot in sessions.whereType<Map>())
+          if (days.containsKey(slot['day']) && slot['time_slot'] is String)
+            "${days[slot['day']]} ${slot['time_slot']}",
+      ];
+      if (rows.isNotEmpty) return rows.join('\n');
+    } catch (_) {}
+    return '표시할 수 있는 시간이 없습니다.';
+  }
+
   List<Widget> _timetableRows() {
     if (_plans.isNotEmpty) {
       return _plans
           .map((plan) {
             return _DetailRow(
               title: '시간표 ${plan.version}',
-              detail: plan.planJson,
+              detail: _times(plan.planJson),
               meta: plan.applied ? '적용됨' : '대기',
             );
           })
@@ -275,38 +333,33 @@ class _StudentAcademyDetailsDialogState
       return widget.fallbackSchedule
           .map((item) {
             return _DetailRow(
-              title: item['title']?.toString() ?? '함수 심화',
+              title: item['title']?.toString() ?? '수업',
               detail: item['detail']?.toString() ?? '학원 수업 계획',
-              meta: item['time']?.toString() ?? '목 19:30',
+              meta: item['time']?.toString() ?? '시간 미정',
             );
           })
           .toList(growable: false);
     }
-    return const [
-      _DetailRow(title: '함수 심화', detail: '중2 심화반 정규 수업', meta: '목 19:30'),
-    ];
+    return const [Text('등록된 시간표가 없습니다.')];
   }
 
   /// 필요한 변수는 학생 제출 기록이다.
   /// 작동 원리는 최신 제출을 상태·시각과 함께 최대 12개 표시한다.
   List<Widget> _submissionRows() {
     if (_submissions.isEmpty) {
-      return const [
-        _DetailRow(
-          title: '일차함수 12문제',
-          detail: '4 / 12 진행 · 오늘 마감',
-          meta: '진행 중',
-        ),
-        _DetailRow(title: '그래프 형성평가', detail: '어제 제출', meta: '채점 완료'),
-      ];
+      return const [Text('제출 기록이 없습니다.')];
     }
     return _submissions
         .take(12)
         .map((item) {
           return _DetailRow(
-            title: item.assignmentId,
+            title: '과제 제출',
             detail: item.submittedAt?.toLocal().toString() ?? '제출 시각 없음',
-            meta: item.status,
+            meta: switch (item.status) {
+              'submitted' => '제출 완료',
+              'graded' => '채점 완료',
+              _ => '미제출',
+            },
           );
         })
         .toList(growable: false);
@@ -317,20 +370,17 @@ class _StudentAcademyDetailsDialogState
   List<Widget> _reportRows() {
     final report = _report;
     if (report == null) {
-      return const [
-        _DetailRow(title: '최근 정답률', detail: '일차함수 형성평가', meta: '82%'),
-        _DetailRow(
-          title: '교사 피드백',
-          detail: '기울기 부호와 변화량 순서를 다시 확인하세요.',
-          meta: '확인',
-        ),
-      ];
+      return const [Text('학습 보고서가 없습니다.')];
     }
     return [
       _DetailRow(
         title: '최근 정답률',
-        detail: '풀이 시간 ${report.timeSpentSeconds ?? 0}초',
-        meta: '${((report.correctRate ?? 0) * 100).round()}%',
+        detail: report.timeSpentSeconds == null
+            ? '시간 미기록'
+            : '풀이 시간 ${report.timeSpentSeconds}초',
+        meta: report.correctRate == null
+            ? '미집계'
+            : '${(report.correctRate! * 100).round()}%',
       ),
       _DetailRow(
         title: '약점 개념',
@@ -349,13 +399,7 @@ class _StudentAcademyDetailsDialogState
   /// 작동 원리는 점수·출석률·생성 시각을 최신순 카드로 표시한다.
   List<Widget> _snapshotRows() {
     if (_snapshots.isEmpty) {
-      return const [
-        _DetailRow(
-          title: '최근 학습 상태',
-          detail: '함수 단원 진행 42% · OVR 18.6',
-          meta: '오늘',
-        ),
-      ];
+      return const [Text('학습 스냅샷이 없습니다.')];
     }
     return _snapshots
         .take(12)
@@ -373,16 +417,16 @@ class _StudentAcademyDetailsDialogState
   /// 작동 원리는 그룹명·학년/과목·정원을 한 행에 표시한다.
   List<Widget> _groupRows() {
     if (_groups.isEmpty) {
-      return const [
-        _DetailRow(title: '중2 심화반', detail: '중학교 2학년 · 수학', meta: '12 / 20'),
-      ];
+      return const [Text('학원 그룹이 없습니다.')];
     }
     return _groups
         .map((group) {
           return _DetailRow(
             title: group.name,
             detail: '${group.grade ?? '학년 공통'} · ${group.subject ?? '수학'}',
-            meta: '정원 ${group.maxMembers}',
+            meta: const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')
+                ? ''
+                : '정원 ${group.maxMembers}',
           );
         })
         .toList(growable: false);
@@ -401,7 +445,7 @@ class _AcademyDetailHero extends StatelessWidget {
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: const Color(0xFFF5F5F7),
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       children: [
@@ -411,7 +455,7 @@ class _AcademyDetailHero extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: const Color(0xFF202022),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(12),
           ),
           child: const Text(
             'A',
@@ -452,7 +496,7 @@ class _DetailRow extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: const Color(0xFFE1E1E4)),
     ),
     child: Row(
@@ -473,7 +517,7 @@ class _DetailRow extends StatelessWidget {
                 detail,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Colors.black45,
+                  color: Colors.black54,
                   height: 1.35,
                 ),
               ),

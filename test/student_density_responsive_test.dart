@@ -695,7 +695,8 @@ void main() {
     expect(find.text('학원 그룹'), findsOneWidget);
     await tester.tap(find.text('출석 기록'));
     await tester.pump();
-    expect(find.text('18:54 입실이 기록되었습니다.'), findsOneWidget);
+    expect(find.text('출석 기록이 없습니다.'), findsOneWidget);
+    expect(find.textContaining('18:54'), findsNothing);
   });
 
   testWidgets('500px 친구/소셜은 HTML 소식·대화·친구 순서를 유지한다', (tester) async {

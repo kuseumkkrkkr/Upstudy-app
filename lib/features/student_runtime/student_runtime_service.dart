@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 
 import '../../shared/services/api/api_client.dart';
@@ -17,41 +17,53 @@ class StudentRuntimeService {
   /// 현재 선택된 코스를 스트림으로 노출한다.
   Stream<RuntimeCourseModel> get courseStream => _courseController.stream;
 
+  /// D1 enrollment records carry string IDs and server-validated progress.
+  /// Keep them separate from the legacy numeric module IDs.
+  Future<List<RuntimeEnrollment>> loadEnrollments() async {
+    final response = await ApiClient.instance
+        .authedGetJson<List<RuntimeEnrollment>>(
+          ApiContract.uri(ApiPaths.coursesEnrolled),
+          parser: (data) => (data['items'] as List)
+              .map(
+                (row) =>
+                    RuntimeEnrollment.fromJson(row as Map<String, dynamic>),
+              )
+              .toList(growable: false),
+        );
+    return response.data ??
+        (throw const FormatException('Missing enrollments'));
+  }
+
   /// 현재 사용자 수강 중인 코스 목록을 조회한다.
   ///
   /// 필요 변수: 없음
   /// 동작: /courses를 캐시 TTL 20초로 조회해 재입장 시 동일 조회 트래픽을 줄인다.
   Future<List<RuntimeCourseModel>> loadEnrolledCourses() async {
-    try {
-      final payload = await ApiClient.instance.authedGetJson(
-        ApiContract.uri(ApiPaths.courses),
-        useCache: true,
-        cacheTtl: const Duration(seconds: 20),
-        parser: (d) {
-          if (d is Map<String, dynamic>) return d;
-          if (d is Map) return Map<String, dynamic>.from(d);
-          return const <String, dynamic>{};
-        },
-      );
+    final payload = await ApiClient.instance.authedGetJson(
+      ApiContract.uri(ApiPaths.courses),
+      useCache: true,
+      cacheTtl: const Duration(seconds: 20),
+      parser: (d) {
+        if (d is Map<String, dynamic>) return d;
+        if (d is Map) return Map<String, dynamic>.from(d);
+        return const <String, dynamic>{};
+      },
+    );
 
-      final dynamic decoded = payload.data ?? const <String, dynamic>{};
-      final dynamic normalizedPayload = decoded is Map<String, dynamic> &&
-              decoded['data'] != null
-          ? decoded['data']
-          : decoded;
-      final List<dynamic> courses = normalizedPayload is List<dynamic>
-          ? normalizedPayload
-          : (normalizedPayload is Map<String, dynamic>
+    final dynamic decoded = payload.data ?? const <String, dynamic>{};
+    final dynamic normalizedPayload =
+        decoded is Map<String, dynamic> && decoded['data'] != null
+        ? decoded['data']
+        : decoded;
+    final List<dynamic> courses = normalizedPayload is List<dynamic>
+        ? normalizedPayload
+        : (normalizedPayload is Map<String, dynamic>
               ? (normalizedPayload['courses'] as List<dynamic>? ?? const [])
               : const []);
 
-      return courses
-          .map((e) => RuntimeCourseModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } on Exception catch (_) {
-      // API 실패 시에도 UI가 깨지지 않도록 샘플 데이터 반환.
-      return _mockCourses();
-    }
+    return courses
+        .map((e) => RuntimeCourseModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   /// 다음 학습 모듈 정보를 조회한다.
@@ -67,8 +79,8 @@ class StudentRuntimeService {
 
       if (response.statusCode == 200) {
         final dynamic decoded = jsonDecode(response.body);
-        final dynamic payload = decoded is Map<String, dynamic> &&
-                decoded['data'] != null
+        final dynamic payload =
+            decoded is Map<String, dynamic> && decoded['data'] != null
             ? decoded['data']
             : decoded;
         if (payload is! Map<String, dynamic>) {
@@ -100,8 +112,10 @@ class StudentRuntimeService {
       }
       final correctCount =
           (result['correct_count'] ?? result['correctCount'] ?? 0) as num;
-      final totalCount = (result['total_count'] ?? result['totalCount'] ?? 0) as num;
-      final elapsedSeconds = result['elapsed_seconds'] ?? result['elapsedSeconds'];
+      final totalCount =
+          (result['total_count'] ?? result['totalCount'] ?? 0) as num;
+      final elapsedSeconds =
+          result['elapsed_seconds'] ?? result['elapsedSeconds'];
       final response = await ApiClient.instance.authedPost(
         ApiContract.uri(ApiPaths.courseRuntimeSubmit),
         body: {
@@ -140,65 +154,34 @@ class StudentRuntimeService {
   Future<bool> endSession(String sessionId) async {
     return true;
   }
+}
 
-  /// API 장애 시 화면 렌더링을 보장하기 위한 더미 데이터.
-  List<RuntimeCourseModel> _mockCourses() {
-    return [
-      RuntimeCourseModel(
-        id: 1,
-        title: '샘플 강의',
-        modules: [
-          RuntimeModuleModel(
-            id: 101,
-            moduleType: RuntimeModuleType.textbookView,
-            title: '1단계 교재 강의',
-            status: 'completed',
-            progressPercent: 100,
-            configJson: '{}',
-          ),
-          RuntimeModuleModel(
-            id: 102,
-            moduleType: RuntimeModuleType.problemSolve,
-            title: '1단계 문제 풀이',
-            status: 'completed',
-            progressPercent: 100,
-            configJson: '{}',
-          ),
-          RuntimeModuleModel(
-            id: 103,
-            moduleType: RuntimeModuleType.examSolve,
-            title: '1단계 모의고사',
-            status: 'available',
-            progressPercent: 0,
-            configJson: '{}',
-          ),
-          RuntimeModuleModel(
-            id: 104,
-            moduleType: RuntimeModuleType.wrongAnswerReview,
-            title: '오답 노트',
-            status: 'locked',
-            progressPercent: 0,
-            configJson: '{}',
-          ),
-          RuntimeModuleModel(
-            id: 105,
-            moduleType: RuntimeModuleType.challenge,
-            title: '챌린지 모드',
-            status: 'locked',
-            progressPercent: 0,
-            configJson: '{}',
-          ),
-          RuntimeModuleModel(
-            id: 106,
-            moduleType: RuntimeModuleType.levelTest,
-            title: '레벨 테스트',
-            status: 'locked',
-            progressPercent: 0,
-            configJson: '{}',
-          ),
-        ],
-        overallProgress: 33,
-      ),
-    ];
+class RuntimeEnrollment {
+  const RuntimeEnrollment(
+    this.id,
+    this.fraction,
+    this.done,
+    this.total,
+    this.completed,
+  );
+  final String id;
+  final double fraction;
+  final int done;
+  final int total;
+  final bool completed;
+  factory RuntimeEnrollment.fromJson(Map<String, dynamic> item) {
+    final progress = item['progress'] as Map;
+    final id = item['course_id'] as String;
+    final total = (progress['module_count'] as num).toInt();
+    final done = (progress['completed_modules'] as List).length;
+    if (id.isEmpty || total <= 0 || done > total)
+      throw const FormatException('Invalid enrollment');
+    return RuntimeEnrollment(
+      id,
+      (item['percent'] as num).toDouble().clamp(0.0, 1.0),
+      done,
+      total,
+      item['status'] == 'completed',
+    );
   }
 }

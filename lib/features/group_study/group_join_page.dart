@@ -15,6 +15,13 @@ class GroupJoinPage extends StatefulWidget {
 }
 
 class _GroupJoinPageState extends State<GroupJoinPage> {
+  final _password = TextEditingController();
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
   bool _isLoading = true;
   bool _isJoining = false;
   String? _error;
@@ -27,6 +34,10 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
   }
 
   Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final meta = await ApiClient.instance.fetchStudyGroupInviteMeta(
         widget.inviteCode,
@@ -39,7 +50,9 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = e is ApiException && e.statusCode == 404
+            ? '초대 링크가 유효한지 선생님께 확인해 주세요.'
+            : '연결을 확인한 뒤 다시 시도해 주세요.';
         _isLoading = false;
       });
     }
@@ -51,17 +64,28 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
     try {
       final group = await ApiClient.instance.joinStudyGroupByInviteCode(
         inviteCode: widget.inviteCode,
+        password: _meta?.lockEnabled == true ? _password.text.trim() : null,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('${group.name}에 참여했어요')));
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.of(
+        context,
+      ).pushReplacementNamed('/group/detail', arguments: group.groupId);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('참여 실패: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiException && e.statusCode == 409
+                ? '그룹 정원이 찼어요.'
+                : _meta?.lockEnabled == true
+                ? '그룹 비밀번호와 초대 링크를 확인해 주세요.'
+                : '그룹에 참여하지 못했어요. 잠시 후 다시 시도해 주세요.',
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isJoining = false);
     }
@@ -199,7 +223,9 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
                           children: [
                             _InviteMetaPill(
                               icon: Icons.people_outline_rounded,
-                              label: '${meta.members}/${meta.maxMembers}명',
+                              label: meta.maxMembers > 0
+                                  ? '${meta.members}/${meta.maxMembers}명'
+                                  : '${meta.members}명',
                             ),
                             _InviteMetaPill(
                               icon: Icons.key_rounded,
@@ -208,10 +234,25 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
                             if (meta.lockEnabled)
                               const _InviteMetaPill(
                                 icon: Icons.lock_outline_rounded,
-                                label: '비공개 그룹',
+                                label: '비밀번호 필요',
                               ),
                           ],
                         ),
+                        if (meta.lockEnabled) ...[
+                          const SizedBox(height: 18),
+                          TextField(
+                            controller: _password,
+                            obscureText: true,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            enabled: !_isJoining,
+                            onSubmitted: (_) => _join(),
+                            decoration: const InputDecoration(
+                              labelText: '그룹 비밀번호',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 24),
                         SizedBox(
                           height: mobile ? 54 : 48,
@@ -229,14 +270,14 @@ class _GroupJoinPageState extends State<GroupJoinPage> {
                                 : const Icon(Icons.login_rounded),
                             label: Text(_isJoining ? '참여 중...' : '그룹 참여하기'),
                             style: FilledButton.styleFrom(
-                              backgroundColor: StudentDensityTokens.dark,
+                              backgroundColor: const Color(0xff1f50ed),
                               foregroundColor: Colors.white,
                               textStyle: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w900,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),
@@ -299,16 +340,18 @@ class _InviteMetaPill extends StatelessWidget {
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
       border: Border.all(color: StudentDensityTokens.line),
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 15, color: StudentDensityTokens.muted),
         const SizedBox(width: 5),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          ),
         ),
       ],
     ),

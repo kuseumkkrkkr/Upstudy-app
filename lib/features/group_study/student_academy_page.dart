@@ -64,6 +64,40 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
       _error = null;
     });
     try {
+      // Student D1 access is scoped to memberships and their own assignments.
+      if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+        final api = ApiClient.instance;
+        final groups =
+            (await api.listAcademyGroups(
+              academyId: widget.academyId,
+            )).data?.where((g) => g.academyId == widget.academyId).toList() ??
+            [];
+        if (groups.isEmpty) {
+          if (mounted) {
+            setState(() {
+              _loading = false;
+              _error = '연결된 학원 그룹이 없습니다.';
+            });
+          }
+          return;
+        }
+        final ids = groups.map((g) => g.groupId).toSet();
+        final assignments = (await api.listMyAssignments()).data ?? [];
+        if (!mounted) return;
+        setState(() {
+          _academy = _AcademyView(
+            name: groups.map((g) => g.name).join(' · '),
+            subtitle: '',
+            teacher: '',
+          );
+          _tasks = assignments
+              .where((a) => ids.contains(a.assignment.groupId))
+              .map(_AcademyTask.fromServer)
+              .toList();
+          _loading = false;
+        });
+        return;
+      }
       final profile = await ApiClient.instance.getMyProfile();
       final today = _dateKey(DateTime.now());
       final responses = await Future.wait<dynamic>([
@@ -96,8 +130,8 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
             ? null
             : _AcademyView(
                 name: academy.name,
-                subtitle: academy.address ?? '중2 심화반',
-                teacher: academy.adminUserId ?? '담당 선생님',
+                subtitle: academy.address ?? '',
+                teacher: '',
               );
         _tasks = (assignmentResponse.data ?? const [])
             .map(_AcademyTask.fromServer)
@@ -144,6 +178,9 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
   /// 작동 원리는 HTML의 학원 정보, 오늘 할 일, 이번 주 수업 순서로 한 개 학생 작업 스크롤을 구성하는 것이다.
   @override
   Widget build(BuildContext context) {
+    final scoped =
+        const bool.fromEnvironment('AIFLOW_D1_CLASSROOM') &&
+        widget.initialAcademy == null;
     final academy = _academy;
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
@@ -172,14 +209,22 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
                   ? Center(
-                      child: FilledButton(
-                        onPressed: _load,
-                        child: const Text('다시 불러오기'),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!),
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _load,
+                            child: const Text('다시 불러오기'),
+                          ),
+                        ],
                       ),
                     )
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
                           studentDensityHorizontalPadding(context),
                           studentDensityVerticalPadding(context),
@@ -194,7 +239,7 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   StudentDensityPageHeader(
-                                    eyebrow: 'ACADEMY',
+                                    eyebrow: '',
                                     title: '학원',
                                     description: '오늘 수업과 과제를 한곳에서 확인합니다.',
                                     action: OutlinedButton(
@@ -209,17 +254,25 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
                                     remainingTasks: _tasks
                                         .where((task) => !task.completed)
                                         .length,
-                                    nextClass: _schedule.isEmpty
-                                        ? '목 19:30'
+                                    nextClass: scoped
+                                        ? null
+                                        : _schedule.isEmpty
+                                        ? '미등록'
                                         : _schedule.first['time']?.toString() ??
-                                              '목 19:30',
+                                              '시간 미정',
                                   ),
                                   const SizedBox(height: 12),
-                                  if (mobile)
-                                    _TodayAcademyCard(
-                                      tasks: _tasks,
-                                      attendancePresent: _attendancePresent,
-                                    )
+                                  if (scoped) ...[
+                                    _TodayAcademyCard(tasks: _tasks),
+                                    const SizedBox(height: 12),
+                                    ListTile(
+                                      tileColor: Colors.white,
+                                      title: const Text('시간표와 제출 기록'),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: _openAcademyDetails,
+                                    ),
+                                  ] else if (mobile)
+                                    _TodayAcademyCard(tasks: _tasks)
                                   else
                                     Row(
                                       crossAxisAlignment:
@@ -229,8 +282,6 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
                                           flex: 13,
                                           child: _TodayAcademyCard(
                                             tasks: _tasks,
-                                            attendancePresent:
-                                                _attendancePresent,
                                           ),
                                         ),
                                         const SizedBox(width: 12),
@@ -242,7 +293,7 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
                                         ),
                                       ],
                                     ),
-                                  if (mobile) ...[
+                                  if (mobile && !scoped) ...[
                                     const SizedBox(height: 12),
                                     _AcademyTimetableCard(schedule: _schedule),
                                   ],
@@ -271,7 +322,7 @@ class _AcademyInfoCard extends StatelessWidget {
   final _AcademyView? academy;
   final bool attendancePresent;
   final int remainingTasks;
-  final String nextClass;
+  final String? nextClass;
 
   /// 필요한 변수는 학원 메타·출석·다음 수업·남은 과제다.
   /// 작동 원리는 학원 로고와 세 핵심 상태를 HTML 상단 카드의 3열 통계로 표시하는 것이다.
@@ -283,9 +334,9 @@ class _AcademyInfoCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'AIFLOW MATH ACADEMY',
+          'ACADEMY',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 13,
             letterSpacing: 1.6,
             color: Colors.black54,
             fontWeight: FontWeight.w900,
@@ -300,7 +351,7 @@ class _AcademyInfoCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: const Color(0xFF202022),
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
                 'A',
@@ -316,17 +367,25 @@ class _AcademyInfoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    academy?.name ?? 'AIFlow 수학학원',
+                    academy?.name ?? '학원',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${academy?.subtitle ?? '중2 심화반'} · ${academy?.teacher ?? '담당 김선생'}',
-                    style: const TextStyle(fontSize: 10, color: Colors.black45),
-                  ),
+                  if (academy != null &&
+                      (academy!.subtitle.isNotEmpty ||
+                          academy!.teacher.isNotEmpty))
+                    Text(
+                      [
+                        academy!.subtitle,
+                        academy!.teacher,
+                      ].where((e) => e.isNotEmpty).join(' · '),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.black54,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -335,11 +394,13 @@ class _AcademyInfoCard extends StatelessWidget {
         const Divider(height: 32, color: Color(0xFFE0E0E2)),
         Row(
           children: [
-            _AcademyMetric(
-              label: '오늘 출석',
-              value: attendancePresent ? '출석 완료' : '확인 전',
-            ),
-            _AcademyMetric(label: '다음 수업', value: nextClass),
+            if (nextClass != null)
+              _AcademyMetric(
+                label: '오늘 출석',
+                value: attendancePresent ? '출석 완료' : '확인 전',
+              ),
+            if (nextClass != null)
+              _AcademyMetric(label: '첫 일정', value: nextClass!),
             _AcademyMetric(label: '남은 과제', value: '$remainingTasks개'),
           ],
         ),
@@ -360,7 +421,10 @@ class _AcademyMetric extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 9, color: Colors.black45)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
+        ),
         const SizedBox(height: 5),
         Text(
           value,
@@ -372,124 +436,53 @@ class _AcademyMetric extends StatelessWidget {
 }
 
 class _TodayAcademyCard extends StatelessWidget {
-  const _TodayAcademyCard({
-    required this.tasks,
-    required this.attendancePresent,
-  });
+  const _TodayAcademyCard({required this.tasks});
   final List<_AcademyTask> tasks;
-  final bool attendancePresent;
 
-  /// 필요한 변수는 오늘 과제와 출석 상태다.
-  /// 작동 원리는 미완료 과제와 출석 확인을 시간순 구분선 행으로 최대 세 개 표시하는 것이다.
-  @override
-  Widget build(BuildContext context) {
-    final visible = tasks.take(2).toList(growable: false);
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: _academyCardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TODAY',
-                      style: TextStyle(
-                        fontSize: 10,
-                        letterSpacing: 1.6,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      '오늘 할 일',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _SmallBadge(
-                label: '${tasks.where((task) => !task.completed).length}개 남음',
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          for (final task in visible) _AcademyTaskRow(task: task),
-          _AcademyTaskRow(
-            task: _AcademyTask(
-              title: '출석 확인',
-              detail: attendancePresent
-                  ? '학원 입실이 기록되었습니다.'
-                  : '학원 도착 후 출석을 확인하세요.',
-              time: attendancePresent ? '18:54' : '수업 전',
-              action: attendancePresent ? '완료' : '확인',
-              completed: attendancePresent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AcademyTaskRow extends StatelessWidget {
-  const _AcademyTaskRow({required this.task});
-  final _AcademyTask task;
-
-  /// 필요한 변수는 과제 시간·제목·설명·행동이다.
-  /// 작동 원리는 HTML 오늘 할 일 카드의 시간 열과 본문 열을 구분선 행으로 구성하는 것이다.
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: Color(0xFFE2E2E4))),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    padding: const EdgeInsets.all(18),
+    decoration: _academyCardDecoration(),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: 72,
-          child: Text(
-            task.time,
-            style: const TextStyle(fontSize: 10, color: Colors.black45),
-          ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                task.title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: task.completed ? Colors.black38 : Colors.black,
-                ),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                '오늘 할 일',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20),
               ),
-              const SizedBox(height: 4),
-              Text(
+            ),
+            _SmallBadge(
+              label: '${tasks.where((task) => !task.completed).length}개 남음',
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (tasks.isEmpty) const Text('배정된 과제가 없습니다.'),
+        for (final task in [
+          ...tasks.where((t) => !t.completed),
+          ...tasks.where((t) => t.completed),
+        ])
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              task.completed ? Icons.check_circle : Icons.assignment_outlined,
+              color: const Color(0xff1f50ed),
+            ),
+            title: Text(
+              task.title,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            subtitle: Text(
+              [
+                task.time,
                 task.detail,
-                style: const TextStyle(fontSize: 10, color: Colors.black45),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '${task.action} ›',
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
+                task.action,
+              ].where((v) => v.isNotEmpty).join(' · '),
+            ),
           ),
-        ),
       ],
     ),
   );
@@ -509,9 +502,9 @@ class _AcademyTimetableCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'TIMETABLE',
+          '코스 시간표',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 13,
             letterSpacing: 1.6,
             color: Colors.black54,
             fontWeight: FontWeight.w900,
@@ -523,13 +516,14 @@ class _AcademyTimetableCard extends StatelessWidget {
           style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 20),
-        for (final item in schedule.take(3))
+        if (schedule.isEmpty) const Text('등록된 코스 일정이 없습니다.'),
+        for (final item in schedule)
           Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
@@ -540,13 +534,13 @@ class _AcademyTimetableCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    item['title']?.toString() ?? '함수 심화',
+                    item['title']?.toString() ?? '수업',
                     style: const TextStyle(fontWeight: FontWeight.w900),
                   ),
                 ),
                 Text(
-                  item['time']?.toString() ?? '목 19:30',
-                  style: const TextStyle(fontSize: 10, color: Colors.black45),
+                  item['time']?.toString() ?? '시간 미정',
+                  style: const TextStyle(fontSize: 13, color: Colors.black45),
                 ),
               ],
             ),
@@ -566,13 +560,13 @@ class _SmallBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
-      color: const Color(0xFFF5F5F6),
-      borderRadius: BorderRadius.zero,
+      color: const Color(0xFFEAF0FF),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: const Color(0xFFE0E0E2)),
     ),
     child: Text(
       label,
-      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
     ),
   );
 }
@@ -590,9 +584,9 @@ class _AcademyView {
   /// 필요한 변수는 미리보기 학원 맵이다.
   /// 작동 원리는 이름·반·담당자 값을 안전하게 화면 모델로 변환하는 것이다.
   factory _AcademyView.fromMap(Map<String, dynamic> map) => _AcademyView(
-    name: map['name']?.toString() ?? 'AIFlow 수학학원',
-    subtitle: map['subtitle']?.toString() ?? '중2 심화반',
-    teacher: map['teacher']?.toString() ?? '담당 김선생',
+    name: map['name']?.toString() ?? '학원',
+    subtitle: map['subtitle']?.toString() ?? '',
+    teacher: map['teacher']?.toString() ?? '',
   );
 }
 
@@ -615,8 +609,8 @@ class _AcademyTask {
   factory _AcademyTask.fromMap(Map<String, dynamic> map) => _AcademyTask(
     title: map['title']?.toString() ?? '학원 과제',
     detail: map['detail']?.toString() ?? '',
-    time: map['time']?.toString() ?? '오늘',
-    action: map['action']?.toString() ?? '시작',
+    time: map['time']?.toString() ?? '',
+    action: map['action']?.toString() ?? '',
     completed: map['completed'] == true,
   );
 
@@ -624,10 +618,12 @@ class _AcademyTask {
   /// 작동 원리는 과제 제목·메시지·마감일과 제출 여부를 학생 작업 행으로 변환하는 것이다.
   factory _AcademyTask.fromServer(StudentAssignmentTask task) => _AcademyTask(
     title: task.assignment.title ?? '학원 과제',
-    detail: task.assignment.message ?? task.assignment.kind,
-    time: task.assignment.dueDate ?? '오늘 마감',
-    action: task.submission.status == 'submitted' ? '완료' : '이어하기',
-    completed: task.submission.status == 'submitted',
+    detail: task.assignment.message ?? '',
+    time: task.assignment.dueDate ?? '',
+    action: {'graded', 'submitted'}.contains(task.submission.status)
+        ? '제출 완료'
+        : '미제출',
+    completed: {'graded', 'submitted'}.contains(task.submission.status),
   );
 }
 
@@ -635,6 +631,6 @@ class _AcademyTask {
 /// 작동 원리는 학원 섹션에 동일한 흰 표면·모서리·테두리를 적용하는 것이다.
 BoxDecoration _academyCardDecoration() => BoxDecoration(
   color: Colors.white,
-  borderRadius: BorderRadius.zero,
+  borderRadius: BorderRadius.circular(12),
   border: Border.all(color: const Color(0xFFE0E0E2)),
 );

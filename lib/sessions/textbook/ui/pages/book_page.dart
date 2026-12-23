@@ -1616,7 +1616,8 @@ class _BookWidgetState extends State<BookWidget> {
 
   void _initializeIfNeeded({bool attachListeners = false}) {
     if (!_initialized) {
-      final book = widget.book ?? TextbookStore.cachedBooks.first;
+      final book = widget.book ?? TextbookStore.cachedBooks.firstOrNull;
+      if (book == null) return;
       _currentBook = book;
       _currentBookId = book.id;
       _currentBookTitle = book.title;
@@ -2468,6 +2469,7 @@ class _BookWidgetState extends State<BookWidget> {
   @override
   Widget build(BuildContext context) {
     _initializeIfNeeded();
+    if (!_initialized) return const BookLibraryPage(libraryTitle: '내 교재');
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(

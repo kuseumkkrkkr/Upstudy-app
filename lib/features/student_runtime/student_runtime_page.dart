@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:s11/sessions/course/session/course_learning_page.dart';
+import 'package:s11/shared/data/models/course.dart';
+import 'package:s11/shared/services/api/course_service.dart';
 
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
@@ -8,7 +11,8 @@ import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 import 'models.dart';
 import 'student_runtime_service.dart';
 
-/// 학생 런타임의 레거시 명명 경로를 HTML 코스 학습 시안과 같은 쉘로 제공한다.
+const _blue = Color(0xff1f50ed);
+
 class StudentRuntimePage extends StatefulWidget {
   const StudentRuntimePage({super.key, this.initialCourses});
 
@@ -25,6 +29,11 @@ class StudentRuntimePage extends StatefulWidget {
 class _StudentRuntimePageState extends State<StudentRuntimePage> {
   List<RuntimeCourseModel> _courses = const [];
   bool _loading = true;
+  bool _failed = false;
+  List<RuntimeEnrollment> _enrolled = const [];
+  bool get _d1 =>
+      const bool.fromEnvironment('AIFLOW_D1_CLASSROOM') &&
+      widget.initialCourses == null;
 
   @override
   void initState() {
@@ -37,25 +46,30 @@ class _StudentRuntimePageState extends State<StudentRuntimePage> {
     _loadCourses();
   }
 
-  /// 필요한 변수는 런타임 코스 API 응답이다.
-  /// 작동 원리: 기존 서비스의 20초 캐시·장애 시 샘플 데이터 정책을 그대로 사용하고 화면 상태만 갱신한다.
   Future<void> _loadCourses() async {
-    final courses = await StudentRuntimeService.instance.loadEnrolledCourses();
-    if (!mounted) return;
-    setState(() {
-      _courses = courses;
-      _loading = false;
-    });
+    try {
+      final service = StudentRuntimeService.instance;
+      if (_d1) {
+        _enrolled = await service.loadEnrollments();
+      } else {
+        _courses = await service.loadEnrolledCourses();
+      }
+      _failed = false;
+    } catch (_) {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
-  /// 필요한 변수는 수강 코스 모듈의 상태 순서다.
-  /// 작동 원리: HTML의 현재 학습 카드에는 첫 번째 수강 가능 모듈을 우선 표시하고 없으면 첫 모듈을 사용한다.
-  RuntimeModuleModel? _currentModule(RuntimeCourseModel? course) {
-    if (course == null || course.modules.isEmpty) return null;
-    return course.modules.cast<RuntimeModuleModel?>().firstWhere(
-      (module) => module?.status == 'available',
-      orElse: () => course.modules.first,
+  Future<void> _openCourse(Course course) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            CourseLearningPage(course: course.copyWith(units: const [])),
+      ),
     );
+    if (mounted) await _loadCourses();
   }
 
   /// 필요한 변수는 선택한 코스·모듈과 기존 런타임 시작 서비스다.
@@ -90,13 +104,15 @@ class _StudentRuntimePageState extends State<StudentRuntimePage> {
   }
 
   /// 필요한 변수는 현재 Navigator와 코스 명명 라우트다.
-  /// 작동 원리: 상세 런타임 데이터가 없는 레거시 진입은 실제 CourseLearningPage로 이어지는 코스 목록으로 보낸다.
-  void _openCourseCatalog() => Navigator.of(context).pushNamed('/courses');
+  /// 목록에서 수강 신청을 마치고 돌아오면 진도를 다시 읽는다.
+  Future<void> _openCourseCatalog() async {
+    await Navigator.of(context).pushNamed('/courses');
+    if (mounted && widget.initialCourses == null) await _loadCourses();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final course = _courses.isEmpty ? null : _courses.first;
-    final current = _currentModule(course);
+    final count = _d1 ? _enrolled.length : _courses.length;
     return Scaffold(
       key: const ValueKey('student-runtime-screen'),
       backgroundColor: StudentDensityTokens.background,
@@ -121,56 +137,95 @@ class _StudentRuntimePageState extends State<StudentRuntimePage> {
               ),
             ),
             Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : SingleChildScrollView(
-                      child: StudentDensityPage(
+              child: StudentDensityPage(
+                child: RefreshIndicator(
+                  onRefresh: widget.initialCourses != null
+                      ? () async {}
+                      : _loadCourses,
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount:
+                        1 + (_loading || _failed || count == 0 ? 1 : count),
+                    itemBuilder: (context, i) {
+                      if (i == 0)
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  '코스 학습',
+                                  style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -1,
+                                  ),
+                                ),
+                              ),
+                              if (count > 0)
+                                TextButton.icon(
+                                  onPressed: _openCourseCatalog,
+                                  icon: const Icon(Icons.add),
+                                  label: const Text('코스 목록'),
+                                ),
+                              if (widget.initialCourses == null)
+                                IconButton(
+                                  tooltip: '새로고침',
+                                  onPressed: _loading ? null : _loadCourses,
+                                  icon: const Icon(Icons.refresh),
+                                ),
+                            ],
+                          ),
+                        );
+                      if (_loading) return const LinearProgressIndicator();
+                      if (_failed)
+                        return Column(
+                          children: [
+                            const Text('수강 목록을 불러오지 못했어요.'),
+                            TextButton(
+                              onPressed: _loadCourses,
+                              child: const Text('다시 시도'),
+                            ),
+                            TextButton(
+                              onPressed: _openCourseCatalog,
+                              child: const Text('코스 목록'),
+                            ),
+                          ],
+                        );
+                      if (count == 0)
+                        return _EmptyRuntime(onOpenCatalog: _openCourseCatalog);
+                      if (_d1) {
+                        final entry = _enrolled[i - 1];
+                        return _EnrolledCard(
+                          key: ObjectKey(entry),
+                          entry: entry,
+                          onOpen: _openCourse,
+                        );
+                      }
+                      final course = _courses[i - 1];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _RuntimeHeading(onOpenCatalog: _openCourseCatalog),
-                            const SizedBox(height: 16),
-                            _RuntimeHero(course: course),
-                            const SizedBox(height: 10),
-                            _CurrentRuntimeCard(
+                            _CourseProgress(
+                              title: course.title,
+                              fraction: (course.overallProgress / 100).clamp(
+                                0.0,
+                                1.0,
+                              ),
+                            ),
+                            _RuntimeModuleList(
                               course: course,
-                              module: current,
-                              onOpen: current == null || course == null
-                                  ? _openCourseCatalog
-                                  : () => _openModule(course, current),
+                              onOpen: (module) => _openModule(course, module),
                             ),
-                            const SizedBox(height: 42),
-                            const StudentDensityEyebrow('COURSE ROUTE'),
-                            const SizedBox(height: 10),
-                            const Text(
-                              '코스 진행 경로',
-                              style: TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              '현재 학습은 먼저 표시하고, 잠긴 미션은 이전 미션 완료 후 열립니다.',
-                              style: TextStyle(
-                                color: StudentDensityTokens.muted,
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            if (course == null)
-                              _EmptyRuntime(onOpenCatalog: _openCourseCatalog)
-                            else
-                              _RuntimeModuleList(
-                                course: course,
-                                onOpen: (module) => _openModule(course, module),
-                              ),
-                            const SizedBox(height: 40),
                           ],
                         ),
-                      ),
-                    ),
+                      );
+                    },
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -179,208 +234,141 @@ class _StudentRuntimePageState extends State<StudentRuntimePage> {
   }
 }
 
-class _RuntimeHeading extends StatelessWidget {
-  const _RuntimeHeading({required this.onOpenCatalog});
-
-  final VoidCallback onOpenCatalog;
-
-  /// 필요한 변수는 코스 탐색 이동 콜백과 화면 폭이다.
-  /// 작동 원리: HTML 학습 화면의 ACTIVE COURSE 제목과 우측 코스 목록 행동을 모바일에서 세로 배치한다.
+/// Load titles only for visible enrollments. A failed detail request does
+/// not block access to another course or overwrite the server's progress.
+class _EnrolledCard extends StatefulWidget {
+  const _EnrolledCard({super.key, required this.entry, required this.onOpen});
+  final RuntimeEnrollment entry;
+  final ValueChanged<Course> onOpen;
   @override
-  Widget build(BuildContext context) => StudentDensityPageHeader(
-    eyebrow: 'ACTIVE COURSE',
-    title: '코스 학습',
-    description: '현재 학습 위치에서 이어가고 단원별 미션과 잠금 조건을 확인하세요.',
-    action: StudentDensityButton(
-      label: '코스 목록',
-      icon: Icons.grid_view_rounded,
-      onPressed: onOpenCatalog,
-    ),
-  );
+  State<_EnrolledCard> createState() => _EnrolledCardState();
 }
 
-class _RuntimeHero extends StatelessWidget {
-  const _RuntimeHero({required this.course});
-
-  final RuntimeCourseModel? course;
-
-  /// 필요한 변수는 코스 제목·완료율·현재 화면 폭이다.
-  /// 작동 원리: PC는 설명과 진행률을 2열, 모바일은 118px 진행 패널로 압축해 HTML의 런타임 헤더 비율을 맞춘다.
+class _EnrolledCardState extends State<_EnrolledCard> {
+  late Future<Course> _detail = CourseService.fetchCourse(widget.entry.id);
   @override
   Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final progress = ((course?.overallProgress ?? 0) / 100).clamp(0.0, 1.0);
-    final copy = Padding(
-      padding: EdgeInsets.all(mobile ? 17 : 30),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 6,
-            children: const [_RuntimePill('수강 중'), _RuntimePill('학습 경로')],
-          ),
-          SizedBox(height: mobile ? 9 : 16),
-          Text(
-            course?.title ?? '진행 중인 코스가 없습니다',
-            maxLines: mobile ? 2 : 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: mobile ? 22 : 40,
-              height: .98,
-              letterSpacing: mobile ? -1.5 : -2.2,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          if (!mobile) ...[
-            const SizedBox(height: 12),
-            const Text(
-              '교재, 문제, 시험과 복습을 정해진 학습 순서로 이어갑니다.',
-              style: TextStyle(color: StudentDensityTokens.muted, fontSize: 12),
-            ),
-          ],
-        ],
+    final entry = widget.entry;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: StudentDensityTokens.line),
       ),
-    );
-    final progressPanel = Container(
-      width: mobile ? 118 : 300,
-      padding: EdgeInsets.all(mobile ? 15 : 24),
-      decoration: const BoxDecoration(
-        color: StudentDensityTokens.dark,
-        border: Border(left: BorderSide(color: StudentDensityTokens.line)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (!mobile)
-            const StudentDensityEyebrow(
-              'COURSE PROGRESS',
-              color: Colors.white70,
-            ),
-          Text(
-            '${(progress * 100).round()}%',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: mobile ? 40 : 58,
-              height: 1,
-              letterSpacing: mobile ? -2 : -3,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.zero,
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              color: Colors.white,
-              backgroundColor: Colors.white24,
-            ),
-          ),
-        ],
-      ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.zero,
-      child: SizedBox(
-        height: mobile ? 126 : 190,
-        child: Row(
-          children: [
-            Expanded(child: copy),
-            progressPanel,
-          ],
-        ),
+      child: FutureBuilder<Course>(
+        future: _detail,
+        builder: (context, snapshot) {
+          final course = snapshot.data;
+          if (snapshot.hasError)
+            return Column(
+              children: [
+                const Text('코스 정보를 불러오지 못했어요.'),
+                TextButton(
+                  onPressed: () => setState(
+                    () => _detail = CourseService.fetchCourse(entry.id),
+                  ),
+                  child: const Text('다시 시도'),
+                ),
+              ],
+            );
+          if (course == null)
+            return const SizedBox(
+              height: 110,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '${entry.completed ? '학습 완료' : '수강 중'}  ·  ${entry.done}/${entry.total}단계 완료',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: StudentDensityTokens.muted,
+                ),
+              ),
+              const SizedBox(height: 6),
+              _CourseProgress(title: course.title, fraction: entry.fraction),
+              FilledButton.icon(
+                onPressed: () => widget.onOpen(
+                  course.copyWith(
+                    progress: entry.fraction,
+                    status: entry.completed ? 'completed' : 'in_progress',
+                  ),
+                ),
+                icon: Icon(
+                  entry.completed
+                      ? Icons.menu_book_outlined
+                      : Icons.play_arrow_rounded,
+                ),
+                label: Text(
+                  entry.completed
+                      ? '완료한 코스 보기'
+                      : entry.done == 0
+                      ? '학습 시작'
+                      : '이어서 학습',
+                ),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  backgroundColor: entry.completed
+                      ? StudentDensityTokens.ink
+                      : _blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _RuntimePill extends StatelessWidget {
-  const _RuntimePill(this.label);
-
-  final String label;
-
-  /// 필요한 변수는 짧은 코스 문맥 라벨이다.
-  /// 작동 원리: 런타임 헤더의 작은 회색 캡슐을 공용 토큰으로 표시한다.
+class _CourseProgress extends StatelessWidget {
+  const _CourseProgress({required this.title, required this.fraction});
+  final String title;
+  final double fraction;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-    decoration: BoxDecoration(
-      color: StudentDensityTokens.surfaceMuted,
-      border: Border.all(color: StudentDensityTokens.line),
-      borderRadius: BorderRadius.zero,
-    ),
-    child: Text(
-      label,
-      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900),
-    ),
-  );
-}
-
-class _CurrentRuntimeCard extends StatelessWidget {
-  const _CurrentRuntimeCard({
-    required this.course,
-    required this.module,
-    required this.onOpen,
-  });
-
-  final RuntimeCourseModel? course;
-  final RuntimeModuleModel? module;
-  final VoidCallback onOpen;
-
-  /// 필요한 변수는 현재 모듈·코스 진행률·시작 콜백이다.
-  /// 작동 원리: HTML의 현재 학습 카드에서 현재 미션을 먼저 보여 주고, 모듈이 없으면 코스 탐색 행동으로 안전하게 바꾼다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final hasModule = module != null && course != null;
-    return StudentDensitySurface(
-      padding: EdgeInsets.all(mobile ? 17 : 24),
-      color: StudentDensityTokens.dark,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Column(
+    children: [
+      Row(
         children: [
-          const StudentDensityEyebrow(
-            'CURRENT LEARNING',
-            color: Colors.white70,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            hasModule ? module!.title : '학습할 코스를 선택하세요',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: mobile ? 25 : 34,
-              letterSpacing: -1.5,
-              fontWeight: FontWeight.w900,
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                height: 1.35,
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(width: 12),
           Text(
-            hasModule
-                ? '${_moduleLabel(module!.moduleType)} · ${_statusLabel(module!.status)}'
-                : '코스 목록에서 수강 중인 코스를 선택하면 현재 단원이 자동으로 열립니다.',
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
-          ),
-          const SizedBox(height: 18),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              onPressed: onOpen,
-              icon: Icon(
-                hasModule ? Icons.play_arrow_rounded : Icons.grid_view_rounded,
-              ),
-              label: Text(hasModule ? '현재 학습 이어보기' : '코스 목록 보기'),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: StudentDensityTokens.ink,
-              ),
+            '${(fraction * 100).round()}%',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: _blue,
             ),
           ),
         ],
       ),
-    );
-  }
+      const SizedBox(height: 12),
+      LinearProgressIndicator(
+        value: fraction,
+        minHeight: 6,
+        color: _blue,
+        backgroundColor: const Color(0xffedf2ff),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      const SizedBox(height: 16),
+    ],
+  );
 }
 
 class _EmptyRuntime extends StatelessWidget {
@@ -588,7 +576,7 @@ class _RuntimeModuleSheet extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            '학습을 시작하면 현재 런타임 상태를 다시 확인해 다음 미션을 준비합니다.',
+            '저장된 진도를 확인하고 다음 학습을 준비해요.',
             style: TextStyle(color: StudentDensityTokens.muted, fontSize: 13),
           ),
           const SizedBox(height: 22),
