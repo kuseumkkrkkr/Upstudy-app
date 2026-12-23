@@ -1,0 +1,131 @@
+#시작과 계정
+login|학생 로그인|/ · /login|아이디·이메일_비밀번호 로그인>home 카카오로_계속하기! 회원가입>signup 수학_실험실>read 서비스_소개>about 교사·학부모>outside
+signup|회원가입 · 학생 정보|/signup · /signup/legacy|이름_학교_학년_과정 다음>account 로그인으로_돌아가기>login
+account|계정 정보|가입 2단계|아이디_비밀번호_비밀번호확인_이메일 확인>confirm 이전>signup
+confirm|가입 확인|가입 3단계|학생·학교·과정~ 계정_정보~ 이용_안내_동의+ 가입하기! 정보_수정>account
+about|서비스 소개|/landing/about|@graph 학습_기능_소개~ 학생_로그인>login 문의하기!
+outside|역할 전환|외부 앱|교사용_앱! 학부모용_앱! 학생으로_돌아가기>login
+#오늘과 탐색
+home|오늘의 학습|/app · /student/dashboard|@graph 이차함수_·_6문제_중_2문제~ 이어_풀기>solve 다른_단원>pick 일정과_코스>today 배정된_과제>assign
+learn|학습|하단 탭|교재>text 시험지_구성>build 문제집>book 코스>course 배정된_과제>assign 노트패드>pad 그래프>graph
+notes|내 노트|하단 탭|노트패드_열기>pad @bars 오답_노트>wrong 학습_기록>activity 레이팅>rating 업적>badges 공지>alerts
+all|전체 메뉴|하단 탭|?메뉴_찾기 코스>mycourse 자료실>library 오답_노트>wrong 레벨_테스트>level 홈>home 일정>cal 친구·소셜>friends 스터디_그룹>groups 마켓플레이스>market 대결>arena 학습_도구>tools 설정>settings 프로필>profile
+search|통합 검색|상단 돋보기|?메뉴·학습_자료_검색 코스>mycourse 자료실>library 오답_노트>wrong 학습_도구>tools 친구>friends 그룹>groups
+alerts|알림|상단 알림|새_메시지>chat 친구_요청>requests 공지>notice 일정>cal 알림_설정>settings
+today|일정과 코스|오늘 바로가기|학습하기>mode 학습_자료_찾기>learn 알림>alerts 일정_보기>cal 오늘_할_일>tasks 수강_중인_코스>course 학습_현황>activity 일일_테스트>daily
+tasks|오늘 할 일|일정 요약|@week 오늘_마감>assign 일정_보기>cal 학습_계속>home
+pick|다른 단원 찾기|오늘 · 단원 선택|?단원_검색 중학/고등/수능_심화 이차함수>solve 수열과_이산_추론>solve
+#교재와 문제집
+text|교재|학습 · 교재|?단원명_또는_과목 전체/수능_심화/중학/고등 이차함수>read 수열>read 미적분>read 내_교재>library
+book|문제집|학습 · 문제집|?단원명_또는_과목 전체/수능_심화/중학/고등 단원별_연습>work 수능_심화>hard 내_문제집>owned
+owned|내 문제집|개인 기록|@bars 이어_풀기>work 전체_목록>book
+read|탐구 교재|/lab/ · explore|@graph 축과_꼭짓점_조절+ 실시간_해설~ 한_문제_확인>solve 선수_진단>diag 메모>memo 문제집>work 코스>unit
+diag|선수 진단|/lab/ · diagnosis|@math 답_입력 확인>diagresult 잘_모르겠어요>diagresult
+diagresult|진단 결과|진단 피드백|@path 끊긴_개념~ 개념_복습>read 다시_진단>diag
+work|단원 문제집|/lab/ · workbook|@math 풀기>solve 해설_펼치기>answer 단원·전체_PDF! 코스_평가>unit 메모>memo
+hard|수능 심화|심화 단원|지수·로그와_삼각함수>work 수열과_이산_추론>work 미적분>work 확률과_통계>work 기하>work 30번_너머>work
+memo|단원 메모|읽기 화면 · 메모|@paper 메모_입력 저장_상태~ 교재로>read
+library|자료실|/bookbag|?자료_검색 교재>reader 시험지>preview 책_북마크>marks 문제_북마크>marks 보관함>archive 교재_관리>edit 학습_모듈>runtime
+reader|교재 본문|교재 상세|@article 목차>toc 북마크>marks 페이지_보기>settings 필기>pad
+toc|목차와 용어|교재 보조 패널|?단원·용어_찾기 개념_읽기>reader 예제>reader 용어_풀이+
+marks|북마크|저장한 자료|저장한_페이지>mark 본문_열기>reader
+mark|북마크 상세|페이지 미리보기|@article 페이지로_이동>reader 북마크_해제!
+archive|보관함|개인 자료|?제목_검색 교재>reader 시험지>preview
+edit|교재 관리|권한에 따라 표시|제목_단원 태그>tag 본문_편집+ 미리보기>reader 저장!
+tag|태그 선택|분류 창|?태그_검색 중학/고등/단원 선택_적용!
+#코스와 과제
+course|코스 선택|학습 · 선택 창|?단원_또는_과목 전체/중학/고등/수능_심화 단원별_코스>detail 내_코스>mycourse 코스_편집>manage
+mycourse|내 코스|/courses|새_코스_찾기>course @bars 학습_이어가기>path 코스_분석>analysis 편집>manage 더보기>more
+more|더보기|기존 코스 · 보조 메뉴|현재_코스>mycourse 레벨_테스트>level 제한_모드>restrict 내신_대비>school 학습_지표>activity 내_메뉴>all
+restrict|제한 모드|더보기 · 학습|사용_조건~ 집중_모드>focus
+school|내신 대비|더보기 · 학습|범위_선택>curr 시험지_풀이>mode
+detail|코스 상세|등록 전|@path 학습_순서>path 이수_조건>policy 수강_신청!
+manage|코스 편집|내 코스 · 편집|순서_변경+ 코스_비교>compare 저장! 수강_해제!
+compare|코스 비교|선택 창|@bars 이수_조건>policy 코스_선택>detail
+policy|이수 조건|코스 안내|필수_개념~ 통과_기준~ 재시도_조건~ 코스로>detail
+analysis|코스 분석|진도 요약|@bars 단원별_진도>path 약점_복습>weak
+path|코스 학습|수강 중|@path 이번_단원>unit 커리큘럼>curr 교재>reader 과제>assign
+unit|단원 학습|/lab/ · course|@bars 탐구_교재>read 선수_진단>diag 연습>work 평가>exam 완료_조건>policy
+runtime|학습 모듈|/student/runtime · /course_runtime|@path 모듈_선택>curr 교사_교재>reader 문제_풀이>solve OX_퀴즈>ox
+curr|커리큘럼|모듈 목록|단원_목표>policy 개념>read 문제_연습>work 다음_모듈>runtime
+assign|배정된 과제|오늘 · 학습|새로고침+ 진행_중/제출_완료 과제_열기>assignment 제출_내역>report
+assignment|과제 상세|지정 학생|마감과_문항_수~ 미응답부터_풀기>submit 답안_확인>submit
+submit|과제 답안|일회 제출|@math 답_입력 이전·다음_문항+ 제출_전_확인>review
+review|제출 확인|확인 창|미응답_문항~ 검토하기>submit 최종_제출! 결과_화면>report
+#풀이와 시험
+solve|문제 풀이|/lab/ · focus|@math @paper 정답_입력 정답_확인>right 오답일_때>hint 필기_도구>pen
+hint|오답과 힌트|재시도|@math 힌트_보기+ @paper 다시_풀기>solve
+right|정답 확인|채점 후|@bars 풀이_해설>answer 다음_문제>solve 오늘로>home
+answer|해설|문제 상세|@article 연결_개념>read 다시_풀기>solve
+mode|풀이 방식|학습 모드 선택|간편_풀이>solve 시험지_풀이>exam 약점_복습>weak
+level|레벨 테스트|/level_test|진단_범위~ 시작>exam 기존_결과>levelresult
+levelresult|진단 리포트|/level_test/result|@bars 추천_학습>course 학습_홈>home
+daily|일일 테스트|오늘 · 테스트|문항_구성~ 시작>exam
+ox|OX 퀴즈|코스 퀴즈|@math O/X 정답_확인>right
+build|시험지 구성|직접 선택|단원_선택>pick 문항_선택+ 미리보기>preview
+preview|시험지 미리보기|시험 시작 전|@article 시험_시작>exam 시험지_구성>build
+exam|시험지 풀이|전체 화면|@math @paper 문항_이동+ 답안_확인>review 도구>pen
+report|채점 결과|제출 후|@bars 문항별_분석>stats 오답_복습>wrong 해설>answer
+stats|풀이 분석|문항별 기록|@bars 약점_다시_풀기>weak 해설>answer
+wrong|오답 노트|/wrong_answers · /wrong_answer_solve|오늘·이번_주·이번_달+ 기간_선택>period 문제_풀기>mode 오답_상세>answer 다시_풀기>mode 복습_코스>weak
+weak|약점 복습|복습 코스|@path 복습_시작>solve 해설>answer
+period|복습 기간|기간 선택 창|@week 시작일_종료일 복습_분량>weak
+#필기와 학습 도구
+tools|학습 도구|/learning-tools · /tools|빠른_노트>quick 타이머>timer 집중_모드>focus
+quick|빠른 노트|학습 도구 · 별칭|@paper 필기_노트>pad 웹_저장_제한~ 닫기>tools
+pad|필기 노트|노트패드|@paper 필기_도구>pen 되돌리기+ 지우개+ 형광펜+ 전체_지우기! 웹_저장_제한~
+pen|필기 도구|도구 패널|@ink 펜_색상+ 펜_굵기+ 줄_표시+ 노트로>pad
+graph|함수 그래프|/graph|@graph 함수식_입력 식_추가+ 축·격자·뷰_고정+ 라디안+ 그래프에_반영+ 그래프_목록>graphs 확대·축소+ 초기화+
+graphs|그래프 목록|함수 선택|일차함수>graph 이차함수>graph 지수·로그>graph 미분>graph
+timer|타이머|도구|@time 타이머/스톱워치 시간_입력 시작·정지+ 초기화+
+focus|집중 모드|도구|@time 집중_시작+ 일시정지+ 종료>tools
+#일정과 학습 기록
+cal|일정|/schedule|@week 일간/월간 월간_보기>month 일정_추가>event 일정_상세>date 학습_이력>history
+month|월간 일정|일정 · 월간|@week 날짜_상세>date 일정_추가>event 일간>cal
+date|일정 상세|일정 카드|일시·내용~ 일정_수정>event 삭제!
+event|일정 편집|입력 창|제목_날짜_시작시간_종료시간 개인/그룹 저장!
+history|학습 이력|/schedule_history|@week 일별_기록>day 지난_코스>mycourse
+activity|학습 기록|노트 · 최근 7일|@bars @week 날짜_상세>day 레이팅>rating 업적>badges
+day|날짜별 활동|활동 패널|@bars 푼_문제~ 복습하기>wrong
+rating|레이팅|노트 · 실력|@bars 레벨_테스트>level 변화_기록>activity
+badges|업적|노트 · 성취|달성/진행_중 학습_일수>badge 해답_항해>badge
+badge|업적 상세|획득 조건|@bars 달성_조건~ 다음_목표~ 나의_기록>activity
+notice|공지 목록|노트 · 공지|서비스_공지>post 수업_공지>post
+post|공지 내용|상세 창|@article 목록으로>notice
+#친구와 그룹
+friends|친구·소셜|/social|?친구_검색 친구/요청/차단 그룹>groups 친구_추가>add 받은_요청>requests 대화>chat
+add|친구 추가|검색 창|?아이디_찾기 친구_요청_보내기!
+requests|친구 요청|요청 목록|받은_요청~ 수락! 거절! 요청_취소!
+chat|개인 대화|친구 상세|@chat 메시지_입력 보내기!
+groups|스터디 그룹|/groups|?그룹_찾기 학원>academy 내_그룹>group 그룹_추가>groupadd
+groupadd|그룹 추가|그룹 선택 창|공개_그룹_찾기>findgroup 코드로_참여>join 그룹_생성>create
+findgroup|공개 그룹 찾기|그룹 추가 · 공개|?그룹명_검색 그룹_상세>group 가입_요청!
+join|그룹 가입|/groups/join|초대_코드 그룹_확인+ 가입!
+create|그룹 만들기|새 그룹|그룹명_소개 공개/비공개 만들기!
+group|그룹 상세|/group/detail|구성원>members 공지>notice 과제>assign 일정>cal 그룹_대화>gchat 자료_공유>share 나가기!
+members|그룹 구성원|멤버 목록|?이름_찾기 친구_초대>invite 구성원_상세+
+invite|친구 초대|확인 창|?친구_검색 초대_대상+ 초대_보내기!
+gchat|그룹 대화|그룹 패널|@chat 메시지_입력 자료_선택>share 전송!
+share|자료 공유|그룹 패널|자료실>library 공유_대상+ 공유하기!
+academy|학원 대시보드|/academy/dashboard · 권한 필요|출석>attendance 상담>consult 납부_기록>payment
+attendance|출석 현황|학원 · 출석|@week 출석/지각/결석 일별_이력~
+consult|상담 기록|학원 · 권한 필요|상담_내역~ 상담일_내용 저장!
+payment|납부 기록|학원 · 권한 필요|납부_내역~ 금액_메모 기록_저장!
+#마켓과 대결
+market|마켓플레이스|/marketplace|?자료_검색 전체/코스/시험지/문제세트 필터>filter 미리보기>sample 자료_상세>listing 내_자료>library
+filter|마켓 필터|필터 창|학년_선택+ 과목_선택+ 정렬_기준+ 적용>market
+listing|자료 상세|마켓 · 상세|@article 미리보기>sample 자료_추가!
+sample|자료 미리보기|마켓 · 열람|@article 목차>toc 상세로>listing
+arena|대결|/arena|빠른_대결>ready 방_참가>room 순위>rank
+room|대결 참가|방 코드|참가_코드 입장!
+ready|대결 준비|매칭 전|상대·조건~ 준비_완료! 대결_화면>match
+match|실시간 대결|매칭 후|@time @math 답_입력 제출! 결과>result
+result|대결 결과|종료 후|@bars 정답_확인>answer 순위>rank 다시_대결>ready
+rank|대결 순위|랭킹|@bars 내_순위~ 대결로>arena
+#프로필과 설정
+profile|내 프로필|/profile|학생_정보~ 프로필_수정>editprofile 비밀번호_변경>passwd 학습_환경>settings 로그아웃>logout
+passwd|비밀번호 변경|본인 확인|현재비밀번호_새비밀번호_비밀번호확인 변경하기!
+editprofile|프로필 편집|정보 관리|이름_학년_학교_프로필사진 저장!
+settings|설정|/settings|교재_페이지_보기+ 모바일_간편풀이+ 모든_알림+ 라이선스>license 프로필로>profile
+license|라이선스|앱 정보|?패키지_찾기 패키지_정보+ 저작권_안내~
+logout|로그아웃 확인|계정|현재_세션_종료! 취소>profile

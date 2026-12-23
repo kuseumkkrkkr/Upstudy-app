@@ -1,0 +1,138 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIFlow · 학생 앱 화면 지도</title>
+<style>
+*{box-sizing:border-box}body{--b:#2457eb;--l:#dce1e9;--muted:#59677e;--ice:#edf2ff;margin:0;font:14px/1.5 'Pretendard','Noto Sans CJK KR',sans-serif;color:#141c2b;background:#f3f5f9;letter-spacing:-.025em;word-break:keep-all}button,input,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid var(--l);padding:9px 13px;border-radius:9px}button:hover{border-color:var(--b);color:var(--b)}button:focus-visible,input:focus-visible{outline:3px solid #79a1ff}input{cursor:text;min-width:0}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1.3px}h2{font-size:19px;margin:26px 0 14px}small,p{color:var(--muted)}small{font-size:12px}.flex,header,.bar,.tabs,.head,.nav{display:flex;align-items:center;gap:10px}.between,header,.head,.nav{justify-content:space-between}header{padding:15px 3vw;background:white;border-bottom:1px solid var(--l)}header strong{font-size:21px;letter-spacing:-1px}i{color:var(--b);font-style:normal}header span{font-size:13px;color:var(--muted);border-left:1px solid var(--l);padding-left:14px}.wrap{max-width:1760px;margin:auto;padding:24px 3vw 80px}.bar{position:sticky;top:0;background:#f3f5f9ee;backdrop-filter:blur(12px);z-index:4;padding:15px 0;flex-wrap:wrap}.bar input{flex:1;min-width:170px}.tabs{gap:4px;overflow:auto}.tabs button{white-space:nowrap}.on,.prime,.tabs .on:hover{background:var(--b);color:white;border-color:var(--b)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:22px 18px}.map .grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:16px}.grid>button{text-align:left;padding:0;border:0;background:transparent;min-width:0}.grid>button:hover .glass{outline:2px solid var(--b)}.caption{display:flex;gap:7px;align-items:center;font-weight:700;margin-bottom:8px;font-size:14px}.caption small{font:12px monospace}.tag{font-size:11px;white-space:nowrap;color:var(--b);background:#e3ebff;padding:3px 6px;border-radius:5px}.flag{color:#8a4700;background:#ffefd7}.caption .tag{margin-left:auto}.glass{aspect-ratio:320/576;box-shadow:0 4px 12px #10182e08;border:1px solid #d6dce5;border-radius:13px;overflow:hidden;container-type:inline-size;background:white;color:#101725}.phone{position:relative;font-size:4.15cqw;line-height:1.38;height:100%;background:white;letter-spacing:-.025em;display:flex;flex-direction:column}.head{padding:4cqw 5cqw;border-bottom:1px solid var(--l);font-size:5cqw}.head b{margin-right:auto}.phone button,.phone .hit{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;text-align:left;padding:3.3cqw 1cqw;min-height:12.8cqw;border:0;border-bottom:1px solid #e4e9f1;font-size:4.45cqw;font-weight:600;border-radius:0;gap:1cqw}.phone button:hover{background:var(--ice)}.phone .head button,.phone .nav button{width:auto;min-height:0;padding:0;border:none}.phone .prime,.phone .prime:hover{background:var(--b);color:white;border-radius:2.6cqw;justify-content:center;margin:3cqw 0}.phone .prime i{color:white}.pane{padding:5cqw 5cqw 10cqw;flex:1;min-height:0;overflow:auto;scrollbar-width:thin}.grid .pane{overflow:hidden}.pane h3{font-size:6.6cqw;letter-spacing:-.05em;line-height:1.3;margin:2cqw 0 5cqw}.row,.field,.block,.chips,.note{margin:2cqw 0;padding:3.4cqw;background:#f4f6fa;border-radius:2cqw;color:#42516a}.field{background:white;border:1px solid #ccd5e4;min-height:12cqw}.chips{display:flex;gap:2cqw;background:none;padding:0;font-size:3.6cqw}.chips span{border-radius:1.8cqw;background:#f3f5f8;padding:2.3cqw 2.6cqw}.chips span:first-child,.note{background:var(--ice);color:var(--b)}.note{font-weight:bold}.nav{padding:4cqw 5cqw;border-top:1px solid var(--l);font-size:4cqw;color:#455268}.block{position:relative;background:var(--ice);padding:4cqw}.block svg{width:100%;display:block}.paper{height:43cqw;border:1px solid var(--l);border-radius:2cqw;background:radial-gradient(#c3cbd8 .5px,transparent .9px) 0 0/4cqw 4cqw;padding:3cqw;color:#687286}.bars{display:flex;align-items:end;gap:3cqw;height:34cqw;padding:3cqw}.bars span{flex:1;background:#b9ccff;border-radius:1cqw}.bars span:last-child{background:var(--b)}.time{text-align:center;font-size:12cqw;font-weight:800;padding:9cqw 0}.formula{font:italic 6cqw Georgia,serif;margin:4cqw 0}.line{background:#dce3ed;height:2cqw;margin:3cqw 0;border-radius:1cqw}.status{margin-top:7px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.status b{font-weight:600;color:#264eaa}.map .status,.map .tag{display:none}.map .caption{font-size:13px}.report{background:white;border:1px solid var(--l);border-radius:14px;padding:18px;margin:8px 0 18px}.report button{margin:4px}.report p{margin:8px 0}.report li{margin:6px 0}dialog{width:min(1070px,97vw);max-height:94dvh;border:none;padding:0;border-radius:15px;color:inherit;background:#f5f7fb}dialog::backdrop{background:#0d183ab3}dialog header{position:sticky;top:0;z-index:2;flex-wrap:wrap}.detail{display:grid;grid-template-columns:1fr 1fr minmax(190px,.87fr);gap:20px;padding:18px}.detail .glass{max-width:360px}.detail h3{margin:4px 0 10px}.detail p{margin:12px 0}.detail img{width:100%;border-radius:12px;border:1px solid var(--l)}.detail aside button{margin:3px;font-size:13px}.detail aside{min-width:0;overflow-wrap:anywhere}.old{border:1px dashed #aab5c8;padding:28px 15px;border-radius:12px}.table{display:grid;gap:5px}.table a{display:block;overflow-wrap:anywhere;color:#2452b7;background:white;padding:10px;text-decoration:none;border-radius:6px}.table a:hover{text-decoration:underline}.route{font:12px monospace;color:var(--muted);overflow-wrap:anywhere}.muted{opacity:.7}.wide{flex-wrap:wrap}#counts{margin-top:7px}#groups{max-width:100%}.warn{color:#8a4700}
+@media(max-width:840px){.detail{grid-template-columns:1fr 1fr}.detail aside{grid-column:1/-1}.bar{gap:7px}.tabs{order:3;width:100%}.bar select{max-width:44%}.wrap{padding-top:15px}.grid,.map .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.caption{font-size:13px}.caption .tag{display:none}.status{font-size:10px}header{padding:10px}.detail{padding:12px;gap:10px}h1{font-size:23px}header span{display:none}.tabs button{font-size:13px;padding:8px}.route{font-size:11px}}
+@media(max-width:580px){.detail{display:flex;flex-direction:column}.detail>section{max-width:315px;width:100%;margin:auto}.detail>section:first-child{order:2}.detail aside{order:3}.detail .pane{overflow:auto}.status b{white-space:nowrap}dialog header button{padding:6px 10px}dialog header strong{font-size:17px}.bar input{width:48%;min-width:100px}.bar{padding:9px 0}#counts{font-size:12px}}
+@media print{body{background:white}body>header,.bar,#intro,.status,.tag,#counts,h1{display:none}.wrap{padding:0}.grid,.map .grid{grid-template-columns:repeat(4,1fr);gap:12px}.grid>button{break-inside:avoid}.group{break-before:page}.group:first-child{break-before:auto}h2{break-after:avoid;margin-top:4px}.glass{box-shadow:none}*{print-color-adjust:exact}@page{size:A3 landscape;margin:11mm}}
+.flow>div{display:grid;grid-template-columns:180px 1fr;align-items:center;border-bottom:1px solid var(--l);padding:5px 0}.flow button{padding:7px 11px;background:#f5f8ff}.flow .flex{gap:3px}.sitemap{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(218px,1fr))}.sitemap section{display:grid;align-content:start;background:white;border-radius:12px;padding:12px}.sitemap b{color:var(--b);padding:10px 8px}.sitemap button{text-align:left;border:0;border-top:1px solid var(--l);border-radius:0}.sitemap button:hover{background:var(--ice)}
+@media(max-width:720px){.flow>div{display:block}.flow .flex{margin:8px 0}.flow button{margin:1px;font-size:12px}.detail .glass{max-width:280px;margin:auto}}
+@media print{.grid,.map .grid{grid-template-columns:repeat(6,1fr)}.flow>div{break-inside:avoid}.sitemap section{break-inside:avoid}.group h2{font-size:24px}.pane{scrollbar-width:none}.caption{font-size:16px}.grid>button{align-self:start}.phone .hit{min-height:11cqw;padding:2cqw 1cqw}}
+</style>
+<header><div class="flex"><strong><i>Σ</i> AIFlow</strong><span>학생 앱 디자인 검토 · 8b1ae25</span></div><div class="flex"><button id="density">축소 보기</button><button id="print">PDF 인쇄</button></div></header>
+<main class="wrap"><h1>학생 앱 화면 지도</h1><p id="counts"></p>
+<div class="bar"><div class="tabs" id="tabs"></div><select aria-label="영역" id="groups"></select><input id="q" type="search" placeholder="화면·버튼·경로 검색" aria-label="화면·버튼·경로 검색"></div>
+<div id="intro"></div><div id="board"></div></main>
+<dialog id="detail"></dialog>
+<script>
+const data=/*SCREENS*/,files=/*FILES*/,shots=/*SHOTS*/,ids=Object.keys(data),groups=[...new Set(Object.values(data).map(s=>s.group))],$=id=>document.getElementById(id)
+const issues={
+mycourse:'학습 탭의 코스는 선택 창, 전체 메뉴의 코스는 별도 페이지다. 나의 코스에서만 홈·코스·마켓·더보기로 바뀌는 하단 메뉴를 공통 4탭으로 통일한다.',
+more:'보조 메뉴와 전체 메뉴가 중복된다. 전체 탭으로 돌아가도 같은 위치를 유지한다.',
+library:'검은 요약 카드가 첫 화면을 차지한다. 최근 항목과 교재·시험지·북마크를 먼저 보여준다.',
+profile:'큰 검은 프로필 카드와 긴 수정 폼을 분리한다. 읽기와 수정을 구별한다.',
+arena:'검은 시작 카드 안에 다시 버튼이 있다. 주 행동을 한 개로 줄인다.',
+settings:'검은 요약 배너 대신 교재 보기·간편풀이·알림 스위치를 바로 표시한다.',
+course:'현재 선택 창과 나의 코스를 한 흐름으로 연결한다. 편집 진입점은 수강 목록에 둔다.',
+groups:'친구·그룹 하단 메뉴가 오늘 탭과 다르다. 그룹 추가와 내 그룹을 같은 레벨에 둔다.',
+tools:'그래프는 학습 탭에만 표시된다. 빠른 노트가 필기 노트를 열기 때문에 저장 안내와 도구 명칭을 한 가지로 맞춘다.',
+pad:'웹 필기 노트는 영구 저장되지 않는다. 쓰기 전부터 제한을 알리고 텍스트 메모와 구별한다.',
+alerts:'프리뷰에서 그룹 초대 요청이 501을 반환했다. 로딩 실패와 실제 알림 없음이 구분돼야 한다.',
+all:'일부 진입 화면에서 출제 태그 요청이 404를 반환했다. AI 비활성 환경의 요청 여부를 별도로 점검한다.',
+market:'문제세트와 문제집의 이름을 정리한다. 마켓과 자료실은 각각 탐색과 보유 자료에 집중한다.',
+levelresult:'이미 응시한 계정은 결과로 바로 이동한다. 영문 중심의 리포트를 한글 요약으로 바꾼다.',
+text:'교재·문제집·코스 선택 창의 서로 다른 높이와 머리글을 하나의 목록 구조로 맞춘다.',
+book:'여러 창을 오갈 때 검색과 단원 필터 위치가 바뀌지 않도록 공통 목록으로 맞춘다.',
+today:'오늘 탭과 일정과 코스의 두 홈이 겹친다. 학습 재개는 오늘에, 일정 상세는 일정에 둔다.'}
+let mode=({flow:'흐름도',review:'우선 검토'})[new URLSearchParams(location.search).get('view')]||'전체',compact=false
+const n=id=>String(ids.indexOf(id)+1).padStart(3,'0')
+function go(id,label){return '<button data-id="'+id+'">'+label+'</button>'}
+function graphic(t){
+ if(t==='graph')return '<div class="block"><b>이차함수</b><svg viewBox="0 0 210 108"><path d="M12 54H198M74 5V99" stroke="#a0aec6"/><path d="M24 9Q108 151 192 9" stroke="#2457eb" stroke-width="2.5" fill="none"/><circle cx="108" cy="80" r="3.6" fill="#2457eb"/></svg></div>'
+ if(t==='bars')return '<div class="bars">'+[24,50,37,74,53,82,97].map(v=>'<span style="height:'+v+'%"></span>').join('')+'</div>'
+ if(t==='paper')return '<div class="paper">풀이 노트</div>'
+ if(t==='time')return '<div class="time">25 : 00</div>'
+ if(t==='math')return '<b>01　함숫값 구하기</b><div class="formula">f(x) = x² + 3</div><p>f(−3)의 값을 구하세요.</p><br>'
+ if(t==='path')return '<div class="block">✓　기초 개념<br>│<br><i>●　이차함수</i><br>│<br>○　단원 평가</div>'
+ if(t==='ink')return '<div class="block">●　<i>●</i>　○　　│　╱　╱</div>'
+ if(t==='week')return '<div class="block">월　화　수　목　금　토　일<br><br>08　09　<i>10</i>　11　12　13　14</div>'
+ if(t==='chat')return '<div class="row">받은 메시지</div><div class="note" style="text-align:right">내 메시지</div>'
+ return '<div class="block"><b>핵심 내용</b>'+[95,82,89,60,78,90,64].map(v=>'<div class="line" style="width:'+v+'%"></div>').join('')+'</div>'
+}
+Object.assign(issues,{quick:'도구 목록은 자동 저장을 안내하지만 실제로는 웹 저장 제한이 있는 필기 노트가 열린다. 저장 안내를 실제 동작과 맞춘다.',friends:'첫 화면이 대화 목록이며 하단 메뉴도 달라진다. 친구와 스터디 그룹의 이동 방식을 통일한다.',rating:'기존 진단 계정에서 레벨 테스트 결과와 같은 화면이 열린다. 중복 리포트의 목적지를 명확히 한다.',period:'기간 선택 후 기간 선택하기를 한 번 더 눌러야 한다. 첫 선택에서 바로 달력을 제안한다.',timer:'페이지 위에 상단 메뉴가 한 번 더 나타난다. 타이머를 닫으면 이전 학습 위치를 유지한다.'})
+function phone(s,live){
+ const tag=live?'button':'div'
+ const hit=(to,txt,cls='',extra='')=>'<'+tag+' class="'+cls+'" '+(live?'data-id="'+to+'"':'')+'>'+txt+extra+'</'+tag+'>'
+ const first=['login','signup','account','confirm','about','outside'].includes(s.id)
+ let lines=s.actions.map(a=>{
+  let [t,d]=a.split('>'),v=t.replaceAll('_',' ')
+  if(d)return hit(d,v,['로그인','이어 풀기','정답 확인','다음','풀기','시작','노트패드 열기','확인','다시 풀기','다음 문제','다음 모듈','과제 열기','답안 확인','검토하기'].includes(v)?'hit prime':'hit','<i>›</i>')
+  if(t[0]==='@')return graphic(t.slice(1))
+  if(t[0]==='?')return '<div class="field">⌕　'+v.slice(1)+'</div>'
+  if(t.includes('/'))return '<div class="chips">'+v.split('/').map(n=>'<span>'+n+'</span>').join('')+'</div>'
+  let k=t.slice(-1),stem=v.slice(0,-1)
+  if(k==='~')return '<div class="note">'+stem+'</div>'
+  if(k==='+'||k==='!')return '<div class="hit">'+stem+'<small style="font-size:3.4cqw">'+(k==='+'?'조작':'실행')+'</small></div>'
+  return (['signup','account','passwd','editprofile','event'].includes(s.id)||t.startsWith('아이디')?t.split('_'): [v]).map(i=>'<div class="field">'+i+'</div>').join('')
+ }).join('')
+ const nav=[['home','오늘'],['learn','학습'],['notes','노트'],['all','전체']]
+ return '<div class="glass"><div class="phone"><div class="head"><b><i>Σ</i> AIFlow</b>'+(first?'학생':hit('search','검색')+hit('alerts','알림')+hit('profile','내 정보'))+'</div><div class="pane"><h3>'+s.title+'</h3>'+lines+'</div>'+(first?'':'<div class="nav">'+nav.map(([id,t])=>hit(id,s.id===id?'<i>'+t+'</i>':t)).join('')+'</div>')+'</div></div>'
+}
+const paths=[
+ ['학습 시작','login home solve hint solve right'],
+ ['학습 탭에서 코스 선택','home learn course detail path unit'],
+ ['전체 메뉴에서 코스 확인','home all mycourse more all'],
+ ['개념에서 복습까지','learn text read diag diagresult read'],
+ ['고난도 연습','learn book hard work solve answer'],
+ ['과제 제출','home assign assignment submit review report'],
+ ['오답 복습','notes wrong period weak solve right'],
+ ['노트 진입 경로','all tools quick pad pen'],
+ ['그룹 탐색','all groups groupadd findgroup group'],
+ ['학습 환경','home profile settings license']
+]
+const titles=['전체','흐름도','우선 검토','현행 캡처','미촬영','코드 목록']
+function tile(s){
+ let id=s.id
+ return go(id,'<div class="caption"><small>'+n(id)+'</small>'+s.title+(issues[id]?'<span class="tag flag">검토</span>':'')+'</div>'+phone(s,false)+'<div class="status">'+(shots[id]?'<b>현행과 비교</b>':'설계안')+'<span>'+s.actions.filter(a=>a.includes('>')).length+'개 연결 →</span></div>')
+}
+function draw(){
+ $('tabs').innerHTML=titles.map(t=>'<button class="'+(mode===t?'on':'')+'" data-mode="'+t+'">'+t+'</button>').join('')
+ const q=$('q').value.toLowerCase().trim()
+ const selected=Object.values(data).filter(s=>(!$('groups').value||$('groups').value===s.group)&&(n(s.id)+' '+s.title+' '+s.route+' '+s.actions.join(' ').replaceAll('_',' ')).toLowerCase().includes(q)&&
+  (mode==='전체'||mode==='흐름도'||mode==='우선 검토'&&issues[s.id]||mode==='현행 캡처'&&shots[s.id]||mode==='미촬영'&&!shots[s.id]))
+ $('counts').textContent=ids.length+'개 설계 화면　·　'+groups.length+'개 영역　·　'+Object.keys(shots).length+'개 현행 비교　·　'+Object.keys(issues).length+'개 우선 검토'
+ $('groups').hidden=mode==='코드 목록'
+ $('q').placeholder=mode==='코드 목록'?'파일명 또는 onTap 등 검색':'화면·버튼·경로 검색'
+ $('intro').innerHTML='<p>설계안의 카드를 눌러 현행 캡처와 비교하세요. 파란 화살표는 연결된 화면으로 이동합니다. 수치와 콘텐츠는 예시입니다.</p>'
+ if(mode==='흐름도'){
+ $('intro').innerHTML='<p>제안 동선을 따라 화면을 선택하세요. 각 화면의 비교 보기에서 실제 경로와 차이를 확인할 수 있어요.</p>'
+ const list=new Set(selected.map(s=>s.id))
+ $('board').innerHTML='<div class="report flow">'+paths.filter(([t,line])=>line.split(' ').some(id=>list.has(id))).map(([t,line])=>'<div><b>'+t+'</b><div class="flex wide">'+line.split(' ').map(id=>go(id,data[id].title)).join('<i>→</i>')+'</div></div>').join('')+'</div><h2>영역별 전체 색인</h2><div class="sitemap">'+groups.map(g=>{const row=selected.filter(s=>s.group===g);return !row.length?'':'<section><b>'+g+'</b>'+row.map(s=>go(s.id,'<small>'+n(s.id)+'</small> '+s.title+(issues[s.id]?' <i>•</i>':''))).join('')+'</section>'}).join('')+'</div>';return
+ }
+ if(mode==='코드 목록'){
+  const found=files.filter(f=>f.join(' ').toLowerCase().includes(q))
+  $('intro').innerHTML='<div class="report"><b>입력·버튼 이벤트 후보 '+files.length+'곳 중 '+found.length+'곳</b><p>학생 소스 lib 및 lab의 이벤트 선언을 줄 단위로 수집했습니다. 반복 생성·비활성 코드가 포함되며 실제 버튼 수나 클릭 완료 수와 다릅니다. 파일명을 누르면 해당 커밋의 원본 줄이 열립니다.</p></div>'
+  $('board').innerHTML='<div class="table">'+found.map(([f,l,k])=>'<a target="_blank" rel="noopener" href="https://github.com/kuseumkkrkkr/Upstudy-app/blob/8b1ae2501aa6e1baf9dfd91e69f56c7cbc710c3f/'+encodeURI(f)+'#L'+l+'"><b>'+k+'</b>　'+f+' · '+l+'</a>').join('')+'</div>'
+  return
+ }
+ if(mode==='우선 검토')$('intro').innerHTML='<section class="report"><b>가장 먼저 맞출 세 가지 흐름</b><p>① 코스 진입점에 따라 바뀌는 하단 메뉴　② 자료보다 큰 검은 요약 카드　③ 기능명과 실제 동작이 다른 노트 저장 안내</p>'+['course','mycourse','library','tools','quick','pad'].map(k=>go(k,n(k)+' '+data[k].title)).join('')+'</section>'
+ $('board').innerHTML=groups.map(g=>{
+ const list=selected.filter(s=>s.group===g)
+ return !list.length?'':'<section class="group"><h2><i>'+String(groups.indexOf(g)+1).padStart(2,'0')+'</i>　'+g+' <small> '+list.length+'</small></h2><div class="grid">'+list.map(tile).join('')+'</div></section>'
+ }).join('')||'<div class="report">해당 화면이 없습니다. 필터를 바꾸거나 검색어를 지워 보세요.</div>'
+}
+function show(){
+ const id=location.hash.slice(1),s=data[id],el=$('detail')
+ if(!s){el.close();return}
+ const i=ids.indexOf(id)
+ const incoming=ids.filter(k=>data[k].actions.some(a=>a.endsWith('>'+id)))
+ const edges=s.actions.filter(a=>a.includes('>')).map(a=>a.split('>')[1])
+ const buttons=xs=>[...new Set(xs)].map(k=>go(k,n(k)+' '+data[k].title)).join('')
+ el.innerHTML='<header><strong><i>'+n(id)+'</i>　'+s.title+'</strong><div class="flex">'+go(ids[(i+ids.length-1)%ids.length],'이전')+go(ids[(i+1)%ids.length],'다음')+'<button id="close">닫기 ×</button></div></header><div class="detail"><section><h3>현행 <small>프리뷰 · 모바일</small></h3>'+(shots[id]?'<img alt="'+s.title+' 현행 화면" src="'+shots[id]+'">':'<div class="old">비교용 캡처 없음<br>이 화면은 제안 구조만 확인할 수 있습니다.</div>')+'</section><section><h3>제안 <small>내부 스크롤 가능</small></h3>'+phone(s,true)+'</section><aside><small>'+s.group+'</small><div class="route">'+s.route+'</div>'+(issues[id]?'<p class="warn"><b>검토 사항</b><br>'+issues[id]+'</p>':'')+'<h3>들어오는 화면</h3>'+ (buttons(incoming)||'앱 시작 또는 공통 메뉴')+'<h3>다음 화면</h3>'+(buttons(edges)||'화면 내 조작')+'<p>화면 연결은 설계 제안입니다. 조작·실행 표시는 실제로 저장, 결제, 전송, 제출하지 않습니다.</p></aside></div>'
+ if(!el.open)el.showModal()
+ el.scrollTop=0
+ $('close').onclick=()=>location.hash=''
+}
+$('groups').innerHTML='<option value="">모든 영역</option>'+groups.map(g=>'<option>'+g+'</option>').join('')
+$('groups').onchange=draw;$('q').oninput=draw
+$('detail').oncancel=()=>location.hash=''
+window.onhashchange=show
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.mode){mode=b.dataset.mode;history.replaceState(null,'',location.pathname+(mode==='흐름도'?'?view=flow':mode==='우선 검토'?'?view=review':''));$('q').value='';$('groups').value='';draw();scrollTo(0,0)}
+ if(b.dataset.id)location.hash=b.dataset.id
+})
+$('density').onclick=()=>{compact=!compact;document.body.classList.toggle('map',compact);$('density').textContent=compact?'기본 보기':'축소 보기'}
+$('print').onclick=()=>window.print()
+draw();show()
+</script></html>
