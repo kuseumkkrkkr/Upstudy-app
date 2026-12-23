@@ -33,6 +33,9 @@ class _SchedulePageState extends State<SchedulePage> {
   List<Map<String, dynamic>> _schedule = const [];
   List<StudentScheduleTask> _personalTasks = const [];
   bool _savingPersonalTask = false;
+  bool _readingPersonal = false;
+  bool _personalError = false;
+  bool get _locked => _savingPersonalTask || _readingPersonal || _personalError;
   bool _daily = true;
   late DateTime _selectedDate;
 
@@ -53,22 +56,32 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   /// 필요한 변수는 로그인 학생의 개인 일정 API다.
-  /// 작동 원리: 코스 일정과 병렬로 한 번 조회하고 실패는 코스 일정 화면을 막지 않도록 빈 목록으로 격리한다.
+  /// 전체 목록을 덮어쓰는 저장 API이므로 조회가 끝날 때까지 변경을 차단한다.
   Future<void> _loadPersonalSchedule() async {
+    if (_savingPersonalTask || _readingPersonal) return;
+    setState(() => _readingPersonal = true);
     try {
-      final response = await ApiClient.instance.listMyStudentSchedule();
+      final response = await ApiClient.instance.listMyStudentSchedule(
+        forEditing: true,
+      );
+      if (response.data == null) throw const FormatException();
       if (!mounted) return;
-      setState(() => _personalTasks = response.data ?? const []);
+      setState(() {
+        _personalTasks = response.data!;
+        _personalError = false;
+      });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _personalTasks = const []);
+      setState(() => _personalError = true);
+    } finally {
+      if (mounted) setState(() => _readingPersonal = false);
     }
   }
 
   /// 필요한 변수는 현재 개인 일정 전체와 새 제목·날짜다.
   /// 작동 원리: 서버의 전체 동기화 계약에 맞춰 기존 날짜별 제목을 보존한 뒤 새 일정 하나를 추가하고 화면 상태를 즉시 갱신한다.
   Future<void> _savePersonalSchedule(_PersonalScheduleDraft draft) async {
-    if (_savingPersonalTask) return;
+    if (_locked) return;
     final tasksByDate = <DateTime, List<StudentScheduleTask>>{};
     for (final task in _personalTasks) {
       final date = DateTime.tryParse(task.date);
@@ -121,7 +134,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   Future<void> _deletePersonalSchedule(String taskId) async {
-    if (_savingPersonalTask) return;
+    if (_locked) return;
     final remaining = _personalTasks
         .where((task) => task.taskId != taskId)
         .toList(growable: false);
@@ -192,7 +205,9 @@ class _SchedulePageState extends State<SchedulePage> {
                         height: 5,
                         decoration: BoxDecoration(
                           color: const Color(0xFF4B4B54),
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(8),
+                          ),
                         ),
                       ),
                     ),
@@ -331,7 +346,9 @@ class _SchedulePageState extends State<SchedulePage> {
                         backgroundColor: const Color(0xFF1f50ed),
                         minimumSize: const Size.fromHeight(56),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(8),
+                          ),
                         ),
                       ),
                       child: const Text(
@@ -488,13 +505,108 @@ class _SchedulePageState extends State<SchedulePage> {
             onSelectDate: (date) => setState(() => _selectedDate = date),
             onMoveMonth: _moveMonth,
           );
+    final today = DateUtils.dateOnly(DateTime.now());
+    final monday = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day - _selectedDate.weekday + 1,
+    );
+    void select(DateTime d) => setState(() => _selectedDate = d);
+    Widget weekButton(int offset) {
+      final date = DateTime(monday.year, monday.month, monday.day + offset);
+      final active = DateUtils.isSameDay(_selectedDate, date);
+      final dot = visibleSchedule.any(
+        (item) => _scheduleMatchesDate(item, date),
+      );
+      return Expanded(
+        child: Semantics(
+          selected: active,
+          button: true,
+          label: _scheduleDateLabel(date),
+          child: InkWell(
+            onTap: () => select(date),
+            child: Container(
+              margin: const EdgeInsets.all(2),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: active ? const Color(0xff1f50ed) : Colors.white,
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    '월화수목금토일'[offset],
+                    style: TextStyle(
+                      color: active ? Colors.white : Colors.black54,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(
+                    '${date.day}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: active ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dot
+                          ? (active ? Colors.white : const Color(0xff1f50ed))
+                          : Colors.transparent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final week = Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _monthLabel(_selectedDate),
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            TextButton(onPressed: () => select(today), child: const Text('오늘')),
+            for (final n in [-7, 7])
+              IconButton(
+                tooltip: n < 0 ? '지난주' : '다음 주',
+                icon: Icon(n < 0 ? Icons.chevron_left : Icons.chevron_right),
+                onPressed: () => select(
+                  DateTime(
+                    _selectedDate.year,
+                    _selectedDate.month,
+                    _selectedDate.day + n,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        Row(children: List.generate(7, weekButton)),
+      ],
+    );
     final summaryCard = _TodaySummaryCard(
       selectedDate: _selectedDate,
       schedule: selectedSchedule,
       savingPersonalTask: _savingPersonalTask,
-      title: _daily ? '오늘 일정' : '선택한 날짜',
-      onAddPersonalSchedule: _openAddPersonalSchedule,
-      onDeletePersonalSchedule: _deletePersonalSchedule,
+      title: DateUtils.isSameDay(today, _selectedDate)
+          ? '오늘 일정'
+          : '${_selectedDate.month}월 ${_selectedDate.day}일',
+      onAddPersonalSchedule: _locked ? null : _openAddPersonalSchedule,
+      onDeletePersonalSchedule: _locked ? null : _deletePersonalSchedule,
     );
 
     return Scaffold(
@@ -506,7 +618,12 @@ class _SchedulePageState extends State<SchedulePage> {
             Builder(builder: _buildHeader),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: _loadRuntimeSchedule,
+                onRefresh: () async {
+                  await Future.wait([
+                    _loadRuntimeSchedule(),
+                    _loadPersonalSchedule(),
+                  ]);
+                },
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
@@ -528,16 +645,40 @@ class _SchedulePageState extends State<SchedulePage> {
                               daily: _daily,
                               onChanged: (value) => setState(() {
                                 _daily = value;
-                                if (value) {
-                                  _selectedDate = DateUtils.dateOnly(
-                                    DateTime.now(),
-                                  );
-                                }
                               }),
                             ),
                           ),
                           SizedBox(height: mobile ? 14 : 20),
-                          if (mobile)
+                          if (_personalError)
+                            ListTile(
+                              title: const Text('개인 일정을 불러오지 못했어요.'),
+                              trailing: TextButton(
+                                onPressed: _loadPersonalSchedule,
+                                child: const Text('다시 시도'),
+                              ),
+                            ),
+                          if (const bool.fromEnvironment(
+                            'AIFLOW_D1_CLASSROOM',
+                          )) ...[
+                            if (_daily) week else scheduleCard,
+                            const SizedBox(height: 12),
+                            if (_readingPersonal)
+                              const LinearProgressIndicator(),
+                            summaryCard,
+                            if (_daily)
+                              ExpansionTile(
+                                title: const Text('시간별 일정 보기'),
+                                children: [scheduleCard],
+                              ),
+                            ListTile(
+                              title: const Text('지난 학습 보기'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                '/schedule/history',
+                              ),
+                            ),
+                          ] else if (mobile)
                             Column(
                               key: const ValueKey('schedule-mobile-layout'),
                               children: [
@@ -584,7 +725,7 @@ class _ScheduleModeSwitch extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: const Color(0xFFE9E9EC),
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(8)),
         border: Border.all(color: const Color(0xFFDADADD)),
       ),
       child: Row(
@@ -620,14 +761,14 @@ class _ModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: InkWell(
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF1f50ed) : Colors.transparent,
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
         ),
         child: Text(
           label,
@@ -666,7 +807,7 @@ class _DailyScheduleCard extends StatelessWidget {
       decoration: mobile
           ? BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
             )
           : _cardDecoration(),
       child: Column(
@@ -676,7 +817,9 @@ class _DailyScheduleCard extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  '오늘 시간표',
+                  bool.fromEnvironment('AIFLOW_D1_CLASSROOM')
+                      ? '시간표'
+                      : '오늘 시간표',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -768,12 +911,12 @@ class _MonthDayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       key: ValueKey('schedule-month-day-${_scheduleDateKey(date)}'),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       onTap: () => onTap(date),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: selected ? Colors.black : const Color(0xFFF7F7F8),
-          borderRadius: BorderRadius.zero,
+          color: selected ? const Color(0xff1f50ed) : Colors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -833,7 +976,7 @@ class _TimelineItem extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
                 border: Border.all(color: const Color(0xFFE0E0E2)),
               ),
               child: Stack(
@@ -857,7 +1000,9 @@ class _TimelineItem extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: const Color(0xFFF7F7F8),
-                            borderRadius: BorderRadius.zero,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(8),
+                            ),
                           ),
                           child: Text(
                             type,
@@ -966,7 +1111,7 @@ class _TodaySummaryCard extends StatelessWidget {
       decoration: mobile
           ? BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
             )
           : _cardDecoration(),
       child: Column(
@@ -991,7 +1136,7 @@ class _TodaySummaryCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F7F8),
                   border: Border.all(color: const Color(0xFFE1E1E3)),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(8)),
                 ),
                 child: Text(
                   _weekdays[selectedDate.weekday - 1],
@@ -1005,47 +1150,51 @@ class _TodaySummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.zero,
-            ),
-            child: Row(
-              children: [
-                Text(
-                  '${(progress * 100).round()}%',
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
+          if (total > 0 &&
+              schedule.any((item) => item.containsKey('completed')))
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7F7F8),
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    '${(progress * 100).round()}%',
+                    style: const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '$completed개 완료',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$completed개 완료',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 6,
-                        color: Colors.black,
-                        backgroundColor: const Color(0xFFE1E1E4),
-                        borderRadius: BorderRadius.zero,
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 6,
+                          color: Colors.black,
+                          backgroundColor: const Color(0xFFE1E1E4),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(8),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 14),
           if (schedule.isEmpty)
             const Padding(
@@ -1058,7 +1207,7 @@ class _TodaySummaryCard extends StatelessWidget {
               ),
             )
           else
-            for (final item in summaryItems.take(3)) ...[
+            for (final item in summaryItems) ...[
               _SummaryTaskItem(
                 data: item,
                 onDelete: item['personal_task_id'] == null
@@ -1072,14 +1221,7 @@ class _TodaySummaryCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: savingPersonalTask
-                  ? null
-                  : onAddPersonalSchedule ??
-                        () => ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('개인 일정 추가 기능을 준비 중입니다.'),
-                          ),
-                        ),
+              onPressed: onAddPersonalSchedule,
               icon: const Icon(Icons.add_rounded, size: 17),
               label: Text(savingPersonalTask ? '저장 중…' : '개인 일정 추가'),
               style: FilledButton.styleFrom(
@@ -1087,7 +1229,7 @@ class _TodaySummaryCard extends StatelessWidget {
                 backgroundColor: const Color(0xFF1f50ed),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(8)),
                 ),
                 textStyle: const TextStyle(fontWeight: FontWeight.w900),
               ),
@@ -1133,7 +1275,7 @@ class _SummaryTaskItem extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: active ? const Color(0xFF1f50ed) : Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(8)),
         border: Border.all(
           color: active ? const Color(0xFF1f50ed) : const Color(0xFFE0E0E2),
         ),
@@ -1146,7 +1288,7 @@ class _SummaryTaskItem extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active ? Colors.white : const Color(0xFFF7F7F8),
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
               border: Border.all(color: const Color(0xFFE2E2E4)),
             ),
             child: Text(
@@ -1261,11 +1403,19 @@ class _MonthlyScheduleCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
+          Row(
+            children: [
+              for (final d in '월화수목금토일'.split(''))
+                Expanded(child: Center(child: Text(d))),
+            ],
+          ),
+          const SizedBox(height: 8),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
+              mainAxisExtent: 44,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
             ),
@@ -1342,6 +1492,8 @@ class _ScheduleLoadingCard extends StatelessWidget {
 /// 필요한 변수는 날짜다.
 /// 작동 원리는 영문 월과 연도를 시안 상단 레이블 형식으로 변환하는 것이다.
 String _monthLabel(DateTime date) {
+  if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+    return '${date.year}년 ${date.month}월';
   const months = [
     'January',
     'February',
@@ -1431,6 +1583,6 @@ String _timeFromDueDate(dynamic value) {
 /// 작동 원리는 모든 일정 섹션에 동일한 흰색 표면·둥근 모서리·얕은 테두리를 제공하는 것이다.
 BoxDecoration _cardDecoration() => BoxDecoration(
   color: Colors.white,
-  borderRadius: BorderRadius.zero,
+  borderRadius: const BorderRadius.all(Radius.circular(8)),
   border: Border.all(color: const Color(0xFFE1E1E3)),
 );

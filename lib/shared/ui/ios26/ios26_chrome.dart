@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:ui';
@@ -151,14 +152,10 @@ class Ios26TopBar extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: compact ? 31 : 34,
-                            height: compact ? 31 : 34,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: StudentDensityTokens.dark,
-                            ),
-                            child: const Icon(Icons.menu_book_outlined,color:Colors.white,size:21),
+                          const Icon(
+                            Icons.functions_rounded,
+                            color: StudentDensityTokens.dark,
+                            size: 25,
                           ),
                           const SizedBox(width: 9),
                           Text(
@@ -1021,11 +1018,7 @@ class _UtilityNoticeRow extends StatelessWidget {
     if (onTap == null) return row;
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.zero,
-        child: row,
-      ),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.zero, child: row),
     );
   }
 }
@@ -1379,19 +1372,7 @@ class _TopCircleButton extends StatelessWidget {
               child: Icon(icon, size: 18, color: StudentDensityTokens.ink),
             ),
             if (showBadge)
-              Positioned(
-                top: 5,
-                right: 4,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: StudentDensityTokens.dark,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                ),
-              ),
+              Positioned(top: 5, right: 4, child: const StudentAlertDot()),
           ],
         ),
       ),
@@ -1518,4 +1499,44 @@ class Ios26FrostedCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class StudentAlertDot extends StatefulWidget {
+  const StudentAlertDot({super.key});
+  static final enabled = ValueNotifier<bool?>(null);
+  @override
+  State<StudentAlertDot> createState() => _StudentAlertDotState();
+}
+
+class _StudentAlertDotState extends State<StudentAlertDot> {
+  @override
+  void initState() {
+    super.initState();
+    if (StudentAlertDot.enabled.value == null) {
+      SharedPreferences.getInstance().then((prefs) {
+        StudentAlertDot.enabled.value ??=
+            prefs.getBool('settings.notifications_enabled') ?? true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool?>(
+    valueListenable: StudentAlertDot.enabled,
+    builder: (_, enabled, __) => enabled != true
+        ? const SizedBox.shrink()
+        : ValueListenableBuilder<SocialNotificationSnapshot>(
+            valueListenable: SocialNotificationStore.notifier,
+            builder: (_, state, __) =>
+                state.unreadMessages +
+                        state.friendRequests +
+                        state.friendRemovals ==
+                    0
+                ? const SizedBox.shrink()
+                : const CircleAvatar(
+                    radius: 4,
+                    backgroundColor: StudentDensityTokens.dark,
+                  ),
+          ),
+  );
 }

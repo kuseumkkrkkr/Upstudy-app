@@ -944,7 +944,7 @@ class _Header extends StatelessWidget {
           ),
           IconButton(
             tooltip: '알림',
-            icon: const Icon(Icons.notifications_none, size: 23),
+            icon: const Stack(children:[Icon(Icons.notifications_none, size:23),Positioned(top:0,right:0,child:StudentAlertDot())]),
             onPressed: () => showStudentNotifications(context),
           ),
           IconButton(

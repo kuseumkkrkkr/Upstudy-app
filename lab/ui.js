@@ -166,6 +166,12 @@ async function init() {
     } catch {}
   }
   restorePosition();
+  // Apply the student's setting only when opening a workbook in the app.
+  if (!desk && embedded && query.get('reader')==='1' && query.get('single')==='1' && tab===2) {
+    const unanswered = manuscript(topic.key,3).findIndex((_,i)=>!current().work[i]?.ok);
+    desk=createStudyDesk();
+    desk.openPaper(Math.max(0,unanswered));
+  }
   ready = true;
   render();
 }

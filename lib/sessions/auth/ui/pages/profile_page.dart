@@ -54,6 +54,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   bool _loading = true;
   bool _saving = false;
+  bool _editing = false;
   bool _deleting = false;
   bool _textbookPageMode = false;
   String? _errorText;
@@ -457,6 +458,201 @@ class _ProfilePageState extends State<ProfilePage> {
 
   /// 필요한 변수는 로드된 프로필·폼·저장 상태이다.
   /// 작동 원리는 HTML의 계정 히어로와 학습 정보 폼을 한 스크롤에 배치하고 기존 저장 로직을 연결하는 것이다.
+  Widget _accountPage() {
+    final user = _profile!;
+    final protected = user.role == 'admin' || user.username == 'admin';
+    void cancelEdit() => setState(() {
+      _applyProfile(user);
+      _editing = false;
+      _errorText = null;
+    });
+    Widget row(String title, String? text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 96,
+            child: Text(
+              title,
+              style: const TextStyle(color: Color(0xff565656)),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              text?.trim().isNotEmpty == true ? text! : '미설정',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget input(
+      String title,
+      TextEditingController controller, {
+      bool mandatory = false,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: controller,
+        enabled: !_saving,
+        textInputAction: TextInputAction.next,
+        maxLength: 80,
+        decoration: InputDecoration(labelText: title, counterText: ''),
+        validator: (v) =>
+            mandatory && (v ?? '').trim().isEmpty ? '필수 항목입니다.' : null,
+      ),
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_editing ? '프로필 편집' : '내 프로필'),
+        leading: _editing
+            ? IconButton(
+                tooltip: '편집 취소',
+                onPressed: _saving ? null : cancelEdit,
+                icon: const Icon(Icons.close),
+              )
+            : null,
+        actions: [
+          if (!_editing)
+            IconButton(
+              tooltip: '설정',
+              onPressed: _openSettings,
+              icon: const Icon(Icons.settings_outlined),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                key: ValueKey(_editing),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 27,
+                        backgroundColor: Colors.black,
+                        foregroundColor: Colors.white,
+                        child: Text(_avatarLetter()),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.name,
+                              style: const TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              user.username,
+                              style: const TextStyle(color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!_editing && !protected)
+                        OutlinedButton(
+                          onPressed: () => setState(() => _editing = true),
+                          child: const Text('편집'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  if (_editing) ...[
+                    input('이름', _nameController, mandatory: true),
+                    input('학교', _schoolController),
+                    input('학년', _gradeController, mandatory: true),
+                    input('계열', _trackController),
+                    input('학습 과목', _subjectController),
+                    if (_errorText != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          _errorText!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    FilledButton(
+                      onPressed: _saving ? null : _saveProfile,
+                      child: Text(_saving ? '저장 중…' : '변경사항 저장'),
+                    ),
+                    TextButton(
+                      onPressed: _saving ? null : cancelEdit,
+                      child: const Text('취소'),
+                    ),
+                  ] else ...[
+                    const Divider(),
+                    row('학교', user.school),
+                    row('학년', user.grade),
+                    row('계열', user.track),
+                    row('학습 과목', user.subject),
+                    row('이메일', user.email),
+                    const Divider(),
+                    row('풀이 수', _totalSolvedCount?.toString()),
+                    row('학습 점수', _formatProfileOvr(_rating?.ovr)),
+                    row('등급', _profileTier(_rating?.rating)),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.tune),
+                      title: const Text('학습 환경 설정'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openSettings,
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.logout),
+                      title: const Text('로그아웃'),
+                      onTap: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('로그아웃할까요?'),
+                            content: const Text(
+                              '이 기기에서 학습을 이어가려면 다시 로그인해야 해요.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('취소'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('로그아웃'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok == true && mounted) await _logout();
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      '아이디·이메일·비밀번호 변경과 회원 탈퇴는 현재 웹에서 지원하지 않아요.',
+                      style: TextStyle(fontSize: 14, color: Color(0xff565656)),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHtmlProfile(BuildContext context) {
     if (_loading) {
       final loading = const Center(child: CircularProgressIndicator());
@@ -465,6 +661,8 @@ class _ProfilePageState extends State<ProfilePage> {
           : _buildDesktopProfileState(child: loading);
     }
     if (_profile == null) return _buildLegacyProfile(context);
+    if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+      return _accountPage();
     final name = _nameController.text.trim().isEmpty
         ? _usernameController.text.trim()
         : _nameController.text.trim();

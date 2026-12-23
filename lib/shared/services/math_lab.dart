@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,9 +21,24 @@ Future<void> readUnit(
   String title,
   String view,
 ) async {
+  final preferSingle =
+      view == 'workbook' &&
+      MediaQuery.sizeOf(context).width <= 780 &&
+      ((await SharedPreferences.getInstance()).getBool(
+            'settings.mobile_quick_solve',
+          ) ??
+          false);
+  if (!context.mounted) return;
   final url = Uri.base
       .resolve('/lab/')
-      .replace(queryParameters: {'unit': id, 'reader': '1', 'view': view});
+      .replace(
+        queryParameters: {
+          'unit': id,
+          'reader': '1',
+          'view': view,
+          if (preferSingle) 'single': '1',
+        },
+      );
   final frame = mathLabFrame(url);
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(

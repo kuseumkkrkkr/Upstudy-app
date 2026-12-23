@@ -1518,10 +1518,8 @@ class ApiClient {
     }
     if (name != null && name.trim().isNotEmpty) body['name'] = name.trim();
     if (grade != null && grade.trim().isNotEmpty) body['grade'] = grade.trim();
-    if (track != null && track.trim().isNotEmpty) body['track'] = track.trim();
-    if (subject != null && subject.trim().isNotEmpty) {
-      body['subject'] = subject.trim();
-    }
+    if (track != null && (track.trim().isNotEmpty || const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))) body['track'] = track.trim();
+    if (subject != null && (subject.trim().isNotEmpty || const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))) body['subject'] = subject.trim();
     if (school != null) body['school'] = school.trim();
     if (email != null) body['email'] = email.trim();
     if (password != null && password.isNotEmpty) body['password'] = password;
@@ -3384,7 +3382,29 @@ class ApiClient {
 
   /// 필요한 변수는 로그인 토큰과 개인 일정 API 응답이다.
   /// 작동 원리: 홈 카드에 필요한 일정만 단일 GET 요청으로 읽고 짧은 캐시로 중복 진입을 줄인다.
-  Future<ApiResponse<List<StudentScheduleTask>>> listMyStudentSchedule() {
+  Future<ApiResponse<List<StudentScheduleTask>>> listMyStudentSchedule({
+    bool forEditing = false,
+  }) {
+    // Saving replaces the whole list. Never edit a cached or partial response.
+    if (forEditing) {
+      return _get(
+        '/academy/students/me/schedule',
+        useCache: false,
+        parser: (d) {
+          final result = <StudentScheduleTask>[];
+          for (final item in d['items'] as List) {
+            final task = StudentScheduleTask.fromJson(item as Map<String, dynamic>);
+            final date = DateTime.tryParse(task.date);
+            if (date == null || _dateKey(date) != task.date ||
+                task.taskId.isEmpty || task.title.trim().isEmpty) {
+              throw const FormatException('Incomplete schedule');
+            }
+            result.add(task);
+          }
+          return result;
+        },
+      );
+    }
     return _get(
       '/academy/students/me/schedule',
       parser: (d) => _parseListItemsSafely<StudentScheduleTask>(

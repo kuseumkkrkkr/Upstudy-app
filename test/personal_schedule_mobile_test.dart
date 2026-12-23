@@ -20,6 +20,40 @@ void main() {
     await ApiClient.instance.clearToken();
   });
 
+  test('편집용 일정은 캐시를 사용하지 않고 일부 항목이 손상되면 실패한다', () async {
+    final api = ApiClient.instance;
+    await api.setToken('personal-schedule-test-token');
+    final good = {'task_id': 'a', 'date': '2026-01-01', 'title': '복습'};
+    var reads = 0;
+    api.setHttpClientForTest(
+      MockClient((request) async {
+        expect(request.method, 'GET');
+        reads++;
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'items': [
+                  good,
+                  if (reads > 1) {'title': '제목만 있음'},
+                ],
+              },
+            }),
+          ),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    );
+    expect((await api.listMyStudentSchedule()).data!.single.taskId, 'a');
+    await expectLater(
+      api.listMyStudentSchedule(forEditing: true),
+      throwsA(anything),
+    );
+    expect(reads, 2);
+  });
+
   testWidgets('모바일 개인 일정은 바텀시트 검증 후 실제 동기화 요청에 포함된다', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -134,13 +168,13 @@ void main() {
 
     await tester.tap(find.text('월간'));
     await tester.pump();
-    expect(find.text(_monthLabel(today)), findsNWidgets(2));
+    expect(find.text(_monthLabel(today)), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('schedule-next-month')));
     await tester.pump();
-    expect(find.text(_monthLabel(nextMonth)), findsNWidgets(2));
+    expect(find.text(_monthLabel(nextMonth)), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('schedule-previous-month')));
     await tester.pump();
-    expect(find.text(_monthLabel(today)), findsNWidgets(2));
+    expect(find.text(_monthLabel(today)), findsOneWidget);
 
     final selectedDay = DateTime(
       today.year,

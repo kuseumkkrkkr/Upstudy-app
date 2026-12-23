@@ -63,6 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _setNotificationsEnabled(bool value) async {
     setState(() => _notificationsEnabled = value);
+    StudentAlertDot.enabled.value = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_notificationsKey, value);
   }
@@ -196,11 +197,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
 
     if (onTap == null) return tile;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.zero,
-      child: tile,
-    );
+    return InkWell(onTap: onTap, borderRadius: BorderRadius.zero, child: tile);
   }
 
   /// 필요한 변수는 교재 보기·알림·로딩 상태이다.
@@ -544,9 +541,98 @@ class _SettingsPageState extends State<SettingsPage> {
     ),
   );
 
+  Widget _studentSettings(BuildContext context) {
+    Widget group(String text) => Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+      ),
+    );
+    Widget option(
+      String title,
+      String detail,
+      bool value,
+      ValueChanged<bool> change,
+    ) => SwitchListTile.adaptive(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: Text(detail),
+      value: value,
+      onChanged: change,
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('설정')),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    children: [
+                      group('학습 환경'),
+                      option(
+                        'PDF형 페이지 보기',
+                        'PDF 교재를 한 페이지씩 넘겨 읽어요.',
+                        _textbookPageMode,
+                        _setTextbookPageMode,
+                      ),
+                      const Divider(),
+                      option(
+                        '모바일 간편풀이',
+                        '휴대폰에서 문제집을 한 문제씩 열어요.',
+                        _mobileQuickSolve,
+                        _setMobileQuickSolve,
+                      ),
+                      group('알림'),
+                      option(
+                        '새 알림 표시',
+                        '받은 메시지와 친구 요청을 종 아이콘에 표시해요.',
+                        _notificationsEnabled,
+                        _setNotificationsEnabled,
+                      ),
+                      group('계정 및 앱 정보'),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('내 프로필'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const ProfilePage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('오픈소스 라이선스'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _showLicenses,
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        '변경한 설정은 이 기기에 자동으로 저장돼요.',
+                        style: TextStyle(color: Color(0xff565656)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) =>
-      const bool.fromEnvironment('USE_LEGACY_SETTINGS')
+      const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')
+      ? _studentSettings(context)
+      : const bool.fromEnvironment('USE_LEGACY_SETTINGS')
       ? _buildLegacySettings(context)
       : _buildHtmlSettings(context);
 
