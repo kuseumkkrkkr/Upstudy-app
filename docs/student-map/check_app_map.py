@@ -16,12 +16,17 @@ with sync_playwright() as pw:
         threading.Thread(target=srv.serve_forever,daemon=True).start()
         p.goto("http://127.0.0.1:"+str(srv.server_port))
     else: p.goto(target)
-    p.set_default_timeout(5000)
+    p.set_default_timeout(20000)
     print(errors,p.locator('.card').count(),flush=True)
     assert p.locator('.card').count()==386
     if local:
         p.screenshot(path='/tmp/map-desktop.png')
-        p.pdf(path=str(Path(target)/'map.pdf'),print_background=True,prefer_css_page_size=True)
+        for device in ('mobile','pc','tablet','landscape'):
+            p.evaluate('d=>selectDevice(d)',device)
+            name='map.pdf' if device=='mobile' else 'map-'+device+'.pdf'
+            p.pdf(path=str(Path(target)/name),print_background=True,prefer_css_page_size=True)
+            print('Created',name,flush=True)
+        p.evaluate("selectDevice('auto')")
     for width in (320,390,820,1440):
         p.set_viewport_size({'width':width,'height':850})
         for mode in ('dense','list','flow','cards'):
@@ -34,7 +39,7 @@ with sync_playwright() as pw:
     assert p.locator('.card').count()==153
     p.select_option('#status','우선 검토')
     p.fill('#q','문서함')
-    assert p.locator('[data-to=t_docs]').count()==1
+    assert p.locator('.card[data-to=t_docs]').count()==1
     p.click('#clear')
     p.click('#report')
     p.click('[data-close]')

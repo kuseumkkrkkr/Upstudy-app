@@ -31,9 +31,9 @@ dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:94
 @media print{.trybar{display:none}}
 /*STYLE*/
 </style></head>
-<body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">인터랙티브 시안</span></div><div class="flex"><button id="report">검사 기록</button><a href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
+<body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">인터랙티브 시안</span></div><div class="flex"><button id="report">검사 기록</button><a id="pdfLink" href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
 <main><div class="intro"><div><h1>전체 화면 지도</h1><p>화면을 열어 직접 조작해 보세요. 예시 기록은 새로고침하면 사라져요.</p></div><div class="switch" id="roles"></div></div>
-<section class="trybar">
+<div id="deviceBar"></div><section class="trybar">
 <button data-to="home"><small>01　학생</small><strong>오늘의 학습 ↗</strong><span>교재 탐구 · 문제 풀이 · 오답</span></button>
 <button data-to="t_home"><small>02　교사</small><strong>수업 노트 ↗</strong><span>문항 작성 · 과제 배정 · 제출 확인</span></button>
 <button data-to="p_login"><small>03　학부모</small><strong>자녀 학습 현황 ↗</strong><span>자녀 전환 · 과제 · 코스별 진도</span></button>
@@ -111,11 +111,13 @@ function show(k,back=false){
  dialog.innerHTML='<div class="top"><span class="number">'+(trail.length?'<button id="goBack">← 돌아가기</button>':num(k)+' / '+arr.length)+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+sampleView(s)+'<aside><small>설계 검토　/　실제 앱 검사 상태</small><br>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><p>'+esc(s.context[0])+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">여기서는 입력 검증과 관계없이 이동 경로를 살펴볼 수 있어요. 실제 계정이나 운영 데이터는 변경되지 않아요.</p></aside></div>'
  if($('goBack'))$('goBack').onclick=()=>show(trail.pop(),true)
  populate(s)
+ prepareDetail()
  history.replaceState(null,'','#'+k)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
 $('report').onclick=()=>{
+ clearPadView()
  dialog.innerHTML='<div class="top"><b>검사 기록 · 5337ebd</b><button data-close>닫기</button></div><article style="padding:22px"><h2>실제 앱과 설계도 구분</h2><p>카드는 화면 구조를 재구성한 와이어프레임입니다. 실제 디자인이나 실행 화면과 차이가 있습니다. 화면 수에는 대화상자, 빈 상태, 오류와 비활성 기능도 포함합니다.</p><div class="notice">동작 확인은 아래에 적힌 버튼을 눌러 화면이 바뀐 경우만 뜻합니다. 화면 전체의 기능이나 데이터 저장 성공을 보장하지 않습니다. 우선 검토에는 디자인 차이와 API 오류를 구분해 적었습니다.</div><h3>학생 · 프리뷰 30개 동작</h3><p>로그인, 홈 탭 4개, 전체 메뉴 16개, 월간·일간 전환, 지난 학습, 자료실 검색, 집중 타이머, 라이선스, 프로필 편집, 그룹 추가, 순위 보기</p><h3>교사 · 프리뷰 12개 동작</h3><p>로그인, 수업 준비, 운영 확인, 제작 시작, 문항, 편집, 그룹, 전체, 문서함, 코스 생성, 보유 문항, 시험지 만들기</p><h3>학부모 · 모의 응답으로만 확인</h3><p>코드 확인, 자녀 전환, 빈 상태와 오류, 취소, 로그아웃 등 16개 상태를 로컬에서 검사했습니다. 실제 가정의 접근 권한은 미확인입니다.</p><h3>추가 확인 대상</h3><div class="links">'+arr.filter(s=>state(s)[0]==='우선 검토').map(s=>link(s.k)).join('')+'</div><p>코드에서 찾은 이벤트 선언 수는 '+Object.entries(counts).map(([r,n])=>r+' '+n+'개').join(', ')+'입니다. 반복되는 선언과 입력 이벤트가 있어 실제 버튼 수와 다릅니다. 결제, 삭제, 외부 발송과 미확인 화면의 동작은 검증 범위에서 제외했습니다.</p></article>'
  dialog.showModal();dialog.scrollTop=0
 }
@@ -132,6 +134,7 @@ for(const id of ['q','section','status'])$(id).oninput=render
 /*DEMO*/
 /*ICONS*/
 /*LIVE*/
-sections();render();route()
+/*DEVICE*/
+deviceInit();sections();render();route()
 window.onhashchange=route
 </script></body></html>

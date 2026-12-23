@@ -1,0 +1,110 @@
+#deviceBar,.devices{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#deviceBar{margin:18px 0 0;gap:12px}
+#deviceBar small{font-size:13px;color:#4d586c}
+.devices{padding:4px;border-radius:10px;background:#e5e9f2}
+.devices button{background:none;color:#38435b;border:0;padding:8px 13px;font-weight:600}
+.devices button[aria-pressed=true]{color:#194ad7;background:white;box-shadow:0 1px 3px #21335a21}
+.rail,.welcome,.companion{display:none}
+#detail .devicePicker{font-size:13px;max-width:124px;border-radius:7px;height:38px;padding:4px 8px}
+#detail .top{justify-content:flex-start}
+#detail .top>.flex{margin-left:auto}
+#detail .top{z-index:4}
+body.wide{--rail:191px;--side:30%;--page:1366px;--cardwidth:425px;--ratio:1.53}
+body[data-device=landscape]{--rail:86px;--side:32%;--page:1130px;--cardwidth:375px;--ratio:1.39}
+body[data-device=tablet]{--rail:0px;--side:38%;--page:820px;--cardwidth:304px;--ratio:.76}
+.wide #detail:has(.prototype),.wide #detail:has(.trial){width:min(var(--page),97vw);max-width:97vw;height:95dvh;max-height:95dvh;background:#f4f6fa}
+.wide #detail .top{padding:10px 18px;position:sticky;top:0}
+.wide .detail{display:block;padding:0}
+.wide .detail aside{margin:32px auto;padding:22px;background:white;max-width:min(100% - 32px,940px);border:1px solid #dce1eb;border-radius:14px}
+.wide .withDesk{display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--side);grid-template-rows:auto 1fr auto;grid-template-areas:"brand head head" "rail body extra" "rail note note";align-items:start;border:none;border-radius:0;min-height:calc(95dvh - 60px);background:#f4f6fa;overflow:visible;box-shadow:none}
+.wide .withDesk .appTop{grid-area:brand / brand / head / head;padding:7px 24px;background:white}
+.wide .withDesk .appTop strong{font-size:19px}
+.wide .withDesk .appTop button{min-width:44px}
+.wide .withDesk .rail{grid-area:rail;display:flex;flex-direction:column;gap:4px;padding:18px 12px;background:white;align-self:stretch;border-right:1px solid #e3e7ef}
+.wide .rail button{background:transparent;display:flex;gap:12px;align-items:center;justify-content:flex-start;margin:0;border:none;padding:12px;font-size:15px;min-height:46px;font-weight:600;color:#4e586b}
+.wide .rail .here{background:#ebf0ff;color:var(--b)}
+.wide .withDesk .inner,.wide .companion,.wide .trial{display:block;min-width:0;grid-area:body;padding:clamp(18px,2vw,32px);margin:22px 18px;background:#fff;border:1px solid #e0e5ee;border-radius:14px}
+.wide .withDesk .inner{margin-left:22px}
+.wide .withDesk .inner h2{font-size:28px;letter-spacing:-.045em}
+.wide .withDesk .inner .guide{margin:0 0 20px}
+.wide .withDesk .tabnav{display:none}
+.wide .withDesk .disclaim{grid-area:note;background:transparent;text-align:center}
+.wide .companion{display:block;grid-area:extra;margin-left:0;padding:18px;margin-right:22px;min-width:0}
+.wide #detail .companion{position:sticky;top:84px;align-self:start}
+.wide .companion h3,.wide .detail .companion h3{margin:2px 0 14px;font-size:17px}
+.wide .deskScore{border-radius:10px;background:#f0f4ff;padding:17px;margin-bottom:24px}
+.wide .deskScore strong{display:block;font-size:32px;color:#1f50ed}
+.wide .deskScore progress{width:100%;height:6px;display:block;accent-color:#1f50ed}
+.wide .deskJump{display:flex;align-items:center;width:100%;text-align:left;gap:12px;border:0;border-bottom:1px solid #e2e6ef;border-radius:0;padding:12px 0;font-size:14px;font-weight:600}
+.wide .deskJump small{display:block;font-weight:400;color:#5b6576;line-height:1.6;overflow-wrap:anywhere;font-size:12px}
+.wide .deskJump .ic{color:var(--b);flex-shrink:0}
+.wide .ghostPad{min-height:360px;font-weight:bold;background-image:radial-gradient(#cdd7ee 1px,transparent 1px);background-size:14px 14px}
+.wide .withDesk .lessoncover{padding:24px}
+.wide .withDesk .quad{max-height:70%;right:4%}
+.wide .withDesk .dock button{min-height:74px}
+.wide .withDesk .live .eqnote svg{display:block;margin:auto;max-width:450px}
+.wide .withDesk .route{padding:15px 4px}
+.wide .withDesk .live canvas{max-width:100%}
+.wide .withDesk .live>.primary,.wide .trial .primary{min-height:48px}
+.wide .withDesk.authView{grid-template-columns:46% minmax(0,1fr);grid-template-areas:"welcome head" "welcome body" "welcome note";background:white}
+.wide .authView .appTop{grid-area:head}
+.wide .authView .inner{align-self:center;width:min(calc(100% - 32px),470px);padding:18px;margin:auto;border:0}
+.wide .welcome{display:flex;flex-direction:column;justify-content:center;grid-area:welcome;align-self:stretch;color:white;padding:10%;background:linear-gradient(140deg,#1c50e9,#152e88)}
+.wide .welcome small{color:#fff}
+.wide .welcome h3,.wide .detail .welcome h3{font-size:36px;letter-spacing:-.055em;margin:20px 0 36px;color:white}
+.wide .welcome svg{width:100%;background:repeating-linear-gradient(0deg,transparent 0 29px,#ffffff17 29px 30px),repeating-linear-gradient(90deg,transparent 0 29px,#ffffff17 29px 30px)}
+.wide .welcome path{stroke:#fff}
+.wide .authView .signin{display:none}
+.wide #detail[open]:has(.trial){display:grid;grid-template-columns:minmax(0,1fr) 36%;grid-template-areas:"top top" "body extra";grid-template-rows:auto 1fr;align-items:start}
+.wide #detail:has(.trial) .top{grid-area:top}
+.wide .trial{margin-left:22px}
+.wide .trial svg{max-height:280px}
+.wide .trial .wide{padding:13px}
+body[data-device=landscape] .rail{padding:12px 5px}
+body[data-device=landscape] .rail button{flex-direction:column;gap:5px;font-size:12px;padding:9px 1px;text-align:center}
+body[data-device=tablet] .withDesk:not(.authView){grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto auto 1fr auto;grid-template-areas:"brand head" "rail rail" "body extra" "note note"}
+body[data-device=tablet] .withDesk .rail{flex-direction:row;justify-content:space-evenly;gap:2px;padding:4px;border:0;border-bottom:1px solid #e5e9f1}
+body[data-device=tablet] .withDesk .rail button{flex:1;justify-content:center;flex-direction:column;gap:4px;padding:6px 2px;font-size:12px}
+body[data-device=tablet] .withDesk:not(.authView) .inner,body[data-device=tablet] .trial{margin:12px;padding:16px}
+body[data-device=tablet] .companion{padding:12px;margin:12px 12px 12px 0}
+body[data-device=tablet] .welcome h3{font-size:29px}
+body[data-device=tablet] .deskJump{gap:6px}
+.wide #detail.reduced .withDesk,.wide #detail.reduced .trial,.wide #detail.reduced .trialExtra{zoom:var(--zoom)}
+@media screen{
+.wide #cards.on{color:white}
+.wide #board.cards .deck{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cardwidth)),1fr));gap:22px}
+.wide #board.dense .deck{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--cardwidth)*.65)),1fr))}
+.wide .card .label{font-size:14px}
+}
+.wide .frame{aspect-ratio:var(--ratio);border-radius:8px}
+.wide .frame .prototype{width:var(--page);min-height:calc(var(--page) / var(--ratio));transform:scale(tan(atan2(100cqw,var(--page))))}
+.wide .frame .inner{padding:22px}
+.wide .frame .prototype .companion{position:static}
+.wide .frame .prototype .disclaim{display:none}
+@media(max-width:600px){
+.devices{width:100%;gap:2px}
+.devices button{font-size:12px;padding:9px 3px;flex:auto}
+#detail .top,.wide #detail .top{padding:7px;gap:3px;justify-content:space-between}
+#detail .top button{padding:8px;font-size:12px}
+#detail .top .number{margin:0}
+#detail .top .flex{gap:3px;margin:0}
+#detail .devicePicker{max-width:95px;padding:2px;font-size:12px}
+}
+@media print{
+#deviceBar{display:none!important}
+.wide #board .deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:4mm}
+body[data-device=tablet] #board .deck{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wide .group h2{font-size:18px}
+}
+.wide .prototype .deskpad .dp-tools button,.wide .prototype .deskpad .dp-colors button{margin:0}
+.wide .trial h2:focus{outline:0}
+body[data-device=landscape] .withDesk .rail{padding:12px 6px}
+body[data-device=tablet] .withDesk .rail button{min-height:54px}
+.wide .prototype .lessoncover .quad{width:34%;height:54%;right:6%;top:5%}
+@media(max-width:700px){.wide .detail aside{padding:14px;margin:14px auto}}
+@media print{
+.wide .ghostPad{background:#f2f5fa;border-top:2px solid #d8dfed;padding:12px}
+.wide .welcome{background:#1949dd}
+.wide .welcome svg{background:transparent}
+.wide .frame:after{display:none}
+}

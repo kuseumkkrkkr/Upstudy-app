@@ -89,6 +89,7 @@ function draw(page,msg=''){
   body=panel(esc(a.title)+'<h2>'+n+'문제 중 '+score()+'개 정답</h2>')+mainBtn('results','교사 제출 현황 확인')+btn('family','학부모 화면')+btn('inbox','과제 목록')
  }
  dialog.innerHTML='<div class="top"><b>AIFlow · 체험용 시안</b><div class="flex">'+(originKey?btn('back','설계도'):'')+'<button data-close>닫기</button></div></div><section class="trial"><small>예시 데이터 · 서버 전송 없음 · 새로고침하면 초기화</small><h2 tabindex="-1">'+esc(title)+'</h2>'+(msg?'<p role="alert">'+esc(msg)+'</p>':'')+body+'</section>'
+ trialDesk(page)
  if(!dialog.open)dialog.showModal()
  if(page==='lesson')graph()
  dialog.querySelector('h2').focus({preventScroll:true})

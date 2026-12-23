@@ -28,7 +28,7 @@
 .notehead{display:flex;justify-content:space-between;align-items:center;gap:4px}
 @media(max-width:760px){.detail{grid-template-columns:minmax(0,1fr);padding:8px}.prototype{padding:14px}.detail aside{padding:10px}dialog .top{position:static}.detail aside .links button{max-width:100%}}
 .trybar button[data-to]{color:#153fb4}
-.live button+button{margin-left:3px}
+.live button+button{margin-left:0}
 .live .navrow+.navrow{margin-left:0}
 .live button.primary{margin-left:0}
 /* App surfaces share type, rhythm and icons with the overview. */

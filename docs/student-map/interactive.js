@@ -16,6 +16,7 @@ function sampleView(s){
 }
 function populate(s,host=dialog){
  const view=host.querySelector('.prototype'),root=view.querySelector('.live'),links=view.querySelector('.navlinks')
+ frameDesk(s,view)
  const items=edges(s)
  const custom=!!live[s.k],demo=!!demos[s.k]
  links.innerHTML=items.map(([text,k])=>'<button class="navrow" data-to="'+k+'">'+esc(text)+'</button>').join('')

@@ -58,7 +58,9 @@ modules = ['assessment','catalog','entry','teacher','tools','community','review'
 sources = [here/'interactive.js', *(here/(name+'_interact.js') for name in modules)]
 assert set(sources[1:]) == set(here.glob('*_interact.js'))
 html=html.replace('/*LIVE*/','\n;\n'.join(path.read_text() for path in sources))
-html=html.replace('/*STYLE*/',(here/'interactive.css').read_text())
+for token,suffix in [('STYLE','css'),('DEVICE','js')]:
+    names=(['interactive'] if suffix=='css' else [])+['deskpad','deskwork','devices']
+    html=html.replace('/*'+token+'*/','\n'.join((here/(name+'.'+suffix)).read_text() for name in names))
 for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
     html=html.replace('/*'+key+'*/',dump(value))
 assert not any(term in html for term in ['data:image','/workspace/','@example','runtime.fixture','fetch('])

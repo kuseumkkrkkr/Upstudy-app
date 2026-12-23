@@ -96,3 +96,18 @@ python3 docs/student-map/check_interactive.py /tmp/appmap-public
 검사에서는 카드 안의 비활성 요소와 구분하기 위해 열린 dialog 안으로 선택자를 제한한다.
 review_interact.js에는 lab/challenge.txt의 공개 연습 분기 심화 42문항과 단원 연습 6문항을 담았다.
 check_interactive.py는 각 활성 화면 등록 여부와 홈에서 이어 풀고 복귀했을 때의 답안 수·정답 수도 검사한다.
+
+## 기기별 화면과 필기
+
+기본값은 자동이며 주소의 `?device=pc`, `?device=landscape`, `?device=tablet`, `?device=mobile`로 전환할 수 있다. 화면 지정은 뒤에 `#read`처럼 붙인다.
+지도 상단에서 기기를 선택하면 카드와 PDF 링크가 함께 변경된다. 개별 시안의 선택 상자에서는 기존 입력과 필기를 유지한 채 기기를 바꾼다.
+deskpad.js는 화면별 필기와 메모를 탭 메모리에만 보관한다. deskwork.js는 교사와 학부모의 보조 정보를 구성한다.
+
+```sh
+python3 docs/student-map/app_map.py /tmp/appmap-public
+python3 docs/student-map/check_app_map.py /tmp/appmap-public
+python3 docs/student-map/check_devices.py /tmp/appmap-public
+python3 docs/student-map/check_rotation.py /tmp/appmap-public
+```
+
+check_app_map.py는 모바일 map.pdf와 map-pc.pdf, map-landscape.pdf, map-tablet.pdf를 출력한다. 네 파일 모두 index.html 및 _headers와 함께 배포한다.

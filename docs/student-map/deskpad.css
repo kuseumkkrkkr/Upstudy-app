@@ -1,0 +1,22 @@
+.deskpad{min-width:0;color:#16181c;font-size:14px;line-height:1.45;letter-spacing:-.02em}
+.deskpad .dp-head,.deskpad .dp-colors{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.deskpad .dp-head strong{font-size:18px;letter-spacing:-.04em}
+.deskpad .dp-head span,.deskpad .dp-colors span{margin-left:auto;color:#5b616e;font-size:12px}
+.deskpad .dp-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:12px 0 8px}
+.deskpad .dp-tools button,.deskpad .dp-colors button{font:inherit;font-size:12px;letter-spacing:-.03em;font-weight:650;color:#333945;background:white;border:1px solid #dce0e8;border-radius:7px;cursor:pointer;min-width:0;min-height:44px;margin:0;padding:5px 1px}
+.deskpad .dp-tools button{display:grid;justify-items:center;align-content:center;gap:3px}
+.deskpad .dp-tools svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+.deskpad .dp-tools button[aria-pressed=true]{background:#1f50ed;border-color:#1f50ed;color:white}
+.deskpad .dp-tools button:disabled{opacity:.45;cursor:default}
+.deskpad .dp-sheet{position:relative;overflow:hidden;border:1px solid #d6dbe6;border-radius:8px;background:white}
+.deskpad .dp-sheet canvas{width:100%;height:auto;aspect-ratio:10/11;display:block;touch-action:none;user-select:none;-webkit-touch-callout:none;background-image:radial-gradient(circle at center,#dfe3ed .9px,transparent 1px);background-size:5% 4.54545%}
+.deskpad .dp-empty{position:absolute;inset:14% 0 auto;pointer-events:none;text-align:center;font-size:13px;color:#666e7e}
+.deskpad .dp-empty[hidden]{display:none}
+.deskpad .dp-colors{margin:6px 0 10px}
+.deskpad .dp-colors button{display:inline-flex;align-items:center;gap:5px;padding-inline:8px;border-color:transparent}
+.deskpad .dp-colors button:before{content:"";width:12px;height:12px;border-radius:50%;background:#16181c}
+.deskpad .dp-colors button+button:before{background:#1f50ed}
+.deskpad .dp-colors button[aria-pressed=true]{background:#eef3ff;border-color:#b6c8ff;color:#143cae}
+.deskpad label{display:block;font-weight:700}
+.deskpad textarea{box-sizing:border-box;display:block;width:100%;max-width:100%;margin-top:7px;border:1px solid #d6dbe6;border-radius:8px;resize:vertical;padding:10px;font:inherit;font-size:16px;font-weight:400;background:#fff;color:#16181c}
+.deskpad :is(textarea,button):focus-visible{outline:2px solid #1f50ed;outline-offset:2px}
