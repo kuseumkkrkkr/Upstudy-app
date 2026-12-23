@@ -477,6 +477,7 @@
  studyStatus.resume=()=>pick(basic.hard.find(q=>state.get(q)?.answer===undefined)||basic.hard.find(q=>!state.get(q)?.ok)||basic.hard[0],'paperone')
  const opts=(r,fn)=>{r.replaceChildren();fn()}
  function question(r,q,mode){
+   r.dataset.sheet="problem-"+q.title+"-"+q.text
    const saved=state.get(q)||{}
    el(r,'small',q.level+' · '+q.title)
    panel(r,q.text)
@@ -508,7 +509,11 @@
      render()
    }
    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}}
-   btn(actions,'정답 확인',submit,'primary')
+   const entry=document.createElement('div')
+   entry.className='numberEntry'
+   input.parentElement.before(entry)
+   entry.append(input.parentElement)
+   btn(entry,'정답 확인',submit,'primary')
    const tip=el(r,'p','')
    btn(actions,'첫 단서',()=>tip.textContent=tip.textContent?'':q.hint)
    btn(actions,'풀이와 정답',()=>tip.textContent=q.why+' · 정답 '+q.value)
@@ -522,9 +527,11 @@
    }
  }
  function book(r,k){
+   if(k==='paperone'&&volume!==basic){volume=basic;selected=basic.hard[0]}
    if(k==='hardlesson'&&volume===basic){volume=advanced[0];selected=volume.hard[0]}
    el(r,'h3',volume.name)
    const bar=flex(r)
+   bar.className='questionTabs'
    volume.hard.forEach((q,i)=>{
      const ok=state.get(q)?.ok
      const b=btn(bar,(ok?'✓ ':ok===false?'× ':'')+(i+1),()=>pick(q,k))
@@ -547,6 +554,7 @@
  live.retryone=r=>{
    if(!misses().includes(selected))selected=misses()[0]||selected
    if(!misses().length)return live.noretries(r)
+   volume=books.find(v=>v.hard.includes(selected))
    question(r,selected,'retryone')
  }
  live.wrong=live.retrylist=live.weak=r=>{
@@ -698,6 +706,7 @@
    const row=flex(r)
    paper.forEach((_,i)=>btn(row,String(i+1),()=>{index=i;show('exam')}).setAttribute('aria-pressed',String(i===index)))
    const q=paper[index]
+   r.dataset.sheet="exam-"+index+"-"+q.text
    panel(r,q.text)
    const x=field(r,'숫자 답',answers[index]||'','number')
    x.oninput=()=>answers[index]=x.value

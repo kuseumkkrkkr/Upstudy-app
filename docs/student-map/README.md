@@ -111,3 +111,16 @@ python3 docs/student-map/check_rotation.py /tmp/appmap-public
 ```
 
 check_app_map.py는 모바일 map.pdf와 map-pc.pdf, map-landscape.pdf, map-tablet.pdf를 출력한다. 네 파일 모두 index.html 및 _headers와 함께 배포한다.
+
+## 문제 풀이와 필기
+
+`#paperone`은 문제와 필기를 함께 열고 `#pad`는 자유 노트를 연다. writing.js와 writing.css가 풀이 전용 배치, 화면 전환, 좌우 교체와 드래그 경계를 관리한다. 화면 전환 시 답안 입력 DOM을 유지한다. 책상 모드의 보조 메뉴와 검사 기록은 설정에서 다시 볼 수 있다.
+
+문항별로 풀이 공간을 분리하려면 .live 요소의 dataset.sheet에 안정적인 문항 식별자를 지정한다. 없으면 화면 단위로 보관한다. 과제 시안은 해당 시험지와 문제를 기준으로 구분한다. 자유 노트와 빠른 노트는 같은 기록을 공유한다. 모든 필기와 메모는 새로고침하면 사라진다.
+
+```sh
+python3 docs/student-map/check_writing.py /tmp/appmap-public
+python3 docs/student-map/check_rotation.py /tmp/appmap-public
+```
+
+브라우저의 터치 입력 검사는 실제 펜 기종의 손바닥 인식과 필압 검사를 대신하지 않는다.

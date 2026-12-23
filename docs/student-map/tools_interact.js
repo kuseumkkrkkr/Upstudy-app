@@ -5,66 +5,9 @@
   const bind = (root, actions) => {
     for(const b of root.querySelectorAll('[data-tool]')) b.onclick=actions[b.dataset.tool]
   }
-  const ink={lines:[],color:'#191919',width:3,mode:'펜',ruled:true}
-  function paper(root) {
-    root.innerHTML = '<canvas width="600" height="420" aria-label="임시 필기장" style="display:block;background:white;border:1px solid #ced3df;width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>'+
-      row(...['펜','형광펜','지우개'].map(x=>button(x,x,ink.mode===x)),button('undo','되돌리기'))+
-      row(button('pen','색상과 굵기'),button('clear','전체 지우기'))+'<small>체험 중에만 필기가 유지됩니다.</small>'
-    const canvas=root.querySelector('canvas'),g=canvas.getContext('2d')
-    function paint(){
-      g.clearRect(0,0,600,420)
-      for(const line of ink.lines){
-        g.globalCompositeOperation=line.mode==='지우개'?'destination-out':'source-over'
-        g.strokeStyle=line.mode==='형광펜'?'rgba(31,80,237,.2)':line.color
-        g.lineWidth=line.mode==='펜'?line.width*2:30
-        g.lineCap='round';g.lineJoin='round';g.beginPath()
-        for(const [x,y] of line.points)g.lineTo(x,y)
-        g.stroke()
-      }
-      if(ink.ruled){
-        g.globalCompositeOperation='destination-over'
-        g.fillStyle='#dae2f1'
-        for(let y=48;y<420;y+=48)g.fillRect(0,y,600,1.8)
-      }
-    }
-    let pointer=null
-    function append(e) {
-      const r=canvas.getBoundingClientRect()
-      const points=ink.lines.at(-1).points,x=600*(e.clientX-r.left)/r.width,y=420*(e.clientY-r.top)/r.height
-      if(!points.length)points.push([x-.01,y])
-      points.push([x,y]);paint()
-    }
-    canvas.onpointerdown=e=>{
-      if(pointer!==null || e.button!==0)return
-      pointer=e.pointerId;canvas.setPointerCapture(pointer)
-      ink.lines.push({mode:ink.mode,width:ink.width,color:ink.color,points:[]})
-      append(e)
-    }
-    canvas.onpointermove=e=>{if(pointer===e.pointerId)append(e)}
-    canvas.onlostpointercapture=e=>{if(pointer===e.pointerId)pointer=null}
-    bind(root,{
-      ...Object.fromEntries(['펜','형광펜','지우개'].map(x=>[x,()=>{ink.mode=x;paper(root)}])),
-      undo:()=>{if(pointer===null){ink.lines.pop();paint()}},
-      pen:()=>show('pen'),clear:()=>show('clearpad')
-    })
-    paint()
+  for(const key of ['pad','quick','pen','clearpad']){
+    live[key]=root=>{root.textContent='풀이 노트'}
   }
-  live.pad=live.quick=paper
-  live.pen=root=>{
-    root.innerHTML=row(...['검정','파랑','빨강'].map((x,i)=>button(i,x,ink.color===['#191919','#1f50ed','#c82f40'][i])))+
-      row(...[1,3,5,8].map(w=>button('w'+w,'굵기 '+w,ink.width===w)))+
-      row(button('lines',ink.ruled?'줄 숨기기':'줄 표시'),button('pad','필기하기',true))
-    bind(root,{
-      ...Object.fromEntries(['#191919','#1f50ed','#c82f40'].map((color,i)=>[i,()=>{ink.color=color;ink.mode='펜';live.pen(root)}])),
-      ...Object.fromEntries([1,3,5,8].map(w=>['w'+w,()=>{ink.width=w;ink.mode='펜';live.pen(root)}])),
-      lines:()=>{ink.ruled=!ink.ruled;live.pen(root)},pad:()=>show('pad')
-    })
-  }
-  live.clearpad=root=>{
-    root.innerHTML='<p>필기 '+ink.lines.length+'획을 지울까요?</p>'+row(button('ok','모두 지우기'),button('cancel','취소'))
-    bind(root,{ok:()=>{ink.lines=[];show('pad')},cancel:()=>show('pad')})
-  }
-
   function clock(root,focus) {
     let up=false,minutes=focus?30:10,base=minutes*60,since=null,unlock=0,laps=[]
     const fmt=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')

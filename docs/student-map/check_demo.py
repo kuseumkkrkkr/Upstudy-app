@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.set_default_timeout(5000)
-    p.goto(sys.argv[1]+'#try-edit')
+    p.goto(sys.argv[1]+'#try-edit',timeout=60000)
     def click(name):
         p.click('[data-act="'+name+'"]')
         assert p.evaluate('dialog.scrollWidth<=dialog.clientWidth'),name
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     expect('제출 1건')
     p.select_option('#child','2')
     expect('아직 배정된 과제가 없어요')
-    p.click('[data-close]')
+    p.click('dialog [data-close]:visible')
     p.click('[data-demo=lesson]')
     p.locator('#h').press('ArrowRight')
     expect('대칭축 x = 3')

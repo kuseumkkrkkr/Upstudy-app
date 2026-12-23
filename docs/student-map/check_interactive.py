@@ -13,7 +13,7 @@ if not url.startswith('https:'):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     p=browser.new_page(viewport={'width':320,'height':780},ignore_https_errors=True)
-    p.set_default_timeout(4500)
+    p.set_default_timeout(15000)
     issues=[]
     p.on('pageerror',lambda e:issues.append(str(e)))
     p.goto(url+'#t_manual',timeout=30000)

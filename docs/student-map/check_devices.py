@@ -83,6 +83,10 @@ async () => {
       const body = inner?.querySelector('.live')
       inspect(key, 'dialog', dialog, null)
       inspect(key, '.prototype', proto, dialog)
+      if (proto.classList.contains('workplane')) {
+        inspect(key, 'canvas', proto.querySelector('.deskpad canvas'),proto)
+        if(proto.classList.contains('freepaper'))continue
+      }
       inspect(key, '.inner', inner, proto)
       // Disabled teacher tools render only their explanatory text.
       if (body || !screen.group.includes('비활성')) inspect(key, '.live', body, inner)

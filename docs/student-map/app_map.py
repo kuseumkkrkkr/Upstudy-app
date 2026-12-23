@@ -59,7 +59,7 @@ sources = [here/'interactive.js', *(here/(name+'_interact.js') for name in modul
 assert set(sources[1:]) == set(here.glob('*_interact.js'))
 html=html.replace('/*LIVE*/','\n;\n'.join(path.read_text() for path in sources))
 for token,suffix in [('STYLE','css'),('DEVICE','js')]:
-    names=(['interactive'] if suffix=='css' else [])+['deskpad','deskwork','devices']
+    names=(['interactive'] if suffix=='css' else [])+['deskpad','deskwork','devices','writing']
     html=html.replace('/*'+token+'*/','\n'.join((here/(name+'.'+suffix)).read_text() for name in names))
 for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
     html=html.replace('/*'+key+'*/',dump(value))

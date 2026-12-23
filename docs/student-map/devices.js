@@ -18,6 +18,7 @@ function adapt(){
  dialog.classList.toggle('reduced',zoom<1)
  $('pdfLink').href=d==='mobile'?'map.pdf':'map-'+d+'.pdf'
  $('pdfLink').textContent=formats[d]+' PDF ↗'
+ dialog.querySelector('.workplane')?.refreshSize?.()
  const pad=dialog.querySelector('.padSlot')
  if(pad&&d!=='mobile'&&!pad.dataset.ready){
    pad.dataset.ready='true'
@@ -71,10 +72,12 @@ function frameDesk(s,face){
  const summary=auth?'<div class="welcome"><small>Σ　AIFlow　 /　'+s.role+'</small><h3>'+({학생:'생각을 적고<br>수학을 풀어요.',교사:'수업을 준비하고<br>성장을 확인해요.',학부모:'자녀의 학습을<br>함께 살펴봐요.'}[s.role])+'</h3>'+art.graph+'</div>':rail(s)
  face.insertAdjacentHTML('afterbegin',summary)
  if(!auth)face.insertAdjacentHTML('beforeend','<div class="companion">'+companion(s)+'</div>')
+ markWorkspace(face,s)
 }
-function prepareDetail(){
+function prepareDetail(trialPage){
  clearPadView()
  dialog.querySelector('.top').insertAdjacentHTML('beforeend',deviceMenu())
+ configureWriting(trialPage)
  adapt()
 }
 function trialDesk(page){
@@ -82,5 +85,5 @@ function trialDesk(page){
  const pad=['lesson','solve','practice'].includes(page)
  const group=({family:'p_dashboard',results:'t_results',assign:'t_assign',edit:'t_exam',inbox:'assign'}[page]||originKey||'home')
  t.insertAdjacentHTML('afterend','<div class="trialExtra companion">'+(pad?'<div class="padSlot" data-key="try-'+page+'"></div>':companion(data[group]))+'</div>')
- prepareDetail()
+ prepareDetail(page)
 }

@@ -1,0 +1,120 @@
+/* During problem solving only the task, paper and controls occupy the viewport. */
+body #detail[open]:has(.workTop){
+ display:flex;flex-direction:column;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
+ margin:0;padding:0;border-radius:0;overflow:hidden;background:white;grid-template:none
+}
+body:has(#detail[open] .workTop){overflow:hidden}
+.workTop,.workName,.workModes,.workRight{display:flex;align-items:center}
+.workTop{justify-content:space-between;gap:8px;padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid #dfe4ee;position:relative;z-index:7}
+.workName,.workRight{flex:1;min-width:0;gap:6px}
+.workName strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.workRight{justify-content:flex-end}
+.workTop button{border:0;background:transparent;border-radius:8px;min-width:40px;height:40px;padding:4px 8px;font-weight:600;font-size:14px;color:#454e60}
+.workTop button:hover,.workTop button[aria-expanded=true]{background:#f2f5ff;color:var(--b)}
+.workRight .workFlip{font-size:22px}
+.workTop button[hidden]{display:none}
+.workModes{padding:3px;border-radius:10px;background:#eff2f7}
+.workModes button{height:36px;padding:0 20px}
+.workModes button[aria-pressed=true]{color:#184ade;background:white;box-shadow:0 1px 4px #23376524}
+#detail:has(.workTop)>.top,#detail:has(.workTop) .detail>aside{display:none}
+#detail.inspectWriting:has(.workTop)>.top{display:flex;position:static}
+#detail.inspectWriting:has(.workTop) .detail>aside{display:block;position:absolute;z-index:6;right:0;top:124px;bottom:0;width:min(440px,100vw);margin:0;padding:20px;overflow:auto;background:white;box-shadow:-10px 0 32px #17233b18}
+#detail:has(.workTop) .detail{display:flex;min-height:0;flex:1;padding:0;gap:0}
+body #detail .workplane,body .frame .workplane{
+ --problem:42%;display:grid;min-height:0;min-width:0;flex:1;grid-template-areas:"task grip sheet";grid-template-columns:minmax(0,var(--problem)) 16px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;align-self:stretch;
+ padding:0;margin:0;border:none;border-radius:0;box-shadow:none;overflow:hidden;background:white
+}
+body #detail .workplane{height:auto;zoom:1}
+body #detail .workplane.swapSides:not(.stacked){grid-template-areas:"sheet grip task";grid-template-columns:minmax(0,1fr) 16px minmax(0,var(--problem))}
+body #detail .workplane.stacked{grid-template-areas:"task" "grip" "sheet";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--problem)) 18px minmax(0,1fr)}
+body #detail .workplane[data-mode=paper],body .frame .workplane.freepaper{grid-template-areas:"sheet"!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+body #detail .workplane[data-mode=question]{grid-template-areas:"task"!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+body .workplane:is([data-mode=paper],.freepaper)>.inner,body .workplane[data-mode=paper]>.trial,body .workplane[data-mode=question]>.companion,.workplane:not([data-mode=split]) .inkDivider,
+body .workplane>:is(.rail,.appTop,.tabnav,.disclaim){display:none!important}
+body #detail .workplane>.inner,body #detail .workplane>.trial,body .frame .workplane>.inner{
+ grid-area:task;align-self:stretch;background:white;border:0;border-radius:0;min-width:0;min-height:0;margin:0;
+ padding:clamp(16px,2.5vw,38px);overflow:auto;overscroll-behavior:contain;zoom:1;font-size:16px;line-height:1.65
+}
+body #detail .workplane[data-mode=question]>:is(.inner,.trial){width:min(100%,800px);justify-self:center}
+.workplane .inner>.guide,.workplane .trial>small:first-child{display:none}
+body #detail .workplane .inner h2,body #detail .workplane .trial h2{font-size:20px;margin:0 0 14px}
+.workplane .inner .live>.panel{font-size:17px;background:#f5f7fc;line-height:1.75}
+body #detail .workplane>.companion,body .frame .workplane>.companion{
+ display:block;grid-area:sheet;position:relative;top:0;padding:0;margin:0;align-self:stretch;min-width:0;min-height:0;background:#fff;border:0;border-radius:0;zoom:1
+}
+.inkDivider{grid-area:grip;position:relative;display:grid;place-items:center;cursor:col-resize;touch-action:none;background:#f1f4f9;z-index:2;user-select:none}
+.inkDivider:before{content:"";position:absolute;inset:0 -6px}
+.inkDivider:after{content:"";width:4px;height:48px;border-radius:5px;background:#8c99ae}
+.inkDivider:hover:after,.inkDivider:focus-visible:after,.inkDivider.dragging:after{background:var(--b)}
+.stacked .inkDivider{cursor:row-resize}
+.stacked .inkDivider:after{height:4px;width:54px}
+.stacked .inkDivider:before{inset:-5px 0}
+.workplane .deskpad{display:flex;flex-direction:column;position:absolute;inset:0;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
+.workplane .dp-head{display:none}
+body .workplane .dp-tools{display:flex;justify-content:center;align-items:center;margin:0;gap:4px;padding:4px 6px;border-bottom:1px solid #e2e6ee;overflow-x:auto;flex-shrink:0}
+body .workplane .dp-tools button{background:white;min-height:44px;height:44px;min-width:36px;width:min(15%,54px);padding:0;border:0;margin:0;border-radius:9px;color:#3e495b}
+body .workplane .dp-tools button[aria-pressed=true]{color:#184be2;background:#e7eeff}
+.workplane .dp-tools button svg{width:21px;height:21px}
+body .workplane .dp-sheet{flex:1;min-height:0;border:0;border-radius:0}
+body .workplane .dp-sheet canvas{width:100%;height:100%;aspect-ratio:auto;background-size:22px 22px;background-position:center}
+.workplane .dp-more,.workplane .dp-memo{position:absolute;inset:56px 10px auto auto;background:white;border:1px solid #dde2ec;border-radius:12px;box-shadow:0 8px 32px #17244126;padding:14px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 64px);overflow:auto;z-index:3}
+.workplane [hidden]{display:none!important}
+.workplane .dp-pages{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.workplane .dp-pages button,.workplane .dp-more button{padding:6px 10px;min-height:42px;margin:2px}
+.workplane .dp-more label{font-size:14px;display:flex;align-items:center;gap:10px}
+.workplane .dp-more input[type=range]{flex:1;min-width:0}
+.workplane .dp-more [data-pad=clear]{color:#99261d}
+.workplane .dp-memo textarea{min-height:110px}
+.workplane .dp-empty{color:#64718a;pointer-events:none}
+.frame .workplane .inkPreview{height:100%;padding:14px;border:1px solid #d9e0ec;background:linear-gradient(#f8faff 46px,transparent 46px),repeating-linear-gradient(transparent 0 26px,#e9edf5 26px 27px);color:#345187}
+body .frame .workplane{height:calc(var(--page,365px) / var(--ratio,.61));min-height:0}
+body:not(.wide) .frame .workplane,body[data-device=tablet] .frame .workplane{grid-template-areas:"task" "grip" "sheet";grid-template-rows:38% 12px minmax(0,1fr);grid-template-columns:1fr}
+body:not(.wide) .frame .workplane{width:365px;height:598px}
+@media(max-width:700px){
+ .workTop{padding:4px 5px;gap:2px}
+ .workTop .workName strong,.workTop .workFlip{display:none}
+ .workName{flex:0}
+ .workRight{flex:none;gap:0}
+ .workModes button{padding:0 9px;font-size:13px}
+ .workTop .ic{width:19px}
+ body #detail .workplane>.inner,body #detail .workplane>.trial{padding:10px 14px}
+ body #detail .workplane .inner h2,body #detail .workplane .trial h2{margin-bottom:6px;font-size:16px}
+ .workplane .inner .live>.panel{padding:10px;margin:6px 0;font-size:16px}
+ .workplane .live .navrow{padding:6px}
+ body .workplane .dp-tools{justify-content:space-evenly;gap:0;padding:2px}
+ body .workplane .dp-tools button{width:16%}
+ .workplane .trial .wide{margin:3px 0}
+}
+@media(max-height:480px){
+ .workTop{padding:2px 4px}
+ .workModes button{height:30px}
+ .workplane .dp-tools{justify-content:start!important}
+}
+body.wide #detail[open]:has(.workTop){display:flex;align-items:stretch;width:100vw;height:100dvh;max-width:none;max-height:none}
+body #detail .workplane .trial h2:focus{outline:none}
+body .workplane .numberEntry{display:flex;align-items:center;gap:8px}
+body .workplane .numberEntry label{display:flex;align-items:center;flex:1;gap:8px;white-space:nowrap;margin:0}
+body .workplane .numberEntry label input{flex:1;min-width:0;margin:0!important}
+body .workplane .numberEntry button.primary{width:auto;flex:none;min-height:44px;margin:0}
+body .workplane .numberEntry+output{margin:0}
+body #detail .workplane.stacked .live:has(.numberEntry)>h3{font-size:15px;display:inline-block;margin:0 0 2px}
+body #detail .workplane.stacked .inner:has(.numberEntry) h2{display:none}
+body .workplane .questionTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+body .workplane .questionTabs button{margin:0;padding:4px;min-width:0;font-size:13px}
+@media(max-width:700px){
+ body #detail .workplane .inner:has(.numberEntry){padding:6px 12px}
+ body #detail .workplane .live:has(.numberEntry) .panel{padding:7px 9px;line-height:1.45;margin:4px 0 8px}
+ body #detail .workplane .trial .wide{width:calc(50% - 6px);margin:3px;display:inline-block;min-height:44px}
+ body #detail .workplane .trial>b{display:block}
+ body #detail .workplane .trial small{margin:4px 0}
+}
+@media(max-width:700px){
+ .demoPlane .trial .wide+button:not(.wide){display:block;margin-top:10px}
+ #detail[open]:has(.workTop) .dp-tools button{min-width:40px}
+}
+body #detail[open]:has(.workTop).typing{height:var(--visibleHeight);top:var(--visibleTop)}
+#detail.typing .workplane.stacked:has(.inner input:focus,.trial input:focus){--problem:68%!important}
+.workplane .dp-colors button[data-pad="#c82f40"]:before{background:#c82f40}
+body .workplane canvas[data-paper=lines]{background-image:linear-gradient(transparent 31px,#dce2ee 31px);background-size:100% 32px}
+body .workplane canvas[data-paper=blank]{background-image:none}
+.workplane .dp-more select{padding:8px;max-width:150px}

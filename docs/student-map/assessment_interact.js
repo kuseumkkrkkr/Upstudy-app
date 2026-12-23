@@ -33,6 +33,7 @@
   }
   live.labquestion=root=>{
     if(stage===2)return live.unit(root)
+    root.dataset.sheet="lab-"+stage+"-"+step
     const [question,key,why]=qs[stage*3+step]
     const add=ui(root,'<small>'+(stage?'응용 도전':'기본 확인')+' · '+(step+1)+'/3</small>'+panel(question))
     let selected
@@ -80,6 +81,7 @@
         return
       }
       const [name,q,answer,tip]=skills[skill],n=2+turn%5
+      root.dataset.sheet="diag-"+skill+"-"+turn
       const add=ui(root,'<small>진단 체험 · '+(skill+1)+'/3 · 연속 정답 '+streak+'/2</small>'+(message?panel(message):'')+'<h3>'+name+'</h3><label>'+q(n)+'<input type="number" inputmode="numeric" placeholder="숫자 답"></label>')
       const input=root.querySelector('input')
       const check=skip=>{
@@ -113,6 +115,7 @@
   live.levelsolve=root=>{
     if(finished)return live.levelresult(root)
     if(!started)started=Date.now()
+    root.dataset.sheet="level-"+at
     const [prompt,key]=levelQ(at)
     const add=ui(root,'<div class="flex"><strong>'+(at+1)+'번 / 25</strong><time></time></div>'+panel(prompt)+'<p>응답 '+count()+'개 · 빈 답 '+(25-count())+'개</p>')
     const timer=root.querySelector('time')

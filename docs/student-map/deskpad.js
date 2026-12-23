@@ -1,89 +1,140 @@
-// A single tab owns its scratch work. No session or browser storage.
+// Scratch work stays in this gallery tab. Every screen has its own notebook.
 const deskPadPages = new Map()
 const deskPadMounts = new WeakMap()
 
 function attachDeskPad(root, key) {
   deskPadMounts.get(root)?.()
+  const blank = () => ({ steps: [], note: '' })
   if (!deskPadPages.has(key)) {
-    deskPadPages.set(key, { steps: [], note: '', tool: 'pen', color: '#16181c' })
+    deskPadPages.set(key, {
+      pages: [blank()], index: 0, tool: 'pen', color: '#16181c', width: 2, stylus: false, paper: 'dots'
+    })
   }
-  const page = deskPadPages.get(key)
+  const book = deskPadPages.get(key)
+  let page = book.pages[book.index]
+  const tool = (id, label, glyph) =>
+    `<button type="button" data-pad="${id}" aria-label="${label}" title="${label}">${glyph}</button>`
+  const glyph = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
   root.classList.add('deskpad')
   root.innerHTML = `
     <div class="dp-head"><strong>풀이 공간</strong><span>이 탭에서만 유지</span></div>
     <div class="dp-tools" role="group" aria-label="필기 도구">
-      <button type="button" data-pad="pen">${icon('notes')}펜</button>
-      <button type="button" data-pad="erase">${icon('erase')}지우개</button>
-      <button type="button" data-pad="undo">${icon('undo')}되돌리기</button>
-      <button type="button" data-pad="clear">${icon('close')}전체 삭제</button>
+      ${tool('pen','펜',icon('notes'))}
+      ${tool('erase','지우개',icon('erase'))}
+      ${tool('undo','되돌리기',icon('undo'))}
+      ${tool('highlight','형광펜',glyph('M6 12 16 2l6 6-10 10zM7 13l-4 5h8M2 22h19'))}
+      ${tool('memo','메모',glyph('M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4'))}
+      ${tool('more','더보기',icon('settings'))}
+    </div>
+    <div class="dp-more" hidden>
+      <div class="dp-colors">
+        <button type="button" data-pad="#16181c">검정</button>
+        <button type="button" data-pad="#1f50ed">파랑</button>
+        <button type="button" data-pad="#c82f40">빨강</button>
+      </div>
+      <label class="dp-width">굵기 <input type="range" min="1" max="8" value="${book.width}"><output></output></label>
+      <label>배경<select aria-label="필기 배경"><option value="dots">점선</option><option value="lines">줄 노트</option><option value="blank">무지</option></select></label>
+      <label class="dp-stylus"><input type="checkbox">스타일러스 전용</label>
+      <div class="dp-pages">
+        <button type="button" data-pad="prev">이전</button><span aria-live="polite"></span>
+        <button type="button" data-pad="next">다음</button>
+        <button type="button" data-pad="add">페이지 추가</button>
+      </div>
+      <button type="button" data-pad="clear" title="현재 페이지 필기 전체 삭제">전체 삭제</button>
+      <span role="status"></span>
     </div>
     <div class="dp-sheet">
       <canvas aria-label="풀이를 쓰는 필기장"></canvas>
       <div class="dp-empty">여기에 풀이를 써 보세요</div>
     </div>
-    <div class="dp-colors">
-      <button type="button" data-pad="#16181c">검정</button>
-      <button type="button" data-pad="#1f50ed">파랑</button>
-      <span role="status"></span>
-    </div>
-    <label>풀이 메모<textarea rows="3" maxlength="2000" spellcheck="false" autocomplete="off" placeholder="헷갈린 공식이나 다음에 확인할 점"></textarea></label>`
-  const canvas = root.querySelector('canvas')
+    <label class="dp-memo" hidden>풀이 메모<textarea rows="3" maxlength="2000" spellcheck="false" autocomplete="off" placeholder="헷갈린 공식이나 다음에 확인할 점"></textarea></label>`
+  const find = selector => root.querySelector(selector)
+  const canvas = find('canvas')
   const ctx = canvas.getContext('2d')
-  const note = root.querySelector('textarea')
-  const empty = root.querySelector('.dp-empty')
-  const status = root.querySelector('[role=status]')
-  const buttons = Object.fromEntries(Array.from(root.querySelectorAll('button[data-pad]'), b => [b.dataset.pad, b]))
+  const memo = find('.dp-memo'), more = find('.dp-more')
+  const note = find('textarea'), width = find('.dp-width input'), stylus = find('.dp-stylus input')
+  const buttons = Object.fromEntries(Array.from(root.querySelectorAll('[data-pad]'), b => [b.dataset.pad, b]))
   note.value = page.note
   note.oninput = () => { page.note = note.value }
-
-  // Keep the same logical sheet and grid at any viewport width or pixel ratio.
-  const width = 320, height = 352
-  let drawing = null
-  function segment(step, a, b) {
-    ctx.globalCompositeOperation = step.tool === 'erase' ? 'destination-out' : 'source-over'
-    ctx.strokeStyle = step.color
-    ctx.lineWidth = step.tool === 'erase' ? 21 : 1.25 + 1.7 * b[2]
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    if (a === b) {
-      ctx.fillStyle = step.color
-      ctx.arc(a[0], a[1], ctx.lineWidth / 2, 0, Math.PI * 2)
-      ctx.fill()
-      return
-    }
-    ctx.moveTo(a[0], a[1])
-    ctx.lineTo(b[0], b[1])
-    ctx.stroke()
+  const paper = find('.dp-more select')
+  paper.value = book.paper
+  paper.onchange = () => { canvas.dataset.paper = book.paper = paper.value }
+  paper.onchange()
+  stylus.checked = book.stylus
+  stylus.onchange = () => { book.stylus = stylus.checked }
+  width.oninput = () => {
+    book.width = +width.value
+    find('.dp-width output').value = width.value
   }
+  width.oninput()
+
+  let drawing = null, scale = 1
   function update(message = '') {
     const clear = !page.steps.length || page.steps.at(-1).tool === 'clear'
-    empty.hidden = !clear || !!drawing
-    status.textContent = message
+    find('.dp-empty').hidden = !clear || !!drawing
+    find('[role=status]').textContent = message
+    find('.dp-pages span').textContent = (book.index+1)+' / '+book.pages.length
+    buttons.prev.disabled = book.index === 0
+    buttons.next.disabled = book.index === book.pages.length - 1
     buttons.clear.disabled = clear || !!drawing
     buttons.undo.disabled = !page.steps.length || !!drawing
-    for (const [name, b] of Object.entries(buttons)) {
-      if (!['undo', 'clear'].includes(name)) {
-        b.setAttribute('aria-pressed', String(name === page.tool || (page.tool === 'pen' && name === page.color)))
-      }
+    for (const name of ['pen','erase','highlight','#16181c','#1f50ed','#c82f40']) {
+      buttons[name].setAttribute('aria-pressed', String(name === book.tool || name === book.color))
     }
-    canvas.style.cursor = page.tool === 'erase' ? 'cell' : 'crosshair'
+    for (const [name, panel] of [['memo',memo],['more',more]]) {
+      buttons[name].setAttribute('aria-expanded', String(!panel.hidden))
+      buttons[name].setAttribute('aria-pressed', String(!panel.hidden))
+    }
+    canvas.style.cursor = book.tool === 'erase' ? 'cell' : 'crosshair'
+  }
+
+  function draw(step) {
+    const points = step.points
+    if (!points.length) return
+    ctx.globalCompositeOperation = step.tool === 'erase' ? 'destination-out' : 'source-over'
+    ctx.globalAlpha = step.tool === 'highlight' ? 0.25 : 1
+    ctx.strokeStyle = ctx.fillStyle = step.color
+    ctx.lineWidth = step.width
+    ctx.lineJoin = ctx.lineCap = 'round'
+    ctx.beginPath()
+    if (points.length === 1) {
+      ctx.arc(...points[0],step.width/2,0,Math.PI*2)
+      ctx.fill()
+    } else {
+      ctx.moveTo(...points[0])
+      for (let i=1;i<points.length;i++) ctx.lineTo(...points[i])
+      ctx.stroke()
+    }
+  }
+
+  function visibleSteps() {
+    let start = page.steps.length
+    while (start > 0 && page.steps[start-1].tool !== 'clear') start--
+    return page.steps.slice(start)
   }
   function repaint() {
-    ctx.clearRect(0, 0, width, height)
-    let start = page.steps.length
-    while (start > 0 && page.steps[start - 1].tool !== 'clear') start--
-    for (let i = start; i < page.steps.length; i++) {
-      const step = page.steps[i]
-      step.points.forEach((p, n) => segment(step, step.points[n-1] || p, p))
-    }
+    ctx.save()
+    ctx.resetTransform()
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.restore()
+    visibleSteps().forEach(draw)
   }
+  // Physical CSS-pixel coordinates, anchored at the top left. Fit actual ink,
+  // not the old viewport. Newly exposed paper stays writable after rotation.
   function resize() {
-    const { width: w, height: h } = canvas.getBoundingClientRect()
+    const {width:w,height:h} = canvas.getBoundingClientRect()
     if (!w || !h) return
     const ratio = window.devicePixelRatio || 1
-    canvas.width = Math.round(w * ratio)
-    canvas.height = Math.round(h * ratio)
-    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
+    canvas.width = Math.max(1,Math.round(w*ratio))
+    canvas.height = Math.max(1,Math.round(h*ratio))
+    let right=1, bottom=1
+    for (const step of visibleSteps()) {
+      if (step.tool === 'erase') continue
+      right = Math.max(right,step.right)
+      bottom = Math.max(bottom,step.bottom)
+    }
+    scale = Math.min(1,w/right,h/bottom)
+    ctx.setTransform(canvas.width/w*scale,0,0,canvas.height/h*scale,0,0)
     repaint()
   }
   for (const [name, button] of Object.entries(buttons)) {
@@ -91,64 +142,92 @@ function attachDeskPad(root, key) {
       if (drawing) return
       if (name === 'undo') {
         page.steps.pop()
-        repaint()
+        resize()
         update('되돌렸어요')
       } else if (name === 'clear') {
-        // A clearing operation is itself undoable. It never removes typed notes.
-        page.steps.push({ tool: 'clear' })
-        repaint()
+        page.steps.push({tool:'clear'})
+        resize()
         update('필기를 지웠어요')
+      } else if (['prev','next','add'].includes(name)) {
+        if (name === 'add') {
+          book.index = book.pages.length
+          book.pages.push(blank())
+        } else book.index += name === 'prev' ? -1 : 1
+        page = book.pages[book.index]
+        note.value = page.note
+        update()
+        resize()
+      } else if (name === 'memo' || name === 'more') {
+        const panel = name === 'memo' ? memo : more
+        panel.hidden = !panel.hidden
+        if (!panel.hidden) {
+          if (panel === memo) { more.hidden = true; note.focus() }
+          else memo.hidden = true
+        }
+        update()
+        resize()
       } else {
-        if (name.startsWith('#')) page.color = name
-        page.tool = name === 'erase' ? 'erase' : 'pen'
+        if (name.startsWith('#')) {
+          book.color = name
+          if (book.tool === 'erase') book.tool = 'pen'
+        } else book.tool = name
         update()
       }
     }
   }
+  // Redraw once per animation frame, so translucent strokes never accumulate
+  // opaque dots at intermediate pointer samples.
+  let frame=0
   function append(event) {
     const r = canvas.getBoundingClientRect()
     if (!r.width || !r.height) return
     const step = drawing.step
     const events = event.getCoalescedEvents?.()
     for (const e of events?.length ? events : [event]) {
-      const p = [(e.clientX - r.left) * width / r.width, (e.clientY - r.top) * height / r.height,
-                 e.pointerType === 'pen' && e.pressure ? e.pressure : .5]
+      const x = Math.min(r.width,Math.max(0,e.clientX-r.left))/scale
+      const y = Math.min(r.height,Math.max(0,e.clientY-r.top))/scale
       const prev = step.points.at(-1)
-      if (prev && prev[0] === p[0] && prev[1] === p[1]) continue
-      segment(step, prev || p, p)
-      step.points.push(p)
+      if (prev && prev[0]===x && prev[1]===y) continue
+      step.points.push([x,y])
+      step.right = Math.max(step.right,Math.min(r.width/scale,x+step.width/2))
+      step.bottom = Math.max(step.bottom,Math.min(r.height/scale,y+step.width/2))
     }
+    if (!frame) frame=requestAnimationFrame(()=>{frame=0;repaint()})
   }
   canvas.onpointerdown = e => {
-    if (drawing || !e.isPrimary || (e.button !== 0 && !(e.pointerType === 'pen' && e.button === 5))) return
-    const tool = e.button === 5 ? 'erase' : page.tool
-    if (tool === 'erase' && buttons.clear.disabled) return
+    if (book.stylus && e.pointerType !== 'pen') return
+    if (drawing || !e.isPrimary || (e.button!==0 && !(e.pointerType==='pen' && e.button===5))) return
+    const tool = e.button===5 ? 'erase' : book.tool
+    if (tool==='erase' && buttons.clear.disabled) return
+    const pressure = e.pointerType==='pen' && e.pressure ? .75+e.pressure*.5 : 1
+    const size = tool==='erase' ? 21 : tool==='highlight' ? 10+book.width*2 : book.width*pressure
     canvas.setPointerCapture(e.pointerId)
-    const step = { tool, color: page.color, points: [] }
-    drawing = { id: e.pointerId, step }
+    const step = {tool,color:book.color,width:size/scale,points:[],right:0,bottom:0}
+    drawing = {id:e.pointerId,step}
     page.steps.push(step)
     append(e)
     update()
   }
   canvas.onpointermove = e => {
-    if (drawing?.id === e.pointerId) append(e)
+    if (drawing?.id===e.pointerId) append(e)
   }
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
-    if (drawing?.id !== e.pointerId) return
-    if (e.type === 'pointerup') append(e)
-    drawing = null
+    if (drawing?.id!==e.pointerId) return
+    if (e.type==='pointerup') append(e)
+    drawing=null
     update()
   }
   canvas.oncontextmenu = e => e.preventDefault()
   const observer = new ResizeObserver(resize)
-  try { observer.observe(canvas, { box: 'device-pixel-content-box' }) }
+  try { observer.observe(canvas,{box:'device-pixel-content-box'}) }
   catch { observer.observe(canvas) }
   update()
   resize()
   function detach() {
+    cancelAnimationFrame(frame)
     observer.disconnect()
-    if (deskPadMounts.get(root) === detach) deskPadMounts.delete(root)
+    if (deskPadMounts.get(root)===detach) deskPadMounts.delete(root)
   }
-  deskPadMounts.set(root, detach)
+  deskPadMounts.set(root,detach)
   return detach
 }
