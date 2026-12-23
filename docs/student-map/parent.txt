@@ -6,7 +6,7 @@ p_unlinked|연결된 자녀 없음|접속 · 자녀 목록이 비어 있음|연�
 p_invalid|접속 확인 실패|접속 · 잘못된 코드 또는 연결 실패|접속_코드가_유효하지_않거나_연결할_수_없습니다~ 학부모_접속_코드 확인>p_check AIFlow>login
 p_unavailable|학부모 서비스 준비 중|접속 · 서비스 일시 중단|학부모_서비스는_아직_준비_중입니다~ 학부모_접속_코드 확인>p_check AIFlow>login
 #학부모 · 자녀 선택과 학습 현황
-p_loading|학습 현황 불러오는 중|첫 자녀 자동 선택 · 자녀 변경|자녀_선택>p_picker 이전_자녀의_상세_기록_숨김~ 학습_현황>p_dashboard 모두_제출>p_submitted 모두_미제출>p_outstanding 과제_없음>p_no_assignments 코스_없음>p_no_courses 학습_기록_없음>p_empty 현황_조회_실패>p_error 나가기>p_reset AIFlow>login
+p_loading|연결된 자녀 확인|자녀 선택 · 자녀 변경|자녀_선택>p_picker 이전_자녀의_상세_기록_숨김~ 학습_현황>p_dashboard 모두_제출>p_submitted 모두_미제출>p_outstanding 과제_없음>p_no_assignments 코스_없음>p_no_courses 학습_기록_없음>p_empty 현황_조회_실패>p_error 나가기>p_reset AIFlow>login
 p_picker|자녀 선택|자녀 선택 · 기기 기본 선택창|연결된_자녀_번호만_표시~ 다른_자녀_선택>p_loading 선택_취소+ 나가기>p_reset AIFlow>login
 p_dashboard|자녀 학습 현황|/parent/ · 읽기 전용|자녀_선택>p_picker 완료한_학습_3개~ 제출한_과제_1건~ 미제출_과제_1건~ 남은_과제_·_이차함수_·_마감_금요일~ 제출한_과제_·_다항식~ 코스_진행_·_공통수학_3개_학습_완료~ 나가기>p_reset AIFlow>login
 p_empty|아직 학습 기록이 없는 자녀|자녀 학습 현황 · 기록 없음|자녀_선택>p_picker 완료_0개_·_제출_0건_·_미제출_0건~ 남은_과제가_없습니다~ 제출한_과제가_없습니다~ 완료한_학습이_없습니다~ 나가기>p_reset AIFlow>login

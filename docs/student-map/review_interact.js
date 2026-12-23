@@ -557,7 +557,9 @@
    volume=books.find(v=>v.hard.includes(selected))
    question(r,selected,'retryone')
  }
- live.wrong=live.retrylist=live.weak=r=>{
+ live.wrong=live.retrylist=live.weak=(r,s)=>{
+   if(s.k==='weak')el(r,'strong','보충할 개념 · 최근 오답 기준')
+   if(s.k==='wrong')btn(r,'기간별 풀이 기록','period')
    const list=misses()
    if(!list.length)return live.noretries(r)
    el(r,'h3','다시 풀 문제 '+list.length+'개')
@@ -582,18 +584,22 @@
  live.allowance=r=>{
    panel(r,'개인 · 오늘 '+quota+'/3회 남음')
    const start=()=>{
-     if(!quota)return
+     if(!quota)return show('usedquota')
      quota--;pos=0
      drill=volume.hard.slice()
      for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[drill[i],drill[j]]=[drill[j],drill[i]]}
      show('shuffle')
    }
-   btn(r,'3문제 섞어 풀기',start,'primary').disabled=!quota
+   btn(r,quota?'3문제 섞어 풀기':'오늘 이용 한도 확인',start,'primary')
    btn(r,'자체 광고 · 수능 심화 교재','hard')
    btn(r,'일반 문제집','owned')
  }
  live.shuffle=r=>{
-   if(!drill.length)return live.allowance(r)
+   if(!drill.length){
+     panel(r,volume.name+' · 무작위 세 문제')
+     el(r,'p','한 세트를 열 때 1회 차감돼요. 오늘 '+quota+'/3회 남음')
+     return btn(r,'이용 한도와 시작 방법','allowance','primary')
+   }
    el(r,'h3','섞어 풀기 '+(pos+1)+'/3')
    question(r,drill[pos],'shuffle')
  }
@@ -613,12 +619,21 @@
   ['구간의 최솟값','꼭짓점의 위치와 수직선 위 거리','축 4에 가장 가까운 구간 [0, 2]의 점은 2']
  ]
  let concept=0,prior=false
- live.skillmap=live.repairpath=live.diagresult=r=>{
-   concepts.forEach(([name],i)=>btn(r,(prior&&i<2?'✓ ':'')+name,()=>{concept=i;show('skillinfo')},'navrow'))
+ live.skillmap=live.repairpath=live.diagresult=(r,s)=>{
+   const {skill,turn,streak}=studyStatus.diagnostic()
+   if(s.k==='diagresult')panel(r,'기초 진단 '+skill+'/3개 확인 · '+(skill===3?'기초 확인 완료':turn?concepts[skill][0]+' 연속 정답 '+streak+'/2':'아직 진단 전이에요.'))
+   if(s.k==='repairpath'){
+     const target=Math.min(skill,3)
+     panel(r,'먼저 확인할 개념 · '+concepts[target][0])
+     btn(r,'연결된 교재 열기',()=>{page=target;show('reader')},'primary')
+   }
+
+   concepts.forEach(([name],i)=>btn(r,(i<skill||prior&&i<2?'✓ ':'')+name,()=>{concept=i;show('skillinfo')},'navrow'))
    btn(r,'이전 진단 반영','priorcredit')
    btn(r,'진단하기','diag','primary')
  }
- live.skillinfo=live.repair=r=>{
+ live.skillinfo=live.repair=(r,s)=>{
+   if(s.k==='repair')el(r,'small','보충 학습 · 먼저 예제를 읽고 내 풀이와 비교해요.')
    const [title,parents,example]=concepts[concept]
    el(r,'h3',title);el(r,'p','필요한 개념 · '+parents);panel(r,example)
    goes(r,[['연결 지도','skillmap'],['개념 진단','diag'],['한 문제 확인','quickcheck']])
@@ -627,11 +642,20 @@
  const sections=['제곱의 의미','함숫값 대입','꼭짓점의 위치','구간의 최솟값']
  let page=2,title='이차함수의 그래프',tag='공통수학1'
  const marks=new Set([2])
- live.toc=live.readersearch=live.archive=r=>{
+ studyStatus.reader=r=>{
+   el(r,'small',title+' · '+tag+' · '+(page+10)+'쪽')
+   el(r,'h3',sections[page]);panel(r,concepts[page][2])
+   btn(r,'앞쪽',()=>{page--;show('reader')}).disabled=page===0
+   btn(r,'다음 쪽',()=>{page++;show('reader')}).disabled=page===sections.length-1
+   btn(r,'북마크 관리','mark')
+ }
+ live.toc=live.readersearch=live.archive=(r,s)=>{
+   if(s.k==='toc')el(r,'strong',title+' · 전체 '+sections.length+'개 단원')
+   if(s.k==='archive')btn(r,title+' · '+tag,'toc','navrow')
    const x=field(r,'단원 또는 개념 찾기','','search'),list=el(r,'div',null)
    x.oninput=()=>{
      list.replaceChildren()
-     sections.forEach((name,i)=>{if((title+' '+name).includes(x.value.trim()))btn(list,(10+i)+'쪽 · '+name,()=>{page=i;show('mark')},'navrow')})
+     sections.forEach((name,i)=>{if((title+' '+name).includes(x.value.trim()))btn(list,(10+i)+'쪽 · '+name,()=>{page=i;show('reader')},'navrow')})
      if(!list.childElementCount)panel(list,'검색 결과가 없어요.')
    }
    x.oninput()
@@ -664,7 +688,11 @@
    const feedback=el(r,'output','')
    btn(r,'변경사항 저장',()=>{
      if(!x.value.trim()){feedback.textContent='교재 제목을 입력하세요.';x.focus();return}
-     title=x.value.trim();tag=draft.tag;draft=null;show('mark')
+     title=x.value.trim();tag=draft.tag;draft=null
+     r.replaceChildren()
+     el(r,'output','교재를 저장했어요. 새로고침 전까지 유지돼요.').setAttribute('role','status')
+     el(r,'h3',title);panel(r,tag+' · '+sections.length+'개 소단원')
+     btn(r,'교재 목차 열기','toc','primary');btn(r,'다시 편집','edit')
    },'primary')
    btn(r,'취소',()=>{draft=null;show('library')})
  }
@@ -696,28 +724,55 @@
    btn(r,'순서 바꾸기',()=>{units.reverse();show('manage')})
    btn(r,'이 순서로 보기','enrolled','primary')
  }
- live.runtime=live.enrolled=live.compare=r=>{
+ live.runtime=live.enrolled=live.compare=(r,s)=>{
+   const stage=studyStatus.stage()
    for(const name of units){
-     if(name==='이차함수')btn(r,name+' · 1/2단계','unit','navrow')
-     else btn(r,name+' · 탐구 예제','reversegoal','navrow')
+     const math=name==='이차함수'
+     if(s.k==='compare'){
+       el(r,'strong',name)
+       panel(r,math?'2단계 · 6문제 · 기본 확인 2/3, 응용 도전 3/3':'1단계 · 예제 1개 · 목표 지수 찾기')
+     }
+     const progress=math?stage+'/2단계 완료':'자율 탐구'
+     btn(r,name+' · '+(s.k==='runtime'?(math?'단계별 평가':'목표 찾기'):progress),math?'unit':'reversegoal','navrow')
    }
    btn(r,'순서 변경','manage')
  }
- live.policy=live.analysis=live.curr=live.coursepreview=r=>{
-   const p=el(r,'output','')
-   btn(r,'기본 확인',()=>p.textContent='3문제 중 2개 이상 정답이면 진도 50%')
-   btn(r,'응용 도전',()=>p.textContent='3문제 모두 정답이면 진도 100%')
+ live.policy=r=>{
+   panel(r,'기본 확인 · 3문제 중 2개 이상 정답 → 진도 50%')
+   panel(r,'응용 도전 · 3문제 모두 정답 → 진도 100%')
+   el(r,'p','단원 연습과 선수 진단은 코스 진도에 합산되지 않아요.')
    btn(r,'현재 단계 확인','labstage','primary')
  }
- live.mode=live.restrict=r=>{
+ live.analysis=r=>{
+   const stage=studyStatus.stage(),{correct,attempts}=studyStatus.unit()
+   el(r,'h3','코스 '+stage+'/2단계 완료 · '+stage*50+'%')
+   panel(r,'별도 단원 연습 · '+attempts+'문제 응답 · '+correct+'개 정답')
+   const miss=basic.hard.find(q=>state.get(q)?.ok===false)
+   if(miss)btn(r,'보충 추천 · '+miss.title,()=>pick(miss,'retryone'),'navrow')
+   btn(r,stage===2?'이수 내역':'현재 단계 확인','labstage','primary')
+ }
+ live.curr=live.coursepreview=(r,s)=>{
+   el(r,'strong',s.k==='curr'?'선수 개념부터 차례대로':'이차함수 · 2단계 평가와 자유 연습')
+   concepts.forEach(([name],i)=>btn(r,(i+1)+' · '+name,()=>{concept=i;show('skillinfo')},'navrow'))
+   btn(r,'통과 조건 보기','policy')
+   btn(r,s.k==='curr'?'현재 단계 확인':'코스 찾아보기',s.k==='curr'?'labstage':'course','primary')
+ }
+ live.mode=live.restrict=(r,s)=>{
+   if(s.k==='restrict')el(r,'p','한 번에 한 활동만 열어 집중해요.')
    for(const [title,detail,k] of [['간편 풀이','한 문제씩 풀이 순서를 맞춰요.','flowbuild'],['시험지 풀이','문항을 골라 한 번에 풀고 채점해요.','build'],['약점 복습','틀린 문제부터 다시 풀어요.','retrylist']]){
      const b=btn(r,'',k,'modeChoice')
      el(b,'b',title);el(b,'small',detail)
    }
  }
  live.more=r=>goes(r,[['현재 코스','mycourse'],['레벨 테스트','level'],['제한 모드','restrict'],['내신 대비','school'],['학습 지표','ratingreport']])
- live.school=r=>btn(r,'시험지 구성 체험','build')
+ live.school=r=>{
+   panel(r,'이차함수 · 내신 대비')
+   el(r,'p','함숫값 대입부터 구간의 최솟값까지 여섯 유형 중 시험 범위에 맞는 문항을 고르세요.')
+   btn(r,'시험 범위 선택','build','primary')
+   btn(r,'약점부터 복습','weak')
+ }
  live.ox=r=>{
+   panel(r,'y = (x − 2)² + 1일 때 최솟값은 1이다.')
    const p=el(r,'output','')
    for(const c of ['O','X'])btn(r,c,()=>p.textContent=(c==='O'?'정답! ':'다시 확인해요. ')+'x = 2일 때 제곱항은 0이에요.')
  }
@@ -727,14 +782,26 @@
      const label=el(r,'label',null),b=el(label,'input',null)
      b.type='checkbox';b.checked=paper.includes(q)
      label.append(' '+q.title)
-     b.onchange=()=>{paper=basic.hard.filter((q,i)=>boxes[i].checked);preview.disabled=!paper.length;answers=[]}
+     b.onchange=()=>{
+       const previous=new Map(paper.map((q,i)=>[q,answers[i]]))
+       index=0;paper=basic.hard.filter((q,i)=>boxes[i].checked)
+       preview.disabled=!paper.length;answers=paper.map(q=>previous.get(q)||'')
+       status.textContent=paper.length?paper.length+'문항 선택':'한 문제 이상 선택하세요.'
+     }
      return b
    })
+   const status=el(r,'output',paper.length?paper.length+'문항 선택':'한 문제 이상 선택하세요.')
    const preview=btn(r,'시험지 미리보기','preview','primary');preview.disabled=!paper.length
  }
  live.preview=r=>{
    paper.forEach((q,i)=>panel(r,(i+1)+'. '+q.text))
-   btn(r,'시험 시작',()=>{index=0;answers=[];show('exam')},'primary').disabled=!paper.length
+   btn(r,answers.some(Boolean)?'답안 이어서 작성':'시험 시작',()=>{index=0;show('exam')},'primary').disabled=!paper.length
+   if(answers.some(Boolean))btn(r,'답안 지우고 다시 시작',e=>{
+     const b=e.currentTarget
+     b.textContent='기존 답안을 지울까요? 다시 눌러 확인'
+     b.onclick=()=>{answers=[];index=0;show('exam')}
+     btn(r,'취소','preview')
+   })
    btn(r,'문항 고르기','build')
  }
  live.exam=r=>{
@@ -747,14 +814,35 @@
    const x=field(r,'숫자 답',answers[index]||'','number')
    x.oninput=()=>answers[index]=x.value
    if(index+1<paper.length)btn(r,'다음 문항',()=>{index++;show('exam')},'primary')
-   else btn(r,'채점하기',()=>{
+   else btn(r,'답안 검토','endexam','primary')
+ }
+ live.endexam=r=>{
+   if(!paper.length)return live.build(r)
+   const missing=paper.reduce((n,_,i)=>n+(!answers[i]?1:0),0)
+   panel(r,missing?'빈 답 '+missing+'개는 오답으로 처리돼요. 문항을 눌러 답을 수정하세요.':'모든 답안을 입력했어요. 채점 전까지 수정할 수 있어요.')
+   paper.forEach((q,i)=>btn(r,(i+1)+'번 · '+(answers[i]||'미응답'),()=>{index=i;show('exam')},'navrow'))
+   if(missing)btn(r,'첫 미응답으로',()=>{index=paper.findIndex((_,i)=>!answers[i]);show('exam')})
+   btn(r,'채점하기',()=>{
      paper.forEach((q,i)=>state.set(q,{answer:answers[i]||'',ok:!!answers[i]&&Number(answers[i])===q.value}))
      show('report')
    },'primary')
  }
- live.report=live.stats=r=>{
+ live.report=live.stats=(r,s)=>{
    const ok=i=>!!answers[i]&&Number(answers[i])===paper[i].value
    panel(r,'정답 '+paper.filter((_,i)=>ok(i)).length+' / '+paper.length)
+   if(s.k==='stats'){
+     const missed=paper.filter((q,i)=>answers[i]&&!ok(i))
+     const blank=paper.filter((q,i)=>!answers[i])
+     panel(r,'오답 '+missed.length+'개 · 미응답 '+blank.length+'개')
+     if(missed.length){
+       el(r,'strong','먼저 복습할 계산 · '+missed[0].title)
+       panel(r,missed[0].why)
+       btn(r,'이 문제 다시 풀기',()=>pick(missed[0],'paperone'),'primary')
+     }else if(blank.length)btn(r,'첫 미응답 · '+blank[0].title,()=>pick(blank[0],'paperone'),'primary')
+     else el(r,'p','모든 문제를 맞혔어요.')
+     return btn(r,'전체 결과 보기','report')
+   }
+   btn(r,'풀이 분석','stats','primary')
    paper.forEach((q,i)=>btn(r,(i+1)+'번 · '+(ok(i)?'정답':answers[i]?'오답':'미응답')+' · '+q.title,()=>pick(q,'paperone'),'navrow'))
    btn(r,'오답 복습','retrylist')
    btn(r,'다시 시작','preview')
@@ -772,7 +860,8 @@
    const a=btn(r,'양변을 5로 나누기',()=>{if(!b.disabled)p.textContent='먼저 상수항을 없애서 한 번에 x를 구해 봐요.';else show('flowresult')})
    const b=btn(r,'양변에서 7 빼기',()=>{p.textContent='5x = 5 · 다음 계산은?';b.disabled=true;a.focus()})
  }
- live.formula=live.flowdetail=r=>{
+ live.formula=live.flowdetail=(r,s)=>{
+   if(s.k==='formula')panel(r,'y = a(x − p)² + q의 꼭짓점은 (p, q)예요. 단, a ≠ 0')
    const out=panel(r,'y = (x − 2)² + 1')
    btn(r,'x = 0 대입',()=>out.textContent='y = (−2)² + 1 = 5 · y절편')
    btn(r,'x = 2 대입',()=>out.textContent='y = 0² + 1 = 1 · 꼭짓점')
@@ -788,8 +877,9 @@
    btn(r,'일정 열기','cal')
  }
  live.ratingreport=r=>{
-   const p=panel(r,'상승 개념 · 일차함수 +12.0')
-   for(const t of ['상승 개념 · 일차함수 +12.0','보완 개념 · 제곱의 의미','현재 강점 · 함숫값 대입'])btn(r,t.split(' · ')[0],()=>p.textContent=t)
+   el(r,'small','최근 7일과 이전 7일 비교 · 예시 12문항')
+   const p=panel(r,'상승 개념 · 일차함수 +12.0점')
+   for(const t of ['상승 개념 · 일차함수 +12.0점','보완 개념 · 제곱의 의미','현재 강점 · 함숫값 대입'])btn(r,t.split(' · ')[0],()=>p.textContent=t)
  }
  live.graphexample=r=>{el(r,'strong','y = (x − 2)² + 1');btn(r,'그래프에서 조절하기','graph','primary')}
  live.focusing=r=>{live.focus(r);r.querySelector('[data-tool=go]').click()}

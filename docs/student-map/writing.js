@@ -1,5 +1,5 @@
 // A single splitter handles mouse, touch, pen and keyboard resizing.
-const writingKeys=new Set(('pad quick pen clearpad read reader memo solve work hardlesson paperone retryone quickcheck shuffle repair diag labquestion tasksolve tasksaved submit levelsolve exam flowbuild graph graphexample match ox').split(' '))
+const writingKeys=new Set(('pad quick pen clearpad read reader memo solve hardlesson paperone retryone quickcheck shuffle repair diag labquestion levelsolve exam flowbuild graph graphexample match ox').split(' '))
 const freeKeys=new Set(['pad','quick','pen','clearpad'])
 const splitPrefs=new Map()
 function markWorkspace(face,s){
@@ -27,7 +27,7 @@ function configureWriting(trialPage){
  const top=document.createElement('div')
  top.className='workTop'
  top.innerHTML='<div class="workName"><button type="button" aria-label="이전 화면">'+icon('back')+'</button><strong>'+esc(title)+'</strong></div>'+
- (solo?'<small>이 탭에서만 유지</small>':'<div class="workModes"><button data-layout="question">문제</button><button data-layout="split">함께</button><button data-layout="paper">필기</button></div>')+
+ (solo?'<small>이 탭에서만 유지</small>':'<div class="workModes"><button data-layout="question">'+(['read','reader','memo'].includes(dialog.dataset.current)?'교재':'문제')+'</button><button data-layout="split">함께</button><button data-layout="paper">필기</button></div>')+
  '<div class="workRight"><button class="workFlip" title="풀이 공간 좌우 전환" aria-label="풀이 공간 좌우 전환">⇄</button><button class="workInfo" aria-label="기기 및 화면 설정" aria-expanded="false">'+icon('settings')+'</button><button data-close aria-label="닫기">'+icon('close')+'</button></div>'
  dialog.prepend(top)
  top.querySelector('.workName button').onclick=()=>{
@@ -38,6 +38,8 @@ function configureWriting(trialPage){
  }
  top.querySelector('.workInfo').onclick=e=>{
    const open=dialog.classList.toggle('inspectWriting')
+   const panel=dialog.querySelector('.inspector')
+   if(panel)panel.open=open
    e.currentTarget.setAttribute('aria-expanded',String(open))
    if(!open)dialog.scrollTop=0
  }
@@ -50,10 +52,16 @@ function configureWriting(trialPage){
  divider.setAttribute('aria-valuemax','78')
  divider.title='드래그하거나 방향키로 크기 조절 · 두 번 눌러 초기화'
  dock.before(divider)
- let layout=solo?'paper':'split'
+ const keyName=dialog.dataset.current
+ const reading=['read','reader','memo','graph','graphexample','shuffle'].includes(keyName)||trialPage==='lesson'
+ const compact=innerWidth<700||document.body.dataset.device==='mobile'
+ let layout=solo?'paper':compact&&reading?'question':'split'
  const pref=()=>document.body.dataset.device
  const vertical=()=>(innerWidth<=700&&innerHeight>=innerWidth)||['tablet','mobile'].includes(pref())&&!(pref()==='mobile'&&innerWidth>innerHeight&&innerHeight<540)
- const ratio=()=>splitPrefs.get(pref())??({mobile:39,tablet:33,landscape:39,pc:42})[pref()]
+ const ratio=()=>splitPrefs.get(pref())??({
+   mobile:reading?60:keyName==='solve'||trialPage?56:39,
+   tablet:reading?57:38,landscape:39,pc:42
+ })[pref()]
  const place=()=>{
    plane.dataset.mode=layout
    const percent=ratio()
@@ -97,8 +105,8 @@ function configureWriting(trialPage){
    if(detach)detach()
    detach=attachDeskPad(slot,key)
  }
- if(trialPage==='practice')slot.dataset.key='practice-'+trial.practice
- if(trialPage==='solve')slot.dataset.key='task-'+trial.sent.ids[trial.index]+'-'+trial.sent.title+'-'+(trial.sent.items||questions)[trial.sent.ids[trial.index]].q
+ if(trialPage==='practice'||keyName==='solve')slot.dataset.key='practice-'+trial.practice
+ if(trialPage==='solve')slot.dataset.key='task-'+trial.sent.round+'-'+trial.sent.ids[trial.index]+'-'+trial.sent.title+'-'+(trial.sent.items||questions)[trial.sent.ids[trial.index]].q
  mount()
  if(['pen','clearpad'].includes(dialog.dataset.current)&&solo)slot.querySelector('[data-pad=more]').click()
  const watch=new MutationObserver(mount)

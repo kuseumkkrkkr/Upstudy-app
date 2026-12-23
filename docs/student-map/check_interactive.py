@@ -34,6 +34,7 @@ with sync_playwright() as pw:
     for i,v in enumerate([1,4,1]):
         if i==2:expect('<b>검토 예시</b>')
         act('save'+str(v))
+        act('confirm')
         if i<2:act('resume')
     act('submit')
     act('results')
@@ -48,8 +49,7 @@ with sync_playwright() as pw:
             button('진도 확인' if j==2 else '다음 문항')
     expect('100%')
     go('p_login')
-    button('확인')
-    assert p.locator('dialog').get_attribute('data-current')=='p_required'
+    assert p.locator('dialog .live').get_by_role('button',name='확인',exact=True).is_disabled()
     p.select_option('dialog .live select',index=1)
     button('확인')
     assert p.locator('dialog').get_attribute('data-current')=='p_loading'

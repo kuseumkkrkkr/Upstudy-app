@@ -1,0 +1,65 @@
+"""Exercise assignment state, answer locks and earlier rounds in the public prototype."""
+import sys
+from check_devices import serve, sync_playwright
+
+with serve(sys.argv[1]) as url, sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    p = browser.new_page(viewport={'width':390,'height':844},ignore_https_errors=True)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.set_default_timeout(10000)
+    p.goto(url+'#taskdone',timeout=60000)
+    def show(key):
+        p.evaluate('k=>show(k)', key)
+    def body():
+        return p.inner_text('dialog .live')
+    def act(name):
+        p.click('dialog [data-act="'+name+'"]')
+    def teach(name):
+        p.click('dialog .live [data-teach="'+name+'"]')
+    assert '3 / 3 답안 저장' in body() and '과제 시작' not in body()
+    show('taskerror')
+    assert '저장 상태 다시 확인' in body()
+    show('t_assign')
+    teach('send')
+    p.click('dialog .live [data-demo=inbox]')
+    act('resume')
+    act('save0')
+    assert p.is_enabled('[data-act=save1]')
+    act('save1')
+    act('fail')
+    act('solve')
+    assert p.get_attribute('[data-act=save1]','aria-pressed')=='true'
+    act('confirm')
+    assert p.is_disabled('[data-act=save0]')
+    act('resume')
+    act('save4')
+    act('confirm')
+    act('submit')
+    act('results')
+    act('teacher')
+    assert '제출 완료 · 2 / 2 정답' in body()
+    show('t_assign')
+    teach('send')
+    assert '저장한 답안 2개' in body()
+    teach('cancel')
+    assert p.evaluate('trial.done && assignmentRows().length===1')
+    teach('send')
+    teach('confirm')
+    assert '2회차' in body() and '미시작' in body() and '2 / 2 정답' in body()
+    teach('round1')
+    p.click('dialog .live [data-demo=inbox]')
+    act('done')
+    act('family')
+    assert '제출 1건 · 미제출 1건' in p.inner_text('dialog .trial')
+    p.select_option('dialog #child','2')
+    assert '아직 배정된 과제가 없어요' in p.inner_text('dialog .trial')
+    show('t_notice')
+    assert '삭제' not in body() and '수정' not in body()
+    show('t_exam')
+    teach('del0')
+    teach('undo')
+    assert '꼭짓점' in body()
+    assert not errors, errors
+    print('PASS assignment confirmation, drafts, attempts, family, preview, undo')
+    browser.close()

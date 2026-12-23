@@ -40,7 +40,7 @@ laberror|코스 조회 오류|실험실 · 연결 실패|다시_불러오기>lab
 gradeerror|평가 제출 오류|실험실 · 채점 실패|같은_답으로_재시도! 코스로_돌아가기>labstage
 #배정 과제와 진단 시험
 taskinbox|과제 진행 현황|배정된 과제 · 학생 웹|@bars 제출률~ 풀고_있는_과제>tasksolve 새_과제>tasksolve 채점_결과>taskdone 새로고침+ 조회_오류>taskerror
-tasksolve|즉시 저장 과제|학생 과제 · 응답 전|@math 첫_선택_저장·변경_불가~ 답_선택>tasksaved 문제_선택>taskgrid
+tasksolve|과제 답안 선택|학생 과제 · 응답 전|@math 답안_확정_후_변경_불가~ 답안_확정>tasksaved 문제_선택>taskgrid
 taskgrid|과제 문제 선택|학생 과제 · 문항 목록|저장_완료>tasksaved 미풀이>tasksolve
 tasksaved|과제 답안 저장 완료|학생 과제 · 응답 후|@math 저장한_선택지~ 답안_저장률~ 남은_문제_풀기>tasksolve 문제_선택>taskgrid 과제_제출! 저장_확인_실패>taskerror
 taskdone|과제 제출 완료|학생 과제 · 채점 결과|@bars 정답_수·전체_문항_수~ 새로고침+ 과제_목록>taskinbox
@@ -51,8 +51,8 @@ levelgrid|진단 시험 문항 이동|레벨 테스트 · 문제 번호|응답·
 levelconfirm|진단 시험 제출 확인|레벨 테스트 · 답안 확인|빈_답_수와_채점_안내~ 계속_풀기>levelsolve 일괄_채점>levelresult
 testscore|일반 테스트 결과|/level_test/result · 정답률|@bars 통과·복습_추천~ 문항_수·정답률~ 학습_홈에서_이어가기>home
 #풀이 과정과 도구
-flowbuild|풀이 순서 맞추기|간편풀이 · 풀이 단계|@math 단계_끌어놓기+ 순서_선택+ 정답_입력 풀이_제출>flowresult
-flowresult|풀이 순서 정답|간편풀이 · 채점|풀이_순서_완료~ 다음_문제>flowbuild 확인!
+flowbuild|풀이 순서 맞추기|간편풀이 · 풀이 단계|@math 순서_선택+ 계산_완료>flowresult
+flowresult|풀이 순서 정답|간편풀이 · 채점|풀이_순서_완료~ 한_번_더_풀기>flowbuild 확인!
 solvetips|문제풀이 안내|문제 풀이 · 도움말|필기_공간_사용법~ 노트_줄_표시_안내~ 확인>solve
 flowdetail|풀이 흐름 분석|시험 결과 · 문제별 풀이|@path 놓친_단계~ 공식_정보>formula 그룹_공유>flowgroups
 formula|공식 정보|풀이 흐름 분석 · 공식|@math 풀이_흐름으로>flowdetail

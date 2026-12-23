@@ -6,24 +6,51 @@ for(const [page,keys] of Object.entries({
   inbox:'assign assignment submit review taskinbox tasksolve taskgrid tasksaved taskdone taskerror',
   family:'p_dashboard p_picker p_submitted p_outstanding'
 }))for(const key of keys.split(' '))demos[key]=page
-const demoButton=k=>'<button class="primary" data-demo="'+demos[k]+'">이 흐름 직접 체험하기 ↗</button> '
+const demoButton=k=>'<button class="primary" data-demo="'+demos[k]+'">'+({text:'이차함수 그래프 탐구',book:'단원 연습 3문제 시작'}[k]||'직접 체험하기')+'</button> '
 const questions=[
  {q:'y = (x − 2)² + 1의 꼭짓점은?',opts:['(−2, 1)','(2, 1)','(2, −1)','(1, 2)','(0, 1)'],answer:1,why:'x = 2일 때 제곱항이 0이므로 최솟값은 1이에요.'},
  {q:'y = (x − 2)² + 1의 그래프가 y축과 만나는 점의 y좌표는?',opts:['1','2','3','4','5'],answer:4,why:'y축 위에서는 x = 0이므로 y = 4 + 1 = 5예요.'},
  {q:'y = (x − 2)² + 1에서 y = 10인 두 점의 x좌표의 합은?',opts:['0','2','4','6','8'],answer:2,why:'x − 2 = ±3이므로 x는 −1과 5예요. 두 수의 합은 4예요.'}
 ]
 function fresh(){
- return {paper:[0,1,2],title:'이차함수의 그래프',sent:null,answers:{},index:0,done:false,h:2,v:1,note:'',practice:0,choice:null,child:1,student:'student01'}
+ return {paper:[0,1,2],title:'이차함수의 그래프',sent:null,answers:{},drafts:{},submittedAt:'',previous:[],index:0,done:false,h:2,v:1,note:'',practice:0,choice:null,child:1,student:'student01'}
 }
 let trial=fresh(),originKey=''
 const btn=(act,l,c='',attrs='')=>'<button type="button" data-act="'+act+'" class="'+c+'" '+attrs+'>'+esc(l)+'</button>'
 const mainBtn=(a,l,attrs)=>btn(a,l,'primary',attrs)
 const panel=t=>'<div class="panel">'+t+'</div>'
 const disabled=test=>test?'disabled':''
-const score=()=>trial.sent.ids.filter(i=>trial.answers[i]===(trial.sent.items||questions)[i].answer).length
+const score=(row=trial)=>row.sent.ids.filter(i=>row.answers[i]===(row.sent.items||questions)[i].answer).length
+function currentAssignment(){
+ const {sent,answers,drafts,index,done,submittedAt}=trial
+ return {sent,answers,drafts,index,done,submittedAt}
+}
+function assignmentRows(){
+ return trial.sent?[currentAssignment(),...trial.previous].sort((a,b)=>b.sent.round-a.sent.round):[]
+}
+function assignmentStatus(row){
+ const count=Object.keys(row.answers).length
+ return row.done?'제출 완료 · '+score(row)+' / '+row.sent.ids.length+' 정답 · '+row.submittedAt:
+   count?'풀이 중 · '+count+' / '+row.sent.ids.length+' 저장':Object.keys(row.drafts).length?'선택 중 · 미확정':'미시작'
+}
+function assignRound(sent){
+ if(trial.sent)trial.previous.push(currentAssignment())
+ Object.assign(trial,{sent:{...sent,round:trial.previous.length+1},answers:{},drafts:{},index:0,done:false,submittedAt:''})
+}
+function switchAssignment(round){
+ const ix=trial.previous.findIndex(r=>r.sent.round===round)
+ if(ix<0)return
+ const target=trial.previous[ix]
+ trial.previous[ix]=currentAssignment()
+ Object.assign(trial,target)
+}
+function exampleAssignment(k){
+ const done=k==='taskdone'
+ const answers=done||k==='review'?{0:1,1:4,2:0}:['tasksaved','taskgrid','assignment','submit'].includes(k)?{0:1}:{}
+ return {sent:{title:'이차함수의 그래프',student:'student01',ids:[0,1,2],round:1},answers,drafts:{},index:0,done,submittedAt:done?'예시 14:30':''}
+}
 function snapshot(){
- trial.sent={title:trial.title.trim(),ids:[...trial.paper]}
- trial.answers={};trial.index=0;trial.done=false
+ assignRound({title:trial.title.trim(),student:trial.student.trim(),ids:[...trial.paper]})
 }
 function route(){
  const hash=location.hash.slice(1)
@@ -32,7 +59,7 @@ function route(){
 }
 function startDemo(page){
  originKey=dialog.open&&dialog.querySelector('aside')?dialog.dataset.current:''
- if(['inbox','results','family'].includes(page)&&!trial.sent)trial.sent={title:'이차함수의 그래프',ids:[0,1,2]}
+ if(['inbox','results','family'].includes(page)&&!trial.sent)Object.assign(trial,exampleAssignment(originKey))
  history.replaceState(null,'','#try-'+page)
  draw(page)
 }
@@ -66,24 +93,40 @@ function draw(page,msg=''){
    questions.map((q,i)=>t.paper.includes(i)?'':btn('add'+i,'＋ '+q.q,'wide')).join('')+mainBtn('assign','배정 대상 선택 · '+t.paper.length+'문항',disabled(!t.paper.length))+(a?btn('results','보낸 과제 확인'):'')
  }else if(page==='assign'){
   title='저장하고 과제 배정'
-  body=panel(esc(t.title)+' · '+t.paper.length+'문항')+'<label>학생 아이디<input id="student" maxlength="30" value="'+esc(t.student)+'"></label><small>체험용 아이디 student01만 입력하세요. 지정한 학생만 풀 수 있고, 이후 편집해도 보낸 시험지는 유지돼요.</small>'+(a?'<p>다시 배정하면 이 체험의 이전 답안이 초기화돼요.</p>':'')+mainBtn('send','이 학생에게 배정')+btn('edit','편집으로 돌아가기')
+  body=panel(esc(t.title)+' · '+t.paper.length+'문항')+'<label>학생 아이디<input id="student" maxlength="30" value="'+esc(t.student)+'"></label><small>체험용 아이디 student01만 입력하세요. 지정한 학생만 풀 수 있고, 이후 편집해도 보낸 시험지는 유지돼요.</small>'+(a?'<p>기존 회차의 답안과 제출 기록은 유지돼요.</p>':'')+mainBtn('send','이 학생에게 배정')+btn('edit','편집으로 돌아가기')
+ }else if(page==='again'){
+  title='새 회차를 배정할까요?'
+  body=panel(esc(t.title)+' · '+t.paper.length+'문항 · '+esc(t.student))+
+   panel('기존 '+assignmentRows().length+'회차 · 제출 '+assignmentRows().filter(r=>r.done).length+'건을 보존해요.')+
+   mainBtn('resend','새 회차 배정')+btn('assign','취소')
  }else if(page==='results'){
   title='과제 제출 현황'
-  body=panel('<b>'+esc(a.title)+'</b><p>'+esc(a.student||'student01')+' · '+(t.done?'제출 완료 · '+score()+' / '+n+' 정답':saved?'풀이 중':'미시작')+'</p>')+mainBtn('inbox','학생 화면으로 전환')+(a.items?btn('teacher','교사 제출 현황'):btn('edit','원본 편집'))+btn('family','학부모 화면')
+  body=panel('<b>'+a.round+'회차 · '+esc(a.title)+'</b><p>'+esc(a.student)+' · '+assignmentStatus(t)+'</p>')+mainBtn('inbox','학생 화면으로 전환')+btn('teacher','교사 제출 현황')+(a.items?'':btn('edit','원본 편집'))+btn('family','학부모 화면')
  }else if(page==='family'){
   title='자녀 학습 현황'
-  body='<label>연결된 자녀<select id="child"><option value="1">자녀 1</option><option value="2" '+(t.child===2?'selected':'')+'>자녀 2</option></select></label><small>읽기 전용 · 예시 가정</small>'+(t.child!==(a.student==='student02'?2:1)?panel('아직 배정된 과제가 없어요.'):panel('<strong>'+(t.done?'제출 1건 · 미제출 0건':'제출 0건 · 미제출 1건')+'</strong><p>'+esc(a.title)+' · '+(t.done?'제출 완료':'남은 과제')+'</p>'))+btn('results','교사 화면으로 전환')
+  const rows=assignmentRows().filter(row=>row.sent.student==='student0'+t.child)
+  const completed=rows.filter(row=>row.done).length
+  body='<label>연결된 자녀<select id="child"><option value="1">자녀 1</option><option value="2" '+(t.child===2?'selected':'')+'>자녀 2</option></select></label><small>읽기 전용 · 예시 가정</small>'+
+   (!rows.length?panel('아직 배정된 과제가 없어요.'):panel('<strong>제출 '+completed+'건 · 미제출 '+(rows.length-completed)+'건</strong>'+
+   rows.map(row=>'<p>'+row.sent.round+'회차 · '+esc(row.sent.title)+' · '+(row.done?'제출 완료':'남은 과제')+'</p>').join('')))+btn('results','교사 화면으로 전환')
  }else if(page==='inbox'){
-  title=(a.student||'student01')+' · 배정된 과제'
-  body=panel('<b>'+esc(a.title)+'</b><p>'+n+'문항 · '+(t.done?'제출 완료':saved+'개 저장')+'</p>')+mainBtn(t.done?'done':'resume',t.done?'결과 보기':saved?'이어서 풀기':'과제 시작')+btn('results','교사 화면으로 전환')
+  title=a.student+' · 배정된 과제'
+  body=panel('<b>'+a.round+'회차 · '+esc(a.title)+'</b><p>'+n+'문항 · '+assignmentStatus(t)+'</p>')+
+   mainBtn(t.done?'done':'resume',t.done?'결과 보기':saved===n?'답안 검토 후 제출':saved?'이어서 풀기':'과제 시작')+
+   trial.previous.filter(r=>r.sent.student===a.student).map(r=>btn('round'+r.sent.round,r.sent.round+'회차 · '+r.sent.title+' · '+assignmentStatus(r),'wide')).join('')+
+   btn('results','교사 화면으로 전환')
  }else if(page==='solve'){
-  const id=a.ids[t.index],q=(a.items||questions)[id],locked=id in t.answers
+  const id=a.ids[t.index],q=(a.items||questions)[id],locked=id in t.answers,choice=t.answers[id]??t.drafts[id]
   title='문제 '+(t.index+1)+' / '+n
-  body='<div class="flex">'+a.ids.map((v,i)=>btn('go'+i,(i+1)+(v in t.answers?' ✓':''),i===t.index?'on':'')).join('')+'<progress value="'+saved+'" max="'+n+'"></progress><small>'+saved+' / '+n+' 저장 · 선택 즉시 저장되며 바꿀 수 없어요.</small><b>'+esc(q.q)+'</b>'+q.opts.map((o,i)=>btn('save'+i,o,'wide '+(t.answers[id]===i?'on':''),disabled(locked))).join('')+
-  (saved===n?mainBtn('submit','과제 제출'):locked?mainBtn('resume','남은 문제 풀기'):'')+btn('inbox','목록으로')+btn('fail','연결 오류 체험')
+  body='<div class="flex">'+a.ids.map((v,i)=>btn('go'+i,(i+1)+(v in t.answers?' ✓':v in t.drafts?' · 선택':''),i===t.index?'on':'')).join('')+
+   '<progress value="'+saved+'" max="'+n+'"></progress><small role="status">'+saved+' / '+n+' 저장 · '+(locked?'답안 저장 완료':'확정 전에는 답을 바꿀 수 있어요.')+'</small><b>'+esc(q.q)+'</b>'+
+   q.opts.map((o,i)=>btn('save'+i,o,'wide '+(choice===i?'on':''),'aria-pressed="'+(choice===i)+'" '+disabled(locked))).join('')+
+   (saved===n?mainBtn('submit','과제 제출'):locked?mainBtn('resume','남은 문제 풀기'):
+    mainBtn('confirm',choice===undefined?'답 선택 후 확정':(choice+1)+'번 확정 · 이후 변경 불가',disabled(choice===undefined)))+
+   btn('inbox','목록으로')+btn('fail','연결 오류 체험')
  }else if(page==='fail'){
   title='저장 상태를 확인할 수 없어요'
-  body=panel('목록에서 과제를 다시 열어 저장된 답을 확인해 주세요.')+mainBtn('inbox','목록으로 돌아가기')
+  body=panel('선택한 답은 이 탭에 남아 있어요. 같은 문항을 다시 확인하세요.')+mainBtn('solve','저장 상태 다시 확인')+btn('inbox','목록으로 돌아가기')
  }else if(page==='done'){
   title='제출 완료'
   body=panel(esc(a.title)+'<h2>'+n+'문제 중 '+score()+'개 정답</h2>')+mainBtn('results','교사 제출 현황 확인')+btn('family','학부모 화면')+btn('inbox','과제 목록')
@@ -118,16 +161,36 @@ document.addEventListener('click',e=>{
   case 'assign':return t.title.trim()?draw('assign'):draw('edit','시험지 제목을 입력하세요.')
   case 'send':
    if(t.student.trim()!=='student01')return draw('assign','학생을 찾지 못했어요. student01로 다시 시도하세요.')
+   if(t.sent)return draw('again')
    snapshot();return draw('results','과제를 배정했어요.')
+  case 'resend':snapshot();return draw('results','새 회차를 배정했어요.')
+  case 'round':switchAssignment(i);return draw('inbox')
   case 'resume':t.index=Math.max(0,t.sent.ids.findIndex(id=>!(id in t.answers)));return draw('solve')
   case 'go':t.index=i;return draw('solve')
   case 'save':{
    const id=t.sent.ids[t.index]
-   if(!(id in t.answers))t.answers[id]=i
+   if(id in t.answers)return
+   t.drafts[id]=i
+   const root=el.closest('.trial')
+   root.querySelectorAll('[data-act^=save]').forEach(b=>{
+     b.classList.toggle('on',b===el)
+     b.setAttribute('aria-pressed',String(b===el))
+   })
+   const confirm=root.querySelector('[data-act=confirm]')
+   confirm.textContent=(i+1)+'번 확정 · 이후 변경 불가'
+   confirm.disabled=false
+   root.querySelector('[data-act=go'+t.index+']').textContent=(t.index+1)+' · 선택'
+   return
+  }
+  case 'confirm':{
+   const id=t.sent.ids[t.index]
+   if(id in t.drafts&&!(id in t.answers)){
+    t.answers[id]=t.drafts[id];delete t.drafts[id]
+   }
    return draw('solve')
   }
   case 'submit':
-   if(t.sent.ids.every(id=>id in t.answers)){t.done=true;draw('done')}
+   if(t.sent.ids.every(id=>id in t.answers)){t.done=true;t.submittedAt=new Date().toLocaleString('ko-KR');draw('done')}
    return
   case 'pick':t.choice=i;return draw('practice')
   case 'advance':t.choice=null;t.practice=(t.practice+1)%3;return draw(t.practice?'practice':'finish')

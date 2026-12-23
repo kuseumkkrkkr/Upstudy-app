@@ -1,4 +1,6 @@
 // Local, disposable exercises. No persistent storage or network operations.
+const friendState={}
+const studyGroup={name:'수요일 수학 모임'}
 ;(() => {
   const button = (id, label, primary=false) => '<button type="button" data-tool="'+id+'"'+(primary?' class="primary"':'')+'>'+esc(label)+'</button>'
   const row = (...items) => '<div class="flex">'+items.join('')+'</div>'
@@ -61,21 +63,42 @@
 
   let day='2026-06-10'
   const events=[{day,start:'18:00',end:'19:00',title:'이차함수 복습'}]
-  function calendar(root){
-    root.innerHTML='<label>날짜<input type="date" value="'+day+'"></label><div class="panel"></div>'+button('add','개인 일정 추가',true)
-    const list=root.querySelector('.panel')
+  const removed=[]
+  function calendar(root,s){
+    const month=s.k==='month'
+    root.innerHTML=row(button('cal','일간',!month),button('month','월간',month))+
+      '<label>날짜<input type="date" value="'+day+'"></label><div class="panel"></div><div role="status"></div>'+button('add','개인 일정 추가',true)
+    const list=root.querySelector('.panel'),status=root.querySelector('[role=status]')
     const draw=()=>{
-      list.innerHTML=events.map((e,i)=>e.day===day?'<p>'+esc(e.start+'~'+e.end+' '+e.title)+' '+button(i,'삭제')+'</p>':'').join('')||'선택한 날짜의 일정이 없습니다.'
-      list.querySelectorAll('button').forEach(b=>b.onclick=()=>{events.splice(Number(b.dataset.tool),1);draw()})
+      if(month){
+        const counts=new Map()
+        for(const e of events)if(e.day.startsWith(day.slice(0,7)))counts.set(e.day,(counts.get(e.day)||0)+1)
+        list.innerHTML=[...counts.keys()].sort().map(d=>button(d,d+' · '+counts.get(d)+'건')).join('')||'이번 달 일정이 없습니다.'
+        list.querySelectorAll('button').forEach(b=>b.onclick=()=>{day=b.dataset.tool;show('date')})
+      }else{
+        list.innerHTML=events.map((e,i)=>e.day===day?'<p>'+esc(e.start+'~'+e.end+' '+e.title)+' '+button(i,'삭제')+'</p>':'').join('')||'선택한 날짜의 일정이 없습니다.'
+        list.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+          removed.push(events.splice(Number(b.dataset.tool),1)[0]);draw()
+          status.querySelector('button').focus()
+        })
+      }
+      const item=removed.at(-1)
+      status.innerHTML=item?esc(item.day+' · '+item.title+' 삭제됨 ')+button('undo','실행 취소'):''
+      if(item)status.querySelector('button').onclick=()=>{
+        removed.pop()
+        if(!events.some(e=>e.day===item.day&&e.start===item.start&&e.title===item.title))events.push(item)
+        events.sort((a,b)=>a.start.localeCompare(b.start))
+        day=item.day;show('date')
+      }
     }
-    root.querySelector('input').onchange=e=>{if(e.target.value){day=e.target.value;draw()}}
-    root.querySelector('[data-tool=add]').onclick=()=>show('event')
+    root.querySelector('input').onchange=e=>{if(e.target.value){day=e.target.value;draw()}else e.target.value=day}
+    bind(root,{cal:()=>show('cal'),month:()=>show('month'),add:()=>show('event')})
     draw()
   }
   live.cal=live.month=live.date=calendar
   live.event=root=>{
-    root.innerHTML='<label>일정 제목<input maxlength="60" value="다항식 오답 정리"></label><label>날짜<input type="date" value="'+day+'"></label><label>시작<input type="time" value="17:00"></label><label>종료<input type="time" value="17:30"></label><div role="status"></div>'+button('save','일정 저장',true)
-    bind(root,{save:()=>{
+    root.innerHTML='<label>일정 제목<input maxlength="60" value="다항식 오답 정리"></label><label>날짜<input type="date" value="'+day+'"></label><label>시작<input type="time" value="17:00"></label><label>종료<input type="time" value="17:30"></label><div role="status"></div>'+button('save','일정 저장',true)+button('cancel','취소')
+    bind(root,{cancel:()=>show('cal'),save:()=>{
       const [title,d,start,end]=Array.from(root.querySelectorAll('input'),x=>x.value.trim())
       const out=root.querySelector('[role=status]')
       if(!title||!d||!start||!end||start>=end){out.textContent='제목과 날짜를 확인하고 종료 시간을 시작보다 늦게 정하세요.';return}
@@ -88,8 +111,8 @@
     root.innerHTML='<label>친구 검색<input type="search" placeholder="예시 친구 검색"></label><div class="panel"></div>'+row(button('requests','받은 요청 '+received.length),button('add','친구 추가'))
     const input=root.querySelector('input'),out=root.querySelector('.panel')
     input.oninput=()=>{
-      out.innerHTML=friends.filter(x=>x.includes(input.value.trim())).map(x=>button(x,x+' · 대화')).join(' ')||'일치하는 친구가 없어요.'
-      for(const b of out.querySelectorAll('button'))b.onclick=()=>{peer=b.dataset.tool;show('chat')}
+      out.innerHTML=friends.filter(x=>x.includes(input.value.trim())).map(x=>row(button(x,x+' · 대화'),button('menu'+x,'친구 메뉴'))).join(' ')||'일치하는 친구가 없어요.'
+      for(const b of out.querySelectorAll('button'))b.onclick=()=>{const menu=b.dataset.tool.startsWith('menu');peer=menu?b.dataset.tool.slice(4):b.dataset.tool;show(menu?'friendmenu':'chat')}
     }
     input.oninput()
     bindNav(root)
@@ -117,12 +140,13 @@
     bindNav(root)
   }
   let peer='math01'
-  const chats=new Map([['math01',['꼭짓점의 x좌표는 어떻게 구했어?']],['group',['오늘은 그래프 평행이동을 같이 풀어요.']]])
+  const chats=new Map([['math01',['꼭짓점의 x좌표는 어떻게 구했어?']],['group:수요일 수학 모임',['오늘은 그래프 평행이동을 같이 풀어요.']]])
+  Object.assign(friendState,{names:friends,current:()=>peer,select:name=>{peer=name},latest:name=>chats.get(name)?.at(-1)||'새 대화'})
   function chat(root,key){
-    const group=key==='group'
+    const group=key.startsWith('group:')
     if(!chats.has(key))chats.set(key,[])
     const messages=chats.get(key)
-    root.innerHTML='<b>'+(group?'수요일 수학 모임':esc(key))+'</b><div class="panel"></div><label>체험 메시지<input placeholder="예시 문장만 입력하세요" maxlength="150"></label>'+button('send','보내기',true)+(group?button('share','자료 선택'):button('deletechat','대화 삭제'))
+    root.innerHTML='<b>'+(group?esc(studyGroup.name):esc(key))+'</b><div class="panel"></div><label>체험 메시지<input placeholder="예시 문장만 입력하세요" maxlength="150"></label>'+button('send','보내기',true)+(group?button('share','자료 선택'):button('deletechat','대화 삭제'))
     const input=root.querySelector('input'),out=root.querySelector('.panel')
     function draw(){
       out.innerHTML=messages.map(m=>'<p>'+esc(m)+'</p>').join('')||'첫 메시지를 작성해 보세요.'
@@ -137,14 +161,14 @@
     bind(root,{send});bindNav(root)
   }
   live.chat=root=>chat(root,peer)
-  live.gchat=root=>chat(root,'group')
+  live.gchat=root=>chat(root,'group:'+studyGroup.name)
   live.deletechat=root=>{
     root.innerHTML=row(peer,button('clear','체험 대화 삭제'),button('chat','취소'))
     bind(root,{clear:()=>{chats.delete(peer);show('friends')}});bindNav(root)
   }
   live.share=root=>{
-    root.innerHTML='<label>수요일 수학 모임에 공유할 자료<select><option>이차함수 연습 6문항</option><option>다항식 개념 교재</option></select></label>'+button('share','자료 공유 체험',true)
-    bind(root,{share:()=>{chats.get('group').push('공유 자료 · '+root.querySelector('select').value);show('gchat')}})
+    root.innerHTML='<label>'+esc(studyGroup.name)+'에 공유할 자료<select><option>이차함수 연습 6문항</option><option>다항식 개념 교재</option></select></label>'+button('share','자료 공유 체험',true)
+    bind(root,{share:()=>{const key='group:'+studyGroup.name;if(!chats.has(key))chats.set(key,[]);chats.get(key).push('공유 자료 · '+root.querySelector('select').value);show('gchat')}})
   }
   const checks={'PDF형 페이지 보기':true,'모바일 간편풀이':false,'새 알림 표시':true}
   live.settings=root=>{

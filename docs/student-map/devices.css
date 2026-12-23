@@ -202,3 +202,59 @@ body[data-device=tablet] .withDesk.singleTask:not(.authView){
  #filters select{flex:1 0 45%;min-width:0}
  .tools{padding:8px 0}
 }
+
+/* Keep the answer key beside its choice. Use the same rows on a phone. */
+#detail .prototype .live:has(input[name=stem]){
+ display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;align-items:center
+}
+#detail .prototype .live:has(input[name=stem])>:not(label:has([name=correct]),input[name^=o]){grid-column:1/-1}
+#detail .prototype .live:has(input[name=stem]) :is(input[name^=o],label,button){margin:0}
+#detail .prototype .live:has(input[name=stem]) label:has([name=correct]){
+ padding:10px 5px;cursor:pointer;border-radius:7px;font-size:14px
+}
+#detail .prototype .live:has(input[name=stem]) label:has([name=correct]:checked){background:#eaf0ff;color:#1342be}
+#detail .prototype .live:has(input[name=stem]) [role=status]:empty{display:none}
+.prototype .editorActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prototype .editorActions button.primary{flex:1 0 154px;margin:0}
+#detail :is(button,summary,input,select,textarea,[tabindex="0"]):focus-visible{outline:3px solid #174be2;outline-offset:2px}
+#detail .prototype [role=status]:not(:empty){font-size:15px;margin:10px 0;padding:10px;background:#eff4ff;color:#143992;border-radius:8px}
+#detail .prototype .live input:not([type=radio],[type=checkbox]),#detail .prototype .live select,#detail .prototype .live textarea{font-size:16px}
+#detail .prototype .live :is(button,select,input:not([type=checkbox],[type=radio])){min-height:42px}
+#detail .prototype .live>label:has(input[type=checkbox]){padding:9px 0;cursor:pointer}
+#detail .prototype .appTop button{min-width:42px;min-height:42px}
+#detail .prototype .live{overflow-wrap:anywhere}
+#detail .prototype .live [hidden]{display:none!important}
+#detail .prototype .inner:has(input[name=course]) .live .panel{padding:10px 14px;margin:6px 0}
+@media(min-width:760px){
+ #detail .prototype .inner:has(input[name=course]) .live{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;align-items:center}
+ #detail .prototype .inner:has(input[name=course]) .live>:is(label,.primary,[role=status],[data-teach=undo],[data-teach=add]){grid-column:1/-1;margin:2px 0}
+ #detail .prototype .inner:has(input[name=course]) .live .panel{grid-column:1}
+ #detail .prototype .inner:has(input[name=course]) .live [data-teach^=del]{grid-column:3}
+ .wide #detail .prototype.singleTask .inner:has(input[name=course],input[name=stem]){margin:14px auto;padding:18px 24px}
+ .wide #detail .prototype.singleTask .inner:has(input[name=course],input[name=stem]) h2{margin:0 0 5px;font-size:24px}
+ .wide #detail .prototype.singleTask .inner:has(input[name=course],input[name=stem]) .guide{margin-bottom:8px}
+}
+.prototype .scheduleTimes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prototype .scheduleTimes label{margin:0}
+#detail .prototype .scheduleTimes input{padding:8px 4px}
+/* Programmatic focus announces the new title. Interactive focus keeps its blue ring. */
+#detail h2[tabindex="-1"]:focus{outline:none}
+#detail .prototype[data-screen=editprofile] .live{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px
+}
+#detail .prototype[data-screen=editprofile] .live>:not(label:nth-of-type(3),label:nth-of-type(4)){grid-column:1/-1}
+#detail .prototype[data-screen=editprofile] .live label{margin:0}
+@media(max-width:759px){
+ #detail .prototype .inner:has([name=course]) .live{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}
+ #detail .prototype .inner:has([name=course]) .live>:is(label,.primary,[role=status],[data-teach=undo],[data-teach=add],.panel:first-child){grid-column:1/-1;margin:2px 0}
+ #detail .prototype .inner:has([name=course]) .live .panel:not(:first-child){grid-column:1;margin:0;padding:10px 6px}
+ #detail .prototype .inner:has([name=course]) [data-teach^=del]{grid-column:3}
+ #detail .prototype .inner:has([name=course]) [data-teach^=conditions]{grid-column:1/3}
+}
+#detail .inspector summary{padding:12px 4px;cursor:pointer;color:#46566e;font-size:14px;font-weight:600}
+#detail .inspector[open] summary{border-bottom:1px solid #e1e5ef;margin-bottom:12px}
+#detail:not(:has(.workplane)) .detail>aside:has(.inspector:not([open])){padding-block:0}
+@media(max-width:700px){
+ body:not(.wide) #detail .detail>.prototype:not(.workplane){display:flex;flex-direction:column;min-height:calc(94dvh - 82px)}
+ body:not(.wide) #detail .detail>.prototype:not(.workplane) .inner{flex:1}
+}

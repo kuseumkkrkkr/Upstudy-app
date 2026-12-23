@@ -1,10 +1,10 @@
 ;(()=>{
   const button=(l,k)=>'<button data-to="'+k+'">'+esc(l)+'</button>'
   const learner={grade:'고1',track:'공통수학'}
-  for(const k of ['login','loginerror','t_login','t_autherror']){
+  for(const k of ['loginerror','t_autherror']){
     live[k]=(root,s)=>{
       const staff=k.startsWith('t_')
-      root.innerHTML='<p>체험 계정으로 로그인</p><div class="panel">'+(staff?'teacher01':'student01')+'　·　••••••••</div><button class="primary" data-to="'+(staff?'t_home':'home')+'">로그인</button> '+button('인증 오류 재현',staff?'t_autherror':'loginerror')+button('회원가입',staff?'t_signup':'signup')+(staff?button('학생으로 전환','login'):button('계정 없이 체험','read'))
+      root.innerHTML='<p role="alert">로그인 정보를 확인할 수 없어요. '+(staff?'교사':'학생')+' 계정인지 확인하고 다시 시도하세요.</p><button class="primary" data-to="'+(staff?'t_login':'login')+'">로그인 다시 시도</button>'+button('다른 역할 선택','outside')+button('회원가입',staff?'t_signup':'signup')
     }
   }
   live.signup=root=>{
@@ -29,12 +29,21 @@
     root.innerHTML='<div class="panel">student01 · '+learner.grade+' · '+learner.track+'</div><label><input type="checkbox"> 이용 안내에 동의합니다</label><button class="primary" disabled data-to="home">가입 완료 체험</button>'
     root.querySelector('input').onchange=e=>root.querySelector('button').disabled=!e.target.checked
   }
-  for(const k of ['p_login','p_required','p_invalid','p_unlinked','p_unavailable','p_error','p_reset']){
-    live[k]=root=>{
-      root.innerHTML='<label>체험용 접속 코드<select><option>코드 선택</option><option>유효한 코드</option><option>유효하지 않은 코드</option><option>연결된 자녀 없음</option><option>서비스 중단</option></select></label><button class="primary">확인</button>'
-      root.querySelector('button').onclick=()=>show(['p_required','p_loading','p_invalid','p_unlinked','p_unavailable'][root.querySelector('select').selectedIndex])
-    }
+  const codeStates={
+    p_login:'체험 코드를 선택해 주세요. 실제 코드는 입력하지 마세요.',
+    p_required:'코드가 비어 있어요. 먼저 아래에서 체험 코드를 선택하세요.',
+    p_invalid:'이 코드는 유효하지 않아요. 최신 코드를 확인하거나 담당 교사에게 재발급을 요청하세요.',
+    p_unlinked:'아직 자녀 연결 승인이 없어요. 담당 교사에게 연결을 요청한 후 다시 확인하세요.',
+    p_reset:'조회를 종료했어요. 다시 보려면 접속 코드를 선택하세요.'
   }
+  for(const [k,message] of Object.entries(codeStates))live[k]=root=>{
+    root.innerHTML='<p role="status">'+message+'</p><label>체험용 접속 코드<select><option>코드 선택</option><option>유효한 코드</option><option>유효하지 않은 코드</option><option>연결된 자녀 없음</option><option>서비스 중단</option></select></label><button disabled class="primary">확인</button>'+button('역할 선택','outside')
+    const code=root.querySelector('select'),check=root.querySelector('button')
+    code.onchange=()=>check.disabled=!code.selectedIndex
+    check.onclick=()=>show(['p_required','p_loading','p_invalid','p_unlinked','p_unavailable'][code.selectedIndex])
+  }
+  live.p_unavailable=r=>r.innerHTML='<p>서비스 점검 중에는 코드를 다시 발급받을 필요가 없어요.</p>'+button('접속 다시 시도','p_login')+button('나가기','outside')
+  live.p_error=r=>r.innerHTML='<p>연결이 끊겨 학습 기록을 가져오지 못했어요. 연결 상태를 확인하세요.</p>'+button('다시 불러오기','p_loading')+button('조회 종료','p_reset')
   live.p_picker=root=>{
     root.innerHTML='<label>자녀 선택<select><option>자녀 1 · 학습 기록 있음</option><option>자녀 2 · 학습 기록 없음</option></select></label><button class="primary">현황 열기</button>'
     root.querySelector('button').onclick=()=>show(root.querySelector('select').selectedIndex?'p_empty':'p_dashboard')
@@ -56,6 +65,24 @@
   }
 })()
 ;(()=>{
+ let removed=null,activeBlock=0,savedBook=null
+ const kinds=['본문','대제목','소주제','수식','이미지','문제','그래프','구분선']
+ live.t_types=root=>{
+   if(!book.blocks.length){
+     root.innerHTML='<p>유형을 바꿀 블록이 없어요.</p><button data-to="t_slash">블록 추가</button>'
+     return
+   }
+   const options=items=>items.map(t=>'<option>'+esc(t)+'</option>').join('')
+   root.innerHTML='<label>변경할 블록<select>'+options(book.blocks.map(([kind,v],i)=>(i+1)+' · '+kind+' · '+v.slice(0,28)))+'</select></label><label>새 유형<select>'+options(kinds)+'</select></label><p>내용과 순서는 유지돼요.</p><button class="primary">유형 적용</button><button data-to="t_bookedit">취소</button>'
+   const [which,type]=root.querySelectorAll('select')
+   which.selectedIndex=Math.min(activeBlock,book.blocks.length-1)
+   which.onchange=()=>{type.value=book.blocks[which.selectedIndex][0]}
+   which.onchange()
+   root.querySelector('button').onclick=()=>{
+     book.blocks[which.selectedIndex][0]=type.value
+     show('t_bookedit')
+   }
+ }
  const book={name:'이차함수 탐구',subtitle:'그래프 읽기',blocks:[['대제목','꼭짓점과 대칭축'],['수식','y = (x − 2)² + 1']]}
  for(const key of ['t_body','t_title','t_sub','t_math','t_question','t_graph','t_image','t_line']){
    live[key]=(root,s)=>{
@@ -73,6 +100,15 @@
    function paint(){
      root.innerHTML=preview?'<h3>'+esc(book.name)+'</h3><p>'+esc(book.subtitle)+'</p>':'<label>교재 제목<input value="'+esc(book.name)+'"></label><label>부제목<input value="'+esc(book.subtitle)+'"></label>'
      if(!preview)root.querySelectorAll('input').forEach((el,i)=>el.oninput=()=>book[i?'subtitle':'name']=el.value)
+     if(!preview&&removed){
+       const msg=document.createElement('div')
+       msg.setAttribute('role','status')
+       msg.textContent=removed.block[0]+' 블록을 뺐어요. '
+       const undo=document.createElement('button')
+       undo.textContent='실행 취소'
+       undo.onclick=()=>{book.blocks.splice(removed.index,0,removed.block);removed=null;paint()}
+       msg.append(undo);root.append(msg)
+     }
      book.blocks.forEach(([name,v],i)=>{
        const box=document.createElement('div');box.className='panel'
        box.innerHTML='<small>'+esc(name)+'</small><p>'+esc(v)+'</p>'
@@ -80,12 +116,48 @@
          const up=document.createElement('button'),del=document.createElement('button')
          up.textContent='위로';up.disabled=!i
          up.onclick=()=>{book.blocks.splice(i-1,0,...book.blocks.splice(i,1));paint()}
-         del.textContent='빼기';del.onclick=()=>{book.blocks.splice(i,1);paint()}
-         box.append(up,del)
+         del.textContent='빼기';del.onclick=()=>{removed={block:book.blocks.splice(i,1)[0],index:i};paint();root.querySelector('[role=status] button').focus()}
+         const edit=document.createElement('button')
+         edit.textContent='수정'
+         edit.onclick=()=>{
+           root.querySelectorAll('button').forEach(b=>b.disabled=true)
+           root.querySelectorAll('input').forEach(b=>b.disabled=true)
+           const input=document.createElement('textarea'),save=document.createElement('button'),cancel=document.createElement('button')
+           input.value=v;input.setAttribute('aria-label',name+' 내용')
+           save.textContent='변경 저장';cancel.textContent='취소'
+           save.onclick=()=>{
+             if(!input.value.trim()){input.setCustomValidity('내용을 입력하세요.');input.reportValidity();return}
+             book.blocks[i]=[name,input.value.trim()];paint()
+           }
+           input.oninput=()=>input.setCustomValidity('')
+           cancel.onclick=paint
+           box.replaceChildren(input,save,cancel);input.focus()
+         }
+         const change=document.createElement('button')
+         change.textContent='유형 변경'
+         change.onclick=()=>{activeBlock=i;show('t_types')}
+         box.append(edit,change,up,del)
        }
        root.append(box)
      })
-     root.insertAdjacentHTML('beforeend',preview?'<button data-to="t_bookedit">편집으로</button>':'<button data-to="t_slash">＋ 블록 추가</button><button class="primary" data-to="t_preview">학생 화면 미리보기</button>')
+     if(preview){
+       root.insertAdjacentHTML('beforeend','<button data-to="t_bookedit">편집으로</button><button data-to="t_toc">목차</button><button data-to="t_booksearch">교재 검색</button>')
+       return
+     }
+     const saveBar=document.createElement('div')
+     saveBar.innerHTML='<div class="editorActions"><button data-to="t_slash">＋ 블록 추가</button><button data-to="t_preview">학생 화면 미리보기</button><button class="primary">저장</button></div><output role="status"></output>'
+     const status=saveBar.querySelector('output')
+     const update=()=>status.textContent=JSON.stringify(book)===savedBook?'이 탭에 저장됨':savedBook?'저장하지 않은 변경사항':'새로고침 전까지 이 탭에서만 유지돼요.'
+     saveBar.querySelector('.primary').onclick=()=>{
+       if(!book.name.trim()||!book.blocks.length){
+         status.textContent='교재 제목과 블록 한 개 이상이 필요해요.'
+         root.querySelector('input').focus()
+         return
+       }
+       savedBook=JSON.stringify(book);update()
+     }
+     root.oninput=()=>{if(!root.querySelector('.panel textarea'))update()}
+     root.prepend(saveBar);update()
    }
    paint()
  }

@@ -49,12 +49,13 @@ function rail(s){
  ['p_dashboard','학습 현황','home'],['p_picker','자녀 선택','profile'],['p_reset','조회 종료','back']
  ]:[
  ['home','오늘','home'],['learn','학습','learn'],['mycourse','코스','course'],['text','교재','mark'],['book','문제집','notes'],['assign','과제','assign'],['wrong','오답 노트','undo'],['cal','일정','cal'],['all','전체 메뉴','all']]
- return '<nav class="rail" aria-label="주요 메뉴">'+sections.map(([k,l,g])=>'<button type="button" data-to="'+k+'" class="'+(s.k===k?'here':'')+'">'+icon(g)+'<span>'+l+'</span></button>').join('')+'</nav>'
+ return '<nav class="rail" aria-label="주요 메뉴">'+sections.map(([k,l,g])=>'<button type="button" data-to="'+k+'"'+sectionAttrs(k,s)+'>'+icon(g)+'<span>'+l+'</span></button>').join('')+'</nav>'
 }
 function needsInk(s){
  return writingKeys.has(s.k)
 }
 function singleTask(s){
+ if(['t_manual','t_manual_error','t_module','t_modules','t_course_new','t_course_edit','t_book','t_bookedit'].includes(s.k))return true
  return s.role==='학생'&&!needsInk(s)&&!['home','today','learn','notes','all','mycourse','library','cal','friends','arena','groups','activity','history','text','book'].includes(s.k)
 }
 function companion(s){
@@ -69,7 +70,7 @@ function companion(s){
  return '<h3>단원 학습 기록</h3><div class="deskScore"><small>이차함수 · 6문제</small><strong>'+start.attempts+' <small>문제 풀이</small></strong><progress value="'+start.attempts+'" max="6"></progress><small>정답 '+start.correct+'개　·　남은 문제 '+(6-start.attempts)+'개</small></div><h3>오늘 일정</h3>'+agenda+jump('notes','내 노트',trial.note?trial.note.slice(0,38):'최근 메모 열기','notes')
 }
 function frameDesk(s,face){
- const auth=/^(login|signup|account|confirm|outside|loginerror|t_auth|t_login|t_signup|t_autherror|p_login|p_required|p_invalid|p_unavailable|p_unlinked|p_reset|p_check)$/.test(s.k)
+ const auth=/^(login|signup|account|confirm|outside|loginerror|t_auth|t_login|t_signup|t_autherror|p_login|p_required|p_invalid|p_unavailable|p_unlinked|p_reset|p_check|p_error)$/.test(s.k)
  if(auth)face.classList.add('authView')
  face.classList.add('withDesk')
  const summary=auth?'<div class="welcome"><small>Σ　AIFlow　 /　'+s.role+'</small><h3>'+({학생:'생각을 적고<br>수학을 풀어요.',교사:'수업을 준비하고<br>성장을 확인해요.',학부모:'자녀의 학습을<br>함께 살펴봐요.'}[s.role])+'</h3>'+art.graph+'</div>':rail(s)

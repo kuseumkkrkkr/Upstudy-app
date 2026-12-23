@@ -31,7 +31,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:94
 @media print{.trybar{display:none}}
 /*STYLE*/
 </style></head>
-<body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">인터랙티브 시안</span></div><div class="flex"><button id="report">검사 기록</button><a id="pdfLink" href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
+<body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">인터랙티브 시안</span></div><div class="flex"><button id="report">운영 앱 검사 기록</button><a id="pdfLink" href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
 <main><div class="intro"><div><h1>전체 화면 지도</h1><p>카드에서 내용을 읽고, 화면을 열어 조작해 보세요. 축소 보기에서는 기기별 배치를 비교할 수 있어요.</p></div><div class="switch" id="roles"></div></div>
 <div id="deviceBar"></div><section class="trybar">
 <button data-to="home"><small>01　학생</small><strong>오늘의 학습 ↗</strong><span>교재 탐구 · 문제 풀이 · 오답</span></button>
@@ -48,7 +48,7 @@ let role='',mode='cards',visible=[]
 const label=a=>a.split('>')[0].replace(/^\?/,'').replace(/[+!~]$/,'').replaceAll('_',' ')
 const edges=s=>s.actions.filter(a=>a.includes('>')).map(a=>[label(a),a.split('>')[1]])
 const state=s=>notes[s.k]||(/비활성/.test(s.group)?['조건부','현재 환경에서 비활성']:['미확인','실제 앱에서 추가 확인이 필요합니다.'])
-const flag=s=>'<span class="flag '+({'우선 검토':'issue','동작 확인':'done'}[state(s)[0]]||'')+'">'+state(s)[0]+'</span>'
+const flag=s=>'<span title="운영 앱 검사 상태" class="flag '+({'우선 검토':'issue','동작 확인':'done'}[state(s)[0]]||'')+'">'+state(s)[0]+'</span>'
 const link=(k,l)=>'<button data-to="'+k+'">'+esc(l||data[k].title)+'</button>'
 const art={
 graph:'<svg viewBox="0 0 180 68"><path d="M0 50H180 M90 0V68" stroke="#aab2c2"/><path d="M22 1 Q90 125 158 1" fill="none" stroke="#1f50ed" stroke-width="2"/></svg>',
@@ -70,6 +70,13 @@ function thumbnails(){
      const face=wrap.firstElementChild
      face.setAttribute('inert','')
      face.setAttribute('aria-hidden','true')
+     // Preserve control state in the inert card without copying typed credentials.
+     for(const el of face.querySelectorAll('select, input, textarea')){
+       if(el.tagName==='SELECT'){
+         for(const opt of el.options)opt.defaultSelected=opt.selected
+       }else if(el.type==='checkbox'||el.type==='radio')el.defaultChecked=el.checked
+       else if(el.type!=='password'&&el.type!=='file')el.defaultValue=el.value
+     }
      face.querySelectorAll('*').forEach(el=>{
        for(const attr of el.getAttributeNames()){
          if(attr==='id'||attr==='name'||attr.startsWith('data-'))el.removeAttribute(attr)
@@ -96,11 +103,11 @@ function render(){
  visible=arr.filter(s=>(!role||role===s.role)&&(!g||g===s.group)&&(!f||state(s)[0]===f)&&[num(s.k),s.k,s.title,s.path,s.group,...s.context,state(s)[1],...s.actions.map(label)].join(' ').toLowerCase().includes(q))
  $('digest').innerHTML='<span><b>'+visible.length+'</b> / '+arr.length+' 화면·상태　 ·　 '+visible.reduce((n,s)=>n+edges(s).length,0)+'개 이동 경로</span><button id="clear">필터 초기화</button>'
  $('clear').onclick=()=>{role=$('q').value=$('status').value='';sections();render()}
- modes.forEach(m=>$(m).classList.toggle('on',mode===m))
+ modes.forEach(m=>{$(m).classList.toggle('on',mode===m);$(m).setAttribute('aria-pressed',mode===m)})
  $('board').className=mode
  const groups=new Map()
  for(const s of visible){const key=s.role+s.group;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)}
- $('board').innerHTML=[...groups.values()].map(ss=>'<section class="group"><h2><i>'+ss[0].role+'</i>'+esc(ss[0].group)+' <small>'+ss.length+'</small></h2>'+(mode==='flow'?ss.map(s=>'<div class="flow"><div class="flex">'+link(s.k)+' → '+(edges(s).map(([l,k])=>link(k,l+' · '+data[k].title)).join('')||'연결 없음')+'</div></div>').join(''):'<div class="deck">'+ss.map(s=>'<button class="card" data-to="'+s.k+'" aria-label="'+esc(s.title)+'"><div class="label"><span class="number">'+num(s.k)+'</span><strong class="cardTitle">'+esc(s.title)+'</strong>'+flag(s)+'</div>'+(mode==='list'?'<span class="name">'+esc(s.title)+'</span>':phone(s))+'<span class="path">'+esc(s.path)+'</span><span class="cardOpen">열기 ↗</span></button>').join('')+'</div>')+'</section>').join('')||'<p class="empty">검색 결과가 없습니다.</p>'
+ $('board').innerHTML=[...groups.values()].map(ss=>'<section class="group"><h2><i>'+ss[0].role+'</i>'+esc(ss[0].group)+' <small>'+ss.length+'</small></h2>'+(mode==='flow'?ss.map(s=>'<div class="flow"><div class="flex">'+link(s.k)+' → '+(edges(s).map(([l,k])=>link(k,l+' · '+data[k].title)).join('')||'연결 없음')+'</div></div>').join(''):'<div class="deck">'+ss.map(s=>'<button class="card" data-to="'+s.k+'" aria-label="'+esc(s.title)+'"><div class="label"><span class="number">'+num(s.k)+'</span><strong class="cardTitle">'+esc(s.title)+'</strong>'+flag(s)+'</div>'+(mode==='list'?'<span class="name">'+esc(s.title)+'</span>':phone(s))+'<span class="path">'+esc(s.path)+'</span><span class="cardOpen">열기 ↗</span></button>').join('')+'</div>')+'</section>').join('')||'<p class="empty">검색 결과가 없어요. 검색어나 필터를 변경해 보세요.</p>'
  thumbnails()
 }
 function show(k,back=false){
@@ -114,13 +121,19 @@ function show(k,back=false){
    trail.push(dialog.dataset.current)
    if(trail.length>40)trail.shift()
  }
+ dialog.setAttribute('aria-label',s.role+' · '+s.title)
  dialog.dataset.current=k
- dialog.innerHTML='<div class="top"><span class="number">'+(trail.length?'<button id="goBack">← 돌아가기</button>':num(k)+' / '+arr.length)+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+sampleView(s)+'<aside><small>설계 검토　/　실제 앱 검사 상태</small><br>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><p>'+esc(s.context[0])+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">여기서는 입력 검증과 관계없이 이동 경로를 살펴볼 수 있어요. 실제 계정이나 운영 데이터는 변경되지 않아요.</p></aside></div>'
+ dialog.innerHTML='<div class="top"><span class="number">'+(trail.length?'<button id="goBack">← 돌아가기</button>':num(k)+' / '+arr.length)+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+sampleView(s)+'<aside><details class="inspector"><summary>설계 검토 · 연결 경로와 운영 앱 검사 기록</summary><br>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><p>'+esc(s.context[0])+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">여기서는 입력 검증과 관계없이 이동 경로를 살펴볼 수 있어요. 실제 계정이나 운영 데이터는 변경되지 않아요.</p></details></aside></div>'
  if($('goBack'))$('goBack').onclick=()=>show(trail.pop(),true)
  populate(s)
  prepareDetail()
  history.replaceState(null,'','#'+k)
  if(!dialog.open)dialog.showModal()
+ const heading=dialog.querySelector('.inner h2')
+ if(heading){
+   heading.tabIndex=-1
+   requestAnimationFrame(()=>{if(heading.isConnected&&dialog.open&&!dialog.querySelector('.live :focus'))heading.focus({preventScroll:true})})
+ }
  dialog.scrollTop=0
 }
 $('report').onclick=()=>{

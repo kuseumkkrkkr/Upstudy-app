@@ -3,7 +3,6 @@
  const head=(title,tag='')=>'<div class="split"><h3>'+title+'</h3><small>'+tag+'</small></div>'
  const stat=(num,text)=>'<div><b>'+num+'</b><small>'+text+'</small></div>'
  const metrics=(...rows)=>'<div class="metrics">'+rows.map(row=>stat(...row)).join('')+'</div>'
- const familyName=()=>trial.sent?.student==='student02'?2:1
  const chart='<svg class="quad" viewBox="0 0 142 110" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".24"><path d="M0 20H142 M0 40H142 M0 60H142 M0 80H142 M0 100H142 M20 0V110 M40 0V110 M60 0V110 M80 0V110 M100 0V110 M120 0V110"/></g><path d="M4 80H140 M40 2V106" stroke="currentColor" opacity=".65"/><path d="M7 4 Q65 180 123 4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="65" cy="92" r="4" fill="currentColor"/></svg>'
  const spark=days=>'<div class="weekplot">'+days.map((n,i)=>'<div><span>'+n+'</span><i style="height:'+n*5+'px"></i><small>'+'월화수목금토일'[i]+'</small></div>').join('')+'</div>'
  const tiles=(entries)=>'<div class="dock">'+entries.map(([k,l,g])=>'<button data-to="'+k+'">'+icon(g||k)+esc(l)+'</button>').join('')+'</div>'
@@ -42,22 +41,28 @@
    head('수업 준비')+tiles([['t_courses','코스','course'],['t_bank','문항','mark'],['t_docs','문서함','notes'],['t_groups','그룹','profile']])+
    head('수업 운영')+go('t_attend','출석부','요일별 학생 출석 확인','check')+go('t_notice_new','새 공지 작성','함수 탐구반','alerts')+go('t_ops','운영 관리','일정 · 재무','cal')
  }
- live.p_loading=root=>{root.innerHTML='<div class="stamp">'+icon('check')+' 체험 코드 확인 완료</div>'+go('p_dashboard','자녀 1','학습 현황 열기','profile')+go('p_empty','자녀 2','기록이 없는 경우','profile')+go('p_error','불러오기 오류 체험','코드를 다시 확인하는 경로','undo')}
- let child=1
+ live.p_loading=root=>{root.innerHTML='<div class="stamp">'+icon('check')+' 체험 코드 확인 완료</div>'+go('p_dashboard','자녀 1','학습 현황 열기','profile')+go('p_empty','자녀 2','학습 현황 열기','profile')+go('p_error','불러오기 오류 체험','코드를 다시 확인하는 경로','undo')}
  const reports={
    p_dashboard:[3,['다항식'],['이차함수'],'공통수학'],p_empty:[0,[],[],''],
    p_submitted:[2,['수열'],[],'대수'],p_outstanding:[1,[],['제목 없는 과제'],'기하'],
    p_no_assignments:[2,[],[],'공통수학'],p_no_courses:[0,['명제'],['집합'],'']
  }
  for(const key in reports)live[key]=root=>{
-   if(key==='p_empty')child=2
-   else if(key==='p_dashboard')child=1
+   let child=key==='p_empty'?2:1
    function paint(){
-     const sent=trial.sent&&familyName()===child
-     const [count,done,due,course]=structuredClone(reports[child===2?'p_empty':key==='p_empty'?'p_dashboard':key])
-     if(sent){
-       due.length=0
-       ;(trial.done?done:due).push(current())
+     const example=child===2?'p_empty':key==='p_empty'?'p_dashboard':key
+     const [count,done,due,course]=structuredClone(reports[example])
+     const rows=assignmentRows().filter(row=>row.sent.student==='student0'+child)
+     const overview=key==='p_dashboard'||key==='p_empty'
+     if(overview&&assignmentRows().length){
+       due.length=done.length=0
+       for(const row of rows)(row.done?done:due).push(row.sent.title+' · '+(row.sent.round||1)+'회차')
+     }
+     const inner=root.closest('.inner')
+     if(inner){
+       const header=inner.querySelector('h2'),guide=inner.querySelector('.guide')
+       if(header)header.textContent=overview&&assignmentRows().length?'자녀 학습 현황':data[example].title
+       if(guide)guide.textContent=overview&&assignmentRows().length?'회차별 제출 상태를 확인하세요.':data[example].context[0]
      }
      root.innerHTML='<div class="seg">'+[1,2].map(i=>'<button aria-pressed="'+(child===i)+'">자녀 '+i+'</button>').join('')+'</div>'+
        metrics([count,'학습 완료'],[done.length,'제출'],[due.length,'미제출'])+
@@ -71,7 +76,7 @@
        title.textContent='자녀 '+child+' · 학습 '+count+'개 완료'
        summary.append(title,'제출 '+done.length+'건 · 미제출 '+due.length+'건')
      }
-     root.querySelectorAll('.seg button').forEach((b,i)=>b.onclick=()=>{child=i+1;paint()})
+     root.querySelectorAll('.seg button').forEach((b,i)=>b.onclick=()=>{child=i+1;paint();root.querySelectorAll('.seg button')[i].focus({preventScroll:true})})
    }
    paint()
  }

@@ -22,14 +22,16 @@
     ['0 ≤ x ≤ 5에서 (x − 1)²의 최댓값은?',16,'축에서 가장 먼 x = 5에서 4² = 16이에요.']
   ]
   let stage=0,step=0,points=0
+  studyStatus.stage=()=>stage
   const reset=()=>{stage=0;step=0;points=0;show('labstage')}
-  live.unit=live.labstage=root=>{
+  live.unit=live.labstage=(root,s)=>{
     const add=ui(root,'<strong>이차함수 · 체험 진도 '+stage*50+'%</strong><progress value="'+stage+'" max="2"></progress>'+
       ['기본 확인 · 3문제 중 2개 이상','응용 도전 · 3문제 모두'].map((t,i)=>panel((stage>i?'✓ 통과':stage===i?'현재 단계':'잠김')+'<br>'+t)).join(''))
+    if(s?.k==='unit')add('코스 분석',move('analysis'))
     if(stage===2)add('완료 기록 보기',move('labcomplete'),true)
     else add((stage?'응용 도전':'기본 확인')+' 시작',()=>{step=points=0;show('labquestion')},true)
     add('선수 개념 진단',move('diag'))
-    if(stage)add('체험 기록 초기화',reset)
+    if(stage)add('체험 기록 초기화',()=>{const confirm=ui(root,panel('두 단계의 진행 기록을 지울까요?'));confirm('취소',move('labstage'));confirm('초기화',reset)})
   }
   live.labquestion=root=>{
     if(stage===2)return live.unit(root)
@@ -72,6 +74,7 @@
     ['꼭짓점의 위치',n=>'y = (x − '+n+')² + 2의 꼭짓점의 x좌표는?',n=>n,'제곱항이 0이 되는 x를 찾아요.']
   ]
   let skill=0,streak=0,turn=0
+  studyStatus.diagnostic=()=>({skill,streak,turn})
   live.diag=(root)=>{
     function draw(message=''){
       if(skill===skills.length){
@@ -85,7 +88,7 @@
       const add=ui(root,'<small>진단 체험 · '+(skill+1)+'/3 · 연속 정답 '+streak+'/2</small>'+(message?panel(message):'')+'<h3>'+name+'</h3><label>'+q(n)+'<input type="number" inputmode="numeric" placeholder="숫자 답"></label>')
       const input=root.querySelector('input')
       const check=skip=>{
-        if(!skip && input.value===''){input.focus();return}
+        if(!skip && input.value===''){input.setCustomValidity('숫자를 입력하거나 잘 모르겠어요를 선택하세요.');input.reportValidity();input.oninput=()=>input.setCustomValidity('');return}
         turn++
         if(skip||input.valueAsNumber!==answer(n)){
           streak=0
@@ -149,6 +152,7 @@
   }
   live.levelconfirm=root=>{
     const add=ui(root,panel('빈 답 '+(25-count())+'개는 오답 처리돼요. 제출할까요?'))
+    if(count()<25)add('첫 미응답으로',()=>{at=Array.from({length:25},(_,i)=>i).find(i=>!(i in answers));show('levelsolve')})
     add('계속 풀기',move('levelsolve'))
     add('일괄 채점',()=>{finished=true;show('levelresult')},true)
   }
