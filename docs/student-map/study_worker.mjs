@@ -7,9 +7,11 @@ const reply=(body,status=200)=>Response.json(body,{status,headers:{
  'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'
 }});
 const fail=(detail,status=400)=>reply({detail},status);
-const views = new Set(['health/live','auth/me','assignments','courses','courses/v2','courses/enrolled',
+const views = new Set(['health/live','assignments','courses','courses/enrolled',
+ 'account/system-notices','social/study-groups/mine','social/study-groups/notices/my/system',
+ 'academy/students/me/schedule','challenges/daily-quests','account/summary','rating/user','rating/tags',
  'catalog','parent/children','teacher/documents','quests/tray','courses/hash-tags','quests/generation-tags',
- 'exam-editor/papers','student/drills','history/solve','weakness/tags']);
+ 'student/drills','history/solve','weakness/tags']);
 async function input(request) {
  if(!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||''))return null;
  const size=Number(request.headers.get('Content-Length')??-1);

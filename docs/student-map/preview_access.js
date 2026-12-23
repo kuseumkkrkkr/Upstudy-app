@@ -170,7 +170,9 @@ function openPreviewAccess() {
       for(const [i,button] of [...nav.children].entries()) button.setAttribute('aria-pressed',String(i===index))
       out.innerHTML='<p role="status">'+esc(label)+' 불러오는 중…</p>'
       run(async signal=>{
-        const data=await request(path,signal)
+        const data=Array.isArray(path)
+          ? await Promise.all(path.map(part=>request(part,signal)))
+          : await request(path,signal)
         if(signal.aborted || !active()) return
         const content=render(data)
         out.innerHTML='<h3>'+esc(label)+'</h3>'+content
@@ -192,14 +194,37 @@ function openPreviewAccess() {
       (x.submitted_at?'제출 완료 · '+x.correct+' / '+x.total:x.started_at?'풀이 중':'미제출')))]
     const catalog=d=>rows(d.items,x=>item(x.title))
     const docs=d=>rows(d.textbooks,x=>item(x.title,x.subtitle||x.category))
+    const shared=[
+      ['내 그룹','/social/study-groups/mine',d=>rows(d.groups,x=>item(x.name,x.members+'명'))],
+      ['공지',['/account/system-notices','/social/study-groups/notices/my/system'],([global,group])=>{
+        const notice=x=>item(x.title,[x.group_name,x.updated_at?.slice(0,10)].filter(Boolean).join(' · '))
+        return '<h4>전체 공지</h4>'+rows(global.data.items,notice)+'<h4>그룹 공지</h4>'+rows(group.notices,notice)
+      }]
+    ]
     navigate(roles[role]+' 학습 자료', role==='teacher' ? [
       task,['교재','/teacher/documents?type=textbook',docs],['시험지','/teacher/documents?type=exam',docs],
       ['문항함','/quests/tray?limit=50',d=>rows(d.items,x=>item(x.quest_id,x.updated_at?.slice(0,10)))],
       ['코스 태그','/courses/hash-tags',d=>rows(d.tags,x=>item(x))],
-      ['학년별 태그','/quests/generation-tags',d=>rows(d.groups,x=>item(x.label,list(x.tags).join(' · ')))]
+      ['학년별 태그','/quests/generation-tags',d=>rows(d.groups,x=>item(x.label,list(x.tags).join(' · ')))],...shared
     ] : [
       task,['코스','/courses',d=>rows(d.items,x=>item(x.title,x.description))],
-      ['교재','/catalog?kind=textbook',catalog],['문제집','/catalog?kind=problem_book',catalog]
+      ['교재','/catalog?kind=textbook',catalog],['문제집','/catalog?kind=problem_book',catalog],
+      ['일정·목표',['/academy/students/me/schedule','/challenges/daily-quests'],([schedule,today])=>
+        '<h4>오늘의 목표</h4>'+rows(today.items,x=>item(x.title,x.progress+' / '+x.target))+
+        '<h4>개인 일정</h4>'+rows(schedule.data.items,x=>item(x.title,[x.date,x.start_time,x.end_time].filter(Boolean).join(' · ')))],
+      ['기록·약점',['/history/solve?days=30','/weakness/tags?days=30'],([history,weak])=>
+        '<h4>최근 30일 · 최대 50문항</h4>'+rows(weak.tags,x=>item(x.tag,'오답 '+x.count+'회'))+
+        '<h4>풀이 내역</h4>'+rows(history.items,x=>item(x.data.quest_title,(x.is_correct?'정답':'오답')+' · '+
+          new Date(x.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})))],
+      ['평점',['/account/summary','/rating/user','/rating/tags'],([account,rating,labels])=>
+        item('종합 평점 '+Math.round(rating.ovr),'누적 정답 '+account.correct_count+' / '+account.total_solved_count)+
+        '<h4>개념별 평점</h4>'+rows(labels.tags,x=>item(x.tag,Math.round(x.rating)+'점 · '+x.attempts+'회'))],
+      ['수강 진도',['/courses/enrolled','/courses?limit=200'],([enrolled,courses])=>{
+        const titles=new Map(list(courses.items).map(c=>[c.id,c.title]))
+        return rows(enrolled.items,x=>item(titles.get(x.course_id)||'수강 코스',Math.round(100*x.percent)+'% 이수'))
+      }],
+      ['연습 한도','/student/drills',d=>item(d.plan+' · 오늘 '+d.remaining+' / '+d.limit+'회 남음','추가 연습만 적용 · 한국 시간 자정 갱신')],
+      ...shared
     ])
   }
   function family(children) {

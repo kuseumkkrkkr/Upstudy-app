@@ -24,7 +24,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:fal
    mainFields:['module','main'],external:['node:*'],write:false}).outputFiles[0].text,
   d1Databases:['APP_DB'],ratelimits:{D1_AUTH_LIMITER:{namespace_id:'4001',simple:{limit:20,period:60}}},
   bindings:{D1_SESSION_SECRET:secret(),D1_PASSWORD_PEPPER:secret(),D1_STAGE:'preview',D1_SIGNUP:'preview',
-    D1_CLASSROOM:'enabled',D1_DASHBOARD:'enabled',D1_COURSES:'preview',D1_PARENT:'enabled',D1_EXAM_PAPERS:'preview'}}
+    D1_CLASSROOM:'enabled',D1_DASHBOARD:'enabled',D1_PRACTICE:'preview',D1_COURSES:'preview',D1_PARENT:'enabled',D1_EXAM_PAPERS:'preview'}}
 ]}))
 async function run(){
  const url=(await mf.ready).origin, db=await mf.getD1Database('APP_DB','qa'),worker=await mf.getWorker('qa')
@@ -79,7 +79,7 @@ async function run(){
    total+=answers.length
  }
  console.log('Server assessment checks passed',courses.length,total)
- const child=spawn('python3',[__dirname+'/check_connected.py',url+'/'],{stdio:'inherit',env:{...process.env,TEST_PASS:pass,TEST_FAMILY:code}})
+ const child=spawn('python3',[__dirname+(process.env.STUDY_LAYOUT?'/check_study_layout.py':'/check_connected.py'),url+'/'],{stdio:'inherit',env:{...process.env,TEST_PASS:pass,TEST_FAMILY:code}})
  await new Promise((resolve,reject)=>child.once('exit',n=>n===0?resolve():reject(Error('Browser checks failed'))))
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>mf.dispose())

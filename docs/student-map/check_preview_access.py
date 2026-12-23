@@ -51,7 +51,19 @@ def intercept(route):
             'courses':[{'title':'기록'+str(number),'completed':3}]})
     fixture = {
         '/assignments':{'items':[{'title':'과제 <img src=x onerror=alert(1)>','total':3}]},
-        '/courses':{'items':[{'title':'코스 목록'}]},
+        '/courses':{'items':[{'id':'alpha','title':'코스 목록'}]},
+        '/courses/enrolled':{'items':[{'course_id':'alpha','percent':0.5}]},
+        '/student/drills':{'plan':'학급','remaining':6,'limit':10},
+        '/academy/students/me/schedule':{'data':{'items':[{'date':'2026-09-01','title':'수학 수행평가'}]}},
+        '/challenges/daily-quests':{'items':[{'title':'매일 복습','progress':2,'target':3}]},
+        '/account/system-notices':{'data':{'items':[{'title':'시험지 공지'}]}},
+        '/social/study-groups/mine':{'groups':[{'name':'고등반','members':12}]},
+        '/social/study-groups/notices/my/system':{'notices':[{'title':'수업 변경'}]},
+        '/rating/user':{'ovr':1240},
+        '/rating/tags':{'tags':[{'tag':'미분','rating':1300,'attempts':8}]},
+        '/account/summary':{'total_solved_count':30,'correct_count':22},
+        '/history/solve':{'items':[{'created_at':'2026-08-31T16:00:00Z','is_correct':False,'data':{'quest_title':'순열과 조합'}}]},
+        '/weakness/tags':{'tags':[{'tag':'순열','count':2}]},
         '/catalog':{'items':[{'title':url.query}]},
         '/teacher/documents':{'textbooks':[{'title':url.query}]},
         '/quests/tray':{'items':[{'quest_id':'manual-qa'}]},
@@ -114,6 +126,12 @@ with serve(str(target)) as url, sync_playwright() as pw:
     for tab,kind in [('교재','textbook'), ('문제집','problem_book')]:
         click(tab)
         contains('kind='+kind)
+    for tab,terms in [('평점',['1240','1300점','22 / 30']),('기록·약점',['오답 2회','순열과 조합']),
+                      ('일정·목표',['수학 수행평가','매일 복습']), ('공지',['시험지 공지','수업 변경']),
+                      ('내 그룹',['고등반','12명']),('연습 한도',['6 / 10회']),('수강 진도',['50% 이수'])]:
+        click(tab)
+        for term in terms:
+            contains(term)
     click('접속 종료')
     reopen()
     submit('teacher')
