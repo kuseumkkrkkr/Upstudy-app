@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
 
 import 'package:flutter/material.dart';
 import 'package:s11/shared/data/models/content_block.dart';
@@ -424,7 +425,7 @@ class _BookWidgetState extends State<BookWidget> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         key: const ValueKey('bookbag-mobile-redesign'),
-        backgroundColor: const Color(0xFFF2F2F4),
+        backgroundColor: const Color(0xFFF7F7F7),
         drawer: const AppDrawer(),
         body: SafeArea(
           child: Column(
@@ -445,13 +446,26 @@ class _BookWidgetState extends State<BookWidget> {
                                 child: Text(
                                   '자료실',
                                   style: TextStyle(
-                                    fontSize: 40,
+                                    fontSize: 27,
                                     height: 1,
                                     letterSpacing: -2,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
                               ),
+                              if (const bool.fromEnvironment(
+                                'AIFLOW_D1_CLASSROOM',
+                              ))
+                                TextButton.icon(
+                                  onPressed: () => Navigator.of(
+                                    context,
+                                  ).pushNamed('/marketplace'),
+                                  icon: const Icon(
+                                    Icons.storefront_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text('마켓'),
+                                ),
                               IconButton.filled(
                                 key: const ValueKey('bookbag-mobile-search'),
                                 tooltip: '자료실 검색',
@@ -479,6 +493,33 @@ class _BookWidgetState extends State<BookWidget> {
                           ),
                           const SizedBox(height: 22),
                           _buildMobileFeatured(featured),
+                          if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () =>
+                                          showOwnedMarketplaceModal(
+                                            context: context,
+                                            kind: 'problem_set',
+                                          ),
+                                      child: const Text('문제집'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () => Navigator.of(
+                                        context,
+                                      ).pushNamed('/courses'),
+                                      child: const Text('코스'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           const SizedBox(height: 26),
                           const Text(
                             '내 자료',
@@ -496,7 +537,7 @@ class _BookWidgetState extends State<BookWidget> {
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Column(
                               children: [
@@ -534,7 +575,7 @@ class _BookWidgetState extends State<BookWidget> {
                             const Text(
                               '최근 항목',
                               style: TextStyle(
-                                fontSize: 27,
+                                fontSize: 20,
                                 letterSpacing: -1,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -544,7 +585,7 @@ class _BookWidgetState extends State<BookWidget> {
                               clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.zero,
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: const Color(0x1F09090B),
                                 ),
@@ -583,71 +624,60 @@ class _BookWidgetState extends State<BookWidget> {
   }
 
   /// 필요한 변수는 최근 또는 고정 자료 한 건이다.
-  /// 작동 원리는 모바일 첫 화면에서 가장 최근 자료의 제목·종류·열기 동작만 큰 검은 카드로 강조한다.
+  /// 작동 원리는 모바일 첫 화면에서 가장 최근 자료의 제목·종류·열기 동작만 간결한 카드로 강조한다.
   Widget _buildMobileFeatured(BigSectionItem? item) {
     return Material(
       key: const ValueKey('bookbag-mobile-featured'),
-      color: const Color(0xFF202023),
-      borderRadius: BorderRadius.zero,
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        onTap: item == null ? null : () => _openBigItem(item),
-        borderRadius: BorderRadius.zero,
+        onTap: () =>
+            item == null ? _showTextbookModal(context) : _openBigItem(item),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(16),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.zero,
+              Icon(
+                item == null
+                    ? Icons.auto_stories_outlined
+                    : _bigItemIcon(item.type),
+                color: const Color(0xff1f50ed),
+                size: 26,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item == null ? '학습 시작' : '이어서 보기',
+                      style: const TextStyle(
+                        color: Color(0xff1f50ed),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
                     ),
-                    child: Icon(
-                      item == null
-                          ? Icons.auto_stories_outlined
-                          : _bigItemIcon(item.type),
-                      color: Colors.black,
-                      size: 25,
+                    const SizedBox(height: 5),
+                    _LatexLine(
+                      item?.title ?? '교재에서 단원 선택하기',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
-              Text(
-                item == null ? '최근 학습 없음' : '이어서 보기',
-                style: const TextStyle(
-                  color: Colors.white60,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                    if (item != null)
+                      _LatexLine(
+                        item.subtitle,
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 14,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 7),
-              _LatexLine(
-                item?.title ?? '교재나 시험지를 열어보세요',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -.8,
-                ),
-              ),
-              if (item != null) ...[
-                const SizedBox(height: 7),
-                _LatexLine(
-                  item.subtitle,
-                  style: const TextStyle(color: Colors.white60, fontSize: 14),
-                ),
-              ],
+              const Icon(Icons.chevron_right_rounded),
             ],
           ),
         ),
@@ -828,8 +858,6 @@ class _BookWidgetState extends State<BookWidget> {
     final copy = const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _BookbagEyebrow('STUDENT LIBRARY'),
-        SizedBox(height: 10),
         Text(
           '자료실',
           style: TextStyle(
@@ -860,7 +888,7 @@ class _BookWidgetState extends State<BookWidget> {
         ),
         SizedBox(width: vertical ? 0 : 10, height: vertical ? 10 : 0),
         _BookbagButton(
-          label: '마켓플레이스',
+          label: '학습 마켓',
           onTap: () => Navigator.of(context).pushNamed('/marketplace'),
         ),
       ],
@@ -917,6 +945,35 @@ class _BookWidgetState extends State<BookWidget> {
         onProblemBookmarks: () => _showBookmarkDetailModal(isBook: false),
       ),
     );
+    if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildBookbagTitle(vertical: vertical),
+          const SizedBox(height: 18),
+          metrics,
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            children: [
+              TextButton.icon(
+                onPressed: () => showOwnedMarketplaceModal(
+                  context: context,
+                  kind: 'problem_set',
+                ),
+                icon: const Icon(Icons.edit_note),
+                label: const Text('문제집'),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).pushNamed('/courses'),
+                icon: const Icon(Icons.route_outlined),
+                label: const Text('코스'),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
     if (vertical) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3007,10 +3064,10 @@ class _BookbagButton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: 46,
     child: Material(
-      color: primary ? Colors.black : const Color(0xFFF7F7F9),
+      color: primary ? const Color(0xff1f50ed) : const Color(0xFFF7F7F9),
       shape: StadiumBorder(
         side: BorderSide(
-          color: primary ? Colors.black : const Color(0xFFDCDCE0),
+          color: primary ? const Color(0xff1f50ed) : const Color(0xFFDCDCE0),
         ),
       ),
       child: InkWell(

@@ -564,9 +564,9 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     }
     if (limit == null && elapsed >= 40 * 60) return;
 
-    final useSecondTicks = limit == null
-        ? elapsed < 5 * 60
-        : displaySeconds <= 5 * 60;
+    final useSecondTicks =
+        _placementExam ||
+        (limit == null ? elapsed < 5 * 60 : displaySeconds <= 5 * 60);
     final delay = useSecondTicks
         ? const Duration(seconds: 1)
         : Duration(seconds: 60 - (elapsed % 60));
@@ -2000,7 +2000,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     List<List<ContentBlock>> options, {
     required int? selectedIndex,
   }) {
-    const activeColor = Colors.black;
+    const activeColor = Color(0xff1f50ed);
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = MediaQuery.sizeOf(context).width < 720;
@@ -2018,25 +2018,39 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
             return SizedBox(
               width: itemWidth,
               child: Material(
-                color: isSelected ? const Color(0xFFF3F3F4) : Colors.white,
+                color: isSelected ? const Color(0xFFEDF2FF) : Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.circular(8),
                   side: BorderSide(
-                    color: isSelected ? Colors.black : const Color(0xFFDADADD),
+                    color: isSelected ? activeColor : const Color(0xFFDADADD),
                     width: isSelected ? 2 : 1,
                   ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: () => _toggleChoice(index),
+                  onTap: _analysisBusy || _timeLimitReached
+                      ? null
+                      : () => _toggleChoice(index),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: compact ? 9 : 12,
+                      vertical: compact ? 11 : 12,
                     ),
                     child: Row(
                       children: [
-                        _buildOptionCircle(_optionLabel(index), isSelected),
+                        Semantics(
+                          selected: isSelected,
+                          label: '${index + 1}번 선택지',
+                          child: Icon(
+                            isSelected
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            color: isSelected
+                                ? activeColor
+                                : const Color(0xFF969BA8),
+                            size: 21,
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: ContentBlocksView(

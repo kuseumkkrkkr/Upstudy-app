@@ -1,5 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,6 +6,19 @@ import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/api_contract.dart';
 import 'package:s11/shared/ui/components/content_blocks_view.dart';
 import 'package:s11/shared/data/models/content_block.dart';
+
+const _blue = Color(0xff1f50ed);
+const _tint = Color(0xffedf2ff);
+const _muted = Color(0xff555862);
+const _border = Color(0xffe1e3e8);
+const _ink = Color(0xff121316);
+const _paper = Color(0xfff7f7f8);
+
+typedef _Request =
+    Future<Map<String, dynamic>> Function(
+      String path, [
+      Map<String, dynamic>? body,
+    ]);
 
 Future<Map<String, dynamic>> _request(
   String path, [
@@ -52,25 +63,30 @@ class _PendingAssignmentState extends State<PendingAssignment> {
         orElse: () => tasks.first,
       );
       return Material(
-        color: const Color(0xffeef2ff),
+        color: _tint,
         child: ListTile(
-          leading: const Icon(
-            Icons.assignment_outlined,
-            color: Color(0xff1f50ed),
-          ),
+          leading: const Icon(Icons.assignment_outlined, color: _blue),
           title: Text(
             task['title'] as String,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(task['started_at'] == null ? '배정된 과제 시작' : '과제 이어 풀기'),
+          subtitle: Text(
+            "${task['total']}문항 · ${task['started_at'] == null ? '배정된 과제 시작' : '과제 이어 풀기'}",
+            style: const TextStyle(color: _blue, fontWeight: FontWeight.w700),
+          ),
           trailing: const Icon(Icons.arrow_forward),
           onTap: () async {
             await Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => _Solve(task)),
             );
-            if (mounted) setState(() => pending = _request('/assignments'));
+            if (mounted) {
+              final next = _request('/assignments');
+              setState(() {
+                pending = next;
+              });
+            }
           },
         ),
       );
@@ -79,23 +95,35 @@ class _PendingAssignmentState extends State<PendingAssignment> {
 }
 
 class AssignedWork extends StatefulWidget {
-  const AssignedWork({super.key});
+  const AssignedWork({super.key, this.request = _request});
+  final _Request request;
   @override
   State<AssignedWork> createState() => _AssignedWorkState();
 }
 
 class _AssignedWorkState extends State<AssignedWork> {
-  late Future<Map<String, dynamic>> list = _request('/assignments');
+  late Future<Map<String, dynamic>> list = widget.request('/assignments');
   void refresh() {
-    final next = _request('/assignments');
+    final next = widget.request('/assignments');
     setState(() {
       list = next;
     });
   }
 
+  Future<void> openTask(Map task) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => _Solve(task, request: widget.request)),
+    );
+    if (mounted) refresh();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _paper,
     appBar: AppBar(
+      backgroundColor: Colors.white,
+      foregroundColor: _ink,
       title: const Text('배정된 과제'),
       actions: [
         IconButton(
@@ -105,101 +133,199 @@ class _AssignedWorkState extends State<AssignedWork> {
         ),
       ],
     ),
-    body: FutureBuilder(
-      future: list,
-      builder: (context, s) {
-        if (s.hasError)
+    body: SafeArea(
+      child: FutureBuilder(
+        future: list,
+        builder: (context, s) {
+          if (s.hasError) {
+            return Center(
+              child: TextButton.icon(
+                icon: const Icon(Icons.refresh),
+                onPressed: refresh,
+                label: const Text('과제를 불러오지 못했어요. 다시 시도'),
+              ),
+            );
+          }
+          if (!s.hasData)
+            return const Center(child: CircularProgressIndicator(color: _blue));
+          final items = (s.data!['items'] as List).whereType<Map>().toList();
+          final waiting = items.where((t) => t['submitted_at'] == null);
+          final groups = [
+            (
+              '풀고 있는 과제',
+              waiting.where((t) => t['started_at'] != null).toList(),
+            ),
+            ('새 과제', waiting.where((t) => t['started_at'] == null).toList()),
+            ('채점 결과', items.where((t) => t['submitted_at'] != null).toList()),
+          ];
+          final completed = groups.last.$2.length;
+
           return Center(
-            child: TextButton(
-              onPressed: refresh,
-              child: const Text('불러오지 못했습니다. 다시 시도'),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  refresh();
+                  try {
+                    await list;
+                  } catch (_) {
+                    /* FutureBuilder shows the retry button. */
+                  }
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                  children: [
+                    if (items.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 64),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.assignment_outlined,
+                              size: 40,
+                              color: _blue,
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              '아직 배정된 과제가 없습니다.',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              '선생님이 보내면 여기에서 풀 수 있어요.',
+                              style: TextStyle(color: _muted),
+                            ),
+                          ],
+                        ),
+                      )
+                    else ...[
+                      Text(
+                        waiting.isEmpty
+                            ? '모두 제출했어요'
+                            : '제출할 과제 ${waiting.length}개',
+                        style: const TextStyle(
+                          color: _ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 25,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      LinearProgressIndicator(
+                        value: completed / items.length,
+                        minHeight: 7,
+                        backgroundColor: _border,
+                        color: _blue,
+                        semanticsLabel: '과제 제출률',
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '전체 ${items.length}개 중 $completed개 제출',
+                        style: const TextStyle(color: _muted),
+                      ),
+                      for (final (label, group) in groups)
+                        if (group.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(top: 24, bottom: 10),
+                            child: Text(
+                              '$label  ${group.length}',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: _ink,
+                              ),
+                            ),
+                          ),
+                          for (final task in group)
+                            _TaskRow(
+                              task: task,
+                              onOpen: task['submitted_at'] == null
+                                  ? () => openTask(task)
+                                  : null,
+                            ),
+                        ],
+                    ],
+                  ],
+                ),
+              ),
             ),
           );
-        if (!s.hasData) return const Center(child: CircularProgressIndicator());
-        final items = s.data!['items'] as List;
-        if (items.isEmpty) return const Center(child: Text('아직 배정된 과제가 없습니다.'));
-        final submitted = items
-            .where((t) => t['submitted_at'] != null)
-            .toList();
-        final waiting = items.where((t) => t['submitted_at'] == null).toList();
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                nb.IndexRule(
-                  'ASSIGNMENTS',
-                  end:
-                      '제출 ${items.where((t) => t['submitted_at'] != null).length} / ${items.length}',
-                ),
-                const SizedBox(height: 16),
-                LinearProgressIndicator(
-                  value: submitted.length / items.length,
-                  minHeight: 6,
-                ),
-                for (final (label, group) in [
-                  ('제출할 과제', waiting),
-                  ('채점 결과', submitted),
-                ]) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 28, bottom: 10),
-                    child: Text(
-                      '$label  ${group.length}',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                  if (group.isEmpty)
-                    Text(
-                      group == waiting ? '남은 과제가 없어요.' : '제출하면 여기에 결과가 표시돼요.',
-                    ),
-                  for (final (i, task) in group.indexed)
-                    Material(
-                      color: Colors.white,
-                      child: ListTile(
-                        leading: Text(
-                          (i + 1).toString().padLeft(2, '0'),
-                          style: const TextStyle(fontFamily: 'monospace'),
-                        ),
-                        title: Text(task['title']),
-                        subtitle: Text(
-                          task['submitted_at'] != null
-                              ? '제출 완료 · ${task['correct']} / ${task['total']}문항 정답'
-                              : '${task['total']}문항 · ${task['started_at'] == null ? "수강 시작" : "이어 풀기"}',
-                        ),
-                        trailing: Icon(
-                          task['submitted_at'] != null
-                              ? Icons.check_circle_outline
-                              : Icons.arrow_forward,
-                        ),
-                        onTap: task['submitted_at'] != null
-                            ? null
-                            : () async {
-                                await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => _Solve(task),
-                                  ),
-                                );
-                                if (mounted) refresh();
-                              },
-                      ),
-                    ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
+        },
+      ),
     ),
   );
 }
 
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({required this.task, this.onOpen});
+  final Map task;
+  final VoidCallback? onOpen;
+  @override
+  Widget build(BuildContext context) {
+    final done = task['submitted_at'] != null;
+    final started = task['started_at'] != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: _border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        task['title'],
+                        style: const TextStyle(
+                          color: _ink,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        done
+                            ? '제출 완료 · ${task['correct']} / ${task['total']}문항 정답'
+                            : '${task['total']}문항 · ${started ? "이어 풀기" : "시작하기"}',
+                        style: TextStyle(
+                          color: done ? _muted : _blue,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Icon(
+                  done
+                      ? Icons.check_circle_outline
+                      : Icons.arrow_forward_rounded,
+                  color: done ? _muted : _blue,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Solve extends StatefulWidget {
-  const _Solve(this.task);
+  const _Solve(this.task, {this.request = _request});
+  final _Request request;
   final Map task;
   @override
   State<_Solve> createState() => _SolveState();
@@ -209,14 +335,14 @@ class _SolveState extends State<_Solve> {
   final answers = <String, int>{};
   List? questions;
   // Anchor once on load. Saving a choice must not move the student's screen.
-  final resumeKey = UniqueKey();
+  Key resumeKey = UniqueKey();
   int start = 0;
   String? attempt, error;
   bool busy = false;
   Future<Map<String, dynamic>> call(
     String action, [
     Map<String, dynamic> fields = const {},
-  ]) => _request('/courses/v2/runtime/$action', {
+  ]) => widget.request('/courses/v2/runtime/$action', {
     'course_id': widget.task['course_id'],
     'module_id': 'exam',
     if (attempt != null) 'attempt_id': attempt,
@@ -235,14 +361,13 @@ class _SolveState extends State<_Solve> {
       if (!mounted) return;
       setState(() {
         questions = d['quests'];
+        if (questions!.isEmpty) throw const FormatException();
         attempt = d['runtime_attempt']['attempt_id'];
         for (final a in d['answers']) {
           answers[a['quest_id']] = a['selected_index'];
         }
-        final firstOpen = questions!.indexWhere(
-          (q) => !answers.containsKey(q['header']['quest_id']),
-        );
-        start = firstOpen < 0 ? 0 : firstOpen;
+        final next = firstOpen;
+        start = next < 0 ? 0 : next;
         error = null;
       });
     } catch (_) {
@@ -251,7 +376,7 @@ class _SolveState extends State<_Solve> {
   }
 
   Future<void> send(String? id, int? choice) async {
-    if (busy) return;
+    if (busy || error != null) return;
     setState(() {
       busy = true;
       error = null;
@@ -274,36 +399,174 @@ class _SolveState extends State<_Solve> {
     }
   }
 
+  String questionId(int i) => questions![i]['header']['quest_id'];
+  int get firstOpen => questions!.indexWhere(
+    (q) => !answers.containsKey(q['header']['quest_id']),
+  );
+
+  // Only jump when requested. A successful save must not move the paper.
+  void jumpTo(int i) {
+    setState(() {
+      start = i;
+      resumeKey = UniqueKey();
+    });
+  }
+
+  Future<void> showIndex() async {
+    final index = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Colors.white,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '문제 선택',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              const Text('파란색은 답을 저장한 문제예요.', style: TextStyle(color: _muted)),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < questions!.length; i++)
+                    Builder(
+                      builder: (context) {
+                        final saved = answers.containsKey(questionId(i));
+                        return Semantics(
+                          label: '문제 ${i + 1}, ${saved ? "저장 완료" : "미풀이"}',
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              backgroundColor: saved ? _tint : Colors.white,
+                              foregroundColor: saved ? _blue : _ink,
+                              side: BorderSide(color: saved ? _blue : _border),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: () => Navigator.pop(context, i),
+                            child: Text('${i + 1}'),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted && index != null) jumpTo(index);
+  }
+
   Widget question(List qs, int i) {
-    final q = qs[i],
-        id = q['header']['quest_id'] as String,
-        data = q['data'],
-        options = data['quest_options'] as List;
-    return Card(
+    final id = questionId(i);
+    final data = qs[i]['data'];
+    final options = data['quest_options'] as List;
+    final saved = answers[id];
+    return Material(
       color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.all(12),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('문제 ${i + 1}', style: Theme.of(context).textTheme.titleMedium),
-            ContentBlocksView(blocks: parseContentBlocks(data['quest_title'])),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '문제 ${i + 1}',
+                  style: const TextStyle(
+                    color: _blue,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (saved != null)
+                  Text(
+                    '${saved + 1}번 저장 완료',
+                    style: const TextStyle(
+                      color: _blue,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ContentBlocksView(
+              blocks: parseContentBlocks(data['quest_title']),
+              textStyle: const TextStyle(
+                fontSize: 18,
+                height: 1.6,
+                fontWeight: FontWeight.w500,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 20),
             for (var n = 0; n < options.length; n++)
-              ListTile(
-                tileColor: answers[id] == n ? const Color(0xffeef2ff) : null,
-                leading: Icon(
-                  answers[id] == n
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: saved == n ? _tint : Colors.white,
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(color: saved == n ? _blue : _border),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Semantics(
+                    selected: saved == n,
+                    label: '${n + 1}번',
+                    child: InkWell(
+                      onTap: busy || error != null || saved != null
+                          ? null
+                          : () => send(id, n),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              saved == n
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_off,
+                              size: 22,
+                              color: saved == n ? _blue : _muted,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: ContentBlocksView(
+                                blocks: parseContentBlocks(options[n]),
+                                textStyle: TextStyle(
+                                  fontSize: 17,
+                                  height: 1.4,
+                                  color: saved == n ? _blue : _ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                title: ContentBlocksView(
-                  blocks: parseContentBlocks(options[n]),
-                ),
-                onTap: busy || answers.containsKey(id)
-                    ? null
-                    : () => send(id, n),
+              ),
+            if (i + 1 < qs.length)
+              const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: Divider(height: 1, color: _border),
               ),
           ],
         ),
@@ -314,8 +577,26 @@ class _SolveState extends State<_Solve> {
   @override
   Widget build(BuildContext context) {
     final qs = questions;
+    final open = qs == null ? -1 : firstOpen;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.task['title'])),
+      backgroundColor: _paper,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: _ink,
+        title: Text(
+          widget.task['title'],
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          if (qs != null && qs.isNotEmpty)
+            IconButton(
+              tooltip: '문제 선택',
+              onPressed: busy ? null : showIndex,
+              icon: const Icon(Icons.grid_view_rounded),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -323,25 +604,53 @@ class _SolveState extends State<_Solve> {
             child: Column(
               children: [
                 if (error != null)
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(error!),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.pop(context),
+                      label: Text('$error 목록으로 돌아가기'),
+                    ),
                   ),
                 if (qs == null && error == null)
-                  const CircularProgressIndicator(),
-                if (qs != null) ...[
+                  const Expanded(
+                    child: Center(
+                      child: CircularProgressIndicator(color: _blue),
+                    ),
+                  ),
+                if (qs != null && qs.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          '${answers.length} / ${qs.length}문항',
+                          style: const TextStyle(
+                            color: _blue,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Text(
+                          '선택 즉시 저장되며 답을 바꿀 수 없어요.',
+                          style: TextStyle(color: _muted, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
                   LinearProgressIndicator(
                     value: answers.length / qs.length,
-                    color: const Color(0xff1f50ed),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Text(
-                      '${answers.length} / ${qs.length}문항 · 선택한 답은 저장 후 변경할 수 없습니다.',
-                    ),
+                    color: _blue,
+                    backgroundColor: _border,
+                    semanticsLabel: '답안 저장률',
                   ),
                   Expanded(
                     child: CustomScrollView(
+                      key: resumeKey,
                       center: resumeKey,
                       slivers: [
                         if (start > 0)
@@ -357,15 +666,39 @@ class _SolveState extends State<_Solve> {
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: FilledButton(
-                      onPressed: busy || answers.length != qs.length
-                          ? null
-                          : () => send(null, null),
-                      child: Text(busy ? '저장 중' : '과제 제출'),
+                  if (error == null)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 50),
+                            backgroundColor: _blue,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          onPressed: busy
+                              ? null
+                              : open < 0
+                              ? () => send(null, null)
+                              : () => jumpTo(open),
+                          child: Text(
+                            busy
+                                ? '저장 중'
+                                : open < 0
+                                ? '과제 제출'
+                                : '남은 문제 풀기 · ${open + 1}번',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ],
             ),

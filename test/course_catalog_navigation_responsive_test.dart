@@ -182,12 +182,9 @@ Future<void> _openCompletedCourse(
   expect(find.byKey(const ValueKey('course-detail-screen')), findsOneWidget);
   expect(find.text('완료한 코스 · 미리보기'), findsWidgets);
   expect(find.text('코스 계속하기'), findsNothing);
-  expect(find.text('91%'), findsOneWidget);
-  expect(find.text('1,284'), findsOneWidget);
-  final metricGrid = tester.widget<GridView>(find.byType(GridView));
-  final delegate =
-      metricGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-  expect(delegate.crossAxisCount, mobile ? 2 : 4);
+  expect(find.text('91%'), findsNothing);
+  expect(find.text('1,284'), findsNothing);
+  expect(find.text('학습 진도 100%'), findsOneWidget);
 }
 
 void main() {

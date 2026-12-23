@@ -36,7 +36,7 @@ Future<void> _confirmPlacementSubmit(_BuildpageWidgetState state) async {
       title: const Text('레벨 테스트를 제출할까요?'),
       content: Text(
         blank == 0
-            ? '25문항을 마지막에 한 번 채점합니다.'
+            ? '${state._problemCount}문항을 모두 채점해요. 제출 후에는 답을 바꿀 수 없어요.'
             : '빈 답 $blank개는 오답으로 채점됩니다. 그래도 제출할까요?',
       ),
       actions: [
@@ -55,81 +55,140 @@ Future<void> _confirmPlacementSubmit(_BuildpageWidgetState state) async {
   if (confirmed == true) await state._submitPlacementExam();
 }
 
+const _examBlue = Color(0xff1f50ed);
+
 Future<void> _showPlacementQuestionGrid(_BuildpageWidgetState state) async {
-  await showModalBottomSheet<void>(
+  FocusScope.of(state.context).unfocus();
+  final blanks = [
+    for (var i = 0; i < state._problemCount; i++)
+      if (!state._placementAnsweredAt(i)) i,
+  ];
+  final nextBlank = blanks.isEmpty
+      ? null
+      : blanks.firstWhere(
+          (i) => i > state._currentProblemIndex,
+          orElse: () => blanks.first,
+        );
+  final target = await showModalBottomSheet<int>(
     context: state.context,
     backgroundColor: Colors.white,
-    showDragHandle: true,
+    useSafeArea: true,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 520),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              '문항 이동',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    '문항 이동',
+                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                IconButton(
+                  tooltip: '닫기',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            const Text(
-              '답을 쓰지 않아도 원하는 문항으로 이동할 수 있어요.',
-              style: TextStyle(color: Colors.black54, fontSize: 13),
+            Text(
+              '응답 ${state._problemCount - blanks.length}개 · 빈 답 ${blanks.length}개',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             GridView.builder(
+              primary: false,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 5,
-                mainAxisSpacing: 9,
-                crossAxisSpacing: 9,
+                mainAxisExtent: 50,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
               ),
               itemCount: state._problemCount,
               itemBuilder: (context, index) {
                 final current = index == state._currentProblemIndex;
                 final answered = state._placementAnsweredAt(index);
-                return Material(
-                  color: current
-                      ? Colors.black
-                      : answered
-                      ? const Color(0xFFE8E8E6)
-                      : Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
-                    side: BorderSide(
-                      color: current ? Colors.black : const Color(0xFFD8D8D5),
+                final ink = current
+                    ? Colors.white
+                    : answered
+                    ? _examBlue
+                    : Colors.black;
+                return Semantics(
+                  selected: current,
+                  label: answered ? '응답 완료' : '빈 답',
+                  child: Material(
+                    color: current
+                        ? _examBlue
+                        : answered
+                        ? const Color(0xffedf2ff)
+                        : Colors.white,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: current ? _examBlue : const Color(0xffdcdde1),
+                      ),
                     ),
-                  ),
-                  child: InkWell(
-                    key: ValueKey('placement-question-${index + 1}'),
-                    borderRadius: BorderRadius.zero,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      state._goToPlacementProblem(index);
-                    },
-                    child: Center(
-                      child: Text(
-                        '${index + 1}',
-                        style: TextStyle(
-                          color: current ? Colors.white : Colors.black,
-                          fontWeight: FontWeight.w900,
-                        ),
+                    child: InkWell(
+                      key: ValueKey('placement-question-${index + 1}'),
+                      onTap: () => Navigator.of(context).pop(index),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Text(
+                            '${index + 1}',
+                            style: TextStyle(
+                              color: ink,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
+                          if (answered)
+                            Positioned(
+                              right: 3,
+                              top: 3,
+                              child: Icon(Icons.check, size: 12, color: ink),
+                            ),
+                        ],
                       ),
                     ),
                   ),
                 );
               },
             ),
+            if (nextBlank != null &&
+                nextBlank != state._currentProblemIndex) ...[
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(nextBlank),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  foregroundColor: _examBlue,
+                ),
+                child: Text('풀지 않은 ${nextBlank + 1}번으로 이동'),
+              ),
+            ],
           ],
         ),
       ),
     ),
   );
+  if (target != null &&
+      state.mounted &&
+      !state._analysisBusy &&
+      !state._timeLimitReached) {
+    state._goToPlacementProblem(target);
+  }
 }
 
 Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
@@ -142,7 +201,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
   final timerUrgent = state._timerDisplaySeconds <= 5 * 60;
   return Scaffold(
     key: const ValueKey('placement-exam-screen'),
-    backgroundColor: const Color(0xFFF5F5F3),
+    backgroundColor: const Color(0xFFF7F7F8),
     body: SafeArea(
       child: Column(
         children: [
@@ -151,7 +210,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
             child: Column(
               children: [
                 SizedBox(
-                  height: 62,
+                  height: 54,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Row(
@@ -181,9 +240,9 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           ),
                           decoration: BoxDecoration(
                             color: timerUrgent
-                                ? const Color(0xFFFFE7E4)
-                                : const Color(0xFFF0F0EE),
-                            borderRadius: BorderRadius.zero,
+                                ? const Color(0xFF151515)
+                                : const Color(0xFFEDF2FF),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
                             children: [
@@ -191,7 +250,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                                 Icons.timer_outlined,
                                 size: 16,
                                 color: timerUrgent
-                                    ? const Color(0xFFCF3527)
+                                    ? const Color(0xFFFFFFFF)
                                     : Colors.black87,
                               ),
                               const SizedBox(width: 5),
@@ -201,9 +260,9 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                                 ),
                                 style: TextStyle(
                                   color: timerUrgent
-                                      ? const Color(0xFFB52D22)
+                                      ? const Color(0xFFFFFFFF)
                                       : Colors.black87,
-                                  fontSize: 13,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
@@ -215,9 +274,10 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   ),
                 ),
                 LinearProgressIndicator(
-                  value: (state._currentProblemIndex + 1) / state._problemCount,
+                  value: answered / state._problemCount,
+                  semanticsLabel: '응답한 문항 비율',
                   minHeight: 3,
-                  color: Colors.black,
+                  color: _examBlue,
                   backgroundColor: const Color(0xFFE8E8E6),
                 ),
               ],
@@ -225,7 +285,16 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 18, 14, 18),
+              key: ValueKey('placement-page-${state._currentProblemIndex}'),
+              primary: false,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.symmetric(
+                horizontal: math.max(
+                  14.0,
+                  (MediaQuery.sizeOf(state.context).width - 820) / 2,
+                ),
+                vertical: 12,
+              ),
               children: [
                 Row(
                   children: [
@@ -237,22 +306,29 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                       ),
                     ),
                     const Spacer(),
-                    Text(
-                      '응답 $answered / ${state._problemCount}',
-                      style: const TextStyle(
-                        color: Colors.black54,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                    TextButton.icon(
+                      key: const ValueKey('placement-top-grid'),
+                      onPressed: state._analysisBusy
+                          ? null
+                          : () => _showPlacementQuestionGrid(state),
+                      icon: const Icon(Icons.grid_view_rounded, size: 18),
+                      label: Text(
+                        '문항 보기 · $answered/${state._problemCount}',
+                        style: const TextStyle(
+                          color: _examBlue,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xFFE2E2DF)),
                   ),
                   child: Column(
@@ -288,7 +364,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFE2E2DF)),
                     ),
                     child: Column(
@@ -308,7 +384,8 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           ),
                           initialValue: state
                               ._placementAnswers[state._currentProblemIndex],
-                          enabled: !state._timeLimitReached,
+                          enabled:
+                              !state._timeLimitReached && !state._analysisBusy,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                             signed: true,
@@ -326,21 +403,21 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           decoration: InputDecoration(
                             hintText: '숫자 답을 입력하세요',
                             filled: true,
-                            fillColor: const Color(0xFFF5F5F3),
+                            fillColor: const Color(0xFFF7F7F8),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide.none,
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(8),
                               borderSide: const BorderSide(
                                 color: Color(0xFFDADAD7),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(8),
                               borderSide: const BorderSide(
-                                color: Colors.black,
+                                color: _examBlue,
                                 width: 1.5,
                               ),
                             ),
@@ -356,7 +433,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xFFE2E2DF)),
                   ),
                   child: Row(
@@ -395,7 +472,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         selected: !state._placementWritingMode,
                         onSelected: (_) =>
                             state._setPlacementWritingMode(false),
-                        selectedColor: Colors.black,
+                        selectedColor: _examBlue,
                         backgroundColor: Colors.white,
                         showCheckmark: false,
                         side: const BorderSide(color: Color(0xFFD6D6D3)),
@@ -419,7 +496,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         ),
                         selected: state._placementWritingMode,
                         onSelected: (_) => state._setPlacementWritingMode(true),
-                        selectedColor: Colors.black,
+                        selectedColor: _examBlue,
                         backgroundColor: Colors.white,
                         showCheckmark: false,
                         side: const BorderSide(color: Color(0xFFD6D6D3)),
@@ -509,124 +586,97 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
           ),
           Material(
             color: Colors.white,
-            elevation: 10,
-            shadowColor: Colors.black12,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-                child: Column(
-                  children: [
-                    InkWell(
-                      key: const ValueKey('placement-question-grid'),
-                      onTap: state._analysisBusy
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: math.max(
+                  12.0,
+                  (MediaQuery.sizeOf(state.context).width - 820) / 2,
+                ),
+                vertical: 8,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('placement-previous'),
+                      onPressed:
+                          state._analysisBusy || state._currentProblemIndex == 0
                           ? null
-                          : () => _showPlacementQuestionGrid(state),
-                      borderRadius: BorderRadius.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.grid_view_rounded, size: 18),
-                            const SizedBox(width: 8),
-                            const Text(
-                              '문항 보기',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w900,
+                          : () => state._goToPlacementProblem(
+                              state._currentProblemIndex - 1,
+                            ),
+
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 48),
+                        side: const BorderSide(color: Color(0xFFD3D3D0)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text('이전'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
+                    key: const ValueKey('placement-question-grid'),
+                    onPressed: state._analysisBusy
+                        ? null
+                        : () => _showPlacementQuestionGrid(state),
+                    tooltip: '문항 이동 · 빈 답 ${state._problemCount - answered}개',
+                    constraints: const BoxConstraints.tightFor(
+                      width: 48,
+                      height: 48,
+                    ),
+                    icon: const Icon(Icons.grid_view_rounded),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
+                      key: ValueKey(
+                        isLast ? 'placement-submit' : 'placement-next',
+                      ),
+                      onPressed: state._analysisBusy
+                          ? null
+                          : isLast
+                          ? () => _confirmPlacementSubmit(state)
+                          : () => state._goToPlacementProblem(
+                              state._currentProblemIndex + 1,
+                            ),
+                      icon: state._analysisBusy
+                          ? const SizedBox.square(
+                              dimension: 17,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
                               ),
+                            )
+                          : Icon(
+                              isLast
+                                  ? Icons.check_rounded
+                                  : Icons.arrow_forward_rounded,
                             ),
-                            const Spacer(),
-                            Text(
-                              '$answered개 응답',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            const Icon(
-                              Icons.expand_less_rounded,
-                              size: 18,
-                              color: Colors.black45,
-                            ),
-                          ],
+                      label: Text(
+                        state._analysisBusy
+                            ? '제출 중'
+                            : isLast
+                            ? '전체 제출'
+                            : '다음 문제',
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xff1f50ed),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            key: const ValueKey('placement-previous'),
-                            onPressed:
-                                state._analysisBusy ||
-                                    state._currentProblemIndex == 0
-                                ? null
-                                : () => state._goToPlacementProblem(
-                                    state._currentProblemIndex - 1,
-                                  ),
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: const Text('이전'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.black,
-                              minimumSize: const Size(0, 50),
-                              side: const BorderSide(color: Color(0xFFD3D3D0)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 2,
-                          child: FilledButton.icon(
-                            key: ValueKey(
-                              isLast ? 'placement-submit' : 'placement-next',
-                            ),
-                            onPressed: state._analysisBusy
-                                ? null
-                                : isLast
-                                ? () => _confirmPlacementSubmit(state)
-                                : () => state._goToPlacementProblem(
-                                    state._currentProblemIndex + 1,
-                                  ),
-                            icon: state._analysisBusy
-                                ? const SizedBox.square(
-                                    dimension: 17,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Icon(
-                                    isLast
-                                        ? Icons.check_rounded
-                                        : Icons.arrow_forward_rounded,
-                                  ),
-                            label: Text(
-                              state._analysisBusy
-                                  ? '제출 중'
-                                  : isLast
-                                  ? '전체 제출'
-                                  : '다음 문제',
-                            ),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xff1f50ed),
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(0, 50),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -908,7 +958,7 @@ Widget _renderMobileSolveScaffold(_BuildpageWidgetState state) {
                       LinearProgressIndicator(
                         value: progress,
                         minHeight: 3,
-                        color: Colors.black,
+                        color: _examBlue,
                         backgroundColor: const Color(0xFFE8E8E6),
                       ),
                     ],
@@ -916,6 +966,8 @@ Widget _renderMobileSolveScaffold(_BuildpageWidgetState state) {
                 ),
                 Expanded(
                   child: ListView(
+                    key: ValueKey(state._currentProblemIndex),
+                    primary: false,
                     padding: const EdgeInsets.fromLTRB(10, 10, 10, 14),
                     children: [
                       state._buildMobileProblemCard(),

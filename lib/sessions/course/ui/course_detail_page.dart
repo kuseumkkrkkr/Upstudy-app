@@ -49,9 +49,31 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Future<void> _loadCourseDetail({bool showLoading = true}) async {
     if (showLoading && mounted) setState(() => _loadingCourse = true);
     try {
-      final full = await CourseService.fetchCourse(widget.course.id);
+      final full = _course.isEnrolled
+          ? await CourseService.fetchLearningCourse(widget.course.id)
+          : await CourseService.fetchCourse(widget.course.id);
       if (!mounted) return;
-      setState(() => _course = full);
+      setState(
+        () => _course = _course.isEnrolled && !full.isEnrolled
+            ? full.copyWith(
+                progress: _course.progress,
+                progressDetail: _course.progressDetail,
+                status: _course.status,
+              )
+            : full,
+      );
+    } catch (_) {
+      if (mounted && _course.units.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('코스 정보를 불러오지 못했어요.'),
+            action: SnackBarAction(
+              label: '다시 시도',
+              onPressed: () => _loadCourseDetail(),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted && showLoading) setState(() => _loadingCourse = false);
     }
@@ -65,6 +87,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       await Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => CourseLearningPage(course: _course)),
       );
+      if (mounted) await _loadCourseDetail(showLoading: false);
       return;
     }
     setState(() => _enrolling = true);
@@ -75,6 +98,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       await Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => CourseLearningPage(course: enrolled)),
       );
+      if (mounted) await _loadCourseDetail(showLoading: false);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -224,19 +248,29 @@ class _DetailHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width <= 780;
     final description = course.description.trim().isEmpty
-        ? '개념 교재부터 실전 시험, 오답 복습까지 하나의 상태 머신으로 이어지는 코스입니다.'
+        ? '아래에서 학습 순서를 확인하세요.'
         : course.description;
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const StudentDensityEyebrow('COURSE 01'),
+        Text(
+          course.isCompleted
+              ? '학습 완료'
+              : course.isEnrolled
+              ? '수강 중'
+              : '코스 소개',
+          style: const TextStyle(
+            color: Color(0xff1f50ed),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 8),
         Text(
           course.title,
           style: TextStyle(
-            fontSize: mobile ? 32 : 52,
-            height: .96,
-            letterSpacing: -2,
+            fontSize: mobile ? 26 : 36,
+            height: 1.25,
+            letterSpacing: -.8,
             fontWeight: FontWeight.w900,
             color: StudentDensityTokens.ink,
           ),
@@ -245,7 +279,7 @@ class _DetailHeading extends StatelessWidget {
         Text(
           description,
           style: TextStyle(
-            fontSize: mobile ? 12 : 14,
+            fontSize: mobile ? 15 : 16,
             color: StudentDensityTokens.muted,
           ),
         ),
@@ -316,15 +350,13 @@ class _DetailButton extends StatelessWidget {
       child: FilledButton(
         onPressed: busy ? null : onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: dark ? StudentDensityTokens.dark : Colors.white,
+          backgroundColor: dark ? const Color(0xff1f50ed) : Colors.white,
           foregroundColor: dark ? Colors.white : StudentDensityTokens.ink,
           disabledBackgroundColor: StudentDensityTokens.dark,
           side: dark
               ? BorderSide.none
               : const BorderSide(color: StudentDensityTokens.line),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
         child: busy
@@ -346,110 +378,30 @@ class _MetricGrid extends StatelessWidget {
 
   final Course course;
 
-  /// 필요한 변수는 코스 추천도·모듈 수·기간·완료 통계다.
-  /// 데스크톱 4열과 모바일 2×2의 경계를 하나의 흰 카드 안에서 만든다.
   @override
   Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
-    final metrics = <({String label, String value, String note})>[
-      (label: '추천 적합도', value: '91%', note: 'OVR 16–22'),
-      (
-        label: '모듈',
-        value: '${course.units.isEmpty ? 12 : course.units.length}',
-        note: '교재 4 · 문제 6 · 시험 2',
-      ),
-      (
-        label: '예상 기간',
-        value: course.duration.isEmpty ? '3주' : course.duration,
-        note: '주 4회 기준',
-      ),
-      (label: '완료 학생', value: '1,284', note: '평균 4.8점'),
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = mobile ? 2 : 4;
-        final aspectRatio = mobile ? 2.1 : 2.3;
-        // 390과 desktop 전환 직후 폭에서는 기존 비율이 텍스트보다 낮은 셀을 만든다.
-        // 넓은 화면의 기존 비율은 유지하고, 필요한 경우에만 최소 높이를 보장한다.
-        final naturalExtent = constraints.maxWidth / columns / aspectRatio;
-        final mainAxisExtent = mobile
-            ? (naturalExtent < 120 ? 120.0 : null)
-            : (constraints.maxWidth < 900 ? 168.0 : null);
-        return ClipRRect(
-          borderRadius: BorderRadius.zero,
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border.fromBorderSide(
-                BorderSide(color: StudentDensityTokens.line),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0x10000000),
-                  blurRadius: 28,
-                  offset: Offset(0, 14),
-                ),
-              ],
-            ),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                childAspectRatio: aspectRatio,
-                mainAxisExtent: mainAxisExtent,
-              ),
-              itemCount: metrics.length,
-              itemBuilder: (context, index) {
-                final item = metrics[index];
-                return Container(
-                  padding: EdgeInsets.all(mobile ? 14 : 20),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      left: index % columns == 0
-                          ? BorderSide.none
-                          : const BorderSide(color: StudentDensityTokens.line),
-                      top: mobile && index >= 2
-                          ? const BorderSide(color: StudentDensityTokens.line)
-                          : BorderSide.none,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.label,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: StudentDensityTokens.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        item.value,
-                        style: TextStyle(
-                          fontSize: mobile ? 30 : 40,
-                          height: .95,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        item.note,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+    final progress = course.isCompleted ? 1.0 : course.progress.clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 6,
+          children: [
+            if (course.level.isNotEmpty) Text(course.level),
+            if (course.duration.isNotEmpty) Text('예상 시간 ${course.duration}'),
+            if (course.isEnrolled) Text('학습 진도 ${(progress * 100).round()}%'),
+          ],
+        ),
+        if (course.isEnrolled) ...[
+          const SizedBox(height: 10),
+          LinearProgressIndicator(
+            value: progress,
+            color: const Color(0xff1f50ed),
+            backgroundColor: const Color(0xffe8ebf2),
           ),
-        );
-      },
+        ],
+      ],
     );
   }
 }
@@ -464,9 +416,7 @@ class _LearningFlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width <= 780;
-    final units = course.units.isEmpty
-        ? _fallbackUnits()
-        : course.units.take(4).toList();
+    final units = course.units;
     return StudentDensitySurface(
       radius: mobile ? 24 : 28,
       padding: EdgeInsets.all(mobile ? 20 : 20),
@@ -481,14 +431,19 @@ class _LearningFlow extends StatelessWidget {
                   style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
                 ),
               ),
-              _Pill(
-                '${course.units.isEmpty ? 12 : course.units.length} modules',
-              ),
+              _Pill('${course.units.length}단계'),
             ],
           ),
           const SizedBox(height: 14),
+          if (units.isEmpty) const Text('아직 공개된 학습 단계가 없어요.'),
           for (var index = 0; index < units.length; index++) ...[
-            _UnitRow(unit: units[index], index: index, active: index == 0),
+            _UnitRow(
+              unit: units[index],
+              index: index,
+              active:
+                  !course.isCompleted &&
+                  units[index].status == CourseUnitStatus.active,
+            ),
             if (index != units.length - 1) const SizedBox(height: 8),
           ],
         ],
@@ -586,7 +541,7 @@ class _CourseInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tags = course.focusTags.isEmpty
-        ? const ['#일차함수', '#그래프', '#기울기', '#서술형']
+        ? const <String>[]
         : course.focusTags
               .take(4)
               .map((tag) => tag.startsWith('#') ? tag : '#$tag')
@@ -600,11 +555,6 @@ class _CourseInfo extends StatelessWidget {
           const Text(
             '코스 정보',
             style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'AIFlow 수학 연구팀 · 중학교 2학년 · 수학',
-            style: TextStyle(fontSize: 12, color: StudentDensityTokens.muted),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -621,9 +571,9 @@ class _CourseInfo extends StatelessWidget {
               borderRadius: BorderRadius.zero,
             ),
             child: const Text(
-              '등록 전 공개 메타와 등록 후 runtime state를 분리 조회합니다.',
+              '코스에서 학습을 마치면 내 진도에 반영돼요.',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 14,
                 height: 1.45,
                 color: StudentDensityTokens.muted,
               ),
@@ -670,51 +620,16 @@ String _unitSubtitle(CourseUnit unit) {
   final type = detail is Map
       ? detail['type']?.toString() ?? unit.type
       : unit.type;
-  switch (type) {
-    case 'textbook_view':
-      return '교재 · 최소 ${(detail is Map ? detail['min_minutes'] : null) ?? 8}분';
-    case 'problem_solve':
-      return '문제 풀이 · ${(detail is Map ? detail['question_count'] : null) ?? 10}문항';
-    case 'level_test':
-      return '레벨 테스트 · 통과 ${(detail is Map ? detail['pass_rate'] : null) ?? 80}%';
-    case 'exam_solve':
-      return '시험 · ${(detail is Map ? detail['question_count'] : null) ?? 20}문항';
-    default:
-      return type.trim().isEmpty ? '학습 모듈' : type;
+  String label(String name, String key, String suffix) {
+    final value = detail is Map ? detail[key] : null;
+    return value == null ? name : '$name · $value$suffix';
   }
-}
 
-/// 필요한 변수는 실제 유닛이 없는 미리보기 상태다.
-/// HTML 시안과 동일한 네 가지 대표 타입을 읽기 전용 CourseUnit으로 생성한다.
-List<CourseUnit> _fallbackUnits() {
-  return const [
-    CourseUnit(
-      title: '함수의 뜻',
-      type: 'textbook_view',
-      detail: {'type': 'textbook_view', 'min_minutes': 8},
-      status: CourseUnitStatus.active,
-      missions: [],
-    ),
-    CourseUnit(
-      title: '좌표와 그래프',
-      type: 'problem_solve',
-      detail: {'type': 'problem_solve', 'question_count': 10},
-      status: CourseUnitStatus.locked,
-      missions: [],
-    ),
-    CourseUnit(
-      title: '기울기',
-      type: 'level_test',
-      detail: {'type': 'level_test', 'pass_rate': 80},
-      status: CourseUnitStatus.locked,
-      missions: [],
-    ),
-    CourseUnit(
-      title: '일차함수 실전',
-      type: 'exam_solve',
-      detail: {'type': 'exam_solve', 'question_count': 20},
-      status: CourseUnitStatus.locked,
-      missions: [],
-    ),
-  ];
+  return switch (type) {
+    'textbook_view' => label('교재', 'min_minutes', '분 이상'),
+    'problem_solve' => label('문제 풀이', 'question_count', '문항'),
+    'level_test' => label('레벨 테스트', 'pass_rate', '% 이상'),
+    'exam_solve' => label('시험', 'question_count', '문항'),
+    _ => '학습 단계',
+  };
 }

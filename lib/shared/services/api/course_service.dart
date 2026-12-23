@@ -417,7 +417,21 @@ class CourseService {
     );
   }
 
-  static Future<Course?> _fetchV2Course(String courseId) async {
+  // D1 serves public module definitions separately from student completion.
+  // Only request private progress from an enrolled learning screen.
+  static Future<Course> fetchLearningCourse(String courseId) async {
+    if (!const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+      return fetchCourse(courseId);
+    }
+    final course = await _fetchV2Course(courseId, withProgress: true);
+    if (course == null) throw const FormatException('Course missing');
+    return course;
+  }
+
+  static Future<Course?> _fetchV2Course(
+    String courseId, {
+    bool withProgress = false,
+  }) async {
     final v2Uri = ApiContract.uri(ApiPaths.courseV2(courseId));
     final payload = await _getCachedJson(
       v2Uri,
@@ -428,6 +442,13 @@ class CourseService {
         ? Map<String, dynamic>.from(payload['data'] as Map)
         : payload;
     if (raw.isEmpty || raw['id'] == null) return null;
+    if (withProgress) {
+      final state = await _getCachedJson(
+        ApiContract.uri('/courses/v2/runtime/state/$courseId'),
+        useCache: false,
+      );
+      return _courseFromJson({...raw, ...state, 'id': courseId});
+    }
     return _courseFromJson(raw);
   }
 
@@ -437,7 +458,11 @@ class CourseService {
     final uri = ApiContract.uri(ApiPaths.coursesEnrolled);
     Map<String, dynamic> payload;
     try {
-      payload = await _getCachedJson(uri, cacheTtl: const Duration(minutes: 2));
+      payload = await _getCachedJson(
+        uri,
+        useCache: !const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'),
+        cacheTtl: const Duration(minutes: 2),
+      );
     } on ApiException {
       return const <Course>[];
     }
@@ -613,7 +638,9 @@ class CourseService {
       types: List<String>.from(json['types'] as List<dynamic>? ?? const []),
       units: units,
       focusTags: List<String>.from(
-        json['focus_tags'] as List<dynamic>? ?? const [],
+        (json['focus_tags'] as List<dynamic>?)?.isNotEmpty == true
+            ? json['focus_tags'] as List<dynamic>
+            : json['tags'] as List<dynamic>? ?? const [],
       ),
       lessons: (json['lessons'] as num?)?.toInt() ?? units.length,
       isDemo: json['is_demo'] == true,

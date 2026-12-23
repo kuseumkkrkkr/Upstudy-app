@@ -73,6 +73,325 @@ class CourseCatalogPage extends StatefulWidget {
 }
 
 class _CourseCatalogPageState extends State<CourseCatalogPage> {
+  static const _classroom = bool.fromEnvironment('AIFLOW_D1_CLASSROOM');
+  static const _blue = Color(0xff1f50ed);
+  String _query = '';
+
+  // Fetch the D1 catalogue once. Filter locally so a tag in a later page
+  // is as easy to find as the first recommended course.
+  Future<List<Course>> _allCourses(double? recommend) async {
+    final public = <String, Course>{};
+    for (var offset = 0; offset <= 2000; offset += 200) {
+      final page = await CourseService.fetchCourses(
+        recommendOvr: recommend,
+        limit: 200,
+        offset: offset,
+      );
+      for (final c in page) {
+        if (c.id.isNotEmpty) public[c.id] = c;
+      }
+      if (page.length < 200) break;
+    }
+    final mine = await CourseService.fetchMyCourses();
+    return <String, Course>{
+      for (final c in mine) c.id: c,
+      for (final c in public.values)
+        if (!mine.any((m) => m.id == c.id)) c.id: c,
+    }.values.toList();
+  }
+
+  Widget _catalog(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      drawer: const AppDrawer(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Builder(
+              builder: (ctx) => Ios26TopBar(
+                brandColor: Colors.black,
+                showLevelIndicator: false,
+                onMenu: () => Scaffold.of(ctx).openDrawer(),
+                onTitleTap: () => Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/student/dashboard',
+                  (_) => false,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 840),
+                  child: FutureBuilder<List<Course>>(
+                    future: _future,
+                    builder: (context, snap) {
+                      if (snap.hasError)
+                        return Center(
+                          child: _MobileCourseLoadErrorRow(onRetry: _load),
+                        );
+                      if (!snap.hasData)
+                        return const Center(child: CircularProgressIndicator());
+                      final courses = snap.data!;
+                      final active = courses
+                          .where((c) => c.isEnrolled && !c.isCompleted)
+                          .toList();
+                      final visible = courses
+                          .where(
+                            (c) =>
+                                _matchesFilter(c, null) &&
+                                (_query.isEmpty ||
+                                    _matchesKeyword(c, _query) ||
+                                    c.level.contains(_query)),
+                          )
+                          .toList();
+                      return RefreshIndicator(
+                        onRefresh: () async {
+                          _load();
+                          await _future;
+                        },
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.fromLTRB(18, 14, 18, 36),
+                          itemCount: 1 + visible.length,
+                          itemBuilder: (context, i) {
+                            if (i == 0)
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Expanded(
+                                        child: Text(
+                                          '코스',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 27,
+                                          ),
+                                        ),
+                                      ),
+                                      if (active.isNotEmpty)
+                                        TextButton.icon(
+                                          onPressed: () =>
+                                              _showMobileCourseAnalysis(active),
+                                          icon: const Icon(Icons.bar_chart),
+                                          label: const Text('진도 보기'),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _searchController,
+                                    onChanged: (v) =>
+                                        setState(() => _query = v.trim()),
+                                    decoration: InputDecoration(
+                                      hintText: '단원, 과목, 난이도 검색',
+                                      prefixIcon: const Icon(Icons.search),
+                                      suffixIcon: _searchController.text.isEmpty
+                                          ? null
+                                          : IconButton(
+                                              tooltip: '검색 지우기',
+                                              icon: const Icon(Icons.clear),
+                                              onPressed: () => setState(() {
+                                                _searchController.clear();
+                                                _query = '';
+                                              }),
+                                            ),
+                                      filled: true,
+                                      fillColor: const Color(0xfff5f6f8),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        for (final name in [
+                                          '전체',
+                                          '수강 중',
+                                          '완료 코스',
+                                          '배정됨',
+                                          '추천',
+                                        ])
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 6,
+                                            ),
+                                            child: ChoiceChip(
+                                              label: Text(name),
+                                              selected: _filter == name,
+                                              showCheckmark: false,
+                                              selectedColor: _blue,
+                                              labelStyle: TextStyle(
+                                                color: _filter == name
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              onSelected: (_) => setState(
+                                                () => _filter = name,
+                                              ),
+                                            ),
+                                          ),
+                                        if (courses.any(
+                                          (c) => c.focusTags.isNotEmpty,
+                                        ))
+                                          PopupMenuButton<String>(
+                                            tooltip: '태그로 찾기',
+                                            icon: const Icon(Icons.tune),
+                                            onSelected: (t) => setState(() {
+                                              _query = t;
+                                              _searchController.text = t;
+                                            }),
+                                            itemBuilder: (_) => [
+                                              for (final t
+                                                  in courses
+                                                      .expand(
+                                                        (c) => c.focusTags,
+                                                      )
+                                                      .toSet())
+                                                PopupMenuItem(
+                                                  value: t,
+                                                  child: Text(t),
+                                                ),
+                                            ],
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    '$_filter · ${visible.length}개',
+                                    style: const TextStyle(
+                                      color: _blue,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  if (visible.isEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 32,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          const Text('조건에 맞는 코스가 없어요.'),
+                                          TextButton(
+                                            onPressed: () => setState(() {
+                                              _searchController.clear();
+                                              _query = '';
+                                              _filter = '전체';
+                                              _tag = null;
+                                              _subjectName = null;
+                                            }),
+                                            child: const Text('전체 코스 보기'),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              );
+                            final c = visible[i - 1];
+                            final percent = (c.progress.clamp(0, 1) * 100)
+                                .round();
+                            return Container(
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(color: Color(0xffe8e8ec)),
+                                ),
+                              ),
+                              child: InkWell(
+                                onTap: () => _openCourse(c),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              c.title,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 18,
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              [
+                                                if (c.isCompleted)
+                                                  '완료'
+                                                else if (c.isEnrolled)
+                                                  '수강 중 $percent%',
+                                                if (c.level.isNotEmpty) c.level,
+                                                if (c.units.isNotEmpty)
+                                                  '${c.units.length}단계',
+                                                if (c.duration.isNotEmpty)
+                                                  c.duration,
+                                              ].join(' · '),
+                                              style: const TextStyle(
+                                                color: Color(0xff50535b),
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            if (c.isEnrolled &&
+                                                !c.isCompleted) ...[
+                                              const SizedBox(height: 10),
+                                              LinearProgressIndicator(
+                                                value: c.progress.clamp(
+                                                  0.0,
+                                                  1.0,
+                                                ),
+                                                color: _blue,
+                                                backgroundColor: const Color(
+                                                  0xffedeff4,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Icon(
+                                        c.isCompleted
+                                            ? Icons.check_circle_outline
+                                            : c.isEnrolled
+                                            ? Icons.play_circle_fill
+                                            : Icons.chevron_right,
+                                        color: c.isEnrolled
+                                            ? _blue
+                                            : Colors.black54,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   final TextEditingController _searchController = TextEditingController();
   Future<List<Course>>? _future;
   Future<List<GenerationTagGroup>>? _tagGroupsFuture;
@@ -89,7 +408,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
   void initState() {
     super.initState();
     RatingStore.notifier.addListener(_handleRatingChange);
-    _tagGroupsFuture = widget.courseFeedLoader == null
+    _tagGroupsFuture = !_classroom && widget.courseFeedLoader == null
         ? CourseService.fetchGenerationTagGroups().catchError(
             (_) => const <GenerationTagGroup>[],
           )
@@ -128,10 +447,12 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
     _publicCourseOffset = 0;
     _hasMoreCourses = false;
     setState(() {
-      _future = (widget.courseFeedLoader ?? _loadCourseFeed)(
-        keyword: keyword,
-        recommend: recommend,
-      );
+      _future = _classroom && widget.courseFeedLoader == null
+          ? _allCourses(recommend)
+          : (widget.courseFeedLoader ?? _loadCourseFeed)(
+              keyword: keyword,
+              recommend: recommend,
+            );
     });
   }
 
@@ -455,13 +776,18 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
     final page = courseEntryTarget(course) == CourseEntryTarget.learning
         ? CourseLearningPage(course: course)
         : CourseDetailPage(course: course);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page)).then((
+      _,
+    ) {
+      if (_classroom && mounted) _load();
+    });
   }
 
   /// 필요한 변수는 비동기 코스 목록·현재 필터·화면 폭이다.
   /// 작동 원리: HTML DOM 순서와 반응형 규칙을 그대로 따라 코스 탐색 화면을 구성한다.
   @override
   Widget build(BuildContext context) {
+    if (_classroom) return _catalog(context);
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
       backgroundColor: mobile

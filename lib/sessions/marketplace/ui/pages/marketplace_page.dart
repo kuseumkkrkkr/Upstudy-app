@@ -13,6 +13,9 @@ import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
 import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 
+const _d1 = bool.fromEnvironment('AIFLOW_D1_CLASSROOM');
+const _blue = Color(0xff1f50ed);
+
 typedef MarketplacePurchaseHandler = Future<void> Function(String listingId);
 typedef MarketplaceOpenHandler = void Function(String listingId);
 
@@ -42,6 +45,20 @@ class _MarketplacePageState extends State<MarketplacePage> {
   String? _recommendationGradeFilter;
   int? _nextOffset;
   int _total = 0;
+  int _searchVersion = 0;
+  bool _editedFilters = false;
+
+  void _clearFilters() {
+    setState(() {
+      _editedFilters = true;
+      _queryController.clear();
+      _filter = '전체';
+      _courseFilter = '전체 과정';
+      _priceFilter = '전체 가격';
+    });
+    if (widget.initialData == null) unawaited(_search());
+  }
+
   bool _loading = false;
   String? _error;
 
@@ -193,7 +210,13 @@ class _MarketplacePageState extends State<MarketplacePage> {
         _recommendationGradeFilter ?? '',
       ].where((value) => value.isNotEmpty).join(' ');
       await initialSearch;
-      if (mounted && _recommendationGradeFilter != null) {
+      if (mounted &&
+          !_editedFilters &&
+          _queryController.text.trim().isEmpty &&
+          _recommendationGradeFilter != null) {
+        if (_d1) {
+          _courseFilter = _recommendationGradeFilter!.replaceAll(' ', '');
+        }
         // 첫 목록을 먼저 보여준 뒤 학년 추천 조건으로 한 번만 보정한다.
         await _search();
       }
@@ -213,7 +236,8 @@ class _MarketplacePageState extends State<MarketplacePage> {
   /// 필요한 변수는 검색어·서버 필터·페이지 위치다.
   /// 작동 원리는 필터를 서버에 전달하고 첫 페이지 또는 다음 페이지만 합쳐 전체 목록 전송과 렌더링을 막는 것이다.
   Future<void> _search({bool append = false}) async {
-    if (_loading) return;
+    if (append && _loading) return;
+    final version = ++_searchVersion;
     setState(() {
       _loading = true;
       _error = null;
@@ -224,7 +248,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
         query: query.isEmpty ? null : query,
         kind: _apiKind,
         gradeBand: _courseFilter == '전체 과정'
-            ? _recommendationGradeFilter
+            ? (_d1 ? null : _recommendationGradeFilter)
             : _courseFilter,
         price: switch (_priceFilter) {
           '무료' => 'free',
@@ -234,17 +258,19 @@ class _MarketplacePageState extends State<MarketplacePage> {
         offset: append ? (_nextOffset ?? 0) : 0,
       );
       final items = page.items.map(_MarketItem.fromMap).toList(growable: false);
-      if (!mounted) return;
+      if (!mounted || version != _searchVersion) return;
       setState(() {
         _items = append ? [..._items, ...items] : items;
         _nextOffset = page.nextOffset;
         _total = page.total;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || version != _searchVersion) return;
       setState(() => _error = '마켓 자료를 불러오지 못했습니다.');
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && version == _searchVersion) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -290,6 +316,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     );
     if (!mounted || result == null) return;
     setState(() {
+      _editedFilters = true;
       _filter = result.$1;
       _courseFilter = result.$2;
       _priceFilter = result.$3;
@@ -300,6 +327,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
   /// 필요한 변수는 검색 패널이 전달한 자료 유형이다.
   /// 작동 원리는 유형 탭은 즉시 전환하고 상세 조건은 별도 필터 시트에서만 적용하는 것이다.
   void _handleFilterChanged(String value) {
+    _editedFilters = true;
     setState(() => _filter = value);
     if (widget.initialData == null) unawaited(_search());
   }
@@ -307,6 +335,10 @@ class _MarketplacePageState extends State<MarketplacePage> {
   /// 필요한 변수는 선택한 마켓 항목의 메타데이터다.
   /// 작동 원리는 문제 ID가 있는 자료만 문제 원문을 조회하고, 코스 카탈로그는 서버가 제공한 단계 정보로 즉시 미리보기를 구성하는 것이다.
   Future<void> _openItem(_MarketItem item) async {
+    if (_d1 && item.owned) {
+      await _openPurchasedItem(item);
+      return;
+    }
     final previewIds = item.type == _MarketItemType.course
         ? const <String>[]
         : item.problemIds.take(3).toList(growable: false);
@@ -383,6 +415,114 @@ class _MarketplacePageState extends State<MarketplacePage> {
     );
   }
 
+  Widget _studyMarket(List<_MarketItem> items, bool desktop, bool mobile) {
+    final filtered =
+        _filter != '전체' || _courseFilter != '전체 과정' || _priceFilter != '전체 가격';
+    return Column(
+      key: ValueKey(mobile ? "market-mobile-body" : "market-wide-body"),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '학습 마켓',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: mobile ? 26 : 32,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).pushNamed('/bookbag'),
+              icon: const Icon(Icons.folder_open_outlined, size: 20),
+              label: const Text('내 자료실'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _SearchPanel(
+          controller: _queryController,
+          corners: _corners,
+          loading: _loading,
+          filter: _filter,
+          desktop: desktop,
+          onFilterChanged: _handleFilterChanged,
+          onOpenFilter: _openMarketFilter,
+          onSearch: _search,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                [
+                  if (_courseFilter != '전체 과정') _courseFilter,
+                  if (_priceFilter != '전체 가격') _priceFilter,
+                  _filter == '전체' ? '학습 자료' : _filter,
+                  '$_total개',
+                ].join(' · '),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _queryController,
+              builder: (_, value, __) => filtered || value.text.isNotEmpty
+                  ? TextButton(
+                      onPressed: _clearFilters,
+                      child: const Text('전체 보기'),
+                    )
+                  : const SizedBox(height: 48),
+            ),
+          ],
+        ),
+        if (_loading) const LinearProgressIndicator(color: _blue),
+        if (_error != null)
+          _MobileMarketMessage(
+            icon: Icons.cloud_off_outlined,
+            message: _error!,
+            action: '다시 불러오기',
+            onPressed: _search,
+          )
+        else if (!_loading && items.isEmpty)
+          _MobileMarketMessage(
+            icon: Icons.search_off,
+            message: '조건에 맞는 자료가 없습니다.',
+            action: switch (_filter) {
+              '코스' => '코스 목록 보기',
+              '시험지' => '내 자료실 보기',
+              _ => '검색 조건 지우기',
+            },
+            onPressed: switch (_filter) {
+              '코스' => () => Navigator.of(context).pushNamed('/courses'),
+              '시험지' => () => Navigator.of(context).pushNamed('/bookbag'),
+              _ => _clearFilters,
+            },
+          )
+        else
+          _MarketplaceResourceResults(
+            rootKey: ValueKey(
+              mobile ? 'market-mobile-grid' : 'market-wide-results',
+            ),
+            items: items,
+            desktop: desktop,
+            onOpen: _openItem,
+          ),
+        if (_nextOffset != null && _error == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: OutlinedButton(
+              onPressed: _loading ? null : () => _search(append: true),
+              child: const Text('더 보기'),
+            ),
+          ),
+      ],
+    );
+  }
+
   /// 필요한 변수는 현재 화면 문맥이다.
   /// 작동 원리는 PC·모바일 모두 공용 상단바와 오버레이 메뉴에서 마켓을 활성화하는 것이다.
   Widget _buildHeader(BuildContext context) {
@@ -435,7 +575,9 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1280),
-                        child: mobile
+                        child: _d1
+                            ? _studyMarket(items, desktop, mobile)
+                            : mobile
                             ? _MobileMarketplaceBody(
                                 controller: _queryController,
                                 corners: _corners,
@@ -693,9 +835,7 @@ class _MobileMarketplaceBody extends StatelessWidget {
               minimumSize: const Size.fromHeight(54),
               foregroundColor: Colors.black,
               side: const BorderSide(color: Color(0xFFD4D4D8)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             onPressed: loading ? null : onLoadMore,
             child: Text(
@@ -874,12 +1014,12 @@ class _MarketplaceResourceCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(10),
         side: const BorderSide(color: Color(0xFFDEDEE2)),
       ),
       child: InkWell(
         onTap: () => onOpen(item),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -890,32 +1030,9 @@ class _MarketplaceResourceCard extends StatelessWidget {
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   color: item.mobileAccent,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.typeLabel,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: item.mobileForeground.withValues(alpha: .78),
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      (index + 1).toString().padLeft(2, '0'),
-                      style: TextStyle(
-                        fontSize: desktop ? 24 : 21,
-                        height: 1,
-                        letterSpacing: -1,
-                        color: item.mobileForeground,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
+                child: Icon(item.icon, color: item.mobileForeground, size: 26),
               ),
               const SizedBox(width: 13),
               Expanded(
@@ -924,7 +1041,7 @@ class _MarketplaceResourceCard extends StatelessWidget {
                   children: [
                     Text(
                       item.mobileTitle,
-                      maxLines: desktop ? 2 : 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: desktop ? 18 : 16,
@@ -958,7 +1075,7 @@ class _MarketplaceResourceCard extends StatelessWidget {
                     action,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF303034),
+                      color: Color(0xFF1F50ED),
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -1070,7 +1187,7 @@ class _SearchPanel extends StatelessWidget {
       onSubmitted: (_) => onSearch(),
       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       decoration: InputDecoration(
-        hintText: '자료명·과목·태그 검색',
+        hintText: _d1 ? '자료명·과목 검색' : '자료명·과목·태그 검색',
         hintStyle: const TextStyle(
           color: Color(0xFF88888E),
           fontWeight: FontWeight.w600,
@@ -1098,12 +1215,12 @@ class _SearchPanel extends StatelessWidget {
           vertical: 14,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: Color(0xFFDEDEE1)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: const BorderSide(color: Colors.black, width: 1.2),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: _blue, width: 1.5),
         ),
       ),
     );
@@ -1117,7 +1234,7 @@ class _SearchPanel extends StatelessWidget {
         foregroundColor: Colors.black,
         side: const BorderSide(color: Color(0xFFBFC0C4)),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         textStyle: const TextStyle(fontWeight: FontWeight.w900),
       ),
     );
@@ -1150,7 +1267,7 @@ class _SearchPanel extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0xFFE0E0E2)),
       ),
       child: Column(
@@ -1164,7 +1281,23 @@ class _SearchPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          filters,
+          if (_d1)
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final category in categories)
+                  _MarketplaceTypeTab(
+                    category: category,
+                    selected: filter == category.filter,
+                    onTap: () => onFilterChanged(
+                      filter == category.filter ? '전체' : category.filter,
+                    ),
+                  ),
+              ],
+            )
+          else
+            filters,
         ],
       ),
     );
@@ -1185,15 +1318,15 @@ class _MarketplaceTypeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     key: ValueKey('market-type-${category.filter}'),
-    color: selected ? Colors.black : const Color(0xFFF6F6F7),
-    borderRadius: BorderRadius.zero,
+    color: selected ? _blue : const Color(0xFFF6F6F7),
+    borderRadius: BorderRadius.circular(10),
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(10),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 42),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: _d1 ? 9 : 13),
           child: Center(
             child: Text(
               category.title,
@@ -1235,7 +1368,7 @@ class _MarketFilterSheetState extends State<_MarketFilterSheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1295,9 +1428,7 @@ class _MarketFilterSheetState extends State<_MarketFilterSheet> {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF1f50ed),
                 minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               onPressed: () =>
                   Navigator.of(context).pop((_type, _course, _price)),
@@ -1617,7 +1748,7 @@ class _MarketplacePreviewSheet extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: item.completed
-                          ? const Color(0xFFEAF7EE)
+                          ? const Color(0xFFEAF0FF)
                           : const Color(0xFFF2F2F4),
                       borderRadius: BorderRadius.zero,
                     ),

@@ -1,6 +1,6 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:s11/shared/services/math_lab.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:s11/shared/data/models/course.dart';
@@ -205,13 +205,24 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
   Future<void> _loadCourseDetail({bool showLoading = true}) async {
     if (showLoading) setState(() => _loadingCourse = true);
     try {
-      final loader = widget.courseLoader ?? CourseService.fetchCourse;
+      final loader = widget.courseLoader ?? CourseService.fetchLearningCourse;
       final full = await loader(widget.course.id);
       if (!mounted) return;
       setState(() {
         _course = full;
         _expandCurrentUnit(full);
       });
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('진도를 새로 불러오지 못했어요.'),
+            action: SnackBarAction(
+              label: '다시 시도',
+              onPressed: () => _loadCourseDetail(),
+            ),
+          ),
+        );
     } finally {
       if (mounted && showLoading) setState(() => _loadingCourse = false);
     }
@@ -531,6 +542,26 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
       key: const ValueKey('course-learning-screen'),
       backgroundColor: StudentDensityTokens.background,
       drawer: const AppDrawer(),
+      bottomNavigationBar: showMathLab && course.id.startsWith('lab-v1-')
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xff1f50ed),
+                    minimumSize: const Size(0, 48),
+                  ),
+                  icon: const Icon(Icons.auto_stories_outlined),
+                  label: const Text('교재 · 문제집 · 코스 평가 열기'),
+                  onPressed: () async {
+                    await readUnit(context, course.id, course.title, 'course');
+                    if (mounted) await _loadCourseDetail(showLoading: false);
+                  },
+                ),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: Column(
           children: [
@@ -658,7 +689,7 @@ class _MobileCourseLearningBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _MobileLearningNavigation(onBack: onBack),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
           _MobileCourseOverview(course: course),
           const SizedBox(height: 14),
           _MobileCurrentLearningCard(
@@ -672,8 +703,7 @@ class _MobileCourseLearningBody extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _MobileCourseStats(course: course),
-          const SizedBox(height: 30),
-          const nb.IndexRule('CONTENTS', end: '코스 목차'),
+          const SizedBox(height: 20),
           const SizedBox(height: 10),
           const Text(
             '학습 순서',
@@ -1563,7 +1593,7 @@ class _CurrentLearning extends StatelessWidget {
     final missionButton = FilledButton(
       onPressed: mission == null ? null : () => onMissionTap(unit!, mission),
       style: FilledButton.styleFrom(
-        backgroundColor: StudentDensityTokens.dark,
+        backgroundColor: const Color(0xff1f50ed),
         minimumSize: const Size(108, 44),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
@@ -1691,7 +1721,7 @@ class _CurrentLearning extends StatelessWidget {
                               ? null
                               : () => onMissionTap(unit!, mission),
                           style: FilledButton.styleFrom(
-                            backgroundColor: StudentDensityTokens.dark,
+                            backgroundColor: const Color(0xff1f50ed),
                             minimumSize: const Size.fromHeight(44),
                           ),
                           child: Text(_missionActionLabel(mission)),
