@@ -37,7 +37,7 @@ labscore|단계 통과|실험실 · 서버 채점 결과|@bars 정답_수·진�
 labretry|보충 후 재도전|실험실 · 통과 기준 미달|@bars 다시_볼_개념~ 약점_진단>diag 다시_도전>labstage
 labcomplete|두 단계 모두 통과|실험실 · 코스 완료|@bars 단계별_통과_기록~ 다른_주제_탐구>read 진단으로>diag
 laberror|코스 조회 오류|실험실 · 연결 실패|다시_불러오기>labstage 학생_홈>home
-gradeerror|평가 제출 오류|실험실 · 채점 실패|같은_답으로_재시도! 코스로_돌아가기>labstage
+gradeerror|평가 제출 오류|실험실 · 채점 실패|답안_다시_확인! 코스로_돌아가기>labstage
 #배정 과제와 진단 시험
 taskinbox|과제 진행 현황|배정된 과제 · 학생 웹|@bars 제출률~ 풀고_있는_과제>tasksolve 새_과제>tasksolve 채점_결과>taskdone 새로고침+ 조회_오류>taskerror
 tasksolve|과제 답안 선택|학생 과제 · 응답 전|@math 답안_확정_후_변경_불가~ 답안_확정>tasksaved 문제_선택>taskgrid
@@ -58,7 +58,7 @@ flowdetail|풀이 흐름 분석|시험 결과 · 문제별 풀이|@path 놓친_�
 formula|공식 정보|풀이 흐름 분석 · 공식|@math 풀이_흐름으로>flowdetail
 flowgroups|공유할 그룹 선택|풀이 흐름 분석 · 공유|그룹_선택+ 공유!
 flowmeta|공유된 풀이 정보|공유 풀이 · 정보|공유자·공유일~ 난이도·태그~ 공유_범위~ 확인>sharedflow
-examretry|코스 진도 제출 실패|시험 결과 · 동기화 오류|@bars 채점_완료·미응답·미채점~ 코스_진도_다시_제출!
+examretry|코스 진도 제출 실패|시험 결과 · 동기화 오류|@bars 채점_완료·미응답·미채점~ 진도_다시_확인!
 readersearch|교재 본문 검색|교사 교재 · 검색 창|개념_또는_단원명 검색! 취소>reader
 graphexample|그래프 예제 상세|그래프 목록 · 예제 선택|@graph 예제_설명~ 이_예제_불러오기>graph
 focusing|집중 중|집중 모드 · 진행|@time 남은_시간~ 집중_해제>unlockfocus

@@ -54,21 +54,22 @@
      const [count,done,due,course]=structuredClone(reports[example])
      const rows=assignmentRows().filter(row=>row.sent.student==='student0'+child)
      const overview=key==='p_dashboard'||key==='p_empty'
-     if(overview&&assignmentRows().length){
+     const assigned=overview&&assignmentRows().length>0
+     if(assigned){
        due.length=done.length=0
        for(const row of rows)(row.done?done:due).push(row.sent.title+' · '+(row.sent.round||1)+'회차')
      }
      const inner=root.closest('.inner')
      if(inner){
        const header=inner.querySelector('h2'),guide=inner.querySelector('.guide')
-       if(header)header.textContent=overview&&assignmentRows().length?'자녀 학습 현황':data[example].title
-       if(guide)guide.textContent=overview&&assignmentRows().length?'회차별 제출 상태를 확인하세요.':data[example].context[0]
+       if(header)header.textContent=assigned?'자녀 학습 현황':data[example].title
+       if(guide)guide.textContent=assigned?'회차별 제출 상태를 확인하세요.':data[example].context[0]
      }
-     root.innerHTML='<div class="seg">'+[1,2].map(i=>'<button aria-pressed="'+(child===i)+'">자녀 '+i+'</button>').join('')+'</div>'+
+     root.innerHTML='<div class="familyNav"><div class="seg">'+[1,2].map(i=>'<button aria-pressed="'+(child===i)+'">자녀 '+i+'</button>').join('')+'</div><button class="exitfamily" data-to="p_reset">조회 종료</button></div>'+
        metrics([count,'학습 완료'],[done.length,'제출'],[due.length,'미제출'])+
        head('남은 과제',due.length+'건')+(due.map(d=>'<div class="dued">'+icon('cal')+'<b>'+esc(d)+'</b><small>미제출</small></div>').join('')||'<p class="hint">남은 과제가 없어요.</p>')+
        head('제출한 과제')+(done.map(d=>'<div class="dued">'+icon('check')+esc(d)+'</div>').join('')||'<p class="hint">아직 제출 기록이 없어요.</p>')+
-       head('코스별 기록')+(course?'<div class="panel">'+course+'　·　학습 '+count+'개 완료</div>':'아직 이수한 학습이 없어요.')+'<button class="exitfamily" data-to="p_reset">조회 종료</button>'
+       head('코스별 기록')+(course?'<div class="panel">'+course+'　·　학습 '+count+'개 완료</div>':'아직 이수한 학습이 없어요.')
      const summary=root.closest('.prototype')?.querySelector('.companion .dw-example')
      if(summary){
        summary.replaceChildren()

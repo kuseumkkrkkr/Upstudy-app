@@ -45,7 +45,7 @@
   live.p_unavailable=r=>r.innerHTML='<p>서비스 점검 중에는 코드를 다시 발급받을 필요가 없어요.</p>'+button('접속 다시 시도','p_login')+button('나가기','outside')
   live.p_error=r=>r.innerHTML='<p>연결이 끊겨 학습 기록을 가져오지 못했어요. 연결 상태를 확인하세요.</p>'+button('다시 불러오기','p_loading')+button('조회 종료','p_reset')
   live.p_picker=root=>{
-    root.innerHTML='<label>자녀 선택<select><option>자녀 1 · 학습 기록 있음</option><option>자녀 2 · 학습 기록 없음</option></select></label><button class="primary">현황 열기</button>'
+    root.innerHTML='<label>자녀 선택<select><option>자녀 1</option><option>자녀 2</option></select></label><button class="primary">현황 열기</button>'
     root.querySelector('button').onclick=()=>show(root.querySelector('select').selectedIndex?'p_empty':'p_dashboard')
   }
   live.home=root=>{

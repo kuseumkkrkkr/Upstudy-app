@@ -194,15 +194,39 @@
   register('t_notice_del',()=>[current.notice?panel(current.name+' · '+current.notice[0]+' 공지를 삭제할까요?')+button('remove','공지 삭제하기')+button('t_notices','취소'):button('t_notices','공지 목록'),()=>{current.notice=null;show('t_notices')}])
   register('t_notices',(_,k)=>[panel(current.name)+(current.notice?panel(current.notice.join(' · '))+button('t_notice_edit','수정')+button('t_notice','학생 화면 보기')+button('t_notice_del','삭제'):'등록된 공지가 없습니다.')+button('t_notice_new','공지 작성')])
   let course='이차함수 완성',modules=['교재 보기','문제 풀이'],published=false,stored=''
-  const savedCourses=[{course,modules:modules.slice(),published}]
+  const savedCourses=[{course,modules:modules.slice(),published},
+    {course:'미분 기초',modules:['교재 보기','문제 풀이'],published:true},
+    {course:'수열의 합',modules:['교재 보기'],published:true}]
+  let courseMeta={}
   let courseId=0
   const loadCourse=i=>{
     courseId=i
     const item=savedCourses[i]
+    courseMeta=item?.meta||{}
     course=item?.course||'';modules=item?.modules.slice()||[];published=item?.published||false
     restoreModules=null
   }
   studyStatus.courseName=()=>course
+  studyStatus.courses={
+    names:()=>savedCourses.map(x=>x.course),
+    shared:()=>savedCourses.filter(x=>x.published).map(x=>x.course),
+    current:()=>savedCourses[courseId]?.course,
+    meta:()=>courseMeta,
+    rename:name=>{
+      if(savedCourses.some((x,i)=>x.course===name&&i!==courseId))return false
+      course=name
+      if(savedCourses[courseId])Object.assign(savedCourses[courseId],{course,meta:courseMeta})
+      stored=''
+      return true
+    },
+    remove:targets=>{
+      const active=savedCourses[courseId]
+      for(let i=savedCourses.length-1;i>=0;i--)if(targets.includes(savedCourses[i].course))savedCourses.splice(i,1)
+      if(active&&savedCourses.includes(active))courseId=savedCourses.indexOf(active)
+      else if(active)loadCourse(savedCourses.length?0:-1)
+      stored=targets.length+'개 코스를 삭제했어요.'
+    }
+  }
   register('t_module',()=>[panel((course||'새 코스')+' · 이수 조건을 설정할 자료를 고르세요.')+
     button('t_read','교재 보기')+button('t_solve','문제 풀이')+button('t_test','시험지 풀이')+button('t_level','레벨 테스트')+button('t_modules','순서 편집')])
   register('t_course_new t_course_edit t_modules',(val,k,r)=>{
@@ -217,12 +241,12 @@
     menu('type','모듈 유형',['교재 보기','문제 풀이','시험지 풀이','레벨 테스트'])+button('add','모듈 추가')+button('store','저장',true)+button('conditions','이수 조건')+button('cancel','취소'),(a,draw,msg)=>{
       read()
       if(a==='conditions')return show('t_module')
-      if(a==='cancel'){loadCourse(Math.max(0,courseId));return show('t_courses')}
+      if(a==='cancel'){loadCourse(savedCourses.length?Math.max(0,courseId):-1);return show('t_courses')}
       if(a==='store'){
         if(!course||!modules.length)return msg('제목과 모듈을 하나 이상 입력하세요.')
         if(savedCourses.some((c,i)=>i!==courseId&&c.course===course))return msg('다른 코스 제목을 사용하세요.')
         if(courseId<0)courseId=savedCourses.length
-        savedCourses[courseId]={course,published,modules:modules.slice()}
+        savedCourses[courseId]={course,published,modules:modules.slice(),meta:courseMeta}
         stored='저장 완료 · '+course;show('t_courses');return
       }
       const i=Number(a.replace(/\D/g,''))
@@ -233,7 +257,7 @@
       draw()
     }]
   })
-  register('t_courses',()=>[(stored?panel(stored):'')+button('new','새 코스',true)+savedCourses.map((c,i)=>panel(c.course+' · '+(c.published?'공개':'비공개')+' · '+c.modules.join(' → '))+button('edit'+i,'수정')).join(''),a=>{
+  register('t_courses',()=>[(stored?panel(stored):'')+button('new','새 코스',true)+savedCourses.map((c,i)=>panel(c.course+' · '+(c.published?'공개':'비공개')+' · '+c.modules.join(' → '))+button('edit'+i,'수정')).join('')+button('t_view','코스 목록 관리')+button('t_to_course','공개 코스 배정'),a=>{
     loadCourse(a==='new'?-1:Number(a.slice(4)))
     show(a==='new'?'t_course_new':'t_course_edit')
   }])

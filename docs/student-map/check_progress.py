@@ -1,0 +1,61 @@
+"""Learning heuristics regression suite for the isolated public design."""
+import sys
+from check_devices import serve,sync_playwright
+
+with serve(sys.argv[1]) as url,sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    p=b.new_page(viewport={'width':390,'height':844},ignore_https_errors=True)
+    p.set_default_timeout(15000)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.goto(url+'?device=mobile',timeout=60000)
+    live=p.locator('dialog .live')
+    def go(k):
+        p.evaluate("k=>show(k)",k)
+    def hit(name):
+        live.get_by_text(name,exact=True).click()
+    def expect(part):
+        assert part in live.inner_text(),(part,live.inner_text())
+    go('level')
+    hit('진단 시험 시작')
+    hit('5')
+    go('level')
+    hit('진단 이어서 풀기')
+    expect('응답 1개')
+    go('labscore')
+    expect('0%')
+    go('labquestion')
+    hit('1')
+    go('gradeerror')
+    expect('임시 선택 · 1')
+    hit('문항과 답안 확인')
+    hit('선택한 답 제출')
+    go('labfeedback')
+    expect('내 답 1')
+    hit('다음 문항')
+    expect('2/3')
+    hit('7')
+    hit('선택한 답 제출')
+    hit('다음 문항')
+    hit('4')
+    hit('선택한 답 제출')
+    go('labscore')
+    expect('50%')
+    expect('2/3')
+    hit('진도 보기')
+    expect('50%')
+    for concept,text in [('제곱의 의미','(−4)²'),('함숫값 대입','f(−4)'),('꼭짓점의 위치','x좌표'),('구간의 최솟값','최솟값')]:
+        go('skillmap')
+        hit(concept)
+        hit('한 문제 확인')
+        expect(text)
+    go('reversegoal')
+    expect('384')
+    expect('24')
+    old=p.evaluate('studyStatus.unit()')
+    go('endexam')
+    hit('채점하기')
+    assert old==p.evaluate('studyStatus.unit()')
+    assert not errors, errors
+    print('PASS focused corrections')
+    b.close()

@@ -258,3 +258,6 @@ body[data-device=tablet] .withDesk.singleTask:not(.authView){
  body:not(.wide) #detail .detail>.prototype:not(.workplane){display:flex;flex-direction:column;min-height:calc(94dvh - 82px)}
  body:not(.wide) #detail .detail>.prototype:not(.workplane) .inner{flex:1}
 }
+.prototype .familyNav{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.prototype .familyNav .seg{flex:1}
+.prototype .familyNav .exitfamily{white-space:nowrap;color:#424c62;border:0;background:transparent}

@@ -21,24 +21,34 @@
     ['3 ≤ x ≤ 6에서 (x + 1)² − 2의 최솟값은?',14,'가장 왼쪽 x = 3에서 16 − 2 = 14예요.'],
     ['0 ≤ x ≤ 5에서 (x − 1)²의 최댓값은?',16,'축에서 가장 먼 x = 5에서 4² = 16이에요.']
   ]
-  let stage=0,step=0,points=0
+  let stage=0,step=0,points=0,selected,lastAnswer,lastPass,lastFail
+  const clearStage=()=>{step=points=0;selected=undefined}
+  const stageName=()=>stage?'응용 도전':'기본 확인'
+  studyStatus.assessment=()=>({lastAnswer,lastPass,lastFail,selected})
   studyStatus.stage=()=>stage
-  const reset=()=>{stage=0;step=0;points=0;show('labstage')}
+  const askReset=root=>{
+    const confirm=ui(root,panel('두 단계의 답안과 진행 기록을 지울까요?'))
+    confirm('취소',move('labstage'))
+    confirm('초기화',()=>{
+      stage=0;clearStage()
+      lastAnswer=lastPass=lastFail=undefined
+      show('labstage')
+    })
+  }
   live.unit=live.labstage=(root,s)=>{
     const add=ui(root,'<strong>이차함수 · 체험 진도 '+stage*50+'%</strong><progress value="'+stage+'" max="2"></progress>'+
       ['기본 확인 · 3문제 중 2개 이상','응용 도전 · 3문제 모두'].map((t,i)=>panel((stage>i?'✓ 통과':stage===i?'현재 단계':'잠김')+'<br>'+t)).join(''))
     if(s?.k==='unit')add('코스 분석',move('analysis'))
     if(stage===2)add('완료 기록 보기',move('labcomplete'),true)
-    else add((stage?'응용 도전':'기본 확인')+' 시작',()=>{step=points=0;show('labquestion')},true)
+    else add(stageName()+(step||selected!==undefined?' 이어 풀기':' 시작'),move('labquestion'),true)
     add('선수 개념 진단',move('diag'))
-    if(stage)add('체험 기록 초기화',()=>{const confirm=ui(root,panel('두 단계의 진행 기록을 지울까요?'));confirm('취소',move('labstage'));confirm('초기화',reset)})
+    if(stage||step||selected!==undefined)add('체험 기록 초기화',()=>askReset(root))
   }
   live.labquestion=root=>{
     if(stage===2)return live.unit(root)
     root.dataset.sheet="lab-"+stage+"-"+step
     const [question,key,why]=qs[stage*3+step]
     const add=ui(root,'<small>'+(stage?'응용 도전':'기본 확인')+' · '+(step+1)+'/3</small>'+panel(question))
-    let selected
     const buttons=[0,1,2,3,4].map(i=>{
       const value=key+i-[1,3,0,4,2,1][stage*3+step]
       const b=add(String(value),()=>{
@@ -46,27 +56,33 @@
         buttons.forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.style.background=x===b?'#1f50ed':'';x.style.color=x===b?'white':''})
         send.disabled=false
       })
+      b.setAttribute('aria-pressed',String(value===selected))
       b.style.width='19%';b.style.padding='4px';return b
     })
     const send=add('선택한 답 제출',()=>{
       send.disabled=true
       const ok=selected===key
+      lastAnswer={name:stageName(),question,key,why,ok,selected,index:step+1}
+      selected=undefined
       if(ok)points++
       const last=step===2
       const pass=points>=(stage?3:2)
       const next=ui(root,panel('<b>'+(ok?'정답이에요':'다시 확인해요')+'</b><br>'+why)+(last?'<p>'+points+'/3 정답 · '+(pass?'단계 통과':'보충 후 재도전')+'</p>':''))
       if(!last){step++;next('다음 문항',move('labquestion'),true)}
       else{
-        if(pass)stage++
-        step=points=0
+        const result={name:stageName(),points}
+        if(pass){lastPass=result;stage++}
+        else lastFail=result
+        clearStage()
         next(pass?'진도 확인':'다시 도전',move('labstage'),true)
         if(!pass)next('약점 진단',move('diag'))
       }
-    },true,true)
+    },true,selected===undefined)
   }
   live.labcomplete=root=>{
     const add=ui(root,panel(stage===2?'두 단계 통과 · 진도 100%':'완료 예시 · 기본 확인과 응용 도전 모두 통과'))
-    add('다시 체험하기',reset,true)
+    if(stage===2)add('다시 체험하기',()=>askReset(root),true)
+    else add('내 진도 확인',move('labstage'),true)
   }
   const skills=[
     ['제곱의 의미',n=>'('+('−'+n)+')²의 값은?',n=>n*n,'음수끼리 곱하면 양수예요.'],
@@ -114,16 +130,23 @@
     if(i<22)return ['0 ≤ x ≤ 2에서 (x − '+n+')² + 1의 최솟값은?',(n-2)**2+1]
     return ['0 ≤ x ≤ '+n+'에서 (x − 2)²의 최댓값은?',(n-2)**2]
   }
-  live.level=root=>ui(root,panel('예시 25문항 · 30분 · 제출 전에 답 변경 가능'))('진단 시험 시작',start,true)
+  const expired=()=>started&&Date.now()-started>=1800000
+  live.level=root=>{
+    const add=ui(root,panel('예시 25문항 · 30분 · 제출 전에 답 변경 가능')+
+      (started?panel('응답 '+count()+'/25 · '+(finished||expired()?'시험 종료':'시험 중 · 이동해도 시간이 흘러요.')):''))
+    if(finished||expired())add('진단 결과 보기',move('levelresult'),true)
+    else if(started)add('진단 이어서 풀기',move('levelsolve'),true)
+    else add('진단 시험 시작',start,true)
+  }
   live.levelsolve=root=>{
-    if(finished)return live.levelresult(root)
-    if(!started)started=Date.now()
+    if(finished||expired())return live.levelresult(root)
+    if(!started&&root.closest('dialog'))started=Date.now()
     root.dataset.sheet="level-"+at
     const [prompt,key]=levelQ(at)
     const add=ui(root,'<div class="flex"><strong>'+(at+1)+'번 / 25</strong><time></time></div>'+panel(prompt)+'<p>응답 '+count()+'개 · 빈 답 '+(25-count())+'개</p>')
     const timer=root.querySelector('time')
     function tick(){
-      if(!timer.isConnected||finished||root.closest('dialog')?.open===false)return
+      if(!timer.isConnected||finished||!root.closest('dialog')?.open)return
       const left=Math.max(0,1800-Math.floor((Date.now()-started)/1000))
       timer.textContent='남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
       if(!left){finished=true;show('levelresult');return}
@@ -133,6 +156,7 @@
     for(let j=0;j<5;j++){
       const v=key+j-(at*3+1)%5
       const b=add((answers[at]===v?'✓ ':'')+v,()=>{
+        if(expired())return show('levelresult')
         if(answers[at]===v)delete answers[at];else answers[at]=v
         live.levelsolve(root)
       })
@@ -144,6 +168,7 @@
     add('전체 제출',move('levelconfirm'))
   }
   live.levelgrid=root=>{
+    if(finished||expired())return live.levelresult(root)
     const add=ui(root,panel('✓ 응답 '+count()+'개 · 빈 답 '+(25-count())+'개'))
     for(let i=0;i<25;i++){
       const b=add((i in answers?'✓ ':'')+(i+1),()=>{at=i;show('levelsolve')})
@@ -151,14 +176,20 @@
     }
   }
   live.levelconfirm=root=>{
+    if(finished||expired())return live.levelresult(root)
     const add=ui(root,panel('빈 답 '+(25-count())+'개는 오답 처리돼요. 제출할까요?'))
     if(count()<25)add('첫 미응답으로',()=>{at=Array.from({length:25},(_,i)=>i).find(i=>!(i in answers));show('levelsolve')})
     add('계속 풀기',move('levelsolve'))
     add('일괄 채점',()=>{finished=true;show('levelresult')},true)
   }
   live.levelresult=root=>{
+    if(expired())finished=true
     const score=Object.keys(answers).filter(i=>answers[i]===levelQ(Number(i))[1]).length
     const add=ui(root,panel(finished?'체험 정답 '+score+'/25 · '+(score*4)+'%':'시험을 제출하면 체험 정답 수를 확인할 수 있어요.'))
-    add(finished?'다시 체험하기':'진단 시험 열기',finished?start:move('levelsolve'),true)
+    if(!finished)add('진단 시험 열기',move('levelsolve'),true)
+    else add('다시 체험하기',()=>{
+      const ask=ui(root,panel('이전 답안을 지우고 새 진단을 시작할까요?'))
+      ask('취소',move('levelresult'));ask('새 진단 시작',start)
+    },true)
   }
 })()

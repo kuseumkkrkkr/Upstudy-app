@@ -550,7 +550,16 @@
    }
  }
  const checkQuestion={title:'축과의 거리',text:'0 ≤ x ≤ 2에서 (x − 4)² + 1의 최솟값은?',value:5,hint:'축 4는 구간 오른쪽에 있어요.',why:'x = 2를 대입하면 4 + 1 = 5예요.',level:'한 문제 체크'}
- live.quickcheck=r=>question(r,checkQuestion,'quickcheck')
+ const conceptQuestions=[
+   {title:'제곱의 의미',text:'(−4)²의 값은?',value:16,hint:'음수를 두 번 곱해요.',why:'(−4) × (−4) = 16이에요.',level:'한 문제 체크'},
+   {title:'함숫값 대입',text:'f(x) = x² + 3일 때 f(−4)는?',value:19,hint:'−4를 괄호로 묶어 대입해요.',why:'(−4)² + 3 = 19예요.',level:'한 문제 체크'},
+   {title:'꼭짓점의 위치',text:'y = (x − 5)² + 2의 꼭짓점의 x좌표는?',value:5,hint:'제곱 안을 0으로 만드는 값을 찾아요.',why:'x − 5 = 0이므로 x = 5예요.',level:'한 문제 체크'},
+   checkQuestion
+ ]
+ live.quickcheck=r=>{
+   question(r,conceptQuestions[concept],'quickcheck')
+   btn(r,'개념으로 돌아가기','skillinfo')
+ }
  live.retryone=r=>{
    if(!misses().includes(selected))selected=misses()[0]||selected
    if(!misses().length)return live.noretries(r)
@@ -608,8 +617,8 @@
    const x=field(r,'2ⁿ × 3의 지수 n',3,'range')
    x.min=2;x.max=9
    const status=el(r,'output','')
-   x.oninput=()=>status.textContent='목표 '+goal+' · n = '+x.value+' · '+(goal===+x.value?'찾았어요!':goal>+x.value?'더 키워 보세요.':'더 줄여 보세요.')
-   btn(r,'다른 목표',()=>{goal=(goal+1)%8+2;x.oninput()})
+   x.oninput=()=>status.textContent='목표 '+(3*2**goal)+' · n = '+x.value+' · 현재 값 '+(3*2**Number(x.value))+' · '+(goal===+x.value?'찾았어요!':goal>+x.value?'더 키워 보세요.':'더 줄여 보세요.')
+   btn(r,'다른 목표',()=>{goal=goal===9?2:goal+1;x.oninput()})
    x.oninput()
  }
  const concepts=[
@@ -823,7 +832,7 @@
    paper.forEach((q,i)=>btn(r,(i+1)+'번 · '+(answers[i]||'미응답'),()=>{index=i;show('exam')},'navrow'))
    if(missing)btn(r,'첫 미응답으로',()=>{index=paper.findIndex((_,i)=>!answers[i]);show('exam')})
    btn(r,'채점하기',()=>{
-     paper.forEach((q,i)=>state.set(q,{answer:answers[i]||'',ok:!!answers[i]&&Number(answers[i])===q.value}))
+     paper.forEach((q,i)=>{if(answers[i])state.set(q,{answer:answers[i],ok:Number(answers[i])===q.value})})
      show('report')
    },'primary')
  }

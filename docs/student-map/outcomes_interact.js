@@ -21,25 +21,45 @@
   noenrollment:['내 코스','course','수강할 코스 찾기'],runtimeerror:['수강 정보','enrolled','다시 불러오기'],
   drillerror:['추가 연습','work','일반 문제집 열기'],reviewerror:['복습 기록','reviewlog','다시 불러오기'],
   laberror:['학습 진도','labstage','진도 다시 불러오기'],calerror:['개인 일정','cal','일정 다시 불러오기'],
-  gradeerror:['평가 답안','labfeedback','같은 답안 다시 제출'],examretry:['진도 기록','labscore','제출 다시 시도']
+  examretry:['진도 기록','labstage','현재 진도 확인']
  }
  for(const [key,[title,target,cta]] of Object.entries(recover))live[key]=(r,s)=>{
    r.innerHTML=mark(title,'undo')+pane(s.context[1])+'<button class="primary">'+cta+'</button><output role="status"></output>'+link('home','오늘의 학습으로')
-   r.querySelector('button').onclick=e=>{
-     if(!['gradeerror','examretry'].includes(key))return show(target)
-     e.target.disabled=true
-     r.querySelector('output').innerHTML='체험 기록을 반영했어요.'+link(target,'결과 확인')
-   }
+   r.querySelector('button').onclick=()=>show(target)
+ }
+ live.gradeerror=r=>{
+   const {selected,lastAnswer}=studyStatus.assessment()
+   const resume=selected!==undefined||!lastAnswer
+   r.innerHTML=mark('평가 답안 확인','undo')+pane('제출 결과를 확인하지 못했어요.')+
+     (selected!==undefined?pane('임시 선택 · '+selected):'')+
+     link(resume?'labquestion':'labfeedback',resume?'문항과 답안 확인':'최근 채점 기록 확인','primary')+link('labstage','코스로 돌아가기')
  }
  const outcomes={
     coursecomplete:[2,2,'labcomplete','이수 기록 확인'],diagdone:[6,6,'work','문제집 풀기'],
-    labscore:[2,3,'labstage','진도 보기'],labretry:[2,3,'diag','약점 진단'],testscore:[8,10,'wrong','오답 복습']
+    testscore:[8,10,'wrong','오답 복습']
  }
  for(const [key,[count,max,target,cta]] of Object.entries(outcomes))live[key]=(r,s)=>{
     r.innerHTML='<div class="inkcover"><strong style="font-size:30px">'+count+' / '+max+'</strong><progress value="'+count+'" max="'+max+'"></progress><small>'+esc(s.context[1])+'</small></div>'+link(target,cta,'primary')+link('home','학습 홈')
  }
  live.guestcourse=r=>r.innerHTML=pane('기본 확인 2 / 3 이상 → 응용 도전 3 / 3')+link('login','로그인하고 코스 시작','primary')+link('diag','무료 진단 체험')+link('work','문제집 먼저 풀기')
- live.labfeedback=r=>r.innerHTML=mark('정답 · x = 2')+pane('y = (x − 2)² + 1에서 제곱항이 0이 되는 x좌표는 2예요.')+link('labquestion','다음 문제','primary')
+ live.labfeedback=r=>{
+   const {lastAnswer:q}=studyStatus.assessment()
+   if(!q){
+     r.innerHTML=pane('아직 제출한 답안이 없어요.')+link('labquestion','평가 문항 열기','primary')
+     return
+   }
+   r.innerHTML=mark(q.name+' · '+q.index+'번','notes')+pane(q.question)+
+     pane((q.ok?'정답이에요':'내 답 '+q.selected+' · 정답 '+q.key)+' · '+q.why)+
+     link(q.index===3?'labstage':'labquestion',q.index===3?'진도 확인':'다음 문항','primary')
+ }
+ live.labscore=live.labretry=(r,s)=>{
+   const pass=s.k==='labscore',{lastPass,lastFail}=studyStatus.assessment()
+   const record=pass?lastPass:lastFail
+   const result=record?record.name+' · '+record.points+'/3 정답 · '+(pass?'통과':'다시 도전'):
+     pass?'통과 예시 · 기본 확인에서 3문제 중 2개 이상 정답':'보충 예시 · 응용 도전에서 3문제를 모두 맞혀야 통과해요.'
+   r.innerHTML=mark('내 코스 진도 '+studyStatus.stage()*50+'%','notes')+pane(result)+
+     link('labstage','진도 보기','primary')+(!pass?link('diag','약점 진단'):'')+link('home','학습 홈')
+ }
  live.flowresult=r=>r.innerHTML=mark('풀이 순서 완성 · x = 1')+pane('5x + 7 = 12')+
    '<ol><li>양변에서 7 빼기 → 5x = 5</li><li>양변을 5로 나누기 → x = 1</li></ol>'+pane('검산　5 × 1 + 7 = 12')+link('flowbuild','한 번 더 풀기','primary')+link('mode','다른 풀이 방식')
  live.usedquota=r=>r.innerHTML=mark('개인 · 오늘 0/3회 남음','notes')+pane('추가 연습은 한국 시간 자정에 3회로 갱신돼요.')+link('owned','일반 연습 계속하기','primary')+link('read','교재 읽기')

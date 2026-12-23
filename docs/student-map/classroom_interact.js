@@ -94,21 +94,22 @@
        '<div style="display:grid;grid-template-columns:repeat('+(count===4?2:1)+',1fr);gap:5px">'+rows.slice(index,index+count).map(pane).join('')+'</div>'+
        (index?act('이전',()=>set(Math.max(0,index-count))):'')+(index+count<rows.length?act('다음',()=>set(index+count)):''):pane('먼저 문제를 담으세요.'))+go('exam','시험지 편집')
   })
-  let settings={name:'이차함수 완성',difficulty:'중',ovr:70,tags:['이차함수'],review:true}
-  let draft=null
+  const courses=studyStatus.courses
+  const options=()=>({...{difficulty:'중',ovr:70,tags:['이차함수'],review:true},...courses.meta().options,name:studyStatus.courseName()})
   page('options',({val,act,root,msg,draw,open})=>{
-    const current=draft||settings
+    const current=courses.meta().draft||options()
     const read=()=>({name:val('name'),difficulty:val('difficulty'),ovr:val('ovr'),review:root.querySelector('[type=checkbox]').checked,tags:current.tags})
     return field('name','코스 제목',current.name)+pick('difficulty','난이도',['하','중하','중','중상','상'],current.difficulty)+field('ovr','목표 학습 점수',current.ovr,'number')+
       '<label><input type="checkbox" '+(current.review?'checked':'')+'> 오답 복습 자동 삽입</label>'+pane('핵심 태그 · '+(current.tags.join(', ')||'없음'))+
-      act('태그 설정',()=>{draft=read();open('tags')})+act('옵션 저장',()=>{
+      act('태그 설정',()=>{courses.meta().draft=read();open('tags')})+act('옵션 저장',()=>{
         const next=read()
         if(!next.name||!next.ovr||+next.ovr<0||!Number.isFinite(+next.ovr))return msg('제목과 0 이상의 목표 점수를 입력하세요.')
-        settings=next;draft=null;draw();msg('저장했어요. '+settings.name+' · 목표 '+settings.ovr)
-      },true)+act('변경 취소',()=>{draft=null;draw()})+go('modules','학습 모듈')+go('read','교재 보기')+go('solve','문제 풀이')+go('test','시험지 풀이')+go('level','레벨 테스트')
+        if(!courses.rename(next.name))return msg('다른 코스 제목을 사용하세요.')
+        courses.meta().options=next;delete courses.meta().draft;draw();msg('저장했어요. '+next.name+' · 목표 '+next.ovr)
+      },true)+act('변경 취소',()=>{delete courses.meta().draft;draw()})+go('modules','학습 모듈')+go('read','교재 보기')+go('solve','문제 풀이')+go('test','시험지 풀이')+go('level','레벨 테스트')
   })
   live.t_tags=root=>{
-    const current=draft||settings,chosen=current.tags.slice()
+    const current=courses.meta().draft||options(),chosen=current.tags.slice()
     root.innerHTML=field('tag','태그 입력 후 Enter')+'<button>추가</button><p></p><output role="status"></output><button class="primary">선택 적용</button>'+go('options','취소')
     const input=root.querySelector('input'),list=root.querySelector('p'),out=root.querySelector('output')
     const [add,apply]=root.querySelectorAll('button')
@@ -132,10 +133,9 @@
     }
     add.onclick=append
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)append()}
-    apply.onclick=()=>{if(input.value.trim()&&!append())return;draft={...current,tags:chosen};show('t_options')}
+    apply.onclick=()=>{if(input.value.trim()&&!append())return;courses.meta().draft={...current,tags:chosen};show('t_options')}
     sync()
   }
-  const conditions={}
   page('read solve test level',({key,val,act,msg})=>{
     const [title,target,fields]={
       read:[books[book],'docs',['시작 페이지','종료 페이지','최소 학습 시간(분)']],
@@ -143,22 +143,27 @@
       test:[exam,'pickexam',['최소 시험 시간(분)','이수 정답률(%)']],
       level:[level,'picklevel',['최소 테스트 시간(분)','판정 기준 정답률(%)']]
     }[key]
+    const conditions=courses.meta().conditions??={ }
     const values=conditions[key]||({read:[3,7,10],solve:[5,80],test:[15,80],level:[10,70]})[key]
-    return pane((studyStatus.courseName()||settings.name)+' · '+title)+go(target,'자료 변경')+fields.map((x,i)=>field('v'+i,x,values[i],'number')).join('')+act('이수 조건 저장',()=>{
+    return pane((studyStatus.courseName()||'새 코스')+' · '+title)+go(target,'자료 변경')+fields.map((x,i)=>field('v'+i,x,values[i],'number')).join('')+act('이수 조건 저장',()=>{
       const values=fields.map((x,i)=>Number(val('v'+i)))
       if(values.some(x=>x<1||!Number.isInteger(x))||(key==='read'?values[1]<values[0]||values[1]>[12,18,9][book]:values[1]>100))return msg('페이지 범위와 양의 정수, 정답률 상한 100을 확인하세요.')
       conditions[key]=values;msg('저장 완료 · '+title)
     },true)+go('options','코스 상세 옵션')+go('modules','모듈 순서로')
   })
-  let list=['이차함수 완성','미분 기초','수열의 합'],selected=new Set()
+  let sorted=false
+  const selected=new Set()
   page('view batch batchdelete delete',({key,act,draw,open,root})=>{
+    const list=courses.names()
+    if(sorted)list.sort((a,b)=>a.localeCompare(b,'ko'))
+    for(const name of selected)if(!list.includes(name))selected.delete(name)
     if(key==='delete'||key==='batchdelete'){
-      const targets=key==='delete'?list.slice(0,1):[...selected]
+      const targets=key==='delete'?[courses.current()].filter(Boolean):[...selected]
       if(!targets.length)return pane('선택한 코스가 없습니다.')+go('batch','목록으로 돌아가기')
-      return pane(targets.join(' · '))+act('체험 목록에서 삭제',()=>{list=list.filter(x=>!targets.includes(x));selected.clear();open('batch')})+go('batch','유지하기')
+      return pane(targets.join(' · '))+act('체험 목록에서 삭제',()=>{courses.remove(targets);selected.clear();open('batch')})+go('batch','유지하기')
     }
     if(key==='view')return pane('전체 코스 '+list.length+'개')+list.map(x=>pane(x)).join('')+go('batch','여러 코스 선택')
-    return act('제목순 정렬',()=>{list.sort((a,b)=>a.localeCompare(b,'ko'));draw()})+list.map(x=>act((selected.has(x)?'✓ ':'')+x,()=>{if(selected.has(x))selected.delete(x);else selected.add(x);draw()})).join('')+pane(selected.size+'개 선택')+(selected.size?go('batchdelete','선택 코스 검토 후 삭제'):'')
+    return act(sorted?'등록순 정렬':'제목순 정렬',()=>{sorted=!sorted;draw()})+list.map(x=>act((selected.has(x)?'✓ ':'')+x,()=>{if(selected.has(x))selected.delete(x);else selected.add(x);draw()})).join('')+pane(selected.size+'개 선택')+(selected.size?go('batchdelete','선택 코스 검토 후 삭제'):'')
   })
   const students=['학생 1','학생 2','학생 3'], selectedKids=new Set(students)
   let kid=0,homework='이차함수의 그래프',isCourse=false,assignments=[]
@@ -176,12 +181,13 @@
   const assign=(name,date)=>assignments.push({name,date,to:[...selectedKids]})
   page('send_course send_book',({key,act,open})=>{
     if(!selectedKids.size)return go(key==='send_book'?'to_book':'to_course','받을 학생 선택')
-    return pane([...selectedKids].join(' · '))+(key==='send_book'?books:[settings.name,'미분 기초']).map(x=>act(x,()=>{
+    return pane([...selectedKids].join(' · '))+(key==='send_book'?'':pane('학생에게 공개한 코스만 배정할 수 있어요.')+go('courses','코스 관리'))+(key==='send_book'?books:courses.shared()).map(x=>act(x,()=>{
       homework=x;isCourse=key==='send_course';open('due')
     })).join('')
   })
   page('due',({val,act,open,msg})=>pane(homework+' · '+[...selectedKids].join(', '))+field('due','마감일','2026-04-10','date')+
     act(isCourse?'코스 배정':'숙제 전달',()=>{
+      if(isCourse&&!courses.shared().includes(homework))return msg('현재 공개된 코스를 다시 선택하세요.')
       if(!val('due')||!selectedKids.size)return msg('날짜와 학생을 선택하세요.')
       if(assignments.some(a=>a.name===homework&&a.date===val('due')&&a.to.some(x=>selectedKids.has(x))))
         return msg('이 날짜에 같은 자료를 받은 학생이 있어요. 일정에서 대상을 확인하세요.')
@@ -230,7 +236,7 @@
     const log=thread(key+name)
     return '<b>'+esc(name)+'</b>'+(log.map(pane).join('')||pane('아직 메시지가 없습니다.'))+field('text','메시지 입력')+act('전송',()=>{if(!val('text'))return msg('메시지를 입력하세요.');log.push('나 · '+val('text'));draw()},true)+(key==='chat'?go('chatcourse','코스 링크 보내기')+go('social','친구 목록'):go('rooms','채팅 목록'))
   })
-  page('chatcourse',({act,open})=>[settings.name,'미분 기초'].map(x=>act(x,()=>{thread('chat'+peer).push('코스 공유 · '+x);open('chat')})).join(''))
+  page('chatcourse',({act,open})=>pane(peer+'에게 공유할 공개 코스를 고르세요.')+go('courses','코스 관리')+courses.shared().map(x=>act(x,()=>{thread('chat'+peer).push('코스 공유 · '+x);open('chat')})).join(''))
   let day=date,start='16:00',end='17:00',events=[]
   page('ops day month start end events opsdate entrydate',({key,act,open,draw,msg,val})=>{
     if(key==='ops')return pane('체험 중 저장된 일정 '+events.length+'건')+go('finance','재무')+go('day','일정')+go('month','월간 보기')+
