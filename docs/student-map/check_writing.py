@@ -20,6 +20,12 @@ with serve(sys.argv[1]) as url, sync_playwright() as pw:
     first=canvas.bounding_box()
     assert first['height']>=400
     stroke()
+    tool("erase")
+    stroke()
+    assert not ink()
+    tool("pen")
+    stroke()
+    assert ink()
     assert ink()
     p.tap('dialog .questionTabs button:nth-child(1)')
     assert not ink()

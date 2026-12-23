@@ -649,12 +649,43 @@
    btn(r,'다음 쪽',()=>{page++;show('mark')}).disabled=page===3
    btn(r,'본문 열기','reader','primary')
  }
+ let draft=null
  live.edit=r=>{
-   const x=field(r,'교재 제목',title)
-   btn(r,'분류 · '+tag,()=>{title=x.value.trim()||title;show('tag')})
-   btn(r,'예시 교재 저장',()=>{title=x.value.trim()||title;show('mark')},'primary')
+   if(!draft)draft={title,tag}
+   const cover=el(r,'div',null,'volume')
+   el(cover,'small','공통수학　/　03')
+   const name=el(cover,'strong',draft.title)
+   el(cover,'span',draft.tag+'　·　'+sections.length+'개 소단원')
+   const x=field(r,'교재 제목',draft.title)
+   x.defaultValue=draft.title
+   x.maxLength=65
+   x.oninput=()=>{draft.title=x.value;name.textContent=x.value.trim()||'제목 없음'}
+   btn(r,'분류 변경　·　'+draft.tag,'tag','navrow')
+   const feedback=el(r,'output','')
+   btn(r,'변경사항 저장',()=>{
+     if(!x.value.trim()){feedback.textContent='교재 제목을 입력하세요.';x.focus();return}
+     title=x.value.trim();tag=draft.tag;draft=null;show('mark')
+   },'primary')
+   btn(r,'취소',()=>{draft=null;show('library')})
  }
- live.tag=r=>['공통수학1',...sections].forEach(name=>btn(r,name,()=>{tag=name;show('edit')},'navrow'))
+ live.tag=r=>{
+   if(!draft)draft={title,tag}
+   let selected=draft.tag
+   const x=field(r,'분류 검색','','search')
+   const options=el(r,'div',null,'tagRows')
+   const choose=()=>{
+     options.replaceChildren()
+     for(const t of ['공통수학1',...sections]){
+       if(!t.includes(x.value.trim()))continue
+       const b=btn(options,t,()=>{selected=t;choose()},'tagOption')
+       b.setAttribute('aria-pressed',String(t===selected))
+     }
+     if(!options.childElementCount)panel(options,'일치하는 분류가 없어요.')
+   }
+   x.oninput=choose;choose()
+   btn(r,'선택 적용',()=>{draft.tag=selected;show('edit')},'primary')
+   btn(r,'취소','edit')
+ }
  live.printbook=r=>{
    const text=el(r,'output','')
    for(const [name,n] of [['단원',6],['심화 전권',42],['전 단원',654]])btn(r,name+' 인쇄 범위',()=>text.textContent=name+' · '+n+'문항 미리보기. 실제 인쇄는 하지 않아요.')
@@ -678,7 +709,12 @@
    btn(r,'응용 도전',()=>p.textContent='3문제 모두 정답이면 진도 100%')
    btn(r,'현재 단계 확인','labstage','primary')
  }
- live.mode=live.restrict=r=>goes(r,[['간편 풀이','flowbuild'],['시험지 풀이','build'],['약점 복습','retrylist']])
+ live.mode=live.restrict=r=>{
+   for(const [title,detail,k] of [['간편 풀이','한 문제씩 풀이 순서를 맞춰요.','flowbuild'],['시험지 풀이','문항을 골라 한 번에 풀고 채점해요.','build'],['약점 복습','틀린 문제부터 다시 풀어요.','retrylist']]){
+     const b=btn(r,'',k,'modeChoice')
+     el(b,'b',title);el(b,'small',detail)
+   }
+ }
  live.more=r=>goes(r,[['현재 코스','mycourse'],['레벨 테스트','level'],['제한 모드','restrict'],['내신 대비','school'],['학습 지표','ratingreport']])
  live.school=r=>btn(r,'시험지 구성 체험','build')
  live.ox=r=>{

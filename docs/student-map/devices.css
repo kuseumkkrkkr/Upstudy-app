@@ -108,3 +108,97 @@ body[data-device=tablet] .withDesk .rail button{min-height:54px}
 .wide .welcome svg{background:transparent}
 .wide .frame:after{display:none}
 }
+/* A focused task doesn't need the dashboard's third column. */
+.wide .withDesk.singleTask{
+ grid-template-columns:var(--rail) minmax(0,1fr);
+ grid-template-areas:"brand head" "rail body" "rail note"
+}
+body[data-device=tablet] .withDesk.singleTask:not(.authView){
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ grid-template-areas:"brand head" "rail rail" "body body" "note note"
+}
+.wide .withDesk.singleTask .inner,body[data-device=tablet] .withDesk.singleTask:not(.authView) .inner{
+ width:min(740px,calc(100% - 36px));margin:24px auto;padding:clamp(20px,3vw,38px)
+}
+.prototype .volume{display:grid;gap:4px;padding:16px 20px;margin-bottom:18px;background:linear-gradient(112deg,#1539ae,#225bfa);color:white;border-radius:10px;border-left:8px solid #102a83}
+.prototype .volume strong{font-size:21px;line-height:1.4;margin:6px 0}
+.prototype .volume small{color:#e3ecff}
+.prototype .volume span{font-size:13px}
+.prototype .tagRows{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.prototype .tagOption[aria-pressed=true]:before{content:'✓　'}
+.prototype .modeChoice{display:grid;grid-template-columns:1fr auto;gap:4px;width:100%;text-align:left;padding:16px;margin:5px 0}
+.prototype .modeChoice small{grid-column:1}
+.prototype .modeChoice:after{content:'›';font-size:24px;grid-column:2;grid-row:1/3;align-self:center;color:var(--b)}
+.prototype .solutionLine{display:flex;align-items:center;gap:15px;padding:14px 0;color:var(--b)}
+.prototype .solutionLine strong{font-size:21px}
+.prototype .reviewQuestion{font-size:18px;font-weight:650;margin:16px 0 4px}
+.cardTitle,.cardOpen,#filterPanel{display:none}
+#filters,.viewTabs{display:flex;align-items:center;gap:6px;min-width:0}
+.viewTabs button{white-space:nowrap}
+@media screen{
+ .tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(280px,380px) auto}
+ #filters select{width:100%;min-width:0}
+ .viewTabs{border:1px solid #dce1ed;border-radius:11px;background:white;padding:3px;gap:2px}
+ .viewTabs button{min-width:64px;border:none;border-radius:8px;color:#44506a}
+ .viewTabs button.on{color:white}
+ #board:not(.list) .cardTitle{display:block;min-width:0;font-size:16px;line-height:1.4;flex:1;text-align:left}
+ #board:not(.list) .label{gap:9px;justify-content:start}
+ #board:not(.list) .flag{flex-shrink:0}
+ #board.cards .card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;align-items:start;background:white;border:1px solid #dbe0e9;border-radius:14px;overflow:hidden;box-shadow:0 2px 4px #132f5606}
+ #board.cards .card:hover{border-color:#8eacf9;box-shadow:0 4px 14px #2440a311}
+ #board.cards .card .label{grid-column:1/-1;padding:14px 16px;margin:0;border-bottom:1px solid #edf0f6}
+ #board.cards .card .number{padding:3px 6px;background:#edf3ff;color:#1747c4;border-radius:5px;font:600 12px/1.4 monospace}
+ #board.cards .card .path,#board.cards .cardOpen{display:block;align-self:end;background:#f8f9fc;padding:11px 16px;font-size:13px;margin:0;line-height:1.5}
+ #board.cards .cardOpen{color:#1c4ed5;font-weight:700}
+ #board.cards .deck,body.wide #board.cards .deck{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
+ #board.cards .frame{grid-column:1/-1;display:block;height:auto;max-height:345px;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+ #board.cards .frame .prototype{position:static;display:block;width:100%;height:auto;min-height:0;max-height:none;transform:none;zoom:1;background:white;overflow:visible;border:0;box-shadow:none;text-align:left;font-size:14px}
+ #board.cards .frame .prototype>:not(.inner),#board.cards .frame .inner>h2,#board.cards .frame .inner>details,#board.cards .frame .inner>.guide,#board.cards .frame .inner>.navlinks{display:none!important}
+ #board.cards .frame .prototype .inner{display:block!important;margin:0;padding:15px 16px;width:auto;border:0;overflow:visible}
+ #board.cards .frame .prototype.freepaper .inner{display:none!important}
+ #board.cards .frame .prototype.freepaper>.companion{display:block!important;height:190px;margin:0;padding:0}
+ #board.cards .freepaper .inkPreview{height:190px}
+ #board.cards .frame:after{display:block;height:14px}
+ #board.cards .frame .prototype .inner:has(.live:empty)>.guide{display:block!important}
+ #board.cards .frame .prototype .inner .live>button{font-size:14px}
+ #board.cards .frame .prototype .inner .live>label:first-child{margin-top:0}
+ #board.cards .frame .prototype .signin{display:grid}
+ #board.cards .frame .prototype .inner .live>h3{margin:0 0 10px}
+ #board.cards .frame .prototype .inner .live>.panel{font-size:14px}
+ #board.cards .frame .prototype .inner .live>.split:first-child{margin:0}
+ #board.cards .frame .prototype .inner .live>.inkcover,#board.cards .frame .prototype .inner .live>.lessoncover{padding:18px}
+ #board.cards .frame .inner .eqnote svg{max-height:145px}
+}
+@media screen and (max-width:980px){
+ .tools{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .tools #q{min-width:0;width:100%;height:44px;font-size:16px}
+ .tools #filterPanel{display:block;white-space:nowrap;height:44px;font-size:14px;padding:0 16px}
+ #filters,.viewTabs{grid-column:1/-1}
+ #filters{display:none}
+ #filterPanel[aria-expanded=true]+#filters{display:flex}
+ #filters select{max-width:none;flex:1;font-size:14px;min-height:42px}
+ .tools .viewTabs button{flex:1;font-size:14px;min-width:0;padding:7px 4px;min-height:38px;white-space:nowrap}
+ #board .flag{font-size:12px}
+ #board.dense .label{flex-wrap:wrap}
+ #board.dense .cardTitle{font-size:14px}
+ #board.dense .flag{display:none}
+}
+@media screen and (max-width:700px){
+ body.wide #detail.reduced .prototype.withDesk:not(.workplane){display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+ body.wide #detail.reduced .prototype.withDesk:not(.workplane)>*{width:100%;max-width:100%;margin:0}
+ body.wide #detail.reduced .prototype.withDesk:not(.workplane) .inner{padding:16px;border-radius:0}
+ body.wide #detail.reduced .prototype.withDesk:not(.workplane) .rail{flex-direction:row;overflow-x:auto;padding:0 6px;border:0;justify-content:flex-start}
+ body.wide #detail.reduced .rail button{flex:none;min-width:65px;padding:5px 6px;display:flex;flex-direction:column;gap:2px;font-size:12px}
+ body.wide #detail.reduced .rail button span{white-space:nowrap}
+ body.wide #detail.reduced .companion{position:static;border-radius:0}
+ body.wide #detail.reduced .welcome{display:none}
+ body.wide #detail.reduced .authView .signin{display:grid}
+ body.wide #detail.reduced[open]:has(.trial):not(:has(.workTop)){display:block}
+ body.wide #detail.reduced .trial,body.wide #detail.reduced .trialExtra{padding:14px;margin:0}
+ #board.cards .card .label{padding:12px 14px}
+ #board.cards .card .flag{font-size:11px}
+ #board.cards .card .path,#board.cards .cardOpen{padding:10px 12px}
+ #filters{flex-wrap:wrap}
+ #filters select{flex:1 0 45%;min-width:0}
+ .tools{padding:8px 0}
+}

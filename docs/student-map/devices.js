@@ -13,9 +13,9 @@ function adapt(){
  document.querySelectorAll('[data-switch]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.switch===device))
  $('deviceHint').textContent=(device==='auto'?'현재 '+formats[d]+' · ':'')+({pc:'왼쪽 메뉴와 오른쪽 작업 공간',landscape:'간편 메뉴와 나란히 보기',tablet:'상단 탐색과 분할 보기',mobile:'한 손으로 보는 단일 화면'})[d]
  const previewWidth={pc:1366,landscape:1130,tablet:820,mobile:365}[d]
- const zoom=minWidth&&innerWidth*.96<minWidth?innerWidth*.94/previewWidth:1
+ const zoom=innerWidth>700&&minWidth&&innerWidth*.96<minWidth?innerWidth*.94/previewWidth:1
  document.body.style.setProperty('--zoom',zoom)
- dialog.classList.toggle('reduced',zoom<1)
+ dialog.classList.toggle('reduced',zoom<1||(innerWidth<=700&&d!=='mobile'))
  $('pdfLink').href=d==='mobile'?'map.pdf':'map-'+d+'.pdf'
  $('pdfLink').textContent=formats[d]+' PDF ↗'
  dialog.querySelector('.workplane')?.refreshSize?.()
@@ -52,7 +52,10 @@ function rail(s){
  return '<nav class="rail" aria-label="주요 메뉴">'+sections.map(([k,l,g])=>'<button type="button" data-to="'+k+'" class="'+(s.k===k?'here':'')+'">'+icon(g)+'<span>'+l+'</span></button>').join('')+'</nav>'
 }
 function needsInk(s){
- return s.role==='학생'&&(/교재와 문제집|풀이와 시험|탐구와 진단|연습과 복습|코스 평가|과제와 진단|풀이 과정|코스와 과제/.test(s.group)||s.k==='graph')&&!['text','book','mycourse','library','course','assign','wrong','marks','archive'].includes(s.k)
+ return writingKeys.has(s.k)
+}
+function singleTask(s){
+ return s.role==='학생'&&!needsInk(s)&&!['home','today','learn','notes','all','mycourse','library','cal','friends','arena','groups','activity','history','text','book'].includes(s.k)
 }
 function companion(s){
  if(needsInk(s))return '<div class="padSlot" data-key="'+s.k+'"><div class="ghostPad">'+icon('notes')+' 풀이 노트</div></div>'
@@ -71,7 +74,8 @@ function frameDesk(s,face){
  face.classList.add('withDesk')
  const summary=auth?'<div class="welcome"><small>Σ　AIFlow　 /　'+s.role+'</small><h3>'+({학생:'생각을 적고<br>수학을 풀어요.',교사:'수업을 준비하고<br>성장을 확인해요.',학부모:'자녀의 학습을<br>함께 살펴봐요.'}[s.role])+'</h3>'+art.graph+'</div>':rail(s)
  face.insertAdjacentHTML('afterbegin',summary)
- if(!auth)face.insertAdjacentHTML('beforeend','<div class="companion">'+companion(s)+'</div>')
+ if(!auth&&singleTask(s))face.classList.add('singleTask')
+ else if(!auth)face.insertAdjacentHTML('beforeend','<div class="companion">'+companion(s)+'</div>')
  markWorkspace(face,s)
 }
 function prepareDetail(trialPage){

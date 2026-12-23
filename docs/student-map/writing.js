@@ -1,5 +1,5 @@
 // A single splitter handles mouse, touch, pen and keyboard resizing.
-const writingKeys=new Set(('pad quick pen clearpad read reader memo solve work hint right answer hardlesson paperone retryone quickcheck shuffle repair diag labquestion tasksolve tasksaved submit levelsolve exam flowbuild graph graphexample match ox').split(' '))
+const writingKeys=new Set(('pad quick pen clearpad read reader memo solve work hardlesson paperone retryone quickcheck shuffle repair diag labquestion tasksolve tasksaved submit levelsolve exam flowbuild graph graphexample match ox').split(' '))
 const freeKeys=new Set(['pad','quick','pen','clearpad'])
 const splitPrefs=new Map()
 function markWorkspace(face,s){
@@ -52,7 +52,7 @@ function configureWriting(trialPage){
  dock.before(divider)
  let layout=solo?'paper':'split'
  const pref=()=>document.body.dataset.device
- const vertical=()=>['tablet','mobile'].includes(pref())&&!(pref()==='mobile'&&innerWidth>innerHeight&&innerHeight<540)
+ const vertical=()=>(innerWidth<=700&&innerHeight>=innerWidth)||['tablet','mobile'].includes(pref())&&!(pref()==='mobile'&&innerWidth>innerHeight&&innerHeight<540)
  const ratio=()=>splitPrefs.get(pref())??({mobile:39,tablet:33,landscape:39,pc:42})[pref()]
  const place=()=>{
    plane.dataset.mode=layout

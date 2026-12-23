@@ -48,8 +48,23 @@
  }
  for(const k of ['solve','work','right','hint','answer'])live[k]=r=>{
    const q=questions[trial.practice]
+   if(['right','answer','hint'].includes(k)){
+     const ix=trial.practice
+     const hints=['제곱항이 0이 되는 x를 찾아보세요.','y축 위에서는 x가 얼마일까요?','양변에서 1을 빼고 제곱근을 구해 보세요.']
+     r.innerHTML=mark((k==='right'?'정답이에요':k==='hint'?'첫 단서':'풀이 과정')+'　·　'+(ix+1)+' / 3',k==='right'?'check':'notes')+
+       '<div class="reviewQuestion">'+esc(q.q)+'</div>'+
+       (k==='hint'?pane(hints[ix]):'<div class="solutionLine"><small>정답　'+(q.answer+1)+'번</small><strong>'+esc(q.opts[q.answer])+'</strong></div>'+pane(q.why))+
+       (k==='right'?link('answer','풀이 해설 보기'):'')+
+       '<button class="primary">'+(k==='hint'?'다시 풀기':ix===2?'연습 마치기':'다음 문제')+'</button>'+link('read','관련 개념 읽기')
+     r.querySelector('.primary').onclick=()=>{
+       trial.choice=null
+       if(k!=='hint')trial.practice=(ix+1)%questions.length
+       show(k!=='hint'&&ix===2?'todaydone':'solve')
+     }
+     return
+   }
    r.innerHTML=mark('단원 연습　'+(trial.practice+1)+' / 3','notes')+'<p>'+esc(q.q)+'</p><div class="flex">'+q.opts.map((x,i)=>'<button aria-pressed="'+(i===trial.choice)+'">'+esc(x)+'</button>').join('')+'</div><output></output>'+open('해설과 다음 문제 보기','practice')+link('read','개념 다시 보기')
-   const feedback=()=>{r.querySelector('output').textContent=trial.choice===null?(['right','answer','hint'].includes(k)?q.why:'답을 선택해 보세요.'):(trial.choice===q.answer?'정답이에요. ':'다시 생각해 보세요. ')+q.why}
+   const feedback=()=>{r.querySelector('output').textContent=trial.choice===null?'답을 선택해 보세요.':(trial.choice===q.answer?'정답이에요. ':'다시 생각해 보세요. ')+q.why}
    feedback()
    const buttons=r.querySelectorAll('.flex button')
    buttons.forEach((b,i)=>b.onclick=()=>{trial.choice=i;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));feedback()})

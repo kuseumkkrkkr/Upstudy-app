@@ -32,14 +32,14 @@ dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:94
 /*STYLE*/
 </style></head>
 <body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">인터랙티브 시안</span></div><div class="flex"><button id="report">검사 기록</button><a id="pdfLink" href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
-<main><div class="intro"><div><h1>전체 화면 지도</h1><p>화면을 열어 직접 조작해 보세요. 예시 기록은 새로고침하면 사라져요.</p></div><div class="switch" id="roles"></div></div>
+<main><div class="intro"><div><h1>전체 화면 지도</h1><p>카드에서 내용을 읽고, 화면을 열어 조작해 보세요. 축소 보기에서는 기기별 배치를 비교할 수 있어요.</p></div><div class="switch" id="roles"></div></div>
 <div id="deviceBar"></div><section class="trybar">
 <button data-to="home"><small>01　학생</small><strong>오늘의 학습 ↗</strong><span>교재 탐구 · 문제 풀이 · 오답</span></button>
 <button data-to="t_home"><small>02　교사</small><strong>수업 노트 ↗</strong><span>문항 작성 · 과제 배정 · 제출 확인</span></button>
 <button data-to="p_login"><small>03　학부모</small><strong>자녀 학습 현황 ↗</strong><span>자녀 전환 · 과제 · 코스별 진도</span></button>
 </section>
 <div class="shortcuts"><button data-to="paperone">문제와 필기</button><button data-demo="lesson">교재 체험</button><button data-to="unit">단계별 평가</button><button data-to="t_exam">시험지 제작</button><button data-demo="inbox">학생 과제</button><button data-to="pad">필기</button><button data-to="wrong">오답 복습</button></div>
-<div class="tools"><input id="q" aria-label="화면 또는 기능 검색" type="search" placeholder="화면 이름, 버튼, 경로 검색"><select id="section" aria-label="기능 영역"></select><select id="status" aria-label="검토 상태"><option value="">모든 상태</option><option>우선 검토</option><option>동작 확인</option><option>미확인</option><option>조건부</option></select><span class="line"></span><button id="cards">카드</button><button id="dense">축소</button><button id="list">목록</button><button id="flow">흐름도</button></div>
+<div class="tools"><input id="q" aria-label="화면 또는 기능 검색" type="search" placeholder="화면 이름, 버튼, 경로 검색"><button id="filterPanel" aria-expanded="false" aria-controls="filters">필터</button><div id="filters"><select id="section" aria-label="기능 영역"></select><select id="status" aria-label="검토 상태"><option value="">모든 상태</option><option>우선 검토</option><option>동작 확인</option><option>미확인</option><option>조건부</option></select></div><div class="viewTabs"><button id="cards">카드</button><button id="dense">축소</button><button id="list">목록</button><button id="flow">흐름도</button></div></div>
 <div id="digest" class="top"></div><div id="board"></div></main><dialog id="detail"></dialog>
 <script>
 const data=/*SCREENS*/,notes=/*NOTES*/,counts=/*COUNTS*/,arr=Object.values(data),$=id=>document.getElementById(id),num=k=>String(arr.indexOf(data[k])+1).padStart(3,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -84,8 +84,15 @@ function sections(){
  $('roles').innerHTML=['','학생','교사','학부모'].map(r=>'<button data-role="'+r+'" class="'+(role===r?'on':'')+'">'+(r||'전체')+' <em>'+arr.filter(s=>!r||s.role===r).length+'</em></button>').join('')
  $('section').innerHTML='<option value="">모든 영역</option>'+[...new Set(arr.filter(s=>!role||s.role===role).map(s=>s.group))].map(g=>'<option>'+esc(g)+'</option>').join('')
 }
+$('filterPanel').onclick=()=>{
+ const open=$('filterPanel').getAttribute('aria-expanded')!=='true'
+ $('filterPanel').setAttribute('aria-expanded',String(open))
+}
 function render(){
  const q=$('q').value.trim().toLowerCase(),g=$('section').value,f=$('status').value
+ const chosen=Number(!!g)+Number(!!f)
+ $('filterPanel').textContent=chosen?'필터 '+chosen:'필터'
+ $('filterPanel').classList.toggle('on',!!chosen)
  visible=arr.filter(s=>(!role||role===s.role)&&(!g||g===s.group)&&(!f||state(s)[0]===f)&&[num(s.k),s.k,s.title,s.path,s.group,...s.context,state(s)[1],...s.actions.map(label)].join(' ').toLowerCase().includes(q))
  $('digest').innerHTML='<span><b>'+visible.length+'</b> / '+arr.length+' 화면·상태　 ·　 '+visible.reduce((n,s)=>n+edges(s).length,0)+'개 이동 경로</span><button id="clear">필터 초기화</button>'
  $('clear').onclick=()=>{role=$('q').value=$('status').value='';sections();render()}
@@ -93,7 +100,7 @@ function render(){
  $('board').className=mode
  const groups=new Map()
  for(const s of visible){const key=s.role+s.group;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)}
- $('board').innerHTML=[...groups.values()].map(ss=>'<section class="group"><h2><i>'+ss[0].role+'</i>'+esc(ss[0].group)+' <small>'+ss.length+'</small></h2>'+(mode==='flow'?ss.map(s=>'<div class="flow"><div class="flex">'+link(s.k)+' → '+(edges(s).map(([l,k])=>link(k,l+' · '+data[k].title)).join('')||'연결 없음')+'</div></div>').join(''):'<div class="deck">'+ss.map(s=>'<button class="card" data-to="'+s.k+'" aria-label="'+esc(s.title)+'"><div class="label"><span class="number">'+num(s.k)+'</span>'+flag(s)+'</div>'+(mode==='list'?'<span class="name">'+esc(s.title)+'</span>':phone(s))+'<span class="path">'+esc(s.path)+'</span></button>').join('')+'</div>')+'</section>').join('')||'<p class="empty">검색 결과가 없습니다.</p>'
+ $('board').innerHTML=[...groups.values()].map(ss=>'<section class="group"><h2><i>'+ss[0].role+'</i>'+esc(ss[0].group)+' <small>'+ss.length+'</small></h2>'+(mode==='flow'?ss.map(s=>'<div class="flow"><div class="flex">'+link(s.k)+' → '+(edges(s).map(([l,k])=>link(k,l+' · '+data[k].title)).join('')||'연결 없음')+'</div></div>').join(''):'<div class="deck">'+ss.map(s=>'<button class="card" data-to="'+s.k+'" aria-label="'+esc(s.title)+'"><div class="label"><span class="number">'+num(s.k)+'</span><strong class="cardTitle">'+esc(s.title)+'</strong>'+flag(s)+'</div>'+(mode==='list'?'<span class="name">'+esc(s.title)+'</span>':phone(s))+'<span class="path">'+esc(s.path)+'</span><span class="cardOpen">열기 ↗</span></button>').join('')+'</div>')+'</section>').join('')||'<p class="empty">검색 결과가 없습니다.</p>'
  thumbnails()
 }
 function show(k,back=false){
