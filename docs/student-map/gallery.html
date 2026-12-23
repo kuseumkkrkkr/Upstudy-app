@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIFlow 학생 앱 · UI 시안집</title>
+<style>/*STYLE*/</style>
+<header><div class="flex"><span class="logo"><i>Σ</i> AIFlow</span><small>학생 앱　/　디자인 검토</small></div><div class="flex"><a href="../">와이어프레임</a><a href="AIFlow-UI.pdf">PDF 보기</a></div></header>
+<main>
+<h1>학생 앱 UI 시안</h1>
+<p id="summary"></p>
+<div class="controls"><div class="flex" id="modes"></div><select id="groups" aria-label="영역"></select><input type="search" id="find" placeholder="화면 이름, 키워드, 번호" aria-label="시안 검색"></div>
+<div id="cards"></div>
+</main>
+<dialog id="pop"></dialog>
+<script>
+const screens=/*SCREENS*/,shots=/*SHOTS*/
+/*VIEWS*/
+const $=k=>document.getElementById(k),ids=Object.keys(screens),groups=[...new Set(ids.map(k=>screens[k].group))]
+const no=k=>String(ids.indexOf(k)+1).padStart(3,'0')
+const navs=['home','learn','notes','all']
+const paths=[
+ ['오늘부터 복습까지','home solve hint right answer wrong'],
+ ['메뉴와 자료 찾기','learn notes all library'],
+ ['단원을 탐구하고 풀기','text read book work'],
+ ['코스와 과제','mycourse course path assign assignment review report'],
+ ['필기와 학습 관리','pad graph cal activity'],
+ ['함께 공부하기','friends groups market arena'],
+ ['계정과 학습 환경','login profile settings tools']
+]
+const names=['핵심 흐름','전체 시안','현행 비교']
+let mode=Number(new URLSearchParams(location.search).get('m'))||0
+if(!names[mode])mode=0
+function render(id){
+ const {heading,body,foot,kind}=V[id]
+ const tab=navs.includes(id)?id:({1:'home',2:'learn',3:'learn',4:'learn',5:'notes',6:'notes'})[groups.indexOf(screens[id].group)]||'all'
+ const top=kind==='auth'?div('top',div('brand',blue('Σ')+' AIFlow')+sm('학생용')):
+ navs.includes(id)?div('top',div('brand grow',blue('Σ')+' AIFlow')+['search','alerts','profile'].map(k=>action(k,icon(k))).join('')):
+ div('top',action(tab,icon('back'))+'<strong>'+(kind==='study'?heading:screens[id].group)+'</strong>'+action('all',icon('all')))
+ const dock=kind==='page'?div('dock',navs.map((k,i)=>action(k,icon(k)+['오늘','학습','노트','전체'][i],k===tab?'active':'')).join('')):''
+ const title=kind==='study'?'':kind==='sheet'?div('grab','')+pair('<h2>'+heading+'</h2>',action(tab,icon('close'))):heading?'<h2>'+heading+'</h2>':''
+ return div('frame',div('screen '+kind+(id==='solve'?' focus-paper':id==='pad'?' notebook-page':''),top+div('body',title+body)+(foot?div('foot',foot):'')+dock))
+}
+function tile(id){
+ return '<article><div class="caption"><span>'+sm(no(id))+'　'+screens[id].title+'</span><button>확대 ↗</button></div>'+render(id)+'</article>'
+}
+$('groups').innerHTML='<option value="">모든 영역</option>'+groups.map(g=>'<option>'+g+'</option>').join('')
+$('summary').textContent=ids.length+'개 화면　·　'+Object.keys(shots).length+'개 현행 비교　·　카드를 눌러 확대하세요. 내용과 수치는 예시입니다.'
+function draw(){
+ $('modes').innerHTML=names.map((v,i)=>'<button data-mode="'+i+'" class="'+(mode===i?'on':'')+'">'+v+'</button>').join('')
+ let q=$('find').value.trim().toLowerCase(),g=$('groups').value
+ const parts=mode===0&&!g&&!q?paths.map(([k,v])=>[k,v.split(' ')]):groups.map(t=>[t,ids.filter(k=>screens[k].group===t)])
+ $('cards').innerHTML=parts.map(([name,keys],i)=>{
+ const list=keys.filter(k=>(mode!==2||shots[k])&&(!g||screens[k].group===g)&&[no(k),screens[k].title,V[k].heading,screens[k].route,V[k].body.replace(/<[^>]*>/g,' ')].join(' ').toLowerCase().includes(q))
+ return list.length?'<section class="group"><h2><i>'+String(i+1).padStart(2,'0')+'</i>　'+name+'　'+sm(list.length)+'</h2><div class="grid">'+list.map(k=>tile(k).replace('<article>','<article data-open="'+k+'">')).join('')+'</div></section>':''
+ }).join('')||p('조건에 맞는 화면이 없습니다.')
+ document.querySelectorAll('article .screen').forEach(el=>el.inert=true)
+}
+function show(){
+ const id=location.hash.slice(1),d=$('pop')
+ if(!Object.hasOwn(V,id)){d.close();return}
+ const s=screens[id],ix=ids.indexOf(id)
+ const to=[...new Set([...render(id).matchAll(/data-go="(\w+)"/g)].map(a=>a[1]).filter(k=>k!==id))]
+ const related=s.actions.filter(a=>a.includes('>')).map(a=>a.split('>')[1]).filter(k=>!to.includes(k))
+ const buttons=arr=>[...new Set(arr)].map(k=>action(k,screens[k].title)).join('')
+ const old=shots[id]?'<img alt="현재 화면" src="'+shots[id]+'">':div('empty','이 화면의 현행 캡처가 없습니다. 기존 와이어프레임에서 제안한 구조를 볼 수 있어요.')
+ d.innerHTML='<nav><b>'+no(id)+'　'+s.title+'</b>'+div('flex',action(ids[(ix+ids.length-1)%ids.length],'이전')+action(ids[(ix+1)%ids.length],'다음')+'<button id="close">닫기</button>')+'</nav><div class="detail"><section class="old"><h3 class="title">현행 · 이전 프리뷰</h3>'+old+'</section><section class="view"><h3 class="title"><i>새 UI 시안</i></h3>'+render(id)+'</section><aside class="side">'+ey(s.group)+big(V[id].heading||s.title)+p(s.route)+'<a href="../#'+id+'">같은 번호 와이어프레임 ↗</a>'+h('시안에서 이동')+buttons(to)+(related.length?h('기존 설계의 연결 화면')+buttons(related):'')+p('화면 이동용 시안입니다. 입력·로그인·채점·저장은 실행되지 않아요.')+'</aside></div>'
+ d.querySelectorAll('[data-go]').forEach(button=>{if(!button.textContent.trim())button.setAttribute('aria-label',screens[button.dataset.go].title)})
+ if(!d.open)d.showModal()
+ d.scrollTop=0
+ $('close').onclick=()=>location.hash=''
+}
+window.onhashchange=show
+$('pop').oncancel=()=>location.hash=''
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-open]'),b=e.target.closest('button')
+ if(a){location.hash=a.dataset.open;return}
+ if(!b)return
+ if(b.dataset.go)location.hash=b.dataset.go
+ if(b.dataset.mode!==undefined){mode=Number(b.dataset.mode);history.replaceState(null,'','?m='+mode);$('find').value='';$('groups').value='';draw();scrollTo(0,0)}
+})
+$('find').oninput=draw;$('groups').onchange=draw
+draw();show()
+</script></html>

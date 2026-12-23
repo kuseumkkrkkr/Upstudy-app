@@ -40,3 +40,10 @@ if len(sys.argv)>2:
   shots[k]='data:image/webp;base64,'+base64.b64encode(f.getvalue()).decode()
 (out/'index.html').write_text(html.replace('/*SHOTS*/',dump(shots)))
 print(len(shots),'comparisons')
+
+ui=out/'ui'
+ui.mkdir(exist_ok=True)
+gallery=(base/'gallery.html').read_text()
+for token,value in [('STYLE',(base/'ui.css').read_text()),('VIEWS',(base/'views.js').read_text()),('SCREENS',dump(screens)),('SHOTS',dump(shots))]:
+ gallery=gallery.replace('/*'+token+'*/',value)
+(ui/'index.html').write_text(gallery)

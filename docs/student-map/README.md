@@ -24,3 +24,13 @@
 ## 검증
 
 Playwright가 설치된 환경에서 `CHROMIUM=/usr/bin/chromium python3 docs/student-map/check.py http://localhost:3000/`으로 보드의 탐색, 링크 목적지와 폭을 확인합니다. 이 검사는 실서비스 전체 버튼에 대한 인증·동작 보증이 아닙니다.
+
+## 새 UI 시안
+
+같은 빌드에서 생성되는 `ui/index.html`은 기존 ID별로 설계한 학생용 모바일 UI 시안이다. `ui/?m=1`에서 전체 시안, `ui/?m=2`에서 캡처가 있는 시안을 볼 수 있다. 해시 링크로 개별 화면을 바로 연다. 콘텐츠, 인물, 활동 내역 및 금액은 예시다. 입력과 저장 등 실제 작업은 실행하지 않는다.
+
+화면 구성은 `views.js`, 스타일은 `ui.css`, 비교와 화면 탐색은 `gallery.html`에서 관리한다. 빌드가 끝난 후 다음 명령으로 보드를 확인하고 PDF를 같은 디렉터리에 저장한다. URL과 출력 디렉터리는 로컬 서버에 맞게 바꾼다.
+
+```sh
+CHROMIUM=/usr/bin/chromium python3 docs/student-map/check_ui.py http://127.0.0.1:3000/ui/ /workspace/atlas/ui/AIFlow-UI.pdf
+```
