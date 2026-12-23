@@ -847,3 +847,18 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
   #reading .sheet { gap:20px }
   #reading .sheet article { scroll-margin-top:12px }
 }
+
+@media screen {
+  #reading .heading { border:0;border-radius:0;padding:8px 0 4px;margin:12px 0 }
+  #reading .heading p { font-size:15px;line-height:1.6 }
+  #reading .heading h1 { margin:8px 0;line-height:1.35 }
+  #reading .sheet .question { padding:12px 14px;background:#f7f7f7;border:none }
+  #reading .openPaper { margin:12px 0 4px }
+  .bookActions { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap }
+  .bookActions h3 { font-size:16px;margin:0 auto 0 0 }
+  .bookActions summary,.bookActions .link { cursor:pointer;font-size:14px;font-weight:650;padding:12px 0 }
+  .bookActions details[open] { order:3;width:100%;padding:0 12px 12px;background:#f7f7f7 }
+  .bookActions details button { margin:3px;font-size:14px;min-height:44px }
+  #reading .meter { height:5px;background:#eee;border-radius:3px;overflow:hidden }
+  #reading .meter span { background:#1f50ed }
+}

@@ -516,7 +516,14 @@ function book() {
         : '답을 입력해 확인하세요. 첫 실수에는 개념 힌트, 두 번째에는 풀이를 보여 줘요.',
     ) +
     (!allowPaper ? '' : '<div class="openPaper">'+btn('paper', '한 문제씩 필기하며 풀기', 'primary', Math.max(0, questions.findIndex((_,i)=>!w[i]?.ok)))+'</div>') +
-    `<div class="between"><h3>연습 ${questions.filter((_, i) => w[i]?.ok).length} / 6</h3><div class="line">${btn('print', '이 단원 인쇄 · PDF')}${topic.hard ? btn('printHard', '심화 전권 PDF') : btn('printAll', '전 단원 인쇄 · PDF')}${btn('tab', '코스 평가 →', 'primary', 3)}</div></div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
+    `<div class="bookActions">
+      <h3>연습 ${questions.filter((_,i)=>w[i]?.ok).length} / ${questions.length}</h3>
+      <details><summary>인쇄 · PDF</summary>
+        ${btn('print','이 단원 인쇄 · PDF')}
+        ${topic.hard ? btn('printHard','심화 전권 PDF') : btn('printAll','전 단원 인쇄 · PDF')}
+      </details>
+      ${btn('tab','코스 평가 →','link',3)}
+    </div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
  <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${q.title || skills[q.skill].label}</b>${badge(q.level || (i < 3 ? '기본' : '응용'))}</div>${question(i, q, w[i], q.skill)}${!allowPaper ? '' : btn('paper','풀이 노트 열기','openInk',i)}<details><summary>해설 펼치기</summary><p>${q.why}</p><b>정답　${q.value}</b></details></article>`).join('')}</div>`
   );
 }
