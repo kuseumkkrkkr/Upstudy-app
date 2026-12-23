@@ -27,6 +27,9 @@ def exercise(page, url):
 
     open_view('unit=lab-v1-quad&reader=1&view=explore')
     frame.locator('#plot').wait_for()
+    assert frame.locator('.heading').first.evaluate(
+        'e=>getComputedStyle(e).borderLeftWidth==="0px"'
+    )
     for width in (320,390,820,1366):
         page.set_viewport_size({'width':width,'height':780})
         assert frame.locator('nav button:visible').count()==4

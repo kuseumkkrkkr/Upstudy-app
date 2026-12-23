@@ -807,7 +807,7 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
 @media print{#directory{display:none}}
 
 @media screen {
-  body:not(.focused) :is(.card, .heading, .question, #topics, #memo, .insight) {
+  body:not(.focused) :is(.card, .question, #topics, #memo, .insight) {
     border: 1px solid #dedede;
     border-radius: 12px;
   }
