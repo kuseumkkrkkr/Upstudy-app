@@ -24,6 +24,14 @@ class UnitLibrary extends StatefulWidget {
 class _UnitLibraryState extends State<UnitLibrary> {
   String filter = '전체';
   String query = '';
+  final search = TextEditingController();
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
   String? opening;
   Future<List<Map<String, dynamic>>>? catalog;
 
@@ -96,7 +104,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
     final own = '내 ${widget.kind}';
     final personal = filter == own && widget.kind == '문제집';
     return Material(
-      color: Colors.transparent,
+      color: Colors.white,
       child: Column(
         children: [
           if (filter != own || personal)
@@ -104,11 +112,25 @@ class _UnitLibraryState extends State<UnitLibrary> {
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               child: TextField(
                 key: ValueKey(filter),
+                controller: search,
                 onChanged: (v) =>
                     setState(() => query = v.trim().toLowerCase()),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
+                  suffixIcon: query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: '검색어 지우기',
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            search.clear();
+                            setState(() => query = '');
+                          },
+                        ),
                   hintText: '단원명 또는 과목 검색',
-                  prefixIcon: Icon(Icons.search),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: Color(0xff2457eb),
+                  ),
                   isDense: true,
                 ),
               ),
@@ -122,7 +144,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      selectedColor: const Color(0xff191919),
+                      selectedColor: const Color(0xff2457eb),
                       showCheckmark: false,
                       labelStyle: TextStyle(
                         color: filter == name
@@ -132,10 +154,13 @@ class _UnitLibraryState extends State<UnitLibrary> {
                       ),
                       label: Text(name),
                       selected: filter == name,
-                      onSelected: (_) => setState(() {
-                        if (filter != name) query = "";
-                        filter = name;
-                      }),
+                      onSelected: (_) {
+                        if (filter != name) search.clear();
+                        setState(() {
+                          if (filter != name) query = "";
+                          filter = name;
+                        });
+                      },
                     ),
                   ),
               ],
@@ -208,7 +233,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                             children: [
                               if (first)
                                 Container(
-                                  color: const Color(0xffefefed),
+                                  color: const Color(0xffeef3ff),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 10,
@@ -216,8 +241,9 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                   child: Text(
                                     item['subject'],
                                     style: const TextStyle(
+                                      color: Color(0xff1946cb),
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 13,
+                                      fontSize: 14,
                                     ),
                                   ),
                                 ),
@@ -230,15 +256,21 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                     horizontal: 14,
                                     vertical: 4,
                                   ),
-                                  leading: SizedBox(
-                                    width: 34,
-                                    child: Text(
-                                      (index + 1).toString().padLeft(2, '0'),
-                                      style: const TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  leading: Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xffeef3ff),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      switch (widget.kind) {
+                                        '교재' => Icons.auto_stories_outlined,
+                                        '문제집' => Icons.edit_note_outlined,
+                                        _ => Icons.route_outlined,
+                                      },
+                                      color: const Color(0xff2457eb),
+                                      size: 22,
                                     ),
                                   ),
                                   title: Text(
@@ -252,7 +284,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                   subtitle: Text(
                                     hint,
                                     style: const TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       color: Color(0xff565656),
                                     ),
                                   ),
@@ -263,7 +295,10 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                             strokeWidth: 2,
                                           ),
                                         )
-                                      : const Icon(Icons.chevron_right),
+                                      : const Icon(
+                                          Icons.chevron_right,
+                                          color: Color(0xff2457eb),
+                                        ),
                                   onTap: () => open(item),
                                 ),
                               ),

@@ -321,7 +321,7 @@ class _ArenaPageState extends State<ArenaPage> {
                   key: const ValueKey('arena-mobile-confirm-join'),
                   onPressed: () => Navigator.of(sheetContext).pop(true),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF202022),
+                    backgroundColor: const Color(0xFF2457EB),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.zero,
@@ -412,7 +412,7 @@ class _ArenaPageState extends State<ArenaPage> {
         .where((queue) => queue['coming_soon'] != true)
         .toList(growable: false);
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAF9),
+      backgroundColor: const Color(0xFFF7F9FD),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -1268,7 +1268,7 @@ class _QueueCard extends StatelessWidget {
                   height: 56,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: featured ? Colors.white : const Color(0xFFFAFAF9),
+                    color: featured ? Colors.white : const Color(0xFFF7F9FD),
                     borderRadius: BorderRadius.zero,
                   ),
                   child: TierBadge(tier: tier, size: 42),
@@ -1672,7 +1672,7 @@ class _ArenaReadyPageState extends State<ArenaReadyPage> {
       }
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF171719),
+      backgroundColor: const Color(0xFF2457EB),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -2158,9 +2158,9 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
     return PopScope(
       canPop: true,
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFAF9),
+        backgroundColor: const Color(0xFFF7F9FD),
         appBar: AppBar(
-          backgroundColor: const Color(0xFFFAFAF9),
+          backgroundColor: const Color(0xFFF7F9FD),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           automaticallyImplyLeading: true,
@@ -2453,10 +2453,10 @@ class _ArenaResultPageState extends State<ArenaResultPage> {
         0;
     final analysis = result['analysis'] as List? ?? const [];
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAF9),
+      backgroundColor: const Color(0xFFF7F9FD),
       appBar: AppBar(
         title: const Text('경기 종료'),
-        backgroundColor: const Color(0xFFFAFAF9),
+        backgroundColor: const Color(0xFFF7F9FD),
         surfaceTintColor: Colors.transparent,
       ),
       body: RefreshIndicator(

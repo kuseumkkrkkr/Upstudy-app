@@ -12,7 +12,7 @@ import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/theme/app_colors.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 
-const _kGreen = Color(0xFF202022);
+const _kGreen = Color(0xFF2457EB);
 const _kBorder = Color(0xFFE1E1E4);
 const _kMuted = Color(0xFF77777D);
 const _kSurface = Colors.white;

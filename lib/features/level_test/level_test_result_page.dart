@@ -441,7 +441,7 @@ class _NextStepCard extends StatelessWidget {
       icon: const Icon(Icons.arrow_forward_rounded),
       label: const Text('학습 홈에서 이어가기'),
       style: FilledButton.styleFrom(
-        backgroundColor: _LevelResultTokens.ink,
+        backgroundColor: const Color(0xff2457eb),
         foregroundColor: Colors.white,
         minimumSize: Size(0, compact ? 50 : 52),
         padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -681,9 +681,9 @@ abstract final class _LevelResultTokens {
   /// 밝고 어두운 카드 모두 같은 모서리와 테두리 규칙을 사용해 HTML 시안의 표면 밀도를 맞춘다.
   static BoxDecoration cardDecoration({bool dark = false}) {
     return BoxDecoration(
-      color: dark ? ink : Colors.white,
+      color: dark ? const Color(0xff2457eb) : Colors.white,
       borderRadius: BorderRadius.zero,
-      border: Border.all(color: dark ? ink : line),
+      border: Border.all(color: dark ? const Color(0xff2457eb) : line),
       boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: dark ? .08 : .035),

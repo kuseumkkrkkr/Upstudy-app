@@ -1,4 +1,4 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
+import 'package:s11/shared/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -47,58 +47,50 @@ class LandingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = isAuthMobile(context);
-    final form = Padding(
-      padding: EdgeInsets.all(mobile ? 18 : 36),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!mobile) const nb.IndexRule('STUDENT', end: '학생용'),
-          if (!mobile) const SizedBox(height: 18),
-          const Text(
-            '학생 로그인',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -1.2,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            '지난 학습을 이어가거나 새 단원을 시작하세요.',
-            style: TextStyle(color: nb.pencil, fontSize: 14),
-          ),
-          const LoginPage(embedded: true),
-          if (!useInlineSignupEntry(context))
-            TextButton(
-              onPressed: () => _goToSignup(context),
-              child: const Text('새 계정 만들기'),
-            ),
-          if (const bool.fromEnvironment('AIFLOW_DUAL_WEB')) ...[
-            const Divider(height: 24),
-            Wrap(
-              alignment: WrapAlignment.spaceEvenly,
-              children: [
-                TextButton.icon(
-                  onPressed: () => launchUrl(
-                    Uri.base.resolve('/teacher/'),
-                    webOnlyWindowName: '_self',
+    final form = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 460),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: mobile ? 20 : 28,
+          vertical: 22,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const StudentSignInTitle(),
+            const LoginPage(embedded: true),
+            if (!useInlineSignupEntry(context))
+              TextButton(
+                onPressed: () => _goToSignup(context),
+                child: const Text('새 계정 만들기'),
+              ),
+            if (const bool.fromEnvironment('AIFLOW_DUAL_WEB')) ...[
+              const Divider(height: 24),
+              Wrap(
+                alignment: WrapAlignment.spaceEvenly,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.base.resolve('/teacher/'),
+                      webOnlyWindowName: '_self',
+                    ),
+                    icon: const Icon(Icons.school_outlined, size: 18),
+                    label: const Text('교사용 앱으로 이동'),
                   ),
-                  icon: const Icon(Icons.school_outlined, size: 18),
-                  label: const Text('교사용 앱으로 이동'),
-                ),
-                TextButton.icon(
-                  onPressed: () => launchUrl(
-                    Uri.base.resolve('/parent/'),
-                    webOnlyWindowName: '_self',
+                  TextButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.base.resolve('/parent/'),
+                      webOnlyWindowName: '_self',
+                    ),
+                    icon: const Icon(Icons.family_restroom_outlined, size: 18),
+                    label: const Text('학부모'),
                   ),
-                  icon: const Icon(Icons.family_restroom_outlined, size: 18),
-                  label: const Text('학부모'),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
     final footer = Wrap(
@@ -114,33 +106,50 @@ class LandingPage extends StatelessWidget {
         ),
       ],
     );
-    final cover = nb.NotebookCover(
-      title: '수학 학습 노트',
-      role: '학생 노트',
-      compact: mobile,
-      footer: footer,
+    final account = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [form, footer],
     );
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: mobile ? 0 : 34),
-            child: Container(
-              constraints: BoxConstraints(maxWidth: mobile ? 480 : 1140),
+            padding: EdgeInsets.symmetric(
+              vertical: 12,
+              horizontal: mobile ? 0 : 24,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1020),
               child: mobile
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [cover, form, footer],
-                    )
-                  : IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(flex: 6, child: cover),
-                          Expanded(flex: 5, child: form),
-                        ],
-                      ),
+                  ? account
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 520,
+                            decoration: BoxDecoration(
+                              color: AppColors.tint,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: CustomPaint(
+                              painter: const _Parabola(),
+                              child: const Padding(
+                                padding: EdgeInsets.all(32),
+                                child: Text(
+                                  '이차함수의 그래프',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Flexible(flex: 1, child: account),
+                      ],
                     ),
             ),
           ),
@@ -148,4 +157,53 @@ class LandingPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The curve and its highlighted vertex share the same coordinate system.
+class _Parabola extends CustomPainter {
+  const _Parabola();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final pen = Paint()..color = const Color(0xffb9c9f1);
+    for (double x = 24; x < w - 12; x += 22) {
+      for (double y = 88; y < h - 14; y += 22) {
+        canvas.drawCircle(Offset(x, y), 1, pen);
+      }
+    }
+    pen
+      ..color = const Color(0xff7283a9)
+      ..strokeWidth = 1.2;
+    canvas.drawLine(Offset(w * .35, 96), Offset(w * .35, h - 30), pen);
+    canvas.drawLine(Offset(20, h * .62), Offset(w - 20, h * .62), pen);
+    final vertex = Offset(w * .55, h * .76);
+    final path = Path()
+      ..moveTo(w * .18, h * .28)
+      ..quadraticBezierTo(vertex.dx, h * 1.24, w * .92, h * .28);
+    pen
+      ..color = AppColors.primary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    canvas.drawPath(path, pen);
+    canvas.drawCircle(vertex, 6, pen..style = PaintingStyle.fill);
+    final formula = TextPainter(
+      text: const TextSpan(
+        text: 'y = (x − 2)² − 1',
+        style: TextStyle(
+          color: AppColors.primary,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    formula.paint(
+      canvas,
+      Offset(vertex.dx - formula.width / 2, vertex.dy + 18),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Parabola oldDelegate) => false;
 }

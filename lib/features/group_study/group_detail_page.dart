@@ -410,7 +410,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
             const SizedBox(height: 14),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF202022),
+                backgroundColor: const Color(0xFF2457EB),
                 minimumSize: const Size.fromHeight(48),
               ),
               onPressed: () => Navigator.of(context).pop(true),
@@ -463,7 +463,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
         : _members.length;
     return Scaffold(
       key: const ValueKey('mobile-group-dashboard'),
-      backgroundColor: const Color(0xFFFAFAF9),
+      backgroundColor: const Color(0xFFF7F9FD),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -576,7 +576,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
     final mobile = isStudentDensityMobile(context);
     if (mobile) return _buildMobileDashboard(group);
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAF9),
+      backgroundColor: const Color(0xFFF7F9FD),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -893,7 +893,7 @@ class _MobileGroupOverview extends StatelessWidget {
                     ),
                     label: const Text('채팅 열기'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF202022),
+                      backgroundColor: const Color(0xFF2457EB),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero,
                       ),
@@ -1335,7 +1335,7 @@ class _SharedResourcesCard extends StatelessWidget {
             Expanded(
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF202022),
+                  backgroundColor: const Color(0xFF2457EB),
                 ),
                 onPressed: onShare,
                 child: Text(showExamPapers ? '시험지 공유' : '내 풀이 공유'),
@@ -1495,7 +1495,7 @@ class _SharedResourceTile extends StatelessWidget {
                   icon: const Icon(Icons.visibility_outlined, size: 17),
                   label: const Text('문제·풀이 보기'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF202022),
+                    backgroundColor: const Color(0xFF2457EB),
                   ),
                 ),
               ],
@@ -2289,7 +2289,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                       tooltip: '메시지 전송',
                       onPressed: _sending ? null : _send,
                       style: IconButton.styleFrom(
-                        backgroundColor: const Color(0xFF202022),
+                        backgroundColor: const Color(0xFF2457EB),
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: const Color(0xFFBFC0C5),
                       ),
@@ -2501,7 +2501,7 @@ class _GroupShareSheetState extends State<_GroupShareSheet> {
         const SizedBox(height: 10),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF202022),
+            backgroundColor: const Color(0xFF2457EB),
             minimumSize: const Size.fromHeight(48),
           ),
           onPressed: _selected.isEmpty || _submitting ? null : _submit,

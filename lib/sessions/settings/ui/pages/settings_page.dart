@@ -149,7 +149,7 @@ class _SettingsPageState extends State<SettingsPage> {
         vertical: mobile ? 15 : 14,
       ),
       decoration: BoxDecoration(
-        color: mobile ? const Color(0xFFF4F4F6) : const Color(0xFFF7F7F4),
+        color: mobile ? const Color(0xFFF7F9FD) : const Color(0xFFF7F7F4),
         borderRadius: BorderRadius.zero,
         border: mobile ? null : Border.all(color: const Color(0xFFE8E6DC)),
       ),
@@ -279,7 +279,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 작동 원리는 모바일·로딩 상태도 일반 화면과 같은 글래스 상단바와 오버레이 드로어를 재사용한다.
   Widget _buildSettingsState(BuildContext context, {required Widget child}) =>
       Scaffold(
-        backgroundColor: const Color(0xFFF4F4F6),
+        backgroundColor: const Color(0xFFF7F9FD),
         drawer: const AppDrawer(),
         body: SafeArea(
           child: Column(
@@ -309,7 +309,7 @@ class _SettingsPageState extends State<SettingsPage> {
   /// 필요한 변수는 교재·알림 설정값과 라이선스 이동 콜백이다.
   /// 작동 원리는 HTML의 설정 본문과 보조 안내를 PC 2열로 분리하고, 모바일과 동일한 저장 콜백을 사용한다.
   Widget _buildDesktopSettings(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF4F4F6),
+    backgroundColor: const Color(0xFFF7F9FD),
     drawer: const AppDrawer(),
     body: SafeArea(
       child: Column(

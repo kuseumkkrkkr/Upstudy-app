@@ -318,7 +318,7 @@ class _GroupListPageState extends State<GroupListPage> {
               dense: true,
               leading: CircleAvatar(
                 radius: 18,
-                backgroundColor: const Color(0xFF202022),
+                backgroundColor: const Color(0xFF2457EB),
                 foregroundColor: Colors.white,
                 child: Text(rank.username.isEmpty ? 'F' : rank.username[0]),
               ),
@@ -572,7 +572,7 @@ class _GroupListPageState extends State<GroupListPage> {
     final mobile = isStudentDensityMobile(context);
     if (mobile) return _buildMobilePage();
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAF9),
+      backgroundColor: const Color(0xFFF7F9FD),
       drawer: mobile ? null : const AppDrawer(),
       appBar: mobile
           ? AppBar(
@@ -580,7 +580,7 @@ class _GroupListPageState extends State<GroupListPage> {
                 '스터디 그룹',
                 style: TextStyle(fontWeight: FontWeight.w900),
               ),
-              backgroundColor: const Color(0xFFFAFAF9),
+              backgroundColor: const Color(0xFFF7F9FD),
               surfaceTintColor: Colors.transparent,
             )
           : null,
@@ -1136,7 +1136,7 @@ class _MobileGroupActions extends StatelessWidget {
           child: FilledButton(
             onPressed: onCreate,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF202022),
+              backgroundColor: const Color(0xFF2457EB),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
@@ -1417,7 +1417,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
             const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF202022),
+                backgroundColor: const Color(0xFF2457EB),
                 minimumSize: const Size.fromHeight(50),
               ),
               onPressed: _joining ? null : _joinByCode,
@@ -1518,7 +1518,7 @@ class _GroupLoadError extends StatelessWidget {
         FilledButton(
           onPressed: onRetry,
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF202022),
+            backgroundColor: const Color(0xFF2457EB),
             minimumSize: const Size.fromHeight(50),
           ),
           child: const Text('다시 불러오기'),
@@ -1839,7 +1839,7 @@ class _InviteCodeCardState extends State<_InviteCodeCard> {
         const SizedBox(width: 8),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF202022),
+            backgroundColor: const Color(0xFF2457EB),
           ),
           onPressed: _checking ? null : _verify,
           child: Text(_checking ? '확인 중…' : '코드 확인'),
@@ -2085,7 +2085,7 @@ class _CreateGroupDialogState extends State<_CreateGroupDialog> {
                       flex: 2,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF202022),
+                          backgroundColor: const Color(0xFF2457EB),
                           minimumSize: const Size.fromHeight(48),
                         ),
                         onPressed: () {

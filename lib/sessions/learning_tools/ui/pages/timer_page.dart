@@ -637,7 +637,7 @@ class _ModeToggleButton extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF09090B) : Colors.transparent,
+            color: selected ? const Color(0xFF2457EB) : Colors.transparent,
             borderRadius: BorderRadius.zero,
           ),
           child: Row(

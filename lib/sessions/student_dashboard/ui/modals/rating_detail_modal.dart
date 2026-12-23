@@ -21,7 +21,7 @@ Future<T?> showRatingDetailModal<T>({
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       barrierColor: Colors.black.withValues(alpha: 0.4),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.zero),
@@ -469,7 +469,7 @@ class _RatingDetailModalState extends State<RatingDetailModal> {
                   width: width,
                   height: height,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F4F6),
+                    color: const Color(0xFFF7F9FD),
                     borderRadius: BorderRadius.circular(
                       widget.mobileSheet ? 0 : 28 * scale,
                     ),
@@ -1091,7 +1091,7 @@ class _ConceptSearchPanel extends StatelessWidget {
         Container(
           height: 48 * scale,
           decoration: BoxDecoration(
-            color: const Color(0xFFF4F4F6),
+            color: const Color(0xFFF7F9FD),
             borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFE0E0E4)),
           ),
@@ -1189,7 +1189,7 @@ class _SearchTagChip extends StatelessWidget {
   /// 작동 원리: 추천 태그는 밝게, 선택 태그는 반전해 검색 조건의 상태를 즉시 구분한다.
   @override
   Widget build(BuildContext context) => Material(
-    color: isSelected ? const Color(0xFF111113) : const Color(0xFFF4F4F6),
+    color: isSelected ? const Color(0xFF111113) : const Color(0xFFF7F9FD),
     borderRadius: BorderRadius.zero,
     child: InkWell(
       borderRadius: BorderRadius.zero,
@@ -1773,7 +1773,7 @@ class _ActionButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14 * scale,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1B402B),
+                  color: const Color(0xFF2457EB),
                 ),
               ),
             ),
@@ -2155,7 +2155,7 @@ class _TagRatingProgressBarState extends State<_TagRatingProgressBar> {
               widthFactor: progress,
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B402B),
+                  color: const Color(0xFF2457EB),
                   borderRadius: BorderRadius.circular(widget.strokeWidth * 1.3),
                 ),
               ),

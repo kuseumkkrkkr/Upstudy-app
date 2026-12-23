@@ -186,7 +186,7 @@ class _StudentAcademyDetailsDialogState
                           label: Text(tab.label),
                           selected: _tab == tab,
                           onSelected: (_) => setState(() => _tab = tab),
-                          selectedColor: const Color(0xFF202022),
+                          selectedColor: const Color(0xFF2457EB),
                           labelStyle: TextStyle(
                             color: _tab == tab ? Colors.white : Colors.black87,
                             fontWeight: FontWeight.w800,

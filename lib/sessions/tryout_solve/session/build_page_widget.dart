@@ -859,7 +859,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1B402B),
+                          backgroundColor: const Color(0xFF2457EB),
                           foregroundColor: Colors.white,
                         ),
                         child: const Text('적용'),
@@ -2149,7 +2149,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                         height: 32,
                         child: VerticalDivider(
                           thickness: 2,
-                          color: Color(0xFFE0E3E7),
+                          color: Color(0xFFDCE2ED),
                         ),
                       ),
                       _ToolbarIcon(
@@ -2174,7 +2174,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                         height: 32,
                         child: VerticalDivider(
                           thickness: 2,
-                          color: Color(0xFFE0E3E7),
+                          color: Color(0xFFDCE2ED),
                         ),
                       ),
                       _ToolbarIcon(
@@ -2188,7 +2188,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                         height: 32,
                         child: VerticalDivider(
                           thickness: 2,
-                          color: Color(0xFFE0E3E7),
+                          color: Color(0xFFDCE2ED),
                         ),
                       ),
                       if (hasOptions)
@@ -2362,7 +2362,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
         shape: BoxShape.circle,
         color: selected ? Colors.white : Colors.transparent,
         border: Border.all(
-          color: selected ? Colors.white : const Color(0xFF1B402B),
+          color: selected ? Colors.white : const Color(0xFF2457EB),
           width: 1,
         ),
       ),
@@ -2370,7 +2370,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
         label,
         style: TextStyle(
           fontSize: 10,
-          color: selected ? const Color(0xFF1B402B) : const Color(0xFF1B402B),
+          color: selected ? const Color(0xFF2457EB) : const Color(0xFF2457EB),
           fontWeight: FontWeight.w600,
         ),
       ),

@@ -1151,7 +1151,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
             '공유 정보',
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1B402B),
+              color: const Color(0xFF2457EB),
               fontSize: 14,
             ),
           ),
@@ -1166,7 +1166,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
               ElevatedButton(
                 onPressed: () => _showSharedMetaDialog(meta),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B402B),
+                  backgroundColor: const Color(0xFF2457EB),
                   foregroundColor: Colors.white,
                   minimumSize: const Size(80, 36),
                 ),
@@ -1628,7 +1628,7 @@ class _FormulaModal extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.functions, color: Color(0xFF1B402B)),
+              const Icon(Icons.functions, color: Color(0xFF2457EB)),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -1636,7 +1636,7 @@ class _FormulaModal extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
-                    color: Color(0xFF1B402B),
+                    color: Color(0xFF2457EB),
                   ),
                 ),
               ),

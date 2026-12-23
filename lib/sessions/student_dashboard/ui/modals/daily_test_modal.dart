@@ -21,7 +21,7 @@ Future<T?> showDailyTestModal<T>({
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.zero),
@@ -386,7 +386,7 @@ class _RewardBurst extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B402B),
+          color: const Color(0xFF2457EB),
           borderRadius: BorderRadius.zero,
           boxShadow: const [
             BoxShadow(
@@ -453,7 +453,7 @@ class _DailyQuestRow extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: active ? Colors.white : const Color(0xFFF4F4F6),
+              color: active ? Colors.white : const Color(0xFFF7F9FD),
               borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),

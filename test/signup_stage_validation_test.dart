@@ -99,6 +99,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('STEP 02 · ACCOUNT'), findsOneWidget);
 
+    // Exercise both password fields with an input that meets the 12-character minimum.
+    final passwords = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.obscureText,
+    );
+    expect(passwords, findsNWidgets(2));
+    for (final field in [passwords.first, passwords.last]) {
+      await tester.enterText(field, 'StudentSample42');
+    }
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('03  최종 확인'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('03  최종 확인'));
     await tester.pumpAndSettle();
     expect(find.text('STEP 03 · CONFIRM'), findsOneWidget);

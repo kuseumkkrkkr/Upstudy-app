@@ -494,7 +494,7 @@ class _ProblemSolveModalState extends State<_ProblemSolveModal> {
                             Navigator.of(context).pop(config);
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1B402B),
+                      backgroundColor: const Color(0xFF2457EB),
                       foregroundColor: Colors.white,
                     ),
                     child: const Text('시작'),

@@ -1,24 +1,25 @@
 import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
+import 'package:s11/shared/theme/app_colors.dart';
 
 /// 학생 밀도 축소 시안에서 공통으로 사용하는 색상과 간격 토큰입니다.
 abstract final class StudentDensityTokens {
-  static const Color background = Color(0xFFFAFAF9);
+  static const Color background = AppColors.background;
   static const Color surface = Colors.white;
-  static const Color surfaceMuted = Color(0xFFF0F0EE);
+  static const Color surfaceMuted = AppColors.tint;
   static const Color ink = Color(0xFF09090B);
-  static const Color muted = Color(0xFF565656);
+  static const Color muted = Color(0xff535e72);
   static const Color faint = Color(0xFFA1A1AA);
-  static const Color line = Color(0xFFCECECC);
+  static const Color line = AppColors.border;
   static const Color lineStrong = Color(0x2E09090B);
-  static const Color dark = Color(0xFF0A0A0B);
+  static const Color dark = AppColors.primary;
   static const Color darkSecondary = Color(0xFF191919);
   static const double desktopMaxWidth = 1500;
   static const double mobileBreakpoint = 780;
-  static const double radiusSmall = 0;
-  static const double radiusMedium = 0;
-  static const double radius = 0;
-  static const double radiusExtraLarge = 0;
+  static const double radiusSmall = 6;
+  static const double radiusMedium = 8;
+  static const double radius = 10;
+  static const double radiusExtraLarge = 16;
 }
 
 /// 필요 변수: 현재 화면 너비.

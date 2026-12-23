@@ -100,7 +100,7 @@ class _QuadraticGraphPainter extends BaseGraphPainter {
   @override
   void paintCurve(Canvas canvas, Size size, double Function(double x) worldToPixelX, double Function(double y) worldToPixelY) {
     final curvePaint = Paint()
-      ..color = const Color(0xFF1B402B)
+      ..color = const Color(0xFF2457EB)
       ..strokeWidth = 2.2
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;

@@ -473,7 +473,7 @@ class _ProfilePageState extends State<ProfilePage> {
       return _buildDesktopProfile(context, name);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -602,7 +602,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF4F4F6),
+                              color: const Color(0xFFF7F9FD),
                               borderRadius: BorderRadius.zero,
                               border: Border.all(
                                 color: const Color(0xFFE0E0E2),
@@ -677,7 +677,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     FilledButton(
                       onPressed: _saving ? null : _saveProfile,
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF202022),
+                        backgroundColor: const Color(0xFF2457EB),
                         minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.zero,
@@ -785,7 +785,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 필요한 변수는 현재 프로필 값·저장 콜백과 데스크톱 폭이다.
   /// 작동 원리는 HTML의 본문 1열과 계정 보조 패널 1열을 분리해 PC에서 정보 밀도를 유지하고, 기존 API 저장 동작은 그대로 재사용한다.
   Widget _buildDesktopProfile(BuildContext context, String name) => Scaffold(
-    backgroundColor: const Color(0xFFF4F4F6),
+    backgroundColor: const Color(0xFFF7F9FD),
     drawer: const AppDrawer(),
     body: SafeArea(
       child: Column(
@@ -1214,7 +1214,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         key: const ValueKey('profile-mobile-retry-button'),
                         onPressed: _loadProfile,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF202022),
+                          backgroundColor: const Color(0xFF2457EB),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.zero,
@@ -1575,7 +1575,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 필요한 변수: 로딩 또는 오류 상태를 나타내는 본문 위젯.
   /// 작동 원리: 정상 화면과 같은 상단바·오버레이 드로어를 유지해 상태 전환 중에도 탐색이 끊기지 않게 한다.
   Widget _buildMobileProfileState({required Widget child}) => Scaffold(
-    backgroundColor: const Color(0xFFF4F4F6),
+    backgroundColor: const Color(0xFFF7F9FD),
     drawer: const AppDrawer(),
     body: SafeArea(
       child: Column(
@@ -1603,7 +1603,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 필요한 변수: 로딩 또는 오류 상태를 나타내는 본문 위젯.
   /// 작동 원리: PC에서도 프로필 본문과 같은 글래스 상단바와 오버레이 드로어를 유지한다.
   Widget _buildDesktopProfileState({required Widget child}) => Scaffold(
-    backgroundColor: const Color(0xFFF4F4F6),
+    backgroundColor: const Color(0xFFF7F9FD),
     drawer: const AppDrawer(),
     body: SafeArea(
       child: Column(

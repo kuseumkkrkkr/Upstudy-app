@@ -458,7 +458,7 @@ class _SoWidgetState extends State<SoWidget> {
     Icons.star,
   ];
   static const List<Color> _groupLogoColors = [
-    Color(0xFF1B402B),
+    Color(0xFF2457EB),
     Color(0xFF2D5F8B),
     Color(0xFF8B4A2D),
     Color(0xFF6A5B2E),
@@ -3333,7 +3333,7 @@ class _SoWidgetState extends State<SoWidget> {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: const Color(0xFFF4F4F6),
+                color: const Color(0xFFF7F9FD),
                 borderRadius: BorderRadius.zero,
               ),
               child: Text(
@@ -3383,7 +3383,7 @@ class _SoWidgetState extends State<SoWidget> {
           children: [
             CircleAvatar(
               radius: 22,
-              backgroundColor: Color(0xFFF4F4F6),
+              backgroundColor: Color(0xFFF7F9FD),
               child: Icon(Icons.add_rounded, color: Colors.black),
             ),
             SizedBox(width: 14),
@@ -3486,7 +3486,7 @@ class _SoWidgetState extends State<SoWidget> {
                           ),
                           CircleAvatar(
                             radius: 21,
-                            backgroundColor: const Color(0xFF202022),
+                            backgroundColor: const Color(0xFF2457EB),
                             foregroundColor: Colors.white,
                             child: Text(
                               rank.name.isEmpty
@@ -4006,7 +4006,7 @@ class _SoWidgetState extends State<SoWidget> {
               icon: const Icon(Icons.search_rounded, size: 18),
               label: const Text('친구 찾기'),
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.black,
+                backgroundColor: const Color(0xff2457eb),
                 foregroundColor: Colors.white,
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,

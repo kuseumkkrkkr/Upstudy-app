@@ -103,7 +103,7 @@ class _WidthChip extends StatelessWidget {
         width: 54,
         height: 42,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF1B402B) : const Color(0xFFE9E9E9),
+          color: selected ? const Color(0xFF2457EB) : const Color(0xFFE9E9E9),
           borderRadius: BorderRadius.zero,
         ),
         alignment: Alignment.center,

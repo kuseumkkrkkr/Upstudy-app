@@ -1,4 +1,4 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
+import 'package:s11/shared/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
@@ -95,9 +95,7 @@ class AIFlowApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'AIFlow',
-      theme: nb.notebookTheme(_studentDensityTheme()),
-      builder: (_, child) =>
-          nb.NotebookFrame(child: child ?? const SizedBox.shrink()),
+      theme: studentTheme(),
       initialRoute: initialToken.isNotEmpty
           ? AppRoutes.studentDashboard
           : AppRoutes.landing,
@@ -107,73 +105,127 @@ class AIFlowApp extends StatelessWidget {
   }
 }
 
-/// 필요한 변수는 공용 학생 밀도 토큰이다.
-/// 작동 원리: 아직 개별 리디자인되지 않은 학생 화면도 동일한 흑백 카드·필드·모달 규칙을 상속한다.
-ThemeData _studentDensityTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: StudentDensityTokens.dark,
-    brightness: Brightness.light,
-    surface: StudentDensityTokens.surface,
+/// Every route and overlay inherits the same controls, including nested navigators.
+ThemeData studentTheme() {
+  const blue = AppColors.primary;
+  const ink = StudentDensityTokens.ink;
+  const line = BorderSide(color: AppColors.border);
+  const corners = BorderRadius.all(Radius.circular(10));
+  const control = RoundedRectangleBorder(borderRadius: corners);
+  const panel = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(16)),
   );
+  const field = OutlineInputBorder(borderRadius: corners, borderSide: line);
+  final scheme = ColorScheme.fromSeed(seedColor: blue).copyWith(
+    primary: blue,
+    secondary: blue,
+    onPrimary: Colors.white,
+    onSecondary: Colors.white,
+    onSurface: ink,
+    surface: Colors.white,
+    surfaceTint: Colors.transparent,
+    primaryContainer: AppColors.tint,
+    secondaryContainer: AppColors.tint,
+    onPrimaryContainer: blue,
+    onSecondaryContainer: blue,
+    surfaceContainerLow: AppColors.background,
+    surfaceContainerHighest: AppColors.tint,
+    outlineVariant: AppColors.border,
+  );
+  const label = TextStyle(fontWeight: FontWeight.w700, fontSize: 15);
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'Noto Sans KR',
     colorScheme: scheme,
-    scaffoldBackgroundColor: StudentDensityTokens.background,
-    dividerColor: StudentDensityTokens.line,
+    scaffoldBackgroundColor: Colors.white,
+    dividerColor: AppColors.border,
     appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.white,
+      foregroundColor: ink,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
-      backgroundColor: StudentDensityTokens.surface,
-      foregroundColor: StudentDensityTokens.ink,
-      surfaceTintColor: Colors.transparent,
+      titleTextStyle: TextStyle(
+        fontFamily: 'Noto Sans KR',
+        fontSize: 19,
+        fontWeight: FontWeight.w800,
+        color: ink,
+      ),
+      actionsIconTheme: IconThemeData(color: blue),
+      shape: Border(bottom: line),
     ),
-    cardTheme: CardThemeData(
-      color: StudentDensityTokens.surface,
-      elevation: 0,
+    cardTheme: const CardThemeData(
       margin: EdgeInsets.zero,
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: corners, side: line),
+    ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: Colors.white,
+      shape: panel,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(StudentDensityTokens.radius),
-        side: const BorderSide(color: StudentDensityTokens.line),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
     ),
-    inputDecorationTheme: InputDecorationTheme(
+    inputDecorationTheme: const InputDecorationTheme(
       filled: true,
-      fillColor: StudentDensityTokens.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: StudentDensityTokens.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: StudentDensityTokens.line),
-      ),
+      fillColor: Colors.white,
+      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: field,
+      enabledBorder: field,
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: StudentDensityTokens.dark,
-          width: 1.5,
-        ),
+        borderRadius: corners,
+        borderSide: BorderSide(color: blue, width: 1.6),
       ),
     ),
-    dialogTheme: DialogThemeData(
-      backgroundColor: StudentDensityTokens.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    ),
-    chipTheme: ChipThemeData(
-      backgroundColor: StudentDensityTokens.surface,
-      selectedColor: StudentDensityTokens.dark,
-      side: const BorderSide(color: StudentDensityTokens.line),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    chipTheme: const ChipThemeData(
+      backgroundColor: Colors.white,
+      selectedColor: AppColors.tint,
+      shape: control,
+      side: line,
+      checkmarkColor: blue,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: StudentDensityTokens.dark,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        minimumSize: const Size(48, 46),
+        shape: control,
+        textStyle: label,
       ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: blue,
+        foregroundColor: Colors.white,
+        shape: control,
+        textStyle: label,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(shape: control, side: line),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(shape: control),
+    ),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: blue,
+      indicatorColor: blue,
+      unselectedLabelColor: StudentDensityTokens.muted,
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: AppColors.tint,
+    ),
+    listTileTheme: const ListTileThemeData(
+      selectedColor: blue,
+      selectedTileColor: AppColors.tint,
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: blue,
+      linearTrackColor: AppColors.tint,
     ),
   );
 }

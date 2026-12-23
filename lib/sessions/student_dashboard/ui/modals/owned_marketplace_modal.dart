@@ -151,7 +151,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
     final label = widget.kind == 'exam' ? '시험지' : '문제집';
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       appBar: mobile
           ? null
           : AppBar(
@@ -311,7 +311,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
             : () => _openItem(item),
         tileColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           side: const BorderSide(color: Color(0xFFE0E0E2)),
         ),
         leading: Icon(
@@ -344,7 +344,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         side: const BorderSide(color: Color(0xFFE0E0E2)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -365,8 +365,8 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
                 decoration: BoxDecoration(
                   color: completed
                       ? const Color(0xFFEAF7EF)
-                      : const Color(0xFF202022),
-                  borderRadius: BorderRadius.zero,
+                      : const Color(0xff2457eb),
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Icon(
                   completed ? Icons.check_rounded : Icons.play_arrow_rounded,
@@ -443,7 +443,7 @@ class _OwnedItemsStateCard extends StatelessWidget {
         padding: const EdgeInsets.all(26),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           border: Border.all(color: const Color(0xFFE0E0E2)),
         ),
         child: Column(
@@ -452,8 +452,8 @@ class _OwnedItemsStateCard extends StatelessWidget {
               width: 58,
               height: 58,
               decoration: BoxDecoration(
-                color: const Color(0xFF202022),
-                borderRadius: BorderRadius.zero,
+                color: const Color(0xff2457eb),
+                borderRadius: const BorderRadius.all(Radius.circular(10)),
               ),
               child: Icon(icon, color: Colors.white, size: 28),
             ),
@@ -473,7 +473,7 @@ class _OwnedItemsStateCard extends StatelessWidget {
             FilledButton(
               onPressed: onAction,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF202022),
+                backgroundColor: const Color(0xFF2457EB),
                 minimumSize: const Size.fromHeight(52),
               ),
               child: Text(actionLabel),

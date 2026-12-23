@@ -10,8 +10,8 @@ import 'package:s11/sessions/review_course/business/review_course_store.dart';
 import 'package:s11/sessions/textbook/ui/pages/book_page.dart';
 import 'package:s11/sessions/tryout_solve/legacy_entry/tryout.dart';
 
-const _green = Color(0xFF1B402B);
-const _lightGreen = Color(0xFF45BF63);
+const _green = Color(0xFF2457EB);
+const _lightGreen = Color(0xFF6087FF);
 const _surface = Colors.white;
 
 Future<T?> showReviewCoursePage<T>({required BuildContext context}) {

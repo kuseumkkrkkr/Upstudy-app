@@ -184,7 +184,11 @@ class IndexRule extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
     child: Row(
       children: [
-        const SizedBox(width: 7, height: 11, child: ColoredBox(color: ink)),
+        SizedBox(
+          width: 7,
+          height: 11,
+          child: ColoredBox(color: Theme.of(context).colorScheme.primary),
+        ),
         const SizedBox(width: 9),
         Flexible(flex: 3, child: Text(label)),
         const SizedBox(width: 12),
@@ -349,9 +353,10 @@ class Chapter extends StatelessWidget {
   final bool selected;
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     final fg = selected ? Colors.white : ink;
     return Material(
-      color: selected ? ink : Colors.white,
+      color: selected ? accent : Colors.white,
       child: InkWell(
         onTap: open,
         child: Container(
@@ -361,7 +366,7 @@ class Chapter extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(
             children: [
-              Icon(icon, color: fg, size: 23),
+              Icon(icon, color: selected ? fg : accent, size: 23),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -389,7 +394,11 @@ class Chapter extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.north_east, size: 17, color: fg),
+              Icon(
+                accent == ink ? Icons.north_east : Icons.chevron_right,
+                size: 17,
+                color: selected ? fg : accent,
+              ),
             ],
           ),
         ),

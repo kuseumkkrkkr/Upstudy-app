@@ -325,7 +325,7 @@ Future<void> _showStudentUtilityPanel({
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       barrierColor: Colors.black.withValues(alpha: .30),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.zero),
@@ -333,7 +333,7 @@ Future<void> _showStudentUtilityPanel({
       builder: (context) => FractionallySizedBox(
         heightFactor: .88,
         child: Material(
-          color: const Color(0xFFF4F4F6),
+          color: const Color(0xFFF7F9FD),
           borderRadius: const BorderRadius.vertical(top: Radius.zero),
           clipBehavior: Clip.antiAlias,
           child: child,
@@ -1085,7 +1085,7 @@ Future<void> showStudentNoticeDetail(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.zero),
       ),

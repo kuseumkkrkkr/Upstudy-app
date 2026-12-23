@@ -312,7 +312,7 @@ class _MobileMoreSheetState extends State<_MobileMoreSheet> {
               child: SizedBox(
                 width: 44,
                 height: 4,
-                child: ColoredBox(color: Color(0xFF2B2B2E)),
+                child: ColoredBox(color: Color(0xFF2457EB)),
               ),
             ),
           ),
@@ -404,10 +404,10 @@ class _MobileMoreSheetState extends State<_MobileMoreSheet> {
       onTap: () => setState(() => _selectedTab = tab),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFF6F6F7) : Colors.white,
+          color: selected ? const Color(0xFFEEF3FF) : Colors.white,
           border: Border(
             bottom: BorderSide(
-              color: selected ? const Color(0xFF09090B) : Colors.transparent,
+              color: selected ? const Color(0xFF2457EB) : Colors.transparent,
               width: 2,
             ),
           ),
@@ -417,7 +417,7 @@ class _MobileMoreSheetState extends State<_MobileMoreSheet> {
             tab.label,
             style: TextStyle(
               color: selected
-                  ? const Color(0xFF09090B)
+                  ? const Color(0xFF2457EB)
                   : const Color(0xFF77777F),
               fontSize: 13,
               fontWeight: FontWeight.w800,
@@ -441,13 +441,13 @@ class _MobileMoreDestination extends StatelessWidget {
       key: ValueKey('mobile-more-${entry.keyPart}'),
       onTap: onTap,
       child: Container(
-        color: const Color(0xFFF3F3F5),
+        color: const Color(0xFFF7F9FD),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Row(
           children: [
             SizedBox(
               width: 28,
-              child: Icon(entry.icon, color: const Color(0xFF18181B), size: 20),
+              child: Icon(entry.icon, color: const Color(0xFF2457EB), size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -715,7 +715,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     hintText: '메뉴 찾기',
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xfff4f4f3),
+                    fillColor: const Color(0xfff7f9fd),
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _query.isEmpty
                         ? null
@@ -777,7 +777,7 @@ class _AppDrawerState extends State<AppDrawer> {
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(i.icon, size: 21),
+                                      Icon(i.icon, size: 21,color:const Color(0xff2457eb)),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(

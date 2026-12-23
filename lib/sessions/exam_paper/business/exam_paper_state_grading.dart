@@ -63,7 +63,7 @@ mixin _ExamPaperGradingMixin
               onPressed: () => Navigator.of(context).pop(true),
 
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1B402B),
+                backgroundColor: const Color(0xFF2457EB),
 
                 foregroundColor: Colors.white,
               ),

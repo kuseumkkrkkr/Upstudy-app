@@ -32,7 +32,7 @@ Future<T?> showTodayTasksModal<T>({
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF4F4F6),
+      backgroundColor: const Color(0xFFF7F9FD),
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.zero),
@@ -100,7 +100,7 @@ class TodayTasksModal extends StatelessWidget {
             : size.height * .82,
       ),
       decoration: BoxDecoration(
-        color: mobileSheet ? const Color(0xFFF4F4F6) : Colors.white,
+        color: mobileSheet ? const Color(0xFFF7F9FD) : Colors.white,
         borderRadius: BorderRadius.circular(
           mobileSheet
               ? 0

@@ -68,7 +68,7 @@ class BookWidget extends StatefulWidget {
   static const Color brightGreen = Color(0xFF707075);
   static const Color darkGreen = Color(0xFF202024);
   static const Color mediumGreen = Color(0xFF4B4B50);
-  static const Color borderColor = Color(0xFFE0E3E7);
+  static const Color borderColor = Color(0xFFDCE2ED);
   static const Color bgColor = Color(0xFFF8F8F8);
 
   @override
@@ -457,7 +457,7 @@ class _BookWidgetState extends State<BookWidget> {
                                 tooltip: '자료실 검색',
                                 onPressed: () => _showGlobalSearch(context),
                                 style: IconButton.styleFrom(
-                                  backgroundColor: Colors.black,
+                                  backgroundColor: const Color(0xff2457eb),
                                   minimumSize: const Size(48, 48),
                                 ),
                                 icon: const Icon(
@@ -2648,11 +2648,11 @@ class _BookWidgetState extends State<BookWidget> {
       fillColor: const Color(0xFFF4F5F7),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
+        borderSide: const BorderSide(color: Color(0xFFDCE2ED)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
+        borderSide: const BorderSide(color: Color(0xFFDCE2ED)),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
     ),
@@ -3320,7 +3320,7 @@ class _LibraryLinkRow extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFF4F4F6),
+              color: const Color(0xFFF7F9FD),
               borderRadius: BorderRadius.zero,
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),

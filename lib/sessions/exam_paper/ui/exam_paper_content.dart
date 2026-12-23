@@ -288,7 +288,7 @@ class _ExamPaperContent extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? const Color(0xFF1B402B) : Colors.transparent,
+        color: selected ? const Color(0xFF2457EB) : Colors.transparent,
         border: Border.all(color: Colors.black, width: 1),
       ),
       child: Text(

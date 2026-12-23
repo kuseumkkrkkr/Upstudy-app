@@ -317,7 +317,7 @@ final List<_ActivityBadgeFamily> _families = [
     unit: '일',
     thresholds: [1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90],
     icon: Icons.calendar_month,
-    color: const Color(0xFF2E9853),
+    color: const Color(0xFF4272F4),
     valueOf: (stats) => stats.streakDays,
   ),
   _ActivityBadgeFamily(

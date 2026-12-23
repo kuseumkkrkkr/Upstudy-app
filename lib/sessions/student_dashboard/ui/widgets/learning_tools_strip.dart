@@ -113,10 +113,10 @@ class _MobileToolCard extends StatelessWidget {
                 height: 46,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F4),
+                  color: const Color(0xffeef3ff),
                   borderRadius: BorderRadius.zero,
                 ),
-                child: Icon(icon, color: _toolInk, size: 23),
+                child: Icon(icon, color: const Color(0xff2457eb), size: 23),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -189,7 +189,7 @@ class _ToolItem extends StatelessWidget {
                     width: size,
                     height: size,
                     decoration: BoxDecoration(
-                      color: isDark ? _toolInk : Colors.white,
+                      color: isDark ? const Color(0xff2457eb) : const Color(0xffeef3ff),
                       borderRadius: BorderRadius.circular(radius),
                       border: Border.all(color: _toolLine),
                       boxShadow: const [
@@ -204,7 +204,7 @@ class _ToolItem extends StatelessWidget {
                       angle: isGraph ? -0.785398 : 0,
                       child: Icon(
                         icon,
-                        color: isDark ? Colors.white : _toolInk,
+                        color: isDark ? Colors.white : const Color(0xff2457eb),
                         size: compact ? 20 : 24,
                       ),
                     ),

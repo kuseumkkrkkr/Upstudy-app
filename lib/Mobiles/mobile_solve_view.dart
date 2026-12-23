@@ -614,7 +614,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                                   : '다음 문제',
                             ),
                             style: FilledButton.styleFrom(
-                              backgroundColor: Colors.black,
+                              backgroundColor: const Color(0xff2457eb),
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 50),
                               shape: RoundedRectangleBorder(
@@ -1046,7 +1046,7 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
                     : submit,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(88, 48),
-                  backgroundColor: Colors.black,
+                  backgroundColor: const Color(0xff2457eb),
                   disabledBackgroundColor: const Color(0xFFD8D8D6),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.zero,

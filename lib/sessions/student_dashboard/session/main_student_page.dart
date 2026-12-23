@@ -42,17 +42,17 @@ import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/course_service.dart';
 import 'package:s11/sessions/course/session/course_learning_page.dart';
 
-const _green = Color(0xFF1B402B);
-const _lightGreen = Color(0xFF45BF63);
+const _green = Color(0xFF2457EB);
+const _lightGreen = Color(0xFF6087FF);
 const _grey = Color(0xFFC9C9C9);
 
 const List<Color> _activityTileColors = [
   Color(0xFFE6E6E6),
-  Color(0xFFBEE7C8),
-  Color(0xFF7ED39A),
-  Color(0xFF4CBD72),
-  Color(0xFF2E9853),
-  Color(0xFF1C6D3B),
+  Color(0xFFD8E4FF),
+  Color(0xFFADC5FF),
+  Color(0xFF759AFF),
+  Color(0xFF4272F4),
+  Color(0xFF1946CB),
 ];
 
 const int _problemSolveTarget = 50;
@@ -896,7 +896,7 @@ class _Header extends StatelessWidget {
           TextButton.icon(
             key: const ValueKey('student-brand-home'),
             onPressed: home,
-            icon: const Icon(Icons.functions_rounded, color: nb.ink, size: 25),
+            icon: const Icon(Icons.functions_rounded, color: Color(0xff2457eb), size: 25),
             label: const Text(
               'AIFlow',
               style: TextStyle(
@@ -1079,7 +1079,7 @@ class _StatPagerState extends State<StatPager> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.zero,
             color: isActive
-                ? const Color(0xFF27B24B)
+                ? const Color(0xFF2457EB)
                 : Colors.black.withValues(alpha: 0.35),
           ),
         );
@@ -3155,7 +3155,7 @@ class _ActivityHistorySheetState extends State<_ActivityHistorySheet> {
                     Container(
                       padding: EdgeInsets.all(14 * scale),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7FAF8),
+                        color: const Color(0xFFF7F9FD),
                         borderRadius: BorderRadius.zero,
                         border: Border.all(
                           color: Colors.black.withValues(alpha: 0.05),

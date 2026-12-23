@@ -24,14 +24,14 @@ class _App extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B402B)),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457EB)),
       scaffoldBackgroundColor: Colors.white,
     ),
     home: const SoWidget(),
   );
 }
 
-const _kGreen = Color(0xFF1B402B);
+const _kGreen = Color(0xFF2457EB);
 const _kWhite = Colors.white;
 
 double _uiScale(BuildContext context, {double min = 0.6, double max = 1.0}) {
