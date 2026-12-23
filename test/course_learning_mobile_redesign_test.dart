@@ -74,6 +74,18 @@ Future<void> _pumpMobile(WidgetTester tester, Course course) async {
 }
 
 void main() {
+  testWidgets('코스 완료 후에는 첫 문제를 현재 학습으로 표시하지 않는다', (tester) async {
+    final course = _geometryCourse().copyWith(progress: 1, status: 'completed');
+    await _pumpMobile(tester, course);
+    expect(find.text('모든 단계를 완료했어요'), findsOneWidget);
+    expect(find.textContaining('현재 학습 1/'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('course-learning-mobile-current')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('수강 후 모바일 화면은 코스 데이터와 미션 유형으로 내용을 구성한다', (tester) async {
     final course = _geometryCourse();
     await _pumpMobile(tester, course);

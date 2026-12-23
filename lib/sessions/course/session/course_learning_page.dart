@@ -602,10 +602,13 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
                             const SizedBox(height: 16),
                             _LearningHero(course: course),
                             const SizedBox(height: 10),
-                            _CurrentLearning(
-                              course: course,
-                              onMissionTap: _handleMissionTap,
-                            ),
+                            if (course.isCompleted)
+                              const _FinishedCourse()
+                            else
+                              _CurrentLearning(
+                                course: course,
+                                onMissionTap: _handleMissionTap,
+                              ),
                             const SizedBox(height: 42),
                             const StudentDensityEyebrow('COURSE ROUTE'),
                             const SizedBox(height: 10),
@@ -692,19 +695,23 @@ class _MobileCourseLearningBody extends StatelessWidget {
           const SizedBox(height: 10),
           _MobileCourseOverview(course: course),
           const SizedBox(height: 14),
-          _MobileCurrentLearningCard(
-            course: course,
-            unit: currentUnit,
-            mission: currentMission,
-            unitIndex: currentIndex,
-            onStart: currentUnit == null || currentMission == null
-                ? null
-                : () => onMissionTap(currentUnit, currentMission),
-          ),
-          const SizedBox(height: 14),
-          _MobileCourseStats(course: course),
+          if (course.isCompleted)
+            const _FinishedCourse()
+          else
+            _MobileCurrentLearningCard(
+              course: course,
+              unit: currentUnit,
+              mission: currentMission,
+              unitIndex: currentIndex,
+              onStart: currentUnit == null || currentMission == null
+                  ? null
+                  : () => onMissionTap(currentUnit, currentMission),
+            ),
+          if (!showMathLab || _courseElapsedSeconds(course) > 0) ...[
+            const SizedBox(height: 14),
+            _MobileCourseStats(course: course),
+          ],
           const SizedBox(height: 20),
-          const SizedBox(height: 10),
           const Text(
             '학습 순서',
             style: TextStyle(
@@ -873,10 +880,10 @@ class _MobileCourseOverview extends StatelessWidget {
             const SizedBox(height: 17),
           ],
           Text(
-            course.title,
+            course.title.replaceFirst(RegExp(r'^수학 실험실 · '), ''),
             style: const TextStyle(
-              fontSize: 31,
-              height: 1.08,
+              fontSize: 27,
+              height: 1.25,
               fontWeight: FontWeight.w900,
               letterSpacing: -1.3,
             ),
@@ -927,6 +934,30 @@ class _MobileCourseOverview extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FinishedCourse extends StatelessWidget {
+  const _FinishedCourse();
+
+  @override
+  Widget build(BuildContext context) => const Material(
+    color: Color(0xffedf3ff),
+    child: Padding(
+      padding: EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle, color: Color(0xff1f50ed)),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              '모든 단계를 완료했어요',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _MobileCurrentLearningCard extends StatelessWidget {
