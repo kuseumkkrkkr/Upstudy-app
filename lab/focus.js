@@ -5,6 +5,10 @@ function createStudyDesk() {
   let original;
   const dashboard = query.get('today') === '1';
   let atHome = dashboard;
+  const review = query.get('review') === '1';
+  let listing = review;
+  const fromBook = query.get('focus') !== '1';
+  let bookList = false;
   document.body.classList.add('focused');
   $('reading').insertAdjacentHTML('afterbegin', '<div id="deskBar"></div>');
   const button = (action, label, extra = '') =>
@@ -107,9 +111,59 @@ function createStudyDesk() {
     list();
     dialog.showModal();
   }
+  function missed() {
+    return topics.flatMap((t, n) => {
+      const work=state[t.key]?.work;
+      if (!work) return [];
+      return Object.keys(work).filter(i=>/^[0-5]$/.test(i) && work[i]?.ok===false)
+        .map(i=>({n, t, i:Number(i)}));
+    });
+  }
+  function openReview(item) {
+    if (!item) { listing=true; return; }
+    listing=false;
+    unit=topic=item.t;
+    index=item.i;
+    hint=false;
+    part=0;
+  }
+  function reviewList() {
+    const items=missed();
+    $('deskBar').innerHTML='';
+    const blocks=[];
+    for (const {t,n,i} of items) {
+      const q=manuscript(t.key,3)[i];
+      if (blocks.at(-1)?.unit!==t) blocks.push({unit:t, rows:[]});
+      blocks.at(-1).rows.push(button('review-'+n+'-'+i,
+        '<span>0'+(i+1)+'</span><b>'+esc(q.title || skills[q.skill].label)+'</b><span>다시 풀기 ›</span>'));
+    }
+    $('page').innerHTML='<div id="retries"><h1>다시 풀 문제 <span>'+items.length+'</span></h1>'+
+      (items.length ? button('retryNext','첫 오답부터 풀기 →','class="primary"')+
+        blocks.map(({unit,rows})=>'<section><h2>'+esc(unit.name)+'</h2><small>'+esc(unit.subject)+'</small>'+rows.join('')+'</section>').join('')
+       : '<p>지금은 다시 풀 문제가 없어요.</p>'+button('pick','연습할 단원 찾기','class="primary"'))+
+       '</div>'+unitDialog();
+  }
+  function openPaper(i) {
+    bookList=false;
+    unit=topic;
+    index=i;
+    hint=false;
+    document.body.classList.add('focused');
+  }
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-desk]')?.dataset.desk;
     if (!a || !ready) return;
+    if (a === 'review') listing=true;
+    if (a === 'retryNext') openReview(missed()[0]);
+    if (a.startsWith('review-')) {
+      const [,n,i]=a.split('-');
+      openReview(missed().find(item=>item.n===Number(n) && item.i===Number(i)));
+    }
+    if (a === 'bookList') {
+      bookList=true;
+      tab=2;
+      document.body.classList.remove('focused');
+    }
     if (a === 'shuffle') return shuffle();
     if (a === 'promotion') {
       original={topic,part};
@@ -149,6 +203,7 @@ function createStudyDesk() {
       return;
     }
     if (a.startsWith('unit-')) {
+      listing=false;
       atHome = false;
       $('unitList').close();
       return choose(topics[Number(a.slice(5))]);
@@ -170,8 +225,13 @@ function createStudyDesk() {
     window.scrollTo(0,0);
   });
   function draw() {
+    if (bookList) {
+      $('deskBar').innerHTML='';
+      return false;
+    }
+    if (listing) { reviewList(); return true; }
     if (supporting) {
-      $('deskBar').innerHTML = button('back','← 풀던 문제로 돌아가기');
+      $('deskBar').innerHTML = button('back',atHome?'← 오늘로 돌아가기':'← 풀던 문제로 돌아가기');
       return false;
     }
     const qs = manuscript(topic.key, 3), work = current().work;
@@ -185,14 +245,21 @@ function createStudyDesk() {
         if (qs[selected] && !work[selected]?.ok) index = selected;
       } catch {}
     }
-    if (!drill) { try { sessionStorage.setItem(cursor, String(index)); } catch {} }
-    if (ready && !atHome && !drill) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
+    if (!drill && !review) { try { sessionStorage.setItem(cursor, String(index)); } catch {} }
+    if (ready && !atHome && !drill && !review) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
     const q = qs[index], record = (drill ? drill.answers : work)[index], skill = skills[q.skill];
     const done = qs.filter((_,i)=>work[i]?.ok).length;
     const next = qs.map((_,i)=>(index+i+1)%qs.length).find(i=>!work[i]?.ok);
     const clue = q.hint || skill.hint;
     const correct = record?.ok;
     const label = q.title || skill.label;
+    function continueButton() {
+      const primary = (action, label) => button(action, label + ' →', 'class="primary"');
+      if (review) return missed().length ? primary('retryNext','다음 오답 풀기') : primary('review','오답 복습 완료');
+      if (drill) return drill.position<2 ? primary('advance','다음 연습 문제') : primary('today','세 문제 완료 · 오늘로');
+      if (next===undefined) return primary('view-3','모두 풀었어요 · 코스 확인');
+      return primary('go-'+next,work[next]?'오답 다시 풀기':'다음 문제');
+    }
     if (atHome) {
       const mistakes = qs.filter((_,i)=>work[i] && !work[i].ok).length;
       const complete = done === qs.length;
@@ -216,7 +283,7 @@ function createStudyDesk() {
       drillOffer();
       return true;
     }
-    $('deskBar').innerHTML = `${dashboard ? button('today','← 오늘') : embedded?'':'<a href="/">AIFlow</a>'}
+    $('deskBar').innerHTML = `${review ? button('review','← 오답 노트') : fromBook ? button('bookList','← 문제집') : dashboard ? button('today','← 오늘') : embedded?'':'<a href="/">AIFlow</a>'}
       ${button('pick',esc(topic.subject)+'　/　'+esc(topic.name)+'　⌄','aria-haspopup="dialog"')}
       <span>${drill ? '섞어 풀기 '+(drill.position+1)+' / 3' : done+' / '+qs.length+' 정답'}</span>`;
     $('page').innerHTML = `<div id="desk">
@@ -238,8 +305,7 @@ function createStudyDesk() {
           '<b>정답이에요　'+record.answer+'</b><div>'+esc(q.why)+'</div>' :
           '<b>입력한 답 '+esc(record.answer)+' · 다시 풀어 보세요.</b> '+(record.tries>1?
           '<details><summary>해설 보기</summary>'+esc(q.why)+'</details>':esc(clue || '개념을 확인하고 다시 풀어보세요.'))}</div>`:''}
-        ${correct ? drill ? (drill.position<2 ? button('advance','다음 연습 문제 →','class="primary"') : button('today','세 문제 완료 · 오늘로','class="primary"')) : (next===undefined ? button('view-3','모두 풀었어요 · 코스 확인 →','class="primary"') :
-          button('go-'+next,(work[next]?'오답 다시 풀기':'다음 문제')+' →','class="primary"')) :
+        ${correct ? continueButton() :
           `<form data-q="${index}"><input id="response" type="number" required step="1" placeholder="정수 입력" aria-label="정답">
           <button class="primary">${record?'다시 확인':'정답 확인'}</button></form>`}
         <div id="links">${button('view-2','문제집 전체')}${button('view-3','코스 · 평가')}</div>
@@ -272,5 +338,5 @@ function createStudyDesk() {
       <text x="167" y="16">y</text><text x="300" y="161">x</text></g></svg>`;
   }
   // Extra attempts never overwrite workbook answers or course grades.
-  return {draw, active:()=>!supporting, practice:()=>!supporting && drill?.answers};
+  return {draw, openPaper, browsing:()=>bookList, active:()=>!supporting && !bookList, practice:()=>!supporting && drill?.answers};
 }

@@ -150,3 +150,20 @@
 #desk input { border-color:#ccc;background:#fafafa }
 #desk input:focus { outline:2px solid var(--blue) }
 #deskBar span { font-size:13px }
+
+#deskBar :is([data-desk=review],[data-desk=bookList]) { flex:none;color:var(--blue) }
+#retries { max-width:720px;margin:0 auto;padding:12px 0 }
+#retries h1 { font-size:25px;letter-spacing:-.05em;line-height:1.4;margin:8px 0 16px }
+#retries h1 span { color:var(--blue) }
+#retries .primary { width:100%;min-height:50px;border-radius:8px;font-size:16px }
+#retries section { margin-top:26px }
+#retries h2 { font-size:20px;line-height:1.5;margin:0 }
+#retries small { display:block;color:#555;margin:2px 0 10px }
+#retries section button {
+  display:grid;width:100%;grid-template-columns:auto 1fr auto;
+  gap:12px;align-items:center;padding:16px 0;text-align:left;
+  border:none;border-bottom:1px solid #ddd;background:white;color:#131313
+}
+#retries section button span { color:#555;font-size:14px }
+#retries section button:hover { background:#f7f7f7 }
+#retries section button b { font-size:16px;overflow-wrap:anywhere }

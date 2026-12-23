@@ -48,12 +48,21 @@ class _UnitLibraryState extends State<UnitLibrary> {
     final books = await (catalog ??= load());
     final value = await ApiClient.instance.getUserStorage('math-lab.v1');
     final state = jsonDecode(value ?? '{}');
-    return books.where((b) {
+    final result = <Map<String, dynamic>>[];
+    for (final b in books) {
       final key = (b['id'] as String).substring('lab-v1-'.length);
-      if (state is! Map || state[key] is! Map) return false;
+      if (state is! Map || state[key] is! Map) continue;
       final work = state[key]['work'];
-      return work is Map && work.isNotEmpty;
-    }).toList();
+      if (work is! Map || work.isEmpty) continue;
+      final results = work.values.whereType<Map>();
+      result.add({
+        ...b,
+        'correct': results.where((r) => r['ok'] == true).length,
+        'retry': results.where((r) => r['ok'] == false).length,
+      });
+    }
+    result.sort((a, b) => (b['retry'] as int).compareTo(a['retry'] as int));
+    return result;
   }
 
   Future<List<Map<String, dynamic>>>? history;
@@ -222,6 +231,8 @@ class _UnitLibraryState extends State<UnitLibrary> {
                           final item = books[index];
                           final hint = switch (widget.kind) {
                             '교재' => '개념 탐구',
+                            '문제집' when personal =>
+                              "${item['correct']} / ${item['count']} 정답　·　다시 풀기 ${item['retry']}문항",
                             '문제집' => '연습 ${item['count']}문항',
                             _ => '코스 시작',
                           };

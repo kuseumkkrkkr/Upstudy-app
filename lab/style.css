@@ -829,3 +829,21 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
   body:not(.focused) .choice button.chosen { color:white;background:#1f50ed }
   body:not(.focused) .card :is(input,textarea,select) { font-size:16px }
 }
+
+/* Embedded catalog readers retain the learning tabs without a second app header. */
+@media screen {
+  .reader :is(footer,#account,#directory) { display:none }
+  .reader .inner { padding:0;display:block;width:100% }
+  .reader nav { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%;padding:0 }
+  .reader nav button::before { display:none }
+  .reader nav button { min-height:48px;padding:10px 0;font-size:clamp(13px,3.6vw,16px);border-radius:0 }
+  .reader nav .on { background:white;color:#1f50ed;border-color:#1f50ed }
+  .reader:not(.focused) main { padding-top:10px }
+  .reader #reference { top:64px }
+  .reader #memo { grid-column:1/-1 }
+  .openPaper { margin:16px 0 }
+  .openPaper button { width:100%;min-height:50px;font-weight:700 }
+  .sheet .openInk { margin:12px 0;border:1px solid #ddd;min-height:44px;color:#151515;background:white }
+  #reading .sheet { gap:20px }
+  #reading .sheet article { scroll-margin-top:12px }
+}

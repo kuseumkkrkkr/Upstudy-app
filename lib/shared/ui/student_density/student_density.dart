@@ -1,4 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
 import 'package:s11/shared/theme/app_colors.dart';
 
@@ -14,7 +13,7 @@ abstract final class StudentDensityTokens {
   static const Color lineStrong = Color(0x2E09090B);
   static const Color dark = AppColors.primary;
   static const Color darkSecondary = Color(0xFF191919);
-  static const double desktopMaxWidth = 1500;
+  static const double desktopMaxWidth = 1220;
   static const double mobileBreakpoint = 780;
   static const double radiusSmall = 6;
   static const double radiusMedium = 8;
@@ -28,11 +27,11 @@ bool isStudentDensityMobile(BuildContext context) =>
     MediaQuery.sizeOf(context).width <= StudentDensityTokens.mobileBreakpoint;
 
 /// 필요한 변수는 현재 viewport 너비다.
-/// 작동 원리: HTML의 모바일 11/14px 및 데스크톱 `clamp(24px, 4vw, 54px)` 가로 여백을 반환한다.
+/// 작동 원리: HTML의 모바일 12/16px 및 데스크톱 `clamp(24px, 4vw, 54px)` 가로 여백을 반환한다.
 double studentDensityHorizontalPadding(BuildContext context) {
   final width = MediaQuery.sizeOf(context).width;
   if (width <= StudentDensityTokens.mobileBreakpoint) {
-    return width <= 390 ? 11 : 14;
+    return width < 360 ? 12 : 16;
   }
   return (width * 0.04).clamp(24, 54);
 }
@@ -46,7 +45,7 @@ double studentDensityVerticalPadding(BuildContext context) {
 }
 
 /// 필요 변수: 페이지 본문, 선택적인 바깥 여백과 현재 viewport 너비.
-/// 작동 원리: HTML의 `min(1500px, 100%)` 본문과 `clamp(24px, 4vw, 54px)` 여백을 Flutter 제약으로 재현합니다.
+/// 작동 원리: HTML의 `min(1220px, 100%)` 본문과 `clamp(24px, 4vw, 54px)` 여백을 Flutter 제약으로 재현합니다.
 class StudentDensityPage extends StatelessWidget {
   const StudentDensityPage({super.key, required this.child, this.padding});
 
@@ -99,6 +98,7 @@ class StudentDensitySurface extends StatelessWidget {
     final decorated = Ink(
       decoration: BoxDecoration(
         color: color,
+        borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: StudentDensityTokens.line),
       ),
       child: Padding(padding: padding, child: child),
@@ -130,7 +130,7 @@ class StudentDensityEyebrow extends StatelessWidget {
       text.toUpperCase(),
       style: TextStyle(
         color: color ?? StudentDensityTokens.muted,
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: FontWeight.w900,
         letterSpacing: 1.3,
       ),
@@ -162,14 +162,16 @@ class StudentDensityPageHeader extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        nb.IndexRule(eyebrow),
-        const SizedBox(height: 10),
+        if (!mobile && eyebrow.isNotEmpty && eyebrow != title) ...[
+          StudentDensityEyebrow(eyebrow),
+          const SizedBox(height: 8),
+        ],
         Text(
           title,
           style: TextStyle(
             color: StudentDensityTokens.ink,
-            fontSize: mobile ? 26 : 38,
-            height: 1.03,
+            fontSize: mobile ? 26 : 32,
+            height: 1.25,
             fontWeight: FontWeight.w900,
             letterSpacing: mobile ? -1 : -1.6,
           ),
@@ -251,9 +253,7 @@ class StudentDensityButton extends StatelessWidget {
           horizontal: mobile ? 18 : 16,
           vertical: mobile ? 14 : 12,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         textStyle: TextStyle(
           fontSize: mobile ? 14 : 13,
           fontWeight: FontWeight.w800,

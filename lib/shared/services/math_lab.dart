@@ -41,3 +41,9 @@ Widget studyWorkspace() => mathLabFrame(
         queryParameters: const {'focus': '1', 'resume': '1', 'today': '1'},
       ),
 );
+
+Widget workbookReview() => mathLabFrame(
+  Uri.base
+      .resolve('/lab/')
+      .replace(queryParameters: const {'focus': '1', 'review': '1'}),
+);

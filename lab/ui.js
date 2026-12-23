@@ -29,11 +29,7 @@ const narrow = matchMedia('(max-width: 960px)');
 directory.open = !narrow.matches;
 narrow.addEventListener('change', e => { directory.open = !e.matches; });
 if (embedded) {
-  if (query.get('reader') === '1') {
-    const style = document.createElement('style');
-    style.textContent = 'header,footer,#directory,[data-do="tab"][data-v="3"]{display:none!important}main{padding-top:12px}';
-    document.head.append(style);
-  }
+  if (query.get('reader') === '1') document.body.classList.add('reader');
   // Home/login links must never load a second Flutter app inside this one.
   const base = document.createElement('base');
   base.target = '_top';
@@ -271,7 +267,7 @@ function showMemo() {
     } catch { status.textContent = '저장하지 못했습니다. 메모를 복사해 두세요.'; }
   };
 }
-const desk = query.get('focus') === '1' ? createStudyDesk() : null;
+let desk = query.get('focus') === '1' ? createStudyDesk() : null;
 function render() {
   if (desk?.draw()) { serial++; return; }
   showMemo();
@@ -283,7 +279,7 @@ function render() {
   if (ready && !guest) {
     store.write(scope + ':position', { id: topic.id, skill: quickId(), view: views[tab] });
   }
-  if (!guest && !desk)
+  if (!guest && !desk && !embedded)
     history.replaceState(
       null,
       '',
@@ -510,7 +506,8 @@ function probe(answer) {
 }
 function book() {
   const questions = manuscript(topic.key, 3),
-    w = current().work;
+    w = current().work,
+    allowPaper = !desk || desk.browsing();
   return (
     head(
       '스스로 푸는 ' + topic.name,
@@ -518,8 +515,9 @@ function book() {
         ? '주사위는 공정한 6면체이며 서로 독립입니다. 답은 숫자로 입력하세요.'
         : '답을 입력해 확인하세요. 첫 실수에는 개념 힌트, 두 번째에는 풀이를 보여 줘요.',
     ) +
+    (!allowPaper ? '' : '<div class="openPaper">'+btn('paper', '한 문제씩 필기하며 풀기', 'primary', Math.max(0, questions.findIndex((_,i)=>!w[i]?.ok)))+'</div>') +
     `<div class="between"><h3>연습 ${questions.filter((_, i) => w[i]?.ok).length} / 6</h3><div class="line">${btn('print', '이 단원 인쇄 · PDF')}${topic.hard ? btn('printHard', '심화 전권 PDF') : btn('printAll', '전 단원 인쇄 · PDF')}${btn('tab', '코스 평가 →', 'primary', 3)}</div></div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
- <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${q.title || skills[q.skill].label}</b>${badge(q.level || (i < 3 ? '기본' : '응용'))}</div>${question(i, q, w[i], q.skill)}<details><summary>해설 펼치기</summary><p>${q.why}</p><b>정답　${q.value}</b></details></article>`).join('')}</div>`
+ <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${q.title || skills[q.skill].label}</b>${badge(q.level || (i < 3 ? '기본' : '응용'))}</div>${question(i, q, w[i], q.skill)}${!allowPaper ? '' : btn('paper','풀이 노트 열기','openInk',i)}<details><summary>해설 펼치기</summary><p>${q.why}</p><b>정답　${q.value}</b></details></article>`).join('')}</div>`
   );
 }
 function printBook(all) {
@@ -696,6 +694,10 @@ document.addEventListener('click', (e) => {
   if (!b || !ready) return;
   const { do: action, v } = b.dataset;
   switch (action) {
+    case 'paper':
+      desk ??= createStudyDesk();
+      desk.openPaper(+v);
+      break;
     case 'tab':
       tab = +v;
       break;
