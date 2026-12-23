@@ -28,7 +28,8 @@ def dump(o):return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace
 html=(base/'board.html').read_text().replace('/*SCREENS*/',dump(screens)).replace('/*FILES*/',dump(files))
 print(len(screens),len(files),len(set(f for f,n,k in files)))
 shots={}
-if len(sys.argv)>2:
+public='--public' in sys.argv
+if len(sys.argv)>2 and not public:
  import base64,io
  from PIL import Image
  sources=json.loads(Path(sys.argv[2]).read_text())
@@ -46,4 +47,9 @@ ui.mkdir(exist_ok=True)
 gallery=(base/'gallery.html').read_text()
 for token,value in [('STYLE',(base/'ui.css').read_text()),('VIEWS',(base/'views.js').read_text()),('SCREENS',dump(screens)),('SHOTS',dump(shots))]:
  gallery=gallery.replace('/*'+token+'*/',value)
+gallery=gallery.replace('/*PUBLIC*/',dump(public)).replace('/*PAGES*/','{}')
+if public:
+ gallery=gallery.replace('href="../"','href="wireframes.pdf"')
+ assert all(t not in gallery for t in ['base64,','github.com','/workspace/','chatgpt.site','fetch('])
+ (ui/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex\n')
 (ui/'index.html').write_text(gallery)

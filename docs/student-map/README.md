@@ -34,3 +34,20 @@ Playwright가 설치된 환경에서 `CHROMIUM=/usr/bin/chromium python3 docs/st
 ```sh
 CHROMIUM=/usr/bin/chromium python3 docs/student-map/check_ui.py http://127.0.0.1:3000/ui/ /workspace/atlas/ui/AIFlow-UI.pdf
 ```
+
+## 로그인 없는 공개 시안
+
+공개본은 매번 빈 디렉터리에서 생성한다. Chromium, Python Playwright, pdftotext가 필요하다. 아래 명령은 저장소 루트에서 실행한다.
+
+```sh
+out=$(mktemp -d)
+python3 docs/student-map/build.py "$out" --public
+python3 -m http.server 8219 --bind 127.0.0.1 -d "$out" &
+server=$!
+export CHROMIUM=/usr/bin/chromium
+python3 docs/student-map/export_public.py "$out" http://127.0.0.1:8219/
+python3 docs/student-map/check_ui.py http://127.0.0.1:8219/ui/
+kill "$server"
+```
+
+공개 대상은 `$out/ui/`의 index.html, _headers, wireframes.pdf, AIFlow-UI.pdf 네 파일이다. 상위 디렉터리와 현행 앱 캡처는 공개하지 않는다. `?play=1#solve`에서 한 문항을 풀 수 있다. 필기와 입력값은 현재 탭의 메모리에서만 유지된다.

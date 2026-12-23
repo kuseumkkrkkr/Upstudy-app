@@ -3,8 +3,7 @@
 <style>/*STYLE*/</style>
 <header><div class="flex"><span class="logo"><i>Σ</i> AIFlow</span><small>학생 앱　/　디자인 검토</small></div><div class="flex"><a href="../">와이어프레임</a><a href="AIFlow-UI.pdf">PDF 보기</a></div></header>
 <main>
-<h1>학생 앱 UI 시안</h1>
-<p id="summary"></p>
+<div class="intro"><div><h1>학생 앱 UI 시안</h1><p id="summary"></p></div><button id="start">문제 풀이 체험하기 <span>→</span></button></div>
 <div class="controls"><div class="flex" id="modes"></div><select id="groups" aria-label="영역"></select><input type="search" id="find" placeholder="화면 이름, 키워드, 번호" aria-label="시안 검색"></div>
 <div id="cards"></div>
 </main>
@@ -24,24 +23,26 @@ const paths=[
  ['함께 공부하기','friends groups market arena'],
  ['계정과 학습 환경','login profile settings tools']
 ]
-const names=['핵심 흐름','전체 시안','현행 비교']
-let mode=Number(new URLSearchParams(location.search).get('m'))||0
-if(!names[mode])mode=0
+const publicEdition=/*PUBLIC*/
+const names=['핵심 흐름','전체 시안']
+if(Object.keys(shots).length)names.push('현행 비교')
+let mode=Number(new URLSearchParams(location.search).get('m')??(publicEdition?1:0))
+if(!names[mode])mode=1
 function render(id){
  const {heading,body,foot,kind}=V[id]
  const tab=navs.includes(id)?id:({1:'home',2:'learn',3:'learn',4:'learn',5:'notes',6:'notes'})[groups.indexOf(screens[id].group)]||'all'
  const top=kind==='auth'?div('top',div('brand',blue('Σ')+' AIFlow')+sm('학생용')):
  navs.includes(id)?div('top',div('brand grow',blue('Σ')+' AIFlow')+['search','alerts','profile'].map(k=>action(k,icon(k))).join('')):
- div('top',action(tab,icon('back'))+'<strong>'+(kind==='study'?heading:screens[id].group)+'</strong>'+action('all',icon('all')))
+ div('top',action(tab,icon('back'),'return')+'<strong>'+(kind==='study'?heading:screens[id].group)+'</strong>'+action('all',icon('all')))
  const dock=kind==='page'?div('dock',navs.map((k,i)=>action(k,icon(k)+['오늘','학습','노트','전체'][i],k===tab?'active':'')).join('')):''
- const title=kind==='study'?'':kind==='sheet'?div('grab','')+pair('<h2>'+heading+'</h2>',action(tab,icon('close'))):heading?'<h2>'+heading+'</h2>':''
+ const title=kind==='study'?'':kind==='sheet'?div('grab','')+pair('<h2>'+heading+'</h2>',action(tab,icon('close'),'return')):heading?'<h2>'+heading+'</h2>':''
  return div('frame',div('screen '+kind+(id==='solve'?' focus-paper':id==='pad'?' notebook-page':''),top+div('body',title+body)+(foot?div('foot',foot):'')+dock))
 }
 function tile(id){
  return '<article><div class="caption"><span>'+sm(no(id))+'　'+screens[id].title+'</span><button>확대 ↗</button></div>'+render(id)+'</article>'
 }
 $('groups').innerHTML='<option value="">모든 영역</option>'+groups.map(g=>'<option>'+g+'</option>').join('')
-$('summary').textContent=ids.length+'개 화면　·　'+Object.keys(shots).length+'개 현행 비교　·　카드를 눌러 확대하세요. 내용과 수치는 예시입니다.'
+$('summary').textContent=ids.length+'개 화면 · '+groups.length+'개 영역　'+(publicEdition?'로그인 없이 둘러보세요.':'카드를 눌러 비교하세요.')
 function draw(){
  $('modes').innerHTML=names.map((v,i)=>'<button data-mode="'+i+'" class="'+(mode===i?'on':'')+'">'+v+'</button>').join('')
  let q=$('find').value.trim().toLowerCase(),g=$('groups').value
@@ -52,27 +53,108 @@ function draw(){
  }).join('')||p('조건에 맞는 화면이 없습니다.')
  document.querySelectorAll('article .screen').forEach(el=>el.inert=true)
 }
+let playing=location.search.includes('play=1')
+const trail=[]
+const strokes=[]
+let draft='',mistake=''
+function bindPaper(d){
+ const paper=d.querySelector('canvas')
+ if(!paper)return
+ const input=d.querySelector('.check-answer input')
+ input.value=draft
+ input.oninput=()=>{draft=input.value;input.setCustomValidity('')}
+ input.onkeydown=e=>{if(e.key==='Enter')d.querySelector('[data-go=right]').click()}
+ const repaint=()=>{
+   const {width:w,height:h}=paper.getBoundingClientRect()
+   const ratio=Math.min(devicePixelRatio,3)
+   paper.width=w*ratio;paper.height=h*ratio
+   const ctx=paper.getContext('2d')
+   ctx.scale(ratio,ratio);ctx.lineWidth=2;ctx.lineCap=ctx.lineJoin='round'
+   for(const path of strokes){
+     ctx.beginPath()
+     for(const [x,y] of path)ctx.lineTo(x*w,y*h)
+     ctx.stroke()
+   }
+ }
+ let path
+ function point(e){
+   const r=paper.getBoundingClientRect()
+   path.push([(e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height])
+   repaint()
+ }
+ paper.onpointerdown=e=>{
+   if(!e.isPrimary)return
+   paper.setPointerCapture(e.pointerId)
+   path=[];strokes.push(path);point(e)
+ }
+ paper.onpointermove=e=>{if(path&&paper.hasPointerCapture(e.pointerId))point(e)}
+ paper.onlostpointercapture=()=>{path=null}
+ d.querySelector('[data-tool=undo]').onclick=()=>{strokes.pop();repaint()}
+ const observer=new ResizeObserver(()=>paper.isConnected?repaint():observer.disconnect())
+ observer.observe(paper)
+ repaint()
+}
 function show(){
  const id=location.hash.slice(1),d=$('pop')
- if(!Object.hasOwn(V,id)){d.close();return}
+ if(!Object.hasOwn(V,id)){d.close();playing=false;trail.length=0;return}
+ d.classList.toggle('play',playing)
  const s=screens[id],ix=ids.indexOf(id)
  const to=[...new Set([...render(id).matchAll(/data-go="(\w+)"/g)].map(a=>a[1]).filter(k=>k!==id))]
  const related=s.actions.filter(a=>a.includes('>')).map(a=>a.split('>')[1]).filter(k=>!to.includes(k))
  const buttons=arr=>[...new Set(arr)].map(k=>action(k,screens[k].title)).join('')
  const old=shots[id]?'<img alt="현재 화면" src="'+shots[id]+'">':div('empty','이 화면의 현행 캡처가 없습니다. 기존 와이어프레임에서 제안한 구조를 볼 수 있어요.')
- d.innerHTML='<nav><b>'+no(id)+'　'+s.title+'</b>'+div('flex',action(ids[(ix+ids.length-1)%ids.length],'이전')+action(ids[(ix+1)%ids.length],'다음')+'<button id="close">닫기</button>')+'</nav><div class="detail"><section class="old"><h3 class="title">현행 · 이전 프리뷰</h3>'+old+'</section><section class="view"><h3 class="title"><i>새 UI 시안</i></h3>'+render(id)+'</section><aside class="side">'+ey(s.group)+big(V[id].heading||s.title)+p(s.route)+'<a href="../#'+id+'">같은 번호 와이어프레임 ↗</a>'+h('시안에서 이동')+buttons(to)+(related.length?h('기존 설계의 연결 화면')+buttons(related):'')+p('화면 이동용 시안입니다. 입력·로그인·채점·저장은 실행되지 않아요.')+'</aside></div>'
+ const controls=playing?'<button id="close">시안집으로 ×</button>':action(ids[(ix+ids.length-1)%ids.length],'이전')+action(ids[(ix+1)%ids.length],'다음')+'<button id="close">닫기</button>'
+ const compare=shots[id]?'<section class="old"><h3 class="title">현행 · 이전 프리뷰</h3>'+old+'</section>':''
+ const wf=publicEdition?'wireframes.pdf#page='+wirePages[id]:'../#'+id
+ const info=ey(s.group)+big(s.title)+'<button class="try" id="try">한 화면으로 보기　↗</button><a href="'+wf+'">같은 번호 와이어프레임 ↗</a>'+h('바로 이동')+buttons(to.filter(k=>!navs.includes(k)))+(related.length?'<details><summary>관련 화면</summary>'+buttons(related)+'</details>':'')+p('예시 데이터로 만든 디자인입니다. 3번 문제는 직접 필기하고 채점할 수 있어요. 계정과 실제 기록에는 연결되지 않습니다.')
+ d.innerHTML='<nav><b>'+(playing?'AIFlow　/　시안 체험':no(id)+'　'+s.title)+'</b>'+div('flex',controls)+'</nav><div class="detail">'+compare+'<section class="view"><h3 class="title">새 UI 시안</h3>'+render(id)+'</section><aside class="side">'+info+'</aside></div>'
+ $('try').onclick=()=>{playing=true;show()}
+ if(id==='hint'&&mistake)d.querySelector('#attempt').textContent=mistake
+ if(id==='hint'&&strokes.length)d.querySelector('.lines').innerHTML='<canvas aria-label="작성한 풀이" style="display:block;width:100%;height:9em"></canvas>'
  d.querySelectorAll('[data-go]').forEach(button=>{if(!button.textContent.trim())button.setAttribute('aria-label',screens[button.dataset.go].title)})
  if(!d.open)d.showModal()
  d.scrollTop=0
+ if(id==='solve')bindPaper(d)
+ if(id==='hint'&&strokes.length){
+   const c=d.querySelector('canvas')
+   c.width=650;c.height=300
+   const ctx=c.getContext('2d')
+   ctx.lineWidth=4;ctx.lineCap='round'
+   for(const path of strokes){ctx.beginPath();for(const [x,y] of path)ctx.lineTo(x*650,y*300);ctx.stroke()}
+ }
+ if(id==='hint'&&!mistake){
+  d.querySelector('.hint').innerHTML='<b>부호에 주의하세요</b>'
+  d.querySelector('.lines').remove()
+ }
+ if(id==='hint'&&mistake&&!strokes.length)d.querySelector('.lines').remove()
  $('close').onclick=()=>location.hash=''
 }
+const wirePages=/*PAGES*/
 window.onhashchange=show
+$('start').onclick=()=>{playing=true;location.hash='home'}
 $('pop').oncancel=()=>location.hash=''
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-open]'),b=e.target.closest('button')
- if(a){location.hash=a.dataset.open;return}
+ if(a){playing=false;location.hash=a.dataset.open;return}
  if(!b)return
- if(b.dataset.go)location.hash=b.dataset.go
+ if(b.dataset.go){
+  const id=location.hash.slice(1)
+  let dest=b.dataset.go
+  if(id==='solve'&&dest==='right'&&b.closest('.view')){
+    const input=$('pop').querySelector('.check-answer input')
+    const value=input.value.trim().replace('−','-')
+    if(!/^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(value)){
+     input.setCustomValidity('숫자로 답을 입력해 주세요.');input.reportValidity();return
+    }
+    mistake=Number(value)===12?'':value
+    if(mistake)dest='hint'
+  }else if(dest==='hint'){mistake=''}
+  if(id==='hint'&&dest==='solve') draft=''
+  if(b.classList.contains('return')&&trail.length)dest=trail.pop()
+  else if(dest!==id&&b.closest('.view')&&!navs.includes(dest))trail.push(id)
+  else if(dest!==id)trail.length=0
+  location.hash=dest
+ }
  if(b.dataset.mode!==undefined){mode=Number(b.dataset.mode);history.replaceState(null,'','?m='+mode);$('find').value='';$('groups').value='';draw();scrollTo(0,0)}
 })
 $('find').oninput=draw;$('groups').onchange=draw
