@@ -10,9 +10,29 @@ main{max-width:1810px;margin:auto;padding:32px 4vw 80px}.intro{display:flex;alig
 dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:94dvh;color:#12151c}dialog::backdrop{background:#10172880}dialog .top{padding:14px 22px;border-bottom:1px solid var(--l);background:white;position:sticky;top:0;z-index:2}.detail{display:grid;grid-template-columns:minmax(0,330px) 1fr;gap:28px;padding:25px}.detail .frame{aspect-ratio:auto;align-self:start;min-height:485px;box-shadow:0 4px 25px #202f4912}.detail .pane{overflow:visible}.detail .item{font-size: max(14px,4.6cqw)}.detail h2{font-size:25px;margin:2px 0}.detail h3:not(.pane h3){margin:18px 0 8px}.detail .item[data-to]{cursor:pointer}.detail .item[data-to]:hover{background:#e8eeff;color:var(--b)}.links button{font-size:13px;padding:8px 10px;text-align:left}.links span,.actions span{background:#f1f3f7;color:#565d6e;padding:6px 9px;border-radius:6px;font-size:13px}.notice{background:#eff3ff;border-left:3px solid var(--b);padding:14px 16px;margin-top:14px}.notice p{margin:4px 0;color:#2b3960}.flow{background:white;border:1px solid var(--l);border-radius:12px;padding:20px;margin:16px 0}.flow h3{margin:0 0 14px}.flow .flex{gap:10px}.flow button{color:#1340cb;font-weight:bold}.empty{padding:40px 0}.warn{color:#242a36;font-size:13px}.screenreader{position:absolute;width:1px;height:1px;clip-path:inset(100%)}
 @media(max-width:760px){header{padding:10px 4vw}header .sep,header .muted,.tools .line{display:none}main{padding-top:18px}.intro{gap:6px}.switch{width:100%;flex-wrap:nowrap}.switch button{flex:auto;padding:8px 3px;font-size:13px}.tools{gap:5px;padding:10px 0;margin-top:4px}.tools input{flex:1 0 100%}.tools select{flex:1;max-width:50%;font-size:13px;padding:8px}.tools button{padding:7px 10px;font-size:12px;flex:1}.deck,.dense .deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.flag{font-size:10px}.number{font-size:11px}.group{scroll-margin-top:165px}.detail{grid-template-columns:1fr;padding:14px;gap:12px}.detail .frame{width:min(100%,335px);margin:auto;min-height:0}.detail aside{min-width:0}dialog .top{padding:10px;gap:4px}dialog .top button{padding:8px 10px}dialog .top .number{margin-right:auto}.list .label{min-width:85px;display:grid}.list .path{display:none}.list .name{flex:1}h2{margin-top:24px}.links button{min-height:44px}}
 @media print{@page{size:A3 landscape;margin:10mm}header,.intro,.tools,#digest,.more,dialog,.flow{display:none!important}body,main{padding:0;background:white;color:#111;print-color-adjust:exact}.group{break-before:page}.group:first-child{break-before:auto}.deck,.dense .deck{display:grid;grid-template-columns:repeat(6,1fr);gap:5mm 3mm}.card{break-inside:avoid}.frame{box-shadow:none}h2{margin:0 0 4mm}.path{font-size:10px}}
+
+.trybar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}.trybar b{margin-right:8px}
+#detail:has(.trial){width:min(96vw,540px)}
+.trial{padding:clamp(16px,4vw,30px);font-size:16px;line-height:1.6}
+.trial h2{font-size:23px;line-height:1.4;margin:8px 0 16px}
+.trial :is(input,textarea,select,button){max-width:100%;min-height:44px}
+.trial :is(textarea,input,select){display:block;width:100%;border:1px solid #cdd2dd;border-radius:8px;font:inherit;padding:9px;color:inherit;margin:6px 0 14px;cursor:auto}
+.trial input[type=range]{accent-color:var(--b);padding:0;cursor:pointer;margin:0}
+.trial .wide{width:100%;margin:5px 0;text-align:left}
+.trial .primary{width:100%;text-align:center;margin:14px 0 8px}
+.trial button:disabled{opacity:.55;cursor:default}
+.trial button.on:disabled{opacity:1}
+.trial .panel{padding:16px;background:#f4f6fa;border-radius:10px;margin:14px 0}
+.trial small{display:block;color:#515967;margin:8px 0}
+.trial strong,.trial output{color:var(--b)}
+.trial progress{width:100%;accent-color:var(--b)}
+.trial svg{display:block;width:100%;max-height:210px}
+.trial .eq{font:italic 24px Georgia;margin:8px 0;text-align:center}
+@media print{.trybar{display:none}}
 </style></head>
 <body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">화면 설계 검토　/　5337ebd</span></div><div class="flex"><button id="report">검사 기록</button><a href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
 <main><div class="intro"><div><h1>전체 화면 지도</h1><p>화면을 열면 정리된 버튼과 앞뒤 이동 경로를 볼 수 있어요.</p></div><div class="switch" id="roles"></div></div>
+<section class="trybar"><b>직접 체험</b><button data-demo="lesson">교재 · 문제집 · 메모</button><button data-demo="edit">교사 과제 배정</button><button data-demo="inbox">학생 과제 풀기</button><button data-demo="family">학부모 현황</button></section>
 <div class="tools"><input id="q" aria-label="화면 또는 기능 검색" type="search" placeholder="화면 이름, 버튼, 경로 검색"><select id="section" aria-label="기능 영역"></select><select id="status" aria-label="검토 상태"><option value="">모든 상태</option><option>우선 검토</option><option>동작 확인</option><option>미확인</option><option>조건부</option></select><span class="line"></span><button id="cards">카드</button><button id="dense">축소</button><button id="list">목록</button><button id="flow">흐름도</button></div>
 <div id="digest" class="top"></div><div id="board"></div></main><dialog id="detail"></dialog>
 <script>
@@ -67,6 +87,7 @@ function show(k){
  const local=s.actions.filter(a=>!/[>@]/.test(a)&&!a.endsWith('~'))
  dialog.dataset.current=k
  dialog.innerHTML='<div class="top"><span class="number">'+num(k)+' / '+arr.length+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+phone(s,true)+'<aside>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">구조 검토용입니다. 입력·저장·삭제는 실행되지 않습니다.</p></aside></div>'
+ if(demos[k])dialog.querySelector('aside').insertAdjacentHTML('afterbegin',demoButton(k))
  history.replaceState(null,'','#'+k)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
@@ -85,6 +106,7 @@ document.addEventListener('click',e=>{
 })
 for(const m of modes)$(m).onclick=()=>{mode=m;render()}
 for(const id of ['q','section','status'])$(id).oninput=render
-sections();render();show(location.hash.slice(1))
-window.onhashchange=()=>show(location.hash.slice(1))
+/*DEMO*/
+sections();render();route()
+window.onhashchange=route
 </script></body></html>

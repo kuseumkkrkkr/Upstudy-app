@@ -14,8 +14,13 @@ library|자료실|/bookbag|?자료실_검색 이어_읽기>reader 문제집>book
 arena|대결장|/arena|1v1_문제풀이~ 10문항_·_20분~ 대결_시작>room 순위_보기>rank 내_대결_기록~
 levelresult|테스트 결과|/level_test/result|@bars 학습_점수_·_정답_수~ 복습할_단원_·_강점~ 등급_기준+ 학습_홈>home
 home|오늘의 학습|/app · /student/dashboard|@graph 일정과_코스>today 배정된_과제>assign 오늘의_연습>allowance 검색>search 알림>alerts 내_프로필>profile 학습>learn 노트>notes 전체>all
-assign|배정된 과제|오늘 · 학습|새로고침+ 진행_중/제출_완료 과제_열기>assignment 배정_목록>taskinbox 제출_내역>report 과제_없음>emptywork
-submit|과제 답안|일회 제출|@math 답_입력 이전·다음_문항+ 과제_풀이>tasksolve 제출_전_확인>review
+assign|배정된 과제|오늘 · 학습|진행_중/제출_완료 새_과제>assignment 이어_풀기>tasksolve 제출_결과>taskdone 새로고침+ 과제_없음>emptywork 조회_실패>taskerror
+submit|답안 선택|학생 과제 · 최초 선택|@math 선택_즉시_저장·수정_불가~ 보기_선택>tasksaved 문제_목록>taskgrid 저장_확인_실패>taskerror
 wrong|오답 노트|/wrong_answers · /wrong_answer_solve|오늘·이번_주·이번_달+ 기간_선택>period 연습앱_열기>retrylist 오답_상세>answer 다시_풀기>mode 복습_기록>reviewlog 복습_코스>weak
 level|레벨 테스트|/level_test|진단_범위~ 시작>levelsolve 등급_기준>levelbands 기존_결과>levelresult
-unit|단원 학습|/lab/ · course|@bars 탐구_교재>read 선수_진단>diag 연습>work 평가>labstage 완료_조건>policy
+unit|단원 학습|/lab/ · course|@bars 기본_확인_2/3_이상~ 응용_도전_3/3_필수~ 평가_시작>labstage 탐구_교재>read 선수_진단>diag 연습>work 완료_조건>policy
+assignment|과제 상세|지정 학생|문항_수와_저장한_답안_수~ 선택_즉시_저장·수정_불가~ 미응답부터_풀기>submit 저장한_문항_보기>taskgrid
+review|모든 답안 저장 완료|과제 · 마지막 문항|제출_후_결과_확인_가능~ 과제_제출>taskdone 저장한_답안_보기>taskgrid 제출_실패>taskerror
+tasksaved|과제 답안 저장 완료|학생 과제 · 응답 후|@math 저장한_선택지·수정_불가~ 답안_저장률~ 남은_문제_풀기>tasksolve 문제_선택>taskgrid 모든_답안_저장_시>review
+taskerror|과제 연결 오류|과제 목록·저장 확인 실패|저장_상태를_확인할_수_없어요~ 목록에서_과제를_다시_열어주세요~ 목록으로_돌아가기>taskinbox
+read|탐구 교재|/lab/ · explore|@graph 축과_꼭짓점_조절+ 실시간_해설~ 한_문제_확인>solve 선수_진단>diag 메모>memo 문제집>work 코스>unit

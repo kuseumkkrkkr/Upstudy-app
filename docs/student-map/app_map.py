@@ -40,7 +40,7 @@ for scope,role in [('lib','학생'),('lab','학생'),('s11_teacher/lib','교사'
             if not line.lstrip().startswith('//'): counts[role]+=len(re.findall(pattern,line))
 def dump(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
-html=(here/'app_map.html').read_text()
+html=(here/'app_map.html').read_text().replace('/*DEMO*/',(here/'demo.js').read_text())
 for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
     html=html.replace('/*'+key+'*/',dump(value))
 assert not any(term in html for term in ['data:image','/workspace/','@example','runtime.fixture','fetch('])

@@ -69,3 +69,9 @@ python3 docs/student-map/check_app_map.py /tmp/appmap-public
 
 출력한 index.html, _headers, map.pdf만 별도 Pages 브랜치에 올린다.
 PDF는 축약된 개요이며 상세 조작은 웹에서 확인한다. 클릭 검사는 지도 내부의 연결만 검증한다.
+
+## 조작형 시안
+
+demo.js는 교재, 연습, 과제 배정, 학생 제출, 보호자 조회를 한 탭의 예시 상태로 연결한다. 서버 요청과 영구 저장은 없다. 최초 선택 잠금과 배정 시점의 문항 고정은 assigned_work.dart 및 exam_paper_editor_page.dart 기준이다. 예시 문항과 채점은 시안 전용이다.
+
+HTTP로 제공 중인 지도에서 `python3 docs/student-map/check_demo.py https://app-wireframes.math-flow-classroom-641469e.pages.dev/`로 재검사한다.
