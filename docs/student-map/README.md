@@ -75,3 +75,16 @@ PDF는 축약된 개요이며 상세 조작은 웹에서 확인한다. 클릭 �
 demo.js는 교재, 연습, 과제 배정, 학생 제출, 보호자 조회를 한 탭의 예시 상태로 연결한다. 서버 요청과 영구 저장은 없다. 최초 선택 잠금과 배정 시점의 문항 고정은 assigned_work.dart 및 exam_paper_editor_page.dart 기준이다. 예시 문항과 채점은 시안 전용이다.
 
 HTTP로 제공 중인 지도에서 `python3 docs/student-map/check_demo.py https://app-wireframes.math-flow-classroom-641469e.pages.dev/`로 재검사한다.
+
+## 화면별 체험
+
+각 *_detail.json에 화면 ID별 안내와 예시를 둔다. 빌드할 때 누락과 중복을 검사한다.
+interactive.js는 공통 검색과 입력, 선택, 확인 동작을 담당한다. *_interact.js의 live에 등록한 화면은 전용 동작을 쓴다. 예시는 고정이며 체험 중 변경한 값은 탭 메모리에만 있다.
+교사 문항은 trial.sent.items에 배정 당시 복사하고 demo.js의 학생 풀이 및 채점에 연결한다. 새 배정은 직전 예시를 대체한다.
+실제 인증, 권한 검증, 외부 전달, 결제, 영구 저장은 제공하지 않는다. 비활성 기능은 구조만 확인한다.
+
+```sh
+python3 docs/student-map/check_interactive.py /tmp/appmap-public
+```
+
+위 검사는 320px 너비에서 전체 세부 화면을 열고, 수동 시험지 배정부터 학생 제출과 교사 결과, 두 단계 평가, 보호자 코드 오류 복구, 검색과 자료 추가를 확인한다.

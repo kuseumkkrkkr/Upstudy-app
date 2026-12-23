@@ -23,6 +23,15 @@ for line in (here/'current.txt').read_text().splitlines():
     if not line.strip() or line.startswith('#'): continue
     key,title,route,items=line.split('|')
     data[key].update(title=title,path=route,actions=items.split())
+contexts={}
+for path in sorted(here.glob('*_detail.json')):
+    rows=json.loads(path.read_text())
+    assert not contexts.keys() & rows.keys(), path
+    contexts.update(rows)
+assert data.keys()==contexts.keys(), data.keys() ^ contexts.keys()
+for key,row in contexts.items():
+    assert len(row)==2 and all(isinstance(x,str) and x.strip() for x in row),key
+    data[key]['context']=row
 for s in data.values():
     for action in s['actions']:
         if '>' in action:
@@ -41,6 +50,9 @@ for scope,role in [('lib','학생'),('lab','학생'),('s11_teacher/lib','교사'
 def dump(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 html=(here/'app_map.html').read_text().replace('/*DEMO*/',(here/'demo.js').read_text())
+sources=[here/'interactive.js',*sorted(here.glob('*_interact.js'))]
+html=html.replace('/*LIVE*/','\n;\n'.join(path.read_text() for path in sources))
+html=html.replace('/*STYLE*/',(here/'interactive.css').read_text())
 for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
     html=html.replace('/*'+key+'*/',dump(value))
 assert not any(term in html for term in ['data:image','/workspace/','@example','runtime.fixture','fetch('])

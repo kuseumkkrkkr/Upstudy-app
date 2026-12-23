@@ -29,10 +29,11 @@ dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:94
 .trial svg{display:block;width:100%;max-height:210px}
 .trial .eq{font:italic 24px Georgia;margin:8px 0;text-align:center}
 @media print{.trybar{display:none}}
+/*STYLE*/
 </style></head>
 <body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">화면 설계 검토　/　5337ebd</span></div><div class="flex"><button id="report">검사 기록</button><a href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
-<main><div class="intro"><div><h1>전체 화면 지도</h1><p>화면을 열면 정리된 버튼과 앞뒤 이동 경로를 볼 수 있어요.</p></div><div class="switch" id="roles"></div></div>
-<section class="trybar"><b>직접 체험</b><button data-demo="lesson">교재 · 문제집 · 메모</button><button data-demo="edit">교사 과제 배정</button><button data-demo="inbox">학생 과제 풀기</button><button data-demo="family">학부모 현황</button></section>
+<main><div class="intro"><div><h1>전체 화면 지도</h1><p>화면을 열어 직접 조작해 보세요. 예시 기록은 새로고침하면 사라져요.</p></div><div class="switch" id="roles"></div></div>
+<section class="trybar"><b>시작 화면</b><button data-to="home">학생</button><button data-to="t_home">교사</button><button data-to="p_login">학부모</button><b>직접 체험</b><button data-demo="lesson">교재 · 문제집 · 메모</button><button data-to="t_exam">시험지 제작 · 배정</button><button data-to="unit">코스 평가</button><button data-demo="inbox">학생 과제 풀기</button><button data-demo="family">학부모 현황</button></section>
 <div class="tools"><input id="q" aria-label="화면 또는 기능 검색" type="search" placeholder="화면 이름, 버튼, 경로 검색"><select id="section" aria-label="기능 영역"></select><select id="status" aria-label="검토 상태"><option value="">모든 상태</option><option>우선 검토</option><option>동작 확인</option><option>미확인</option><option>조건부</option></select><span class="line"></span><button id="cards">카드</button><button id="dense">축소</button><button id="list">목록</button><button id="flow">흐름도</button></div>
 <div id="digest" class="top"></div><div id="board"></div></main><dialog id="detail"></dialog>
 <script>
@@ -60,7 +61,7 @@ function phone(s,full=false){
   const cls=primary?'cta':k?'':a.endsWith('~')?'info':/[!+]$/.test(a)?'tap':'field'
   return '<div class="item '+cls+'"'+(full&&k?' data-to="'+k+'"':'')+'>'+esc(label(a))+'<span>'+(k?'›':a.endsWith('+')?'＋':'')+'</span></div>'
  })
- return '<div class="frame"><div class="minihead"><b><i>Σ</i> AIFlow</b><small>'+s.role+'</small></div><div class="pane"><h3>'+esc(s.title)+'</h3>'+(s.k==='all'?items.shift()+'<div class="tiles">'+items.join('')+'</div>':items.join(''))+'</div></div>'
+ return '<div class="frame"><div class="minihead"><b><i>Σ</i> AIFlow</b><small>'+s.role+'</small></div><div class="pane"><h3>'+esc(s.title)+'</h3><div class="sample">'+esc(s.context[1])+'</div>'+(s.k==='all'?items.shift()+'<div class="tiles">'+items.join('')+'</div>':items.join(''))+'</div></div>'
 }
 function sections(){
  $('roles').innerHTML=['','학생','교사','학부모'].map(r=>'<button data-role="'+r+'" class="'+(role===r?'on':'')+'">'+(r||'전체')+' <em>'+arr.filter(s=>!r||s.role===r).length+'</em></button>').join('')
@@ -68,7 +69,7 @@ function sections(){
 }
 function render(){
  const q=$('q').value.trim().toLowerCase(),g=$('section').value,f=$('status').value
- visible=arr.filter(s=>(!role||role===s.role)&&(!g||g===s.group)&&(!f||state(s)[0]===f)&&[num(s.k),s.k,s.title,s.path,s.group,state(s)[1],...s.actions.map(label)].join(' ').toLowerCase().includes(q))
+ visible=arr.filter(s=>(!role||role===s.role)&&(!g||g===s.group)&&(!f||state(s)[0]===f)&&[num(s.k),s.k,s.title,s.path,s.group,...s.context,state(s)[1],...s.actions.map(label)].join(' ').toLowerCase().includes(q))
  $('digest').innerHTML='<span><b>'+visible.length+'</b> / '+arr.length+' 화면·상태　 ·　 '+visible.reduce((n,s)=>n+edges(s).length,0)+'개 이동 경로</span><button id="clear">필터 초기화</button>'
  $('clear').onclick=()=>{role=$('q').value=$('status').value='';sections();render()}
  modes.forEach(m=>$(m).classList.toggle('on',mode===m))
@@ -79,15 +80,21 @@ function render(){
  const clipped=[...document.querySelectorAll('.card .pane')].filter(p=>p.scrollHeight>p.clientHeight+1)
  clipped.forEach(p=>p.insertAdjacentHTML('beforeend','<div class="more">전체 보기 ↗</div>'))
 }
-function show(k){
+function show(k,back=false){
  const s=data[k]
  if(!s)return
  const seq=visible.includes(s)?visible:arr,i=seq.indexOf(s)
  const incoming=arr.filter(x=>edges(x).some(e=>e[1]===k))
  const local=s.actions.filter(a=>!/[>@]/.test(a)&&!a.endsWith('~'))
+ if(!dialog.open)trail.length=0
+ if(!back&&dialog.open&&dialog.querySelector('.prototype')&&dialog.dataset.current!==k){
+   trail.push(dialog.dataset.current)
+   if(trail.length>40)trail.shift()
+ }
  dialog.dataset.current=k
- dialog.innerHTML='<div class="top"><span class="number">'+num(k)+' / '+arr.length+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+phone(s,true)+'<aside>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">구조 검토용입니다. 입력·저장·삭제는 실행되지 않습니다.</p></aside></div>'
- if(demos[k])dialog.querySelector('aside').insertAdjacentHTML('afterbegin',demoButton(k))
+ dialog.innerHTML='<div class="top"><span class="number">'+(trail.length?'<button id="goBack">← 돌아가기</button>':num(k)+' / '+arr.length)+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+sampleView(s)+'<aside>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">여기서는 입력 검증과 관계없이 이동 경로를 살펴볼 수 있어요. 실제 계정이나 운영 데이터는 변경되지 않아요.</p></aside></div>'
+ if($('goBack'))$('goBack').onclick=()=>show(trail.pop(),true)
+ populate(s)
  history.replaceState(null,'','#'+k)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
@@ -107,6 +114,7 @@ document.addEventListener('click',e=>{
 for(const m of modes)$(m).onclick=()=>{mode=m;render()}
 for(const id of ['q','section','status'])$(id).oninput=render
 /*DEMO*/
+/*LIVE*/
 sections();render();route()
 window.onhashchange=route
 </script></body></html>

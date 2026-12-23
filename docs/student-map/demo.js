@@ -20,7 +20,7 @@ const btn=(act,l,c='',attrs='')=>'<button type="button" data-act="'+act+'" class
 const mainBtn=(a,l,attrs)=>btn(a,l,'primary',attrs)
 const panel=t=>'<div class="panel">'+t+'</div>'
 const disabled=test=>test?'disabled':''
-const score=()=>trial.sent.ids.filter(i=>trial.answers[i]===questions[i].answer).length
+const score=()=>trial.sent.ids.filter(i=>trial.answers[i]===(trial.sent.items||questions)[i].answer).length
 function snapshot(){
  trial.sent={title:trial.title.trim(),ids:[...trial.paper]}
  trial.answers={};trial.index=0;trial.done=false
@@ -54,7 +54,7 @@ function draw(page,msg=''){
  }else if(page==='practice'){
   const q=questions[t.practice],ok=t.choice===q.answer
   title='연습 '+(t.practice+1)+' / 3'
-  body='<small>반복 연습 · 다시 선택할 수 있어요.</small><b>'+q.q+'</b>'+q.opts.map((o,i)=>btn('pick'+i,o,'wide '+(t.choice===i?'on':''))).join('')+
+  body='<small>반복 연습 · 다시 선택할 수 있어요.</small><b>'+esc(q.q)+'</b>'+q.opts.map((o,i)=>btn('pick'+i,o,'wide '+(t.choice===i?'on':''))).join('')+
    (t.choice===null?'':panel((ok?'정답이에요. ':'다시 생각해 보세요. ')+q.why))+
    (ok?mainBtn('advance',t.practice===2?'연습 마치기':'다음 문제'):'')+btn('lesson','교재와 메모 보기')
  }else if(page==='finish'){
@@ -69,17 +69,17 @@ function draw(page,msg=''){
   body=panel(esc(t.title)+' · '+t.paper.length+'문항')+'<label>학생 아이디<input id="student" maxlength="30" value="'+esc(t.student)+'"></label><small>체험용 아이디 student01만 입력하세요. 지정한 학생만 풀 수 있고, 이후 편집해도 보낸 시험지는 유지돼요.</small>'+(a?'<p>다시 배정하면 이 체험의 이전 답안이 초기화돼요.</p>':'')+mainBtn('send','이 학생에게 배정')+btn('edit','편집으로 돌아가기')
  }else if(page==='results'){
   title='과제 제출 현황'
-  body=panel('<b>'+esc(a.title)+'</b><p>student01 · '+(t.done?'제출 완료 · '+score()+' / '+n+' 정답':saved?'풀이 중':'미시작')+'</p>')+mainBtn('inbox','학생 화면으로 전환')+btn('edit','원본 편집')+btn('family','학부모 화면')
+  body=panel('<b>'+esc(a.title)+'</b><p>'+esc(a.student||'student01')+' · '+(t.done?'제출 완료 · '+score()+' / '+n+' 정답':saved?'풀이 중':'미시작')+'</p>')+mainBtn('inbox','학생 화면으로 전환')+(a.items?btn('teacher','교사 제출 현황'):btn('edit','원본 편집'))+btn('family','학부모 화면')
  }else if(page==='family'){
   title='자녀 학습 현황'
-  body='<label>연결된 자녀<select id="child"><option value="1">자녀 1</option><option value="2" '+(t.child===2?'selected':'')+'>자녀 2</option></select></label><small>읽기 전용 · 예시 가정</small>'+(t.child===2?panel('아직 배정된 과제가 없어요.'):panel('<strong>'+(t.done?'제출 1건 · 미제출 0건':'제출 0건 · 미제출 1건')+'</strong><p>'+esc(a.title)+' · '+(t.done?'제출 완료':'남은 과제')+'</p>'))+btn('results','교사 화면으로 전환')
+  body='<label>연결된 자녀<select id="child"><option value="1">자녀 1</option><option value="2" '+(t.child===2?'selected':'')+'>자녀 2</option></select></label><small>읽기 전용 · 예시 가정</small>'+(t.child!==(a.student==='student02'?2:1)?panel('아직 배정된 과제가 없어요.'):panel('<strong>'+(t.done?'제출 1건 · 미제출 0건':'제출 0건 · 미제출 1건')+'</strong><p>'+esc(a.title)+' · '+(t.done?'제출 완료':'남은 과제')+'</p>'))+btn('results','교사 화면으로 전환')
  }else if(page==='inbox'){
-  title='배정된 과제'
+  title=(a.student||'student01')+' · 배정된 과제'
   body=panel('<b>'+esc(a.title)+'</b><p>'+n+'문항 · '+(t.done?'제출 완료':saved+'개 저장')+'</p>')+mainBtn(t.done?'done':'resume',t.done?'결과 보기':saved?'이어서 풀기':'과제 시작')+btn('results','교사 화면으로 전환')
  }else if(page==='solve'){
-  const id=a.ids[t.index],q=questions[id],locked=id in t.answers
+  const id=a.ids[t.index],q=(a.items||questions)[id],locked=id in t.answers
   title='문제 '+(t.index+1)+' / '+n
-  body='<div class="flex">'+a.ids.map((v,i)=>btn('go'+i,(i+1)+(v in t.answers?' ✓':''),i===t.index?'on':'')).join('')+'<progress value="'+saved+'" max="'+n+'"></progress><small>'+saved+' / '+n+' 저장 · 선택 즉시 저장되며 바꿀 수 없어요.</small><b>'+q.q+'</b>'+q.opts.map((o,i)=>btn('save'+i,o,'wide '+(t.answers[id]===i?'on':''),disabled(locked))).join('')+
+  body='<div class="flex">'+a.ids.map((v,i)=>btn('go'+i,(i+1)+(v in t.answers?' ✓':''),i===t.index?'on':'')).join('')+'<progress value="'+saved+'" max="'+n+'"></progress><small>'+saved+' / '+n+' 저장 · 선택 즉시 저장되며 바꿀 수 없어요.</small><b>'+esc(q.q)+'</b>'+q.opts.map((o,i)=>btn('save'+i,o,'wide '+(t.answers[id]===i?'on':''),disabled(locked))).join('')+
   (saved===n?mainBtn('submit','과제 제출'):locked?mainBtn('resume','남은 문제 풀기'):'')+btn('inbox','목록으로')+btn('fail','연결 오류 체험')
  }else if(page==='fail'){
   title='저장 상태를 확인할 수 없어요'
@@ -109,6 +109,7 @@ document.addEventListener('click',e=>{
  const t=trial,action=el.dataset.act
  const [,op,num]=action.match(/^([a-z]+)(\d*)$/),i=Number(num)
  switch(op){
+  case 'teacher':return show('t_results')
   case 'back':return show(originKey)
   case 'remove':t.paper.splice(i,1);return draw('edit')
   case 'add':t.paper.push(i);return draw('edit')
