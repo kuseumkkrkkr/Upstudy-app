@@ -1,0 +1,49 @@
+"""Compile a public, self-contained map without accounts, screenshots or server data."""
+import collections
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+here = Path(__file__).resolve().parent
+root = here.parents[1]
+out = Path(sys.argv[1]).resolve()
+out.mkdir(exist_ok=True, parents=True)
+data = {}
+for name, role in [('screens','학생'), ('extra','학생'), ('teacher','교사'), ('parent','학부모')]:
+    for line in (here / (name+'.txt')).read_text().splitlines():
+        if line.startswith('#'):
+            group = line[1:].removeprefix(role+' · ').strip()
+        elif line.strip():
+            k, title, path, actions = line.split('|')
+            assert k not in data and re.fullmatch('[a-zA-Z0-9_-]+', k), k
+            data[k] = dict(k=k,role=role,group=group,title=title,path=path,actions=actions.split())
+for line in (here/'current.txt').read_text().splitlines():
+    if not line.strip() or line.startswith('#'): continue
+    key,title,route,items=line.split('|')
+    data[key].update(title=title,path=route,actions=items.split())
+for s in data.values():
+    for action in s['actions']:
+        if '>' in action:
+            assert action.split('>')[-1] in data, (s['k'], action)
+notes=json.loads((here/'observations.json').read_text())
+for key in notes: assert key in data, key
+# Count only declarations. Multiple callbacks may implement a single control.
+counts=collections.Counter()
+for scope,role in [('lib','학생'),('lab','학생'),('s11_teacher/lib','교사'),('deploy/cloudflare/parent','학부모')]:
+    files=subprocess.check_output(['git','ls-files',scope],cwd=root,text=True).splitlines()
+    for f in files:
+        if not f.endswith(('.dart','.js','.html')): continue
+        pattern=r'\b(onTap|onPressed|onLongPress|onDoubleTap|onSelected|onChanged|onSubmitted|onFieldSubmitted)\s*:' if f.endswith('.dart') else r'\b(?:onclick|addEventListener|onchange|onsubmit|data-do|data-desk|btn\()'
+        for line in (root/f).read_text(errors="replace").splitlines():
+            if not line.lstrip().startswith('//'): counts[role]+=len(re.findall(pattern,line))
+def dump(obj):
+    return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+html=(here/'app_map.html').read_text()
+for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
+    html=html.replace('/*'+key+'*/',dump(value))
+assert not any(term in html for term in ['data:image','/workspace/','@example','runtime.fixture','fetch('])
+(out/'index.html').write_text(html)
+(out/'_headers').write_text('/*\n  X-Robots-Tag: noindex\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n')
+print(collections.Counter(s['role'] for s in data.values()),counts)

@@ -1,0 +1,162 @@
+#교사 · 계정과 수업 노트
+t_auth|교사 인증 확인|/teacher/ · /|인증_확인_중~ 로그인>t_login 교사용_홈>t_home 인증_오류>t_autherror
+t_login|교사 로그인|/login|이메일 비밀번호 비밀번호_보기+ 로그인>t_home 회원가입>t_signup 학생용_앱으로_이동! 로그인_오류>t_autherror
+t_signup|선생님 회원가입|/register|이름 이메일 비밀번호 비밀번호_확인 회원가입>t_auth 로그인>t_login 입력_오류>t_signup_error
+t_signup_error|가입 정보 확인|회원가입 · 입력 검증|이메일_형식~ 비밀번호_12자_이상~ 비밀번호_확인~ 수정>t_signup
+t_autherror|교사 로그인 오류|인증 · 오류|이메일_또는_비밀번호_확인~ 네트워크_연결_확인~ 로그인>t_login
+t_home|수업 노트|/dashboard|?작업_찾기 검색_결과>t_find 코스_생성>t_course_new 문서함>t_docs 제작_시작>t_make 수업_준비>t_ready 운영_확인>t_check 교사용_메뉴>t_home_menu 사이드바>t_menu 전체>t_home_menu
+t_make|제작 시작|수업 노트 · 제작|코스_설계>t_course_new 시험지_만들기>t_exam 보유_문항>t_bank 수업_준비>t_ready 운영_확인>t_check
+t_ready|수업 준비|수업 노트 · 자료|문서함_열기>t_docs 코스_관리>t_courses 제작_시작>t_make 운영_확인>t_check
+t_check|운영 확인|수업 노트 · 운영|그룹_운영>t_groups 운영_기록>t_ops 제작_시작>t_make 수업_준비>t_ready
+t_find|작업 찾기|수업 노트 · 검색 결과|?작업_찾기 검색_지우기>t_home 코스_설계>t_course_new 시험지_만들기>t_exam 보유_문항>t_bank 문서함_열기>t_docs 코스_관리>t_courses 그룹_운영>t_groups 운영_기록>t_ops
+t_home_menu|교사용 메뉴|수업 노트 · 전체|홈>t_home 코스_생성>t_course_new 문서함>t_docs 코스_관리>t_courses 보유_문항>t_bank 그룹_관리>t_groups 로그아웃>t_login
+t_menu|제작 및 관리|공통 · 데스크톱 사이드바|사이드바_접기+ 교사용_홈>t_home 보유_문항>t_bank 시험지_편집>t_exam 코스_관리>t_courses 문서함>t_docs 그룹_관리>t_groups 운영_관리>t_ops 친구·채팅>t_social 스토어>t_store 사이드바_펼치기+ 하단_메뉴>t_bottom
+t_bottom|모바일 탐색|공통 · 하단 메뉴|홈>t_home 문항>t_bank 편집>t_exam 그룹>t_groups 전체>t_drawer
+t_drawer|교사용 메뉴 · 작업 화면|공통 · 전체|대시보드>t_home 그룹스터디>t_groups 교재>t_courses 친구·채팅>t_social 보유_문항>t_bank 스토어>t_store 로그아웃>t_login
+#교사 · 문서함과 보유 문항
+t_docs|문서함|/teacher-documents|?교재명,_태그,_폴더_검색 분류>t_folders 교재_상세>t_doc 문서함_사용방법>t_guide 새로고침! 목록_오류>t_docs_error 전체>t_drawer
+t_folders|교재 분류|문서함 · 폴더|전체/미분류 폴더_선택+ 교재_상세>t_doc 문서함>t_docs
+t_guide|문서함 사용방법|문서함 · 도움말|교재_ID와_분량_확인~ 교재_보기_모듈_연결~ 페이지_범위와_최소_시간~ 코스_전용_리더~ 문서함>t_docs
+t_doc|교재 상세|문서함 · 선택 패널|교재_ID~ 분류~ 페이지~ 최소_시간~ 저장_방식_·_권한_참조~ 태그~ 닫기>t_docs
+t_docs_error|교재 목록 오류|문서함 · 오류|다시_시도>t_docs
+t_bank|보유 문항|/problem-editor · 문서함|DB_검색>t_filter 문서함>t_tree 임시저장함>t_tray 검색_조건>t_filter 문항>t_questions 교재>t_bankbooks 시험지>t_bankexams
+t_tree|교사 보유 자료|보유 문항 · 파일 트리|검색_조건>t_filter 전체_자료~ 문항>t_questions 교재>t_bankbooks 시험지>t_bankexams 임시저장함>t_tray
+t_questions|문항 폴더|파일 트리 · 문항|@math 문항_선택>t_selected 검색_조건>t_filter 접기>t_tree
+t_selected|선택한 문항|문서함 · 문항 선택|@math 태그~ 문항_ID~ 선택_해제>t_questions
+t_bankbooks|교재 폴더|파일 트리 · 교재|교재명·폴더~ 검색_조건>t_filter 접기>t_tree
+t_bankexams|시험지 폴더|파일 트리 · 시험지|시험지명·폴더~ 검색_조건>t_filter 접기>t_tree
+t_filter|문서함 검색 필터|보유 문항 · DB 검색|텍스트/해시태그/날짜 ?검색어 초기화+ 취소>t_bank 적용>t_tree
+t_tray|임시저장함|보유 문항 · 두 번째 탭|문항_내용~ 생성_방식~ 공유·비공개~ 문서함>t_tree DB_검색>t_filter
+#교사 · 시험지 제작과 과제 배정
+t_exam|시험지 제작 스튜디오|/exam-editor · /exam-builder|시험지_제목 문제_검색>t_search 시험지>t_paper 문항_작성>t_manual 시험지_열기>t_papers 과제_배정>t_assign 제출_현황>t_results 문서함_저장>t_saved 레이아웃>t_layout 통계>t_stats 전체>t_drawer
+t_search|문제 검색|시험지 · 검색 패널|텍스트>t_searchtext 태그>t_searchtag 날짜>t_searchdate ?문제_내용_검색 검색>t_hits 시험지>t_paper
+t_searchtext|텍스트 검색|문제 검색 · 텍스트|?문제_내용_검색 검색>t_hits 태그>t_searchtag 날짜>t_searchdate
+t_searchtag|태그 검색|문제 검색 · 태그|?태그_검색 검색>t_hits 텍스트>t_searchtext 날짜>t_searchdate
+t_searchdate|날짜 검색|문제 검색 · 날짜|?날짜_검색 검색>t_hits 태그>t_searchtag 텍스트>t_searchtext
+t_hits|문제 검색 결과|시험지 · 검색 결과|난이도·태그~ @math 담기>t_set 검색>t_search 시험지>t_paper
+t_set|담은 문제|시험지 · 문제 목록|문항_순서_변경+ 삭제! 문제_검색>t_search 시험지>t_paper 문항_작성>t_manual
+t_manual|객관식 문항 작성|시험지 · 수동 입력|@math 문제 문제_본문을_LaTeX로_표시+ 보기_1 보기_2 보기_3 보기_4 보기_5 정답_선택+ 저장하고_담기>t_set 입력_확인>t_manual_error 취소>t_exam
+t_manual_error|객관식 문항 검토|수동 입력 · 오류|문제_본문_확인~ 서로_다른_보기_5개~ 정답_선택~ 수정>t_manual
+t_paper|시험지 미리보기|시험지 · 편집|@paper 시험지_제목 레이아웃_조절>t_layout 글자_크기_줄이기! 글자_크기_키우기! 편집_설정>t_item 통계>t_stats 문제_검색>t_search 문서함_저장>t_saved 과제_배정>t_assign
+t_item|문항 편집 설정|미리보기 · 문항별|@math 문항_교환+ 글자_크기_줄이기! 글자_크기_키우기! 객관식으로_변경! 삭제! 시험지>t_paper
+t_layout|레이아웃 조절|시험지 · 전체 패널|세로형>t_vertical 4개>t_four 2개>t_two 슬라이더형>t_slider 닫기>t_paper
+t_vertical|세로형|미리보기 · 연속 스크롤|@paper 문항_편집>t_item 레이아웃>t_layout 시험지>t_paper
+t_four|한 면에 4개|미리보기 · 네 칸|@paper 문항_교환+ 문항_편집>t_item 레이아웃>t_layout
+t_two|한 면에 2개|미리보기 · 두 칸|@paper 문항_교환+ 문항_편집>t_item 레이아웃>t_layout
+t_slider|슬라이더형|미리보기 · 페이지 전환|@paper 이전+ 다음+ 문항_편집>t_item 레이아웃>t_layout
+t_stats|문항 통계|시험지 · 통계|총_문제_수~ 레이아웃~ 객관식_문제~ 기하_문제~ @bars 난이도_분포~ 태그_사용량~ 닫기>t_exam
+t_saved|문서함 저장|시험지 · 저장 결과|저장_상태~ 시험지_열기>t_papers 과제_배정>t_assign 편집>t_exam
+t_papers|저장한 시험지|시험지 열기 · 목록|시험지명·수정일~ 시험지_선택>t_reopen 닫기>t_exam
+t_reopen|저장한 시험지를 열까요?|다시 열기 · 미저장 변경 확인|현재_화면에_저장하지_않은_수정은_사라집니다.~ 취소>t_papers 열기>t_paper
+t_assign|저장하고 과제 배정|시험지 · 학생 지정|시험지명·문항_수~ 학생_아이디 이_학생에게_배정>t_assigned 배정_오류>t_assignerror 취소>t_exam
+t_assignerror|배정 확인|시험지 · 배정 오류|서로_다른_객관식_문항_1~30개~ 학생_아이디_확인~ 문항_검토>t_set 다시_배정>t_assign
+t_assigned|과제 배정 완료|시험지 · 배정 결과|과제를_배정했습니다.~ 제출_현황>t_results 시험지>t_exam
+t_results|과제 제출 현황|시험지 · 학생별 상태|미시작~ 풀이_중~ 제출_완료~ 정답_수·전체_문항_수~ 닫기>t_exam
+#교사 · 코스 관리
+t_courses|코스 관리|/course-list|?코스_제목이나_설명으로_바로_찾기 검색! 새_코스>t_course_new 새로고침! 목록_보기_방식>t_view 선택>t_batch 수정>t_course_edit 공개로_전환! 비공개로_전환! 삭제>t_delete 이전+ 다음+ 전체>t_drawer
+t_view|목록 보기 방식|코스 관리 · 보기 설정|전체/공개/비공개 최근_수정/최근_생성/제목/목표_OVR/난이도 내림차순/오름차순 태그_범위+ 기본값으로+ 이_보기_적용>t_courses
+t_batch|대량 작업|코스 관리 · 선택 모드|현재_페이지_선택+ 선택_해제>t_courses 선택_코스_검토_후_삭제>t_batchdelete
+t_batchdelete|코스 일괄 삭제|여러 코스 · 실행 전 확인|선택_범위~ 변경되는_내용~ 유지하기>t_batch 삭제하기>t_courses
+t_delete|코스 삭제|선택한 코스 · 실행 전 확인|학습_기록_연결_확인~ 유지하기>t_courses 코스_삭제하기>t_courses
+t_course_new|코스 만들기|/course-builder · 기본 정보|코스_제목 학생에게_공개+ 상세_옵션_펼치기>t_options 학습_모듈>t_modules 저장>t_courses
+t_course_edit|코스 수정|/course-builder · 수정|코스_제목 학생에게_공개+ 상세_옵션_펼치기>t_options 학습_모듈>t_modules 저장>t_courses
+t_options|코스 상세 옵션|기본 정보 · 펼침|설명 하/중하/중/중상/상 목표_OVR 오답_복습_자동_삽입+ 태그_설정>t_tags 기본_정보>t_course_edit 학습_모듈>t_modules
+t_tags|핵심 태그|코스 · 태그 설정|태그_입력_후_Enter 핵심_태그_최대_3개~ 태그_제거! 기본_정보>t_options
+t_modules|모듈 구성|코스 · 학습 모듈|@path 학습_순서~ 모듈_추가>t_module 위로! 아래로! 삭제! 모듈_편집>t_module 기본_정보>t_course_edit 저장>t_courses
+t_module|모듈 편집|학습 모듈 · 유형|제목 이_모듈_오답_복습+ 교재_보기>t_read 문제_풀이>t_solve 시험지_풀이>t_test 레벨_테스트>t_level 학습_순서>t_modules
+t_read|교재 보기 모듈|학습 모듈 · 교재|교재_선택+ 시작_페이지 종료_페이지 최소_학습_시간 최소_시간_미달_시_미완료_처리+ 모듈_구성>t_modules
+t_solve|문제 풀이 모듈|학습 모듈 · 문제|객관식_자동_구성+ 이수_정답률 출제_수 문항_태그 문서함에서_선택>t_pickproblem 모듈_구성>t_modules
+t_pickproblem|문서함 문제 선택|문제 풀이 · 자료 선택|필터_태그 ?문제명·내용_검색 검색! 문제_미리보기>t_problemview 취소>t_solve
+t_problemview|문제 미리보기|문서함 문제 선택 · 상세|@math 추가>t_solve 취소>t_pickproblem
+t_test|시험지 풀이 모듈|학습 모듈 · 시험지|문서함에서_시험지_선택>t_pickexam 선택한_시험지_변경>t_pickexam 최소_시험_시간 이수_정답률 모듈_구성>t_modules
+t_pickexam|문서함 시험지 선택|시험지 풀이 · 자료 선택|?시험지명·태그_검색 검색! 선택>t_test 취소>t_test
+t_level|레벨 테스트 모듈|학습 모듈 · 진단|레벨_테스트_시험지_선택>t_picklevel 레벨_테스트_시험지_변경>t_picklevel 최소_테스트_시간 판정_기준_정답률 분석_태그 모듈_구성>t_modules
+t_picklevel|레벨 테스트 시험지 선택|레벨 테스트 · 자료 선택|?시험지명·태그_검색 검색! 선택>t_level 취소>t_level
+#교사 · 그룹과 초대
+t_groups|그룹 관리|/groups|그룹_생성>t_groupnew 인원·참여코드~ 코드_복사! 링크_복사! QR_보기>t_share 관리>t_group 다시_시도! 전체>t_drawer
+t_groupnew|새 그룹 설계|그룹 관리 · 생성|그룹명 설명 최대_인원 참여코드 비밀번호_잠금>t_lock 이_설정으로_그룹_만들기>t_groups 작업_패널_닫기>t_groups
+t_lock|입장 방식|새 그룹 설계 · 비밀번호 잠금|참여코드 비밀번호_잠금+ 비밀번호 이_설정으로_그룹_만들기>t_groups 작업_패널_닫기>t_groupnew
+t_share|그룹 공유|그룹 관리 · QR 보기|카메라로_스캔~ 참여코드~ 코드_복사! 초대_링크~ 링크_복사! 닫기>t_groups
+t_group|그룹 작업공간|/group/detail|코드_복사! 링크_복사! QR_보기>t_qr 멤버>t_members 수업>t_lesson 채팅>t_rooms 그룹_관리>t_groups
+t_qr|학생 초대|그룹 상세 · QR 보기|초대_링크~ 링크_복사! 닫기>t_group
+t_members|멤버|그룹 상세 · 멤버 탭|멤버_목록~ QR_보기>t_qr 수업>t_lesson 채팅>t_rooms
+t_lesson|수업|그룹 상세 · 수업 탭|공지사항>t_notices 수업_타임테이블>t_timetable 코스_배정>t_to_course 숙제_전달>t_to_book 진행_분석>t_academy 학습_분석>t_analysis 멤버>t_members 채팅>t_rooms
+t_notices|공지사항|수업 · 최근 공지|공지_작성>t_notice_new 공지_미리보기>t_notice 수정>t_notice_edit 삭제>t_notice_del 수업>t_lesson
+t_notice_new|새 공지 작성|수업 · 공지 작성|공지_제목 학생에게_보일_내용 공지_게시하기>t_notices 작성_취소>t_notices
+t_notice_edit|공지 내용 수정|수업 · 기존 공지|공지_제목 학생에게_보일_내용 수정_내용_저장>t_notices 작성_취소>t_notices
+t_notice|학생 화면 공지 미리보기|수업 · 공지 상세|@article 공지_제목~ 공지_내용~ 닫기>t_notices
+t_notice_del|공지 삭제|수업 · 삭제 확인|학생과_교사_화면에서_제거~ 유지하기>t_notices 공지_삭제하기>t_notices
+t_timetable|수업 타임테이블|수업 · 배정 목록|@week 배정된_코스와_숙제~ 하루_줄이기! 하루_늘리기! 삭제! 수업>t_lesson
+t_to_course|받을 학생 선택 · 코스|코스 배정 · 대상|전체_학생+ 학생별_선택+ 계속>t_send_course 작업_패널_닫기>t_lesson
+t_send_course|보낼 코스 선택|코스 배정 · 자료|권장_기간~ 코스_선택>t_timetable 작업_패널_닫기>t_lesson
+t_to_book|받을 학생 선택 · 숙제|숙제 전달 · 대상|전체_학생+ 학생별_선택+ 계속>t_send_book 작업_패널_닫기>t_lesson
+t_send_book|숙제 교재 선택|숙제 전달 · 문서함|교재_선택>t_due 작업_패널_닫기>t_lesson
+t_due|숙제 마감일 지정|숙제 전달 · 날짜 선택|@week 이전_달+ 다음_달+ 날짜_선택+ 확인>t_timetable 취소>t_lesson
+t_analysis|학습 분석|수업 · 활성 학생|학생별_분석>t_report 수업>t_lesson
+t_report|학생별 학습 분석|학습 분석 · 학생 펼침|@bars 최근_50문제·변화량~ 자주_틀리는_태그~ 최근_풀이_이력~ 레벨_테스트_분석~ 배정된_숙제_진행_상태~ 배정된_코스_진행_상태~ 학생이_등록한_세부_일정~ 접기>t_analysis
+t_rooms|그룹 채팅 목록|그룹 상세 · 채팅 탭|그룹스터디_단체채팅>t_room 개인채팅>t_dm 멤버>t_members 수업>t_lesson
+t_room|그룹스터디 단체채팅|그룹 채팅 · 전체|새로고침! 메시지_입력 전송! 작업_패널_닫기>t_rooms
+t_dm|학생 개인채팅|그룹 채팅 · 개인|새로고침! 메시지_입력 전송! 작업_패널_닫기>t_rooms
+#교사 · 학원 운영
+t_academy|학원 운영|/academy/dashboard · 학원과 그룹 지정|총_학생_수~ 오늘_출석률~ 이번달_수납률~ 출석부>t_attend 수납·납입>t_pay 상담_이력>t_consult 학생별_요약>t_summary 새로고침! 연결_오류>t_ac_error
+t_attend|출석부|학원 운영 · 출석|월/화/수/목/금 학생별_출석~ 학원_운영>t_academy
+t_pay|수납·납입|학원 운영 · 수납|이번_달_수납_기록~ 완료·미납~ 학원_운영>t_academy
+t_consult|상담 이력|학원 운영 · 상담|상담_내역~ 학원_운영>t_academy
+t_summary|학생별 요약|학원 운영 · 학생 현황|@bars 평균_점수~ 약점_태그~ 학원_운영>t_academy
+t_ac_error|학원 연결 확인|학원 운영 · 진입 오류|학원과_그룹_정보_필요~ 다시_시도>t_academy 그룹_관리>t_groups
+#교사 · 운영 기록과 소통
+t_ops|운영 관리|/teacher-operations|재무>t_finance 일정>t_day 새로고침! 전체>t_drawer
+t_finance|재무|운영 관리 · 월별 회계|이전+ 날짜>t_opsdate 다음+ 수입·지출·잔액~ 회계_작성>t_entry 항목_목록>t_ledger 일정>t_day
+t_entry|회계 작성|재무 · 새 항목|수입/지출 항목명 분류 금액 날짜>t_entrydate 메모 항목_저장>t_ledger
+t_entrydate|회계 날짜 선택|회계 작성 · 날짜|@week 이전_달+ 다음_달+ 확인>t_entry 취소>t_entry
+t_ledger|회계 항목|재무 · 내역|항목명·분류·금액~ 메모~ 삭제! 재무>t_finance
+t_opsdate|기간 선택|운영 관리 · 날짜 선택|@week 이전_달+ 다음_달+ 확인>t_ops 취소>t_ops
+t_day|일간 스케줄 작성|운영 관리 · 일정 · 일간|이전+ 날짜>t_opsdate 다음+ 월간>t_month 일정명 시작_시간>t_start 종료_시간>t_end 메모 일정_저장>t_events 기기_캘린더_열기! 재무>t_finance
+t_month|월간 스케줄 작성|운영 관리 · 일정 · 월간|이전+ 날짜>t_opsdate 다음+ 일간>t_day 일정명 시작_시간>t_start 종료_시간>t_end 메모 일정_저장>t_events 기기_캘린더_열기!
+t_start|시작 시간|일정 작성 · 시각|시 분 확인>t_day 취소>t_day
+t_end|종료 시간|일정 작성 · 시각|시 분 확인>t_day 취소>t_day
+t_events|저장한 일정|일정 · 선택 기간|일정명·시간·메모~ 기기_캘린더_열기! ICS_내보내기! 삭제! 일간>t_day 월간>t_month
+t_social|친구 · 채팅|/teacher-social|닉네임 친구_추가! 친구_수~ 채팅>t_chat 친구_삭제! 새로고침! 전체>t_drawer
+t_chat|일대일 채팅|친구 · 채팅 · 상대 선택|메시지_입력 전송! 코스_링크_보내기>t_chatcourse 친구·채팅>t_social
+t_chatcourse|코스 바로 보내기|일대일 채팅 · 코스 공유|보유_코스~ 코스_선택>t_chat 작업_패널_닫기>t_chat
+t_store|스토어|/teacher-store · 화면 검토 전용|보유_포인트~ 테스트_포인트_충전~ 상품_목록~ 보유_중~ 구매~ 새로고침! 전체>t_drawer
+#교사 · 교재 작성과 학생 보기
+t_book|교재 작성|/textbook-builder · 직접 경로|교재_제목 부제목_또는_설명 블록_추가>t_slash 블록_유형_변경>t_types 순서_변경+ 저장! 미리보기>t_preview 완료! 전체>t_drawer
+t_bookedit|교재 편집|교재 작성 · 기존 교재 입력|교재_제목 부제목_또는_설명 블록_유형_변경>t_types 아래에_추가>t_slash 삭제! 저장! 미리보기>t_preview 완료!
+t_slash|블록 추가|교재 작성 · 슬래시 명령|본문>t_body 대제목>t_title 소주제>t_sub 수식>t_math 이미지>t_image 문제>t_question 그래프>t_graph 구분선>t_line
+t_types|블록 유형 변경|교재 편집 · 유형 메뉴|본문>t_body 대제목>t_title 소주제>t_sub 수식>t_math 이미지>t_image 문제>t_question 그래프>t_graph 구분선>t_line
+t_body|본문 블록|교재 · 본문|@article 내용_입력 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_title|대제목 블록|교재 · 대제목|대제목_입력 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_sub|소주제 블록|교재 · 소주제|소주제_입력 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_math|수식 블록|교재 · LaTeX|@math LaTeX_수식_입력 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_image|이미지 블록|교재 · 이미지|이미지_URL_입력 미리보기~ 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_question|문제 블록|교재 · 문제|문제_ID_또는_설명_입력 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_graph|그래프 블록|교재 · 그래프|@graph 그래프_설정_JSON_또는_태그 아래에_추가>t_slash 삭제! 교재_편집>t_bookedit
+t_line|구분선 블록|교재 · 구분선|아래에_추가>t_slash 블록_유형_변경>t_types 삭제! 교재_편집>t_bookedit
+t_preview|학생 화면 미리보기|교재 작성 · 미리보기|@article 편집으로>t_book 목차>t_toc 검색>t_booksearch 이전+ 다음+ 프로필>t_profile_menu 완료!
+t_toc|교재 목차|미리보기 · 사이드바|대단원_펼치기+ 소주제_선택>t_preview 사이드바_접기>t_preview
+t_booksearch|교재 안에서 찾기|미리보기 · 검색|?검색어를_입력하세요 검색! 결과_위치로_이동>t_preview 닫기>t_preview
+t_profile_menu|교재 미리보기 계정 메뉴|미리보기 · 프로필 서랍|프로필>t_profile 설정>t_settings 로그아웃>t_login
+t_settings|계정 작업 선택|미리보기 · 설정|회원정보_수정>t_profile 회원_탈퇴_검토>t_leave 닫기>t_preview
+t_profile|프로필과 로그인 정보|미리보기 · 회원정보 수정|로그인_ID 이름 이메일 학교 학년 새_비밀번호 새_비밀번호_확인 변경_내용_저장! 닫기>t_preview
+t_leave|회원 탈퇴|미리보기 · 삭제 확인|삭제되는_정보~ 현재_비밀번호 비밀번호_확인_후_탈퇴~ 닫기>t_settings
+#교사 · 현재 비활성인 제작 화면
+t_quick|빠른 시험지|/exam-builder · AI 비활성|AIFlow/CSAT 난이도_티어+ 문제_수+ 태그_선택>t_quicktags 시험지_생성>t_quickstatus 시험지_넣기_상세_편집>t_exam
+t_quicktags|해시태그 선택|빠른 시험지 · AI 비활성|?해시태그_검색 그룹_펼치기+ 태그_선택+ 선택_완료>t_quick 취소>t_quick
+t_quickstatus|시험지 생성 상태|빠른 시험지 · AI 비활성|생성_상태~ PDF_다운로드~ 열기~ 시험지_넣기_상세_편집>t_exam
+t_arrange|시험지 배치 요청|시험지 편집 · AI 비활성|레이아웃~ 총_문제_수~ AI_배치~ 편집>t_exam
+t_pdf|PDF 출력|시험지 편집 · D1 비활성|PDF_상태~ PDF_다운로드~ 편집>t_exam
+t_studio|문항 제작 스튜디오|/problem-editor · AI 비활성|입력>t_input 논리_설계>t_canvas 설정·저장소>t_params 설명서>t_manualdocs 객관식_변환~ 문항_생성>t_generated
+t_input|생성 입력|AI 비활성 · 입력|간편>t_simple 고급>t_canvas 지시문_+_노트/풀이_흐름_초안 기준_문항_ID 교사_지시 해시태그_선택>t_gentags 문항_생성>t_generated
+t_simple|간편모드|AI 비활성 · 기존 파이프라인|하/중/상 예상_번호~ 풀이_단계~ 전략~ 분기~ 저장소>t_bank 입력>t_input
+t_gentags|생성 태그|AI 비활성 · 태그 선택|?태그_검색 태그_그룹+ 선택_완료>t_input 취소>t_input
+t_canvas|풀이 논리 캔버스|AI 비활성 · 고급|@path 노드_추가>t_nodes 화면_옮기기+ 노드_편집_및_이동>t_node 노드_연결+ 노드_연결_해제+ 캔버스_확장>t_full 캔버스_초기화! 파라미터>t_params
+t_full|캔버스 전체화면|AI 비활성 · 캔버스 확장|@path 노드_추가>t_nodes 노드_편집_및_이동>t_node 노드_연결+ 노드_연결_해제+ 전체화면_닫기>t_canvas
+t_nodes|노드 추가|AI 비활성 · 유형 선택|조건/개념/발상/추론/계산/함정/병합/검증 노드_편집>t_node 캔버스>t_canvas
+t_node|노드 편집|AI 비활성 · 노드|노드_유형+ 노드_제목 풀이_논리 노드_태그_선택>t_gentags 세부_지시_추가>t_instruction 연결+ 선택_노드_삭제>t_canvas
+t_instruction|세부 지시|AI 비활성 · 선택 노드|노드_생성_지시 취소>t_node 지시_제거>t_node 저장>t_node
+t_params|고급 설정|AI 비활성 · 파라미터|3점형/4점형/22번형/29번형/30번형 풀이_단계_수+ 전략_난이도+ 분기_수+ 세부값>t_metrics 노드>t_node 저장소>t_bank 임시저장함>t_tray
+t_metrics|세부 평가 변수|AI 비활성 · 파라미터 펼침|난이도_벡터+ 개념_계층+ 추론_계층+ 발상_계층+ 정보_계층+ 계산_계층+ 함정_계층+ 압축_계층+ 학생_시뮬레이터+ 파라미터>t_params
+t_generated|생성 결과|AI 비활성 · 결과 보기|@math 정답·모범_풀이~ 풀이_그래프~ 사용_개념·핵심_발상~ 난이도_벡터~ 예상_정답률~ 수능_예상_번호~ 출제_의도~ 객관식_변환~ 임시저장함>t_tray
+t_manualdocs|문제 생성 설명서|AI 비활성 · 설명서|?설명서_검색 시작하기+ 노드_8종+ 세부_평가_변수+ 실전_예시+ 상세_설명>t_docpage 설명서_닫기>t_studio
+t_docpage|설명서 상세 설명|AI 비활성 · 설명서 본문|@article 예시~ 현재_문서_복사! 설명서>t_manualdocs

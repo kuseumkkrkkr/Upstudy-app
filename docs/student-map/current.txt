@@ -1,0 +1,21 @@
+# 5337ebd에서 다시 확인한 학생 화면. 기존 133개 시안집은 변경하지 않는다.
+login|학생 로그인|/ · /login|아이디_또는_이메일 비밀번호 비밀번호_표시+ 로그인>home 로그인_없이_수학_실험실_체험하기>read 회원가입>signup 교사용_앱>t_login 학부모>p_login 서비스_소개>about 문의하기! 인증_오류>loginerror
+outside|역할 전환|로그인 · 하단|교사용_앱>t_login 학부모용_앱>p_login 학생으로_돌아가기>login
+all|전체 메뉴|하단 탭 · 하위 화면 메뉴|?메뉴_찾기 코스>mycourse 교재>text 문제집>book 배정된_과제>assign 오답_노트>wrong 레벨_테스트>level 일정>cal 홈>home 자료실>library 학습_도구>tools 설정>settings 내_프로필>profile 친구/소셜>friends 스터디_그룹>groups 마켓플레이스>market 대결>arena
+mycourse|코스|/courses · /course_runtime|?단원,_과목,_난이도_검색 전체/수강_중/완료_코스/배정됨/추천 태그로_찾기+ 진도_보기>analysis 수강_중인_코스>path 코스_소개>detail
+detail|코스 상세|코스 · 미등록 또는 완료|@path 난이도_·_예상_시간~ 코스_등록>path 미리보기+ 이수_조건>policy
+path|코스 학습|수강 중 · 진도|@path 문제_풀기>solve 완료_조건_확인>policy 교재_·_문제집_·_코스_평가_열기>unit 코스_목록>mycourse 이수>coursecomplete
+event|개인 일정 추가|일간 또는 월간 · 입력 창|일정_제목 날짜+ 시작_시간+ 종료_시간+ 일정_저장! 취소>cal
+history|지난 학습|/schedule/history|최근_30일_·_최대_200건~ 전체/정답/오답 @bars 풀이_시각과_문항~ 새로고침+ 일정으로>cal
+profile|내 프로필|/profile|학교_·_학년_·_계열_·_학습_과목~ 풀이_수_·_점수_·_등급~ 편집>editprofile 학습_환경_설정>settings 로그아웃>logout
+editprofile|프로필 편집|내 프로필 · 편집|이름 학교 학년 계열 학습_과목 변경사항_저장! 취소>profile
+settings|설정|/settings|PDF형_페이지_보기+ 모바일_간편풀이+ 새_알림_표시+ 내_프로필>profile 오픈소스_라이선스>license
+library|자료실|/bookbag|?자료실_검색 이어_읽기>reader 문제집>book 코스>mycourse 마켓>market 교재>reader 시험지>preview 교재_북마크>marks 문제_북마크>marks
+arena|대결장|/arena|1v1_문제풀이~ 10문항_·_20분~ 대결_시작>room 순위_보기>rank 내_대결_기록~
+levelresult|테스트 결과|/level_test/result|@bars 학습_점수_·_정답_수~ 복습할_단원_·_강점~ 등급_기준+ 학습_홈>home
+home|오늘의 학습|/app · /student/dashboard|@graph 일정과_코스>today 배정된_과제>assign 오늘의_연습>allowance 검색>search 알림>alerts 내_프로필>profile 학습>learn 노트>notes 전체>all
+assign|배정된 과제|오늘 · 학습|새로고침+ 진행_중/제출_완료 과제_열기>assignment 배정_목록>taskinbox 제출_내역>report 과제_없음>emptywork
+submit|과제 답안|일회 제출|@math 답_입력 이전·다음_문항+ 과제_풀이>tasksolve 제출_전_확인>review
+wrong|오답 노트|/wrong_answers · /wrong_answer_solve|오늘·이번_주·이번_달+ 기간_선택>period 연습앱_열기>retrylist 오답_상세>answer 다시_풀기>mode 복습_기록>reviewlog 복습_코스>weak
+level|레벨 테스트|/level_test|진단_범위~ 시작>levelsolve 등급_기준>levelbands 기존_결과>levelresult
+unit|단원 학습|/lab/ · course|@bars 탐구_교재>read 선수_진단>diag 연습>work 평가>labstage 완료_조건>policy

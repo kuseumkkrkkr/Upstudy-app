@@ -51,3 +51,21 @@ kill "$server"
 ```
 
 공개 대상은 `$out/ui/`의 index.html, _headers, wireframes.pdf, AIFlow-UI.pdf 네 파일이다. 상위 디렉터리와 현행 앱 캡처는 공개하지 않는다. `?play=1#solve`에서 한 문항을 풀 수 있다. 필기와 입력값은 현재 탭의 메모리에서만 유지된다.
+
+## 전체 앱 화면 지도
+
+학생·교사·학부모 앱의 5337ebd 기준 검토 자료. 기존 학생 시안은 그대로 둔다.
+학생 원본 screens.txt 위에 extra.txt를 추가하고 current.txt로 변경된 행을 교체한다.
+teacher.txt와 parent.txt에는 역할별 화면과 조건부 상태를 분리해 기록한다.
+observations.json의 검사는 해당 버튼에 한정한다. 미기재 화면은 미확인으로 표시한다.
+구조도는 수작업 목록이므로 실제 앱을 변경할 때 이동 관계와 검사 기록도 다시 확인한다.
+
+저장소 루트에서 빈 출력 디렉터리를 지정한다. Chromium 및 Python Playwright가 필요하다.
+
+```sh
+python3 docs/student-map/app_map.py /tmp/appmap-public
+python3 docs/student-map/check_app_map.py /tmp/appmap-public
+```
+
+출력한 index.html, _headers, map.pdf만 별도 Pages 브랜치에 올린다.
+PDF는 축약된 개요이며 상세 조작은 웹에서 확인한다. 클릭 검사는 지도 내부의 연결만 검증한다.

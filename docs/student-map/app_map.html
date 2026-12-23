@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIFlow · 전체 화면 지도</title>
+<style>
+*{box-sizing:border-box}body{--b:#1f50ed;--l:#e1e4eb;--mut:#555e70;background:#f5f6f8;color:#15161b;font:14px/1.52 Pretendard,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:0;letter-spacing:-.025em}button,input,select,a{font:inherit;color:inherit;cursor:pointer;letter-spacing:inherit}button,select,a{border:1px solid var(--l);background:white;border-radius:8px;padding:9px 14px;min-height:40px;text-decoration:none}button:hover,a:hover{color:var(--b);border-color:var(--b)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #90aeff;outline-offset:2px}
+header,.flex,.switch,.tools,.actions,.links,.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.top{justify-content:space-between}header{background:white;border-bottom:1px solid var(--l);padding:14px 4vw}strong.logo{letter-spacing:-1px;font:800 23px Arial}i{color:var(--b);font-style:normal}small,.muted{color:var(--mut);font-size:13px}.logo i{margin-right:5px}.sep{height:16px;border-left:1px solid #ccc;margin:0 10px}
+main{max-width:1810px;margin:auto;padding:32px 4vw 80px}.intro{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.4vw,44px);font-weight:900;letter-spacing:-.06em;line-height:1.3}p{margin:8px 0;color:var(--mut)}.switch{background:#e7e9ee;border-radius:10px;padding:4px;gap:2px}.switch button{border:0;background:none;color:#535965}.switch .on{background:white;color:#101115;font-weight:bold;box-shadow:0 1px 4px #19234115}.switch em{font:normal 12px Arial;margin-left:5px}
+.tools{padding:14px 0;position:sticky;top:0;background:#f5f6f8;z-index:3;margin-top:12px;border-bottom:1px solid var(--l)}input{min-width:160px;flex:1;cursor:text;border:1px solid #cdd1db;border-radius:8px;padding:10px 12px;background:white}select{max-width:220px;min-width:0}button.on,.primary{background:var(--b);color:white;border-color:var(--b);font-weight:700}.primary:hover,.on:hover{background:#1641ca;color:white}.tools .line{border-right:1px solid var(--l);height:23px;margin:0 5px}
+#digest{margin:18px 0 8px}.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:20px}.group{scroll-margin-top:100px}h2{font-size:20px;letter-spacing:-.045em;margin:32px 0 14px}h2 small{margin-left:10px;font-weight:400}.group h2 i{display:inline-block;margin-right:10px;font-weight:500;font-size:14px}.card{display:block;min-width:0;width:100%;text-align:left;background:transparent;padding:0;border:0}.card:hover .frame{border-color:var(--b);box-shadow:0 3px 14px #1f50ed14}.card:hover{color:inherit}.label{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:4px}.number{font:600 12px ui-monospace,monospace;color:var(--mut);letter-spacing:0}.flag{font-size:12px;color:#60687a}.flag.issue{color:#111;font-weight:bold}.issue:before{content:"◆ ";color:var(--b)}.flag.done{color:var(--b)}.flag.done:before{content:"✓ "}
+.frame{aspect-ratio: .61;position:relative;display:flex;flex-direction:column;background:white;color:#11151c;border:1px solid #cdd2dd;border-radius:13px;overflow:hidden;container-type:inline-size;box-shadow:0 2px 3px #11213a04}.minihead,.foot{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:4.15cqw;line-height:1.25;padding:5.5cqw;border-bottom:1px solid var(--l);font-weight:600}.minihead b{font:bold 5.5cqw Arial;letter-spacing:-.03em}.minihead i{margin-right:1.6cqw}.minihead small{font-size:4cqw}.foot{border-top:1px solid var(--l);border-bottom:0;padding:4.5cqw 6cqw;color:#475060}.pane{min-height:0;flex:1;overflow:hidden;padding:6cqw 5.5cqw;position:relative}.pane h3{font-size:7.4cqw;line-height:1.32;letter-spacing:-.055em;margin-bottom:5cqw}.item{display:flex;justify-content:space-between;align-items:center;gap:4px;border-bottom:1px solid var(--l);font-size:5.1cqw;line-height:1.45;padding:3.5cqw 0;min-height:13cqw}.item span{color:var(--b)}.field,.info,.cta,.tap{border-radius:2.4cqw;padding:3.7cqw;margin-bottom:3cqw}.field{border:1px solid #cdd3de;color:#5c6270}.info{background:#f0f2f5;border:0;color:#4f5768}.cta{background:var(--b);color:white;justify-content:center;border:0;font-weight:bold}.cta span{color:white}.tap{border:1px solid var(--l)}.tabs{display:flex;gap:2cqw;flex-wrap:wrap;margin-bottom:3cqw}.tabs b{font-size:4.55cqw;padding:1.7cqw 2.2cqw;border-radius:2cqw;background:#f0f2f4;font-weight:500}.tabs b:first-child{background:#ebf0ff;color:var(--b)}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw}.tiles .item{background:#f3f5f8;min-height:17cqw;font-size:4cqw;border:0;border-radius:2cqw;text-align:center;justify-content:center;padding:1cqw}.tiles span{display:none}
+.fig{margin:0 0 3.5cqw;font-size:5cqw;line-height:1.65;padding:4cqw;border:1px solid var(--l);border-radius:2.4cqw;background:#fafbfc}.fig svg{width:100%;display:block}.fig .ink{font:italic 9cqw Georgia;text-align:center;padding:5cqw 0;background:repeating-linear-gradient(#fff,#fff 6cqw,#e1e4eb 6.2cqw)}.bars{display:flex;align-items:end;gap:3cqw;height:25cqw}.bars b{background:#c9d1e0;flex:1}.bars b:last-child{background:var(--b)}.more{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,white 40%);text-align:center;font-size:4cqw;padding:5cqw 0 2cqw;color:#525a6d}.path{display:block;margin-top:8px;color:#555f72;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dense .deck{grid-template-columns:repeat(auto-fill,minmax(137px,1fr));gap:15px}.dense .flag{font-size:11px}.dense .label{flex-wrap:wrap}.list .deck{display:block}.list .card{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--l);border-radius:0;padding:12px 0}.list .label{min-width:145px;margin:0}.list .path{flex:1;margin:0;text-align:right}.list .name{font-weight:bold}
+dialog{border:0;border-radius:16px;padding:0;width:min(900px,96vw);max-height:94dvh;color:#12151c}dialog::backdrop{background:#10172880}dialog .top{padding:14px 22px;border-bottom:1px solid var(--l);background:white;position:sticky;top:0;z-index:2}.detail{display:grid;grid-template-columns:minmax(0,330px) 1fr;gap:28px;padding:25px}.detail .frame{aspect-ratio:auto;align-self:start;min-height:485px;box-shadow:0 4px 25px #202f4912}.detail .pane{overflow:visible}.detail .item{font-size: max(14px,4.6cqw)}.detail h2{font-size:25px;margin:2px 0}.detail h3:not(.pane h3){margin:18px 0 8px}.detail .item[data-to]{cursor:pointer}.detail .item[data-to]:hover{background:#e8eeff;color:var(--b)}.links button{font-size:13px;padding:8px 10px;text-align:left}.links span,.actions span{background:#f1f3f7;color:#565d6e;padding:6px 9px;border-radius:6px;font-size:13px}.notice{background:#eff3ff;border-left:3px solid var(--b);padding:14px 16px;margin-top:14px}.notice p{margin:4px 0;color:#2b3960}.flow{background:white;border:1px solid var(--l);border-radius:12px;padding:20px;margin:16px 0}.flow h3{margin:0 0 14px}.flow .flex{gap:10px}.flow button{color:#1340cb;font-weight:bold}.empty{padding:40px 0}.warn{color:#242a36;font-size:13px}.screenreader{position:absolute;width:1px;height:1px;clip-path:inset(100%)}
+@media(max-width:760px){header{padding:10px 4vw}header .sep,header .muted,.tools .line{display:none}main{padding-top:18px}.intro{gap:6px}.switch{width:100%;flex-wrap:nowrap}.switch button{flex:auto;padding:8px 3px;font-size:13px}.tools{gap:5px;padding:10px 0;margin-top:4px}.tools input{flex:1 0 100%}.tools select{flex:1;max-width:50%;font-size:13px;padding:8px}.tools button{padding:7px 10px;font-size:12px;flex:1}.deck,.dense .deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.flag{font-size:10px}.number{font-size:11px}.group{scroll-margin-top:165px}.detail{grid-template-columns:1fr;padding:14px;gap:12px}.detail .frame{width:min(100%,335px);margin:auto;min-height:0}.detail aside{min-width:0}dialog .top{padding:10px;gap:4px}dialog .top button{padding:8px 10px}dialog .top .number{margin-right:auto}.list .label{min-width:85px;display:grid}.list .path{display:none}.list .name{flex:1}h2{margin-top:24px}.links button{min-height:44px}}
+@media print{@page{size:A3 landscape;margin:10mm}header,.intro,.tools,#digest,.more,dialog,.flow{display:none!important}body,main{padding:0;background:white;color:#111;print-color-adjust:exact}.group{break-before:page}.group:first-child{break-before:auto}.deck,.dense .deck{display:grid;grid-template-columns:repeat(6,1fr);gap:5mm 3mm}.card{break-inside:avoid}.frame{box-shadow:none}h2{margin:0 0 4mm}.path{font-size:10px}}
+</style></head>
+<body><header><div class="flex"><strong class="logo"><i>Σ</i> AIFlow</strong><span class="sep"></span><span class="muted">화면 설계 검토　/　5337ebd</span></div><div class="flex"><button id="report">검사 기록</button><a href="map.pdf" target="_blank" rel="noopener">PDF ↗</a></div></header>
+<main><div class="intro"><div><h1>전체 화면 지도</h1><p>화면을 열면 정리된 버튼과 앞뒤 이동 경로를 볼 수 있어요.</p></div><div class="switch" id="roles"></div></div>
+<div class="tools"><input id="q" aria-label="화면 또는 기능 검색" type="search" placeholder="화면 이름, 버튼, 경로 검색"><select id="section" aria-label="기능 영역"></select><select id="status" aria-label="검토 상태"><option value="">모든 상태</option><option>우선 검토</option><option>동작 확인</option><option>미확인</option><option>조건부</option></select><span class="line"></span><button id="cards">카드</button><button id="dense">축소</button><button id="list">목록</button><button id="flow">흐름도</button></div>
+<div id="digest" class="top"></div><div id="board"></div></main><dialog id="detail"></dialog>
+<script>
+const data=/*SCREENS*/,notes=/*NOTES*/,counts=/*COUNTS*/,arr=Object.values(data),$=id=>document.getElementById(id),num=k=>String(arr.indexOf(data[k])+1).padStart(3,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const dialog=$('detail'),modes=['cards','dense','list','flow']
+let role='',mode='cards',visible=[]
+const label=a=>a.split('>')[0].replace(/^\?/,'').replace(/[+!~]$/,'').replaceAll('_',' ')
+const edges=s=>s.actions.filter(a=>a.includes('>')).map(a=>[label(a),a.split('>')[1]])
+const state=s=>notes[s.k]||(/비활성/.test(s.group)?['조건부','현재 환경에서 비활성']:['미확인','실제 앱에서 추가 확인이 필요합니다.'])
+const flag=s=>'<span class="flag '+({'우선 검토':'issue','동작 확인':'done'}[state(s)[0]]||'')+'">'+state(s)[0]+'</span>'
+const link=(k,l)=>'<button data-to="'+k+'">'+esc(l||data[k].title)+'</button>'
+const art={
+graph:'<svg viewBox="0 0 180 68"><path d="M0 50H180 M90 0V68" stroke="#aab2c2"/><path d="M22 1 Q90 125 158 1" fill="none" stroke="#1f50ed" stroke-width="2"/></svg>',
+bars:'<div class="bars">'+[21,48,35,64,76,95].map(n=>'<b style="height:'+n+'%"></b>').join('')+'</div>',
+week:'월　화　수　목　금　토　일<br>01　02　03　04　05　06　07',
+math:'<b>01　</b> f(x) = x² − 4x + 3<br>　　f(x) = 0',ink:'<div class="ink">∫ f(x) dx</div>',time:'<center style="font:bold 13cqw monospace">00:00</center>',
+path:'● ─── ● ─── ◯ ─── ◯',chat:'○　━━━━━━<br>　　　━━━━━━　●',article:'<b>━━━━━━</b><hr>━━━━━━━━━━<br>━━━━━━━━',paper:'01　━━━━━━━<br>　①　②　③　④　⑤<hr>02　━━━━━━━'}
+function phone(s,full=false){
+ let first=true
+ const items=s.actions.map(a=>{
+  if(a.startsWith('@'))return '<div class="fig">'+art[a.slice(1)]+'</div>'
+  if(a.includes('/')&&!/[>!+~?]/.test(a))return '<div class="tabs">'+label(a).split('/').map(v=>'<b>'+esc(v)+'</b>').join('')+'</div>'
+  const k=a.split('>')[1],primary=first&&(k||a.endsWith('!'))
+  if(primary)first=false
+  const cls=primary?'cta':k?'':a.endsWith('~')?'info':/[!+]$/.test(a)?'tap':'field'
+  return '<div class="item '+cls+'"'+(full&&k?' data-to="'+k+'"':'')+'>'+esc(label(a))+'<span>'+(k?'›':a.endsWith('+')?'＋':'')+'</span></div>'
+ })
+ return '<div class="frame"><div class="minihead"><b><i>Σ</i> AIFlow</b><small>'+s.role+'</small></div><div class="pane"><h3>'+esc(s.title)+'</h3>'+(s.k==='all'?items.shift()+'<div class="tiles">'+items.join('')+'</div>':items.join(''))+'</div></div>'
+}
+function sections(){
+ $('roles').innerHTML=['','학생','교사','학부모'].map(r=>'<button data-role="'+r+'" class="'+(role===r?'on':'')+'">'+(r||'전체')+' <em>'+arr.filter(s=>!r||s.role===r).length+'</em></button>').join('')
+ $('section').innerHTML='<option value="">모든 영역</option>'+[...new Set(arr.filter(s=>!role||s.role===role).map(s=>s.group))].map(g=>'<option>'+esc(g)+'</option>').join('')
+}
+function render(){
+ const q=$('q').value.trim().toLowerCase(),g=$('section').value,f=$('status').value
+ visible=arr.filter(s=>(!role||role===s.role)&&(!g||g===s.group)&&(!f||state(s)[0]===f)&&[num(s.k),s.k,s.title,s.path,s.group,state(s)[1],...s.actions.map(label)].join(' ').toLowerCase().includes(q))
+ $('digest').innerHTML='<span><b>'+visible.length+'</b> / '+arr.length+' 화면·상태　 ·　 '+visible.reduce((n,s)=>n+edges(s).length,0)+'개 이동 경로</span><button id="clear">필터 초기화</button>'
+ $('clear').onclick=()=>{role=$('q').value=$('status').value='';sections();render()}
+ modes.forEach(m=>$(m).classList.toggle('on',mode===m))
+ $('board').className=mode
+ const groups=new Map()
+ for(const s of visible){const key=s.role+s.group;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)}
+ $('board').innerHTML=[...groups.values()].map(ss=>'<section class="group"><h2><i>'+ss[0].role+'</i>'+esc(ss[0].group)+' <small>'+ss.length+'</small></h2>'+(mode==='flow'?ss.map(s=>'<div class="flow"><div class="flex">'+link(s.k)+' → '+(edges(s).map(([l,k])=>link(k,l+' · '+data[k].title)).join('')||'연결 없음')+'</div></div>').join(''):'<div class="deck">'+ss.map(s=>'<button class="card" data-to="'+s.k+'" aria-label="'+esc(s.title)+'"><div class="label"><span class="number">'+num(s.k)+'</span>'+flag(s)+'</div>'+(mode==='list'?'<span class="name">'+esc(s.title)+'</span>':phone(s))+'<span class="path">'+esc(s.path)+'</span></button>').join('')+'</div>')+'</section>').join('')||'<p class="empty">검색 결과가 없습니다.</p>'
+ const clipped=[...document.querySelectorAll('.card .pane')].filter(p=>p.scrollHeight>p.clientHeight+1)
+ clipped.forEach(p=>p.insertAdjacentHTML('beforeend','<div class="more">전체 보기 ↗</div>'))
+}
+function show(k){
+ const s=data[k]
+ if(!s)return
+ const seq=visible.includes(s)?visible:arr,i=seq.indexOf(s)
+ const incoming=arr.filter(x=>edges(x).some(e=>e[1]===k))
+ const local=s.actions.filter(a=>!/[>@]/.test(a)&&!a.endsWith('~'))
+ dialog.dataset.current=k
+ dialog.innerHTML='<div class="top"><span class="number">'+num(k)+' / '+arr.length+'</span><div class="flex">'+(i?link(seq[i-1].k,'이전'):'')+(i<seq.length-1?link(seq[i+1].k,'다음'):'')+'<button data-close>닫기</button></div></div><div class="detail">'+phone(s,true)+'<aside>'+flag(s)+'<p>'+s.role+'　/　'+esc(s.group)+'</p><h2>'+esc(s.title)+'</h2><p class="muted">'+esc(s.path)+'</p><div class="notice">'+esc(state(s)[1])+'</div><h3>이 화면에서 이동</h3><div class="links outgoing">'+(edges(s).map(([l,to])=>link(to,l+' → '+data[to].title)).join('')||'연결 없음')+'</div><h3>화면 안의 입력과 조작</h3><div class="actions">'+(local.map(a=>'<span>'+esc(label(a))+'</span>').join('')||'없음')+'</div><h3>여기로 오는 화면</h3><div class="links">'+(incoming.map(x=>link(x.k)).join('')||'직접 진입 또는 연결 미확인')+'</div><p class="muted">구조 검토용입니다. 입력·저장·삭제는 실행되지 않습니다.</p></aside></div>'
+ history.replaceState(null,'','#'+k)
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+$('report').onclick=()=>{
+ dialog.innerHTML='<div class="top"><b>검사 기록 · 5337ebd</b><button data-close>닫기</button></div><article style="padding:22px"><h2>실제 앱과 설계도 구분</h2><p>카드는 화면 구조를 재구성한 와이어프레임입니다. 실제 디자인이나 실행 화면과 차이가 있습니다. 화면 수에는 대화상자, 빈 상태, 오류와 비활성 기능도 포함합니다.</p><div class="notice">동작 확인은 아래에 적힌 버튼을 눌러 화면이 바뀐 경우만 뜻합니다. 화면 전체의 기능이나 데이터 저장 성공을 보장하지 않습니다. 우선 검토에는 디자인 차이와 API 오류를 구분해 적었습니다.</div><h3>학생 · 프리뷰 30개 동작</h3><p>로그인, 홈 탭 4개, 전체 메뉴 16개, 월간·일간 전환, 지난 학습, 자료실 검색, 집중 타이머, 라이선스, 프로필 편집, 그룹 추가, 순위 보기</p><h3>교사 · 프리뷰 12개 동작</h3><p>로그인, 수업 준비, 운영 확인, 제작 시작, 문항, 편집, 그룹, 전체, 문서함, 코스 생성, 보유 문항, 시험지 만들기</p><h3>학부모 · 모의 응답으로만 확인</h3><p>코드 확인, 자녀 전환, 빈 상태와 오류, 취소, 로그아웃 등 16개 상태를 로컬에서 검사했습니다. 실제 가정의 접근 권한은 미확인입니다.</p><h3>추가 확인 대상</h3><div class="links">'+arr.filter(s=>state(s)[0]==='우선 검토').map(s=>link(s.k)).join('')+'</div><p>코드에서 찾은 이벤트 선언 수는 '+Object.entries(counts).map(([r,n])=>r+' '+n+'개').join(', ')+'입니다. 반복되는 선언과 입력 이벤트가 있어 실제 버튼 수와 다릅니다. 결제, 삭제, 외부 발송과 미확인 화면의 동작은 검증 범위에서 제외했습니다.</p></article>'
+ dialog.showModal();dialog.scrollTop=0
+}
+dialog.onclose=()=>history.replaceState(null,'',location.pathname+location.search)
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-to],[data-role],[data-close]')
+ if(!t)return
+ if(t.dataset.to)show(t.dataset.to)
+ else if(t.hasAttribute('data-role')){role=t.dataset.role;sections();render()}
+ else dialog.close()
+})
+for(const m of modes)$(m).onclick=()=>{mode=m;render()}
+for(const id of ['q','section','status'])$(id).oninput=render
+sections();render();show(location.hash.slice(1))
+window.onhashchange=()=>show(location.hash.slice(1))
+</script></body></html>
