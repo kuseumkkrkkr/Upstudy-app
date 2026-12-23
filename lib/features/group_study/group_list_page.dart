@@ -1,4 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:flutter/material.dart';
 
 import 'package:s11/shared/services/api/api_client.dart';
@@ -534,10 +533,6 @@ class _GroupListPageState extends State<GroupListPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.zero,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-                      child: nb.IndexRule('GROUPS', end: '스터디 그룹'),
-                    ),
                     _MobileGroupHeading(
                       count: _groups.length,
                       onAdd: _openMobileAddSheet,
@@ -551,7 +546,7 @@ class _GroupListPageState extends State<GroupListPage> {
                     else if (_error != null)
                       _MobileGroupError(message: _error!, onRetry: _load)
                     else if (_groups.isEmpty)
-                      _MobileGroupEmpty(onAdd: _openMobileAddSheet)
+                      _MobileGroupEmpty(onAdd: _openFindSheet)
                     else
                       for (var index = 0; index < _groups.length; index++)
                         _MobileGroupRow(group: _groups[index], index: index),
@@ -632,7 +627,7 @@ class _GroupListPageState extends State<GroupListPage> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 const Expanded(
-                                  child: _GroupListHeading(fontSize: 54),
+                                  child: _GroupListHeading(fontSize: 32),
                                 ),
                                 StudentDensityButton(
                                   onPressed: _openFindSheet,
@@ -647,16 +642,6 @@ class _GroupListPageState extends State<GroupListPage> {
                               ],
                             ),
                             const SizedBox(height: 22),
-                            const Text(
-                              'CONTINUE TOGETHER',
-                              style: TextStyle(
-                                fontSize: 10,
-                                letterSpacing: 1.6,
-                                color: Colors.black54,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
                             const Text(
                               '내 그룹',
                               style: TextStyle(
@@ -782,8 +767,8 @@ class _MobileGroupTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: active ? Colors.black : const Color(0xFFE2E2E4),
-              width: active ? 2 : 1,
+              color: active ? const Color(0xFF1F50ED) : const Color(0xFFE2E2E4),
+              width: active ? 3 : 1,
             ),
           ),
         ),
@@ -792,7 +777,7 @@ class _MobileGroupTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-            color: active ? Colors.black : Colors.black54,
+            color: active ? const Color(0xFF1F50ED) : Colors.black54,
           ),
         ),
       ),
@@ -814,37 +799,44 @@ class _MobileGroupHeading extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 22, 14, 15),
       child: Row(
         children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '그룹 $count/3',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '그룹 $count/3',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                '참여 중인 그룹에서 학습을 이어가세요.',
-                style: TextStyle(fontSize: 10, color: Colors.black45),
-              ),
-            ],
+                const SizedBox(height: 2),
+                const Text(
+                  '참여 중인 그룹에서 학습을 이어가세요.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+              ],
+            ),
           ),
-          const Spacer(),
           SizedBox(
             width: 114,
             height: 48,
             child: OutlinedButton.icon(
               key: const ValueKey('groups-mobile-add'),
               onPressed: onAdd,
-              icon: const Icon(Icons.auto_awesome, size: 17),
+              icon: const Icon(Icons.add, size: 17),
               label: const Text('그룹 추가'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.black,
-                side: const BorderSide(color: Color(0xFFD8D8DC)),
-                shape: const RoundedRectangleBorder(),
+                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xff1f50ed),
+                side: BorderSide.none,
+
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 padding: EdgeInsets.zero,
                 textStyle: const TextStyle(
                   fontSize: 13,
@@ -883,12 +875,14 @@ class _MobileGroupEmpty extends StatelessWidget {
           child: OutlinedButton.icon(
             key: const ValueKey('groups-mobile-empty-add'),
             onPressed: onAdd,
-            icon: const Icon(Icons.auto_awesome, size: 16),
-            label: const Text('그룹 추가'),
+            icon: const Icon(Icons.search, size: 18),
+            label: const Text('그룹 검색'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.black,
               side: const BorderSide(color: Color(0xFFD8D8DC)),
-              shape: const RoundedRectangleBorder(),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               padding: EdgeInsets.zero,
               textStyle: const TextStyle(
                 fontSize: 12,
@@ -952,7 +946,7 @@ class _MobileGroupRow extends StatelessWidget {
         Navigator.pushNamed(context, '/group/detail', arguments: group.groupId),
     child: Container(
       key: ValueKey('groups-mobile-row-${group.id}'),
-      height: 92,
+      constraints: const BoxConstraints(minHeight: 92),
       margin: const EdgeInsets.symmetric(horizontal: 14),
       padding: const EdgeInsets.symmetric(horizontal: 0),
       decoration: const BoxDecoration(
@@ -965,11 +959,14 @@ class _MobileGroupRow extends StatelessWidget {
             width: 52,
             height: 52,
             alignment: Alignment.center,
-            color: index == 0 ? Colors.black : const Color(0xFFF0F0F2),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF0FF),
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Text(
-              group.name.isEmpty ? 'G' : group.name.substring(0, 1),
-              style: TextStyle(
-                color: index == 0 ? Colors.white : Colors.black,
+              group.name.isEmpty ? 'G' : group.name.characters.first,
+              style: const TextStyle(
+                color: Color(0xff1f50ed),
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
               ),
@@ -995,18 +992,18 @@ class _MobileGroupRow extends StatelessWidget {
                   group.description ?? '함께 공부하는 그룹',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11, color: Colors.black45),
+                  style: const TextStyle(fontSize: 13, color: Colors.black87),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   '${group.memberCount}/${group.maxMembers == 0 ? '—' : group.maxMembers}명 · ${group.isPublic ? '공개' : '비공개'}',
-                  style: const TextStyle(fontSize: 9, color: Colors.black38),
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 10),
-          const Icon(Icons.arrow_forward, size: 18),
+          const Icon(Icons.chevron_right, size: 18),
         ],
       ),
     ),
@@ -1079,23 +1076,13 @@ class _GroupListHeading extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text(
-        'GROUP STUDY',
-        style: TextStyle(
-          fontSize: 10,
-          letterSpacing: 1.7,
-          color: Colors.black54,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      const SizedBox(height: 8),
       Text(
         '그룹 스터디',
         style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900),
       ),
       const SizedBox(height: 6),
       const Text(
-        '내 그룹의 새 학습과 대화를 먼저 확인하고, 필요할 때만 검색하거나 초대 코드로 참가하세요.',
+        '그룹을 선택해 자료와 대화를 확인하세요.',
         style: TextStyle(color: Colors.black45),
       ),
     ],

@@ -231,17 +231,21 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
   }
 
   /// 필요한 변수는 대화 메시지와 발신자 여부다.
-  /// 작동 원리는 상대 메시지는 연회색 왼쪽, 내 메시지는 검은색 오른쪽 말풍선으로 배치하는 것이다.
+  /// 작동 원리는 상대 메시지는 연회색 왼쪽, 내 메시지는 파란색 오른쪽 말풍선으로 배치하는 것이다.
   Widget _bubble(DirectMessage message) => Align(
     alignment: message.isMine ? Alignment.centerRight : Alignment.centerLeft,
     child: Container(
-      constraints: const BoxConstraints(maxWidth: 330),
+      constraints: BoxConstraints(
+        maxWidth: (MediaQuery.sizeOf(context).width * .76)
+            .clamp(120.0, 510.0)
+            .toDouble(),
+      ),
       margin: const EdgeInsets.symmetric(vertical: 6),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       decoration: BoxDecoration(
         color: message.isMine
-            ? const Color(0xFF202022)
-            : const Color(0xFFF3F3F5),
+            ? const Color(0xFF1F50ED)
+            : const Color(0xFFEDEEF2),
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(18),
           topRight: const Radius.circular(18),
@@ -249,7 +253,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
           bottomRight: Radius.circular(message.isMine ? 5 : 18),
         ),
       ),
-      child: Text(
+      child: SelectableText(
         message.text,
         style: TextStyle(
           color: message.isMine ? Colors.white : Colors.black87,
@@ -313,7 +317,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                 ),
                 border: OutlineInputBorder(
                   borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
@@ -321,6 +325,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
           const SizedBox(width: 8),
           IconButton.filled(
             key: const ValueKey('mobile-chat-send'),
+            tooltip: '전송',
             onPressed: _sending ? null : _sendMessage,
             style: IconButton.styleFrom(
               backgroundColor: const Color(0xFF1f50ed),
@@ -355,10 +360,14 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
         children: [
           Text(
             widget.peerUsername,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
           ),
           Text(
             widget.peerStatus,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 11, color: Colors.black45),
           ),
         ],
@@ -379,8 +388,6 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
     ),
   );
 
-  /// 필요한 변수는 메시지 목록·입력 상태·상대 정보다.
-  /// 작동 원리는 HTML의 상단 제목, 새 메시지, 대화 카드, 기능 태그 순서를 실제 API 동작과 결합하는 것이다.
   @override
   Widget build(BuildContext context) {
     if (isStudentDensityMobile(context)) return _buildMobileChat();
@@ -403,158 +410,38 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
               ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 22, 14, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'SOCIAL',
-                      style: TextStyle(
-                        fontSize: 10,
-                        letterSpacing: 1.7,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    const Text(
-                      '채팅',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      '친구·그룹 대화와 자료 공유를 실시간 상태로 연결합니다.',
-                      style: TextStyle(color: Colors.black45),
-                    ),
-                    const SizedBox(height: 14),
-                    FilledButton(
-                      onPressed: () => _controller.clear(),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF1f50ed),
-                        minimumSize: const Size.fromHeight(46),
-                      ),
-                      child: const Text('새 메시지'),
-                    ),
-                    const SizedBox(height: 14),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.zero,
-                          border: Border.all(color: const Color(0xFFE1E1E3)),
-                        ),
-                        child: Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(18),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          widget.peerUsername,
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          widget.peerStatus,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.black45,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const _LiveBadge(),
-                                  IconButton(
-                                    onPressed: _deleteThread,
-                                    tooltip: '대화 삭제',
-                                    icon: const Icon(Icons.more_horiz),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Divider(height: 1),
-                            Expanded(
-                              child: _loading
-                                  ? const Center(
-                                      child: CircularProgressIndicator(),
-                                    )
-                                  : ListView.builder(
-                                      controller: _scrollController,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        18,
-                                        24,
-                                        18,
-                                        18,
-                                      ),
-                                      itemCount: _messages.length,
-                                      itemBuilder: (_, index) =>
-                                          _bubble(_messages[index]),
-                                    ),
-                            ),
-                            const Divider(height: 1),
-                            Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _controller,
-                                      onSubmitted: (_) => _sendMessage(),
-                                      decoration: InputDecoration(
-                                        hintText: '메시지 입력',
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.zero,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  FilledButton(
-                                    onPressed: _sending ? null : _sendMessage,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFF1f50ed),
-                                      minimumSize: const Size(58, 54),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.zero,
-                                      ),
-                                    ),
-                                    child: const Text('전송'),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Wrap(
-                      spacing: 7,
-                      runSpacing: 7,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 900),
+                  child: Material(
+                    color: Colors.white,
+                    child: Column(
                       children: [
-                        _ChatFeatureChip('대화 목록'),
-                        _ChatFeatureChip('메시지 조회'),
-                        _ChatFeatureChip('메시지 전송'),
-                        _ChatFeatureChip('대화 삭제'),
-                        _ChatFeatureChip('읽지 않음'),
-                        _ChatFeatureChip('Flow 공유'),
-                        _ChatFeatureChip('실시간 소셜 WebSocket'),
+                        ListTile(
+                          leading: const BackButton(),
+                          title: Text(
+                            widget.peerUsername,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          subtitle: Text(
+                            widget.peerStatus,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: IconButton(
+                            onPressed: _deleteThread,
+                            tooltip: '대화 삭제',
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ),
+                        const Divider(height: 1),
+                        Expanded(child: _messageList()),
+                        _mobileComposer(),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -563,53 +450,4 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
       ),
     );
   }
-}
-
-class _LiveBadge extends StatelessWidget {
-  const _LiveBadge();
-
-  /// 필요한 변수는 없으며 현재 대화의 연결 상태를 LIVE 배지로 표시한다.
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF5F5F7),
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE2E2E5)),
-    ),
-    child: const Text(
-      'LIVE',
-      style: TextStyle(
-        fontSize: 10,
-        fontWeight: FontWeight.w900,
-        color: Colors.black54,
-      ),
-    ),
-  );
-}
-
-class _ChatFeatureChip extends StatelessWidget {
-  const _ChatFeatureChip(this.label);
-
-  final String label;
-
-  /// 필요한 변수는 기능 레이블이다.
-  /// 작동 원리는 대화 카드 아래에 시안의 기능 범위를 작은 태그로 표시하는 것이다.
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE1E1E3)),
-    ),
-    child: Text(
-      label,
-      style: const TextStyle(
-        fontSize: 9,
-        fontWeight: FontWeight.w700,
-        color: Colors.black54,
-      ),
-    ),
-  );
 }

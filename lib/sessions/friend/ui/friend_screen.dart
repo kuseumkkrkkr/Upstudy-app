@@ -5,9 +5,9 @@
 part of 'package:s11/sessions/friend/friend.dart';
 
 // ── 추가 디자인 토큰 ──────────────────────────────────────────
-const Color _green50 = Color(0xFFEAF3DE);
-const Color _green600 = Color(0xFF3B6D11);
-const Color _green800 = Color(0xFF27500A);
+const Color _green50 = Color(0xFFEAF0FF);
+const Color _green600 = Color(0xFF1F50ED);
+const Color _green800 = Color(0xFF153791);
 const Color _surfaceWhite = Color(0xFFFFFFFF);
 const Color _borderColor = Color(0x1A000000); // rgba(0,0,0,0.10)
 const Color _textMuted = Color(0xFF6B7280);
@@ -289,71 +289,29 @@ class _SocialNoticeRow extends StatelessWidget {
 }
 
 class _SocialSectionHeader extends StatelessWidget {
-  const _SocialSectionHeader({
-    required this.eyebrow,
-    required this.title,
-    required this.trailing,
-  });
-  final String eyebrow;
+  const _SocialSectionHeader({required this.title, required this.trailing});
   final String title;
   final String trailing;
 
-  /// 필요한 변수는 영문 섹션명·한글 제목·요약 문구다.
-  /// 작동 원리는 모바일에서 영문 표식을 숨기고 제목·요약만 한 행에 배치하며 PC는 기존 헤더를 유지한다.
   @override
   Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 22, 18, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 10),
+      child: Row(
         children: [
-          if (!mobile) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    eyebrow,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 1.5,
-                      color: Colors.black54,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-                Text(
-                  trailing,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 9),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: mobile ? 24 : 26,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              if (mobile)
-                Text(
-                  trailing,
-                  style: const TextStyle(
-                    color: StudentDensityTokens.muted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-            ],
+          ),
+          Text(
+            trailing,
+            style: const TextStyle(
+              color: _green600,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -380,7 +338,7 @@ class _SocialPersonRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Container(
-      height: 68,
+      constraints: const BoxConstraints(minHeight: 72),
       margin: const EdgeInsets.symmetric(horizontal: 18),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFE6E6E8))),
@@ -393,11 +351,7 @@ class _SocialPersonRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: const Color(0xFF343438),
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: const [
-                BoxShadow(color: Color(0x33000000), blurRadius: 8),
-              ],
+              shape: BoxShape.circle,
             ),
             child: Text(
               name.isEmpty ? '?' : name.characters.first,
@@ -415,6 +369,8 @@ class _SocialPersonRow extends StatelessWidget {
               children: [
                 Text(
                   name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -425,7 +381,7 @@ class _SocialPersonRow extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10, color: Colors.black45),
+                  style: const TextStyle(fontSize: 13, color: _textMuted),
                 ),
               ],
             ),
@@ -1516,9 +1472,7 @@ class _SoWidgetState extends State<SoWidget> {
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               onPressed: () async {
                 final completed = await _acceptRequest(request);
@@ -2146,9 +2100,7 @@ class _SoWidgetState extends State<SoWidget> {
                 backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -2168,9 +2120,7 @@ class _SoWidgetState extends State<SoWidget> {
                 foregroundColor: primaryColor,
                 side: const BorderSide(color: primaryColor),
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -2188,9 +2138,7 @@ class _SoWidgetState extends State<SoWidget> {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.red,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -2294,9 +2242,7 @@ class _SoWidgetState extends State<SoWidget> {
             foregroundColor: primaryColor,
             side: const BorderSide(color: primaryColor),
             padding: const EdgeInsets.symmetric(vertical: 13),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           ),
           onPressed: () {
             Navigator.of(context).pop();
@@ -2825,10 +2771,7 @@ class _SoWidgetState extends State<SoWidget> {
   // ── 정보 pill ────────────────────────────────────────────────
   Widget _infoPill(String text) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(
-      color: bgColor,
-      borderRadius: BorderRadius.zero,
-    ),
+    decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.zero),
     child: Text(
       text,
       style: const TextStyle(
@@ -2899,13 +2842,23 @@ class _SoWidgetState extends State<SoWidget> {
                               _buildMobileSocialHeader()
                             else
                               StudentDensityPageHeader(
-                                eyebrow: 'FRIENDS & SOCIAL',
-                                title: '친구/소셜',
-                                description: '친구 요청과 최근 쪽지를 한곳에서 확인합니다.',
-                                action: StudentDensityButton(
-                                  label: '친구 추가',
-                                  primary: true,
-                                  onPressed: _openAddFriendModal,
+                                eyebrow: '',
+                                title: '함께 공부',
+                                description: '친구를 선택해 대화를 시작하세요.',
+                                action: Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    StudentDensityButton(
+                                      label: '스터디 그룹',
+                                      onPressed: () =>
+                                          _selectMobileSocialTab(2),
+                                    ),
+                                    StudentDensityButton(
+                                      label: '친구 추가',
+                                      primary: true,
+                                      onPressed: _openAddFriendModal,
+                                    ),
+                                  ],
                                 ),
                               ),
                             SizedBox(height: mobile ? 12 : 18),
@@ -2968,11 +2921,9 @@ class _SoWidgetState extends State<SoWidget> {
         _socialAdaptiveChild(
           mobile: mobile,
           child: _SocialNoticeRow(
-            icon: Icons.circle_outlined,
-            title: '실시간 새 쪽지',
-            subtitle: _messages.isEmpty
-                ? '새 쪽지 없음'
-                : '${_messages.first.name} 외 ${(_messages.length - 1).clamp(0, 99)}명',
+            icon: Icons.chat_bubble_outline_rounded,
+            title: '대화',
+            subtitle: _messages.isEmpty ? '새 쪽지 없음' : _messages.first.name,
             count: _unreadMessages,
             horizontal: !mobile,
             last: true,
@@ -2989,11 +2940,10 @@ class _SoWidgetState extends State<SoWidget> {
   /// 작동 원리는 각 목록을 선택 가능한 행으로 표시해 대화·친구 메뉴를 기존 로직으로 연다.
   Widget _buildSocialDirectory({required bool mobile}) {
     final conversations = _buildSocialDirectoryPanel(
-      eyebrow: 'MESSAGE INBOX',
       title: '최근 대화',
-      trailing: '$_unreadMessages',
+      trailing: '읽지 않음 $_unreadMessages',
       children: [
-        for (final message in _messages.take(3))
+        for (final message in _messages)
           _SocialPersonRow(
             name: message.name,
             subtitle: '${message.lastMessage} · ${message.timeAgo}',
@@ -3004,12 +2954,11 @@ class _SoWidgetState extends State<SoWidget> {
       ],
     );
     final friends = _buildSocialDirectoryPanel(
-      eyebrow: 'FRIENDS',
       title: '친구 상태',
       trailing:
           '온라인 ${_friends.where((friend) => _isOnlineStatus(friend.status)).length}',
       children: [
-        for (final friend in _friends.take(3))
+        for (final friend in _friends)
           _SocialPersonRow(
             key: ValueKey('social-friend-${friend.userId ?? friend.name}'),
             name: friend.name,
@@ -3046,7 +2995,7 @@ class _SoWidgetState extends State<SoWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: conversations),
-          Container(width: 1, height: 330, color: const Color(0xFFE6E6E8)),
+          const SizedBox(width: 16),
           Expanded(child: friends),
         ],
       ),
@@ -3056,14 +3005,13 @@ class _SoWidgetState extends State<SoWidget> {
   /// 필요한 변수는 섹션 제목, 우측 요약과 사람 행 목록이다.
   /// 작동 원리는 최근 대화와 친구 상태가 동일한 높이·간격 규칙을 공유하도록 패널 하나로 묶는 것이다.
   Widget _buildSocialDirectoryPanel({
-    required String eyebrow,
     required String title,
     required String trailing,
     required List<Widget> children,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _SocialSectionHeader(eyebrow: eyebrow, title: title, trailing: trailing),
+      _SocialSectionHeader(title: title, trailing: trailing),
       ...children,
       const SizedBox(height: 18),
     ],
@@ -3695,7 +3643,7 @@ class _SoWidgetState extends State<SoWidget> {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: active ? Colors.black : Colors.transparent,
+                color: active ? _green600 : const Color(0xFFE2E2E4),
                 width: active ? 3 : 1,
               ),
             ),
@@ -3703,7 +3651,8 @@ class _SoWidgetState extends State<SoWidget> {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 14,
+              color: active ? _green600 : Colors.black54,
+              fontSize: 15,
               fontWeight: active ? FontWeight.w800 : FontWeight.w500,
             ),
           ),
@@ -3716,12 +3665,13 @@ class _SoWidgetState extends State<SoWidget> {
     Key? key,
     required String name,
     required String subtitle,
+    bool unread = false,
     required VoidCallback onTap,
   }) => InkWell(
     key: key,
     onTap: onTap,
     child: Container(
-      height: 76,
+      constraints: const BoxConstraints(minHeight: 76),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFE1E1E3))),
@@ -3732,9 +3682,12 @@ class _SoWidgetState extends State<SoWidget> {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            color: const Color(0xFF202020),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: unread ? _green600 : const Color(0xFF202020),
+            ),
             child: Text(
-              name.isEmpty ? '?' : name.substring(0, 1),
+              name.isEmpty ? '?' : name.characters.first,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
@@ -3748,16 +3701,33 @@ class _SoWidgetState extends State<SoWidget> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 12, color: _textMuted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, color: _textMuted),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, size: 22),
+          if (unread)
+            const Text(
+              '새 쪽지',
+              style: TextStyle(
+                color: _green600,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            )
+          else
+            const Icon(Icons.chevron_right_rounded, size: 22),
         ],
       ),
     ),
@@ -3846,85 +3816,76 @@ class _SoWidgetState extends State<SoWidget> {
     bottomNavigationBar: const MobileStudentBottomAppBar(
       activeRoute: '/social',
     ),
-    body: Column(
-      children: [
-        Container(
-          key: const ValueKey('mobile-social-topbar'),
-          height: 64,
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Color(0xFFE1E1E3))),
-          ),
-          child: Row(
-            children: [
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 44,
-                height: 44,
-                child: IconButton(
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          SizedBox(
+            key: const ValueKey('mobile-social-topbar'),
+            height: 64,
+            child: Row(
+              children: [
+                IconButton(
                   key: const ValueKey('mobile-social-back'),
                   tooltip: '뒤로',
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-                  style: IconButton.styleFrom(
-                    shape: const RoundedRectangleBorder(
-                      side: BorderSide(color: Color(0xFFE1E1E3)),
-                      borderRadius: BorderRadius.zero,
-                    ),
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    '함께 공부',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  '함께 공부',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-              ),
-              if (_mobileSocialTab == 1)
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: IconButton(
+                if (_mobileSocialTab == 1)
+                  IconButton(
                     key: const ValueKey('mobile-friend-add-open'),
                     tooltip: '친구 찾기',
                     onPressed: _openAddFriendModal,
-                    icon: const Icon(Icons.search_rounded, size: 22),
-                    style: IconButton.styleFrom(
-                      shape: const RoundedRectangleBorder(
-                        side: BorderSide(color: Color(0xFFE1E1E3)),
-                        borderRadius: BorderRadius.zero,
-                      ),
+                    icon: const Icon(
+                      Icons.person_add_alt_1_outlined,
+                      color: _green600,
                     ),
+                  )
+                else
+                  TextButton.icon(
+                    onPressed: () => _selectMobileSocialTab(1),
+                    icon: const Icon(Icons.edit_outlined, size: 17),
+                    label: const Text('새 대화'),
+                    style: TextButton.styleFrom(foregroundColor: _green600),
                   ),
-                )
-              else
-                const SizedBox(width: 12),
-              const SizedBox(width: 12),
-            ],
+                const SizedBox(width: 10),
+              ],
+            ),
           ),
-        ),
-        SizedBox(
-          key: const ValueKey('mobile-social-tabs'),
-          height: 52,
-          child: Row(
-            children: [
-              _mobileTab(0, '대화'),
-              _mobileTab(1, '친구'),
-              _mobileTab(2, '그룹'),
-            ],
+          SizedBox(
+            key: const ValueKey('mobile-social-tabs'),
+            height: 52,
+            child: Row(
+              children: [
+                _mobileTab(0, '대화'),
+                _mobileTab(1, '친구'),
+                _mobileTab(2, '그룹'),
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: _mobileSocialTab == 1
-              ? _buildMobileFriends()
-              : _buildMobileMessages(),
-        ),
-      ],
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refreshPageData,
+              child: _mobileSocialTab == 1
+                  ? _buildMobileFriends()
+                  : _buildMobileMessages(),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
   Widget _buildMobileMessages() => ListView(
     key: const ValueKey('mobile-social-messages'),
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: EdgeInsets.zero,
     children: [
       const Padding(
@@ -3937,12 +3898,16 @@ class _SoWidgetState extends State<SoWidget> {
       if (_messages.isEmpty)
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
-          child: Text('최근 대화가 없습니다.', style: TextStyle(color: _textMuted)),
+          child: Text(
+            '최근 대화가 없습니다. 새 대화에서 친구를 선택하세요.',
+            style: TextStyle(color: _textMuted),
+          ),
         )
       else
         for (final message in _messages)
           _mobilePersonRow(
             name: message.name,
+            unread: _unreadThreads.contains(message.name),
             subtitle: '${message.lastMessage} · ${message.timeAgo}',
             onTap: () => _openMessageThread(message),
           ),
@@ -3951,6 +3916,7 @@ class _SoWidgetState extends State<SoWidget> {
 
   Widget _buildMobileFriends() => ListView(
     key: const ValueKey('mobile-social-friends'),
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: EdgeInsets.zero,
     children: [
       const Padding(
@@ -4009,7 +3975,7 @@ class _SoWidgetState extends State<SoWidget> {
                 backgroundColor: const Color(0xff1f50ed),
                 foregroundColor: Colors.white,
                 shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
                 ),
               ),
             ),
@@ -4719,8 +4685,7 @@ class _SoWidgetState extends State<SoWidget> {
                                             return InkWell(
                                               onTap: () =>
                                                   _openGroupSpace(group),
-                                              borderRadius:
-                                                  BorderRadius.zero,
+                                              borderRadius: BorderRadius.zero,
                                               child: Container(
                                                 width: 220,
                                                 padding: const EdgeInsets.all(

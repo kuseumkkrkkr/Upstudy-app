@@ -1,3 +1,7 @@
+import 'package:s11/shared/services/math_lab.dart' show showMathLab;
+import 'package:s11/sessions/student_dashboard/session/assigned_work.dart';
+import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
+import 'package:s11/sessions/textbook/ui/pages/book_page.dart';
 import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 
@@ -643,22 +647,74 @@ class _AppDrawerState extends State<AppDrawer> {
     final active = ModalRoute.of(context)?.settings.name;
     final nav = Navigator.of(context);
     if (widget.onHome == null) nav.pop();
+    if (showMathLab) {
+      switch (route) {
+        case 'library:books':
+          showBookLibraryModal(context: nav.context);
+          return;
+        case 'library:practice':
+          showOwnedMarketplaceModal(context: nav.context, kind: 'problem_set');
+          return;
+        case 'library:work':
+          nav.push(MaterialPageRoute(builder: (_) => const AssignedWork()));
+          return;
+      }
+    }
     if (active != route) nav.pushNamed(route);
   }
 
   @override
   Widget build(BuildContext context) {
     final tab = widget.onHome != null;
+    const royal = Color(0xff1f50ed);
+    final activeRoute = tab ? null : ModalRoute.of(context)?.settings.name;
     final groups = [
-      _DrawerNavigationGroup(
-        label: '공부하기',
-        items: [..._navigationGroups[1].items, ..._navigationGroups[0].items],
-      ),
+      if (showMathLab) ...[
+        _DrawerNavigationGroup(
+          label: '내 학습',
+          items: [
+            _navigationGroups[1].items.first,
+            const _DrawerDestination(
+              icon: Icons.auto_stories_outlined,
+              label: '교재',
+              route: 'library:books',
+            ),
+            const _DrawerDestination(
+              icon: Icons.edit_note_outlined,
+              label: '문제집',
+              route: 'library:practice',
+            ),
+            const _DrawerDestination(
+              icon: Icons.assignment_outlined,
+              label: '배정된 과제',
+              route: 'library:work',
+            ),
+            ..._navigationGroups[1].items.skip(2),
+          ],
+        ),
+        _DrawerNavigationGroup(
+          label: '학습 관리',
+          items: [
+            ..._navigationGroups[0].items.reversed,
+            _navigationGroups[1].items[1],
+            ..._navigationGroups[4].items,
+            const _DrawerDestination(
+              icon: Icons.account_circle_outlined,
+              label: '내 프로필',
+              route: '/profile',
+            ),
+          ],
+        ),
+      ] else
+        _DrawerNavigationGroup(
+          label: '공부하기',
+          items: [..._navigationGroups[1].items, ..._navigationGroups[0].items],
+        ),
       _DrawerNavigationGroup(
         label: '함께 공부하기',
         items: [..._navigationGroups[3].items, ..._navigationGroups[2].items],
       ),
-      _navigationGroups[4],
+      if (!showMathLab) _navigationGroups[4],
     ];
     final visible = groups
         .map(
@@ -713,6 +769,14 @@ class _AppDrawerState extends State<AppDrawer> {
                       setState(() => _query = text.replaceAll(' ', '')),
                   decoration: InputDecoration(
                     hintText: '메뉴 찾기',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide.none,
+                    ),
                     isDense: true,
                     filled: true,
                     fillColor: const Color(0xfff7f7f7),
@@ -740,56 +804,74 @@ class _AppDrawerState extends State<AppDrawer> {
                     child: Text(
                       g.label,
                       style: const TextStyle(
-                        color: Color(0xff646463),
-                        fontSize: 13,
+                        color: royal,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   LayoutBuilder(
                     builder: (context, c) {
-                      final cols = c.maxWidth >= 760
-                          ? 4
-                          : c.maxWidth >= 480
-                          ? 3
-                          : c.maxWidth >= 266
-                          ? 2
-                          : 1;
+                      final scale =
+                          MediaQuery.textScalerOf(context).scale(14) / 14;
+                      final cols = (c.maxWidth / (94 * scale)).floor().clamp(
+                        1,
+                        6,
+                      );
                       return Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
                           for (final i in g.items)
                             SizedBox(
-                              width: c.maxWidth / cols,
-                              child: InkWell(
-                                onTap: () => _open(i.route),
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 60,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                    horizontal: 4,
-                                  ),
-                                  decoration: const BoxDecoration(
-                                    border: Border(
-                                      top: BorderSide(color: Color(0xffdededc)),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(i.icon, size: 21, color: const Color(0xff252525)),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          i.label,
-                                          style: const TextStyle(
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: -.7,
-                                          ),
-                                        ),
+                              width: (c.maxWidth - (cols - 1) * 6) / cols,
+                              child: Semantics(
+                                button: true,
+                                selected: i.activeRoutes.contains(activeRoute),
+                                child: Material(
+                                  color: i.activeRoutes.contains(activeRoute)
+                                      ? royal
+                                      : const Color(0xfff6f7f9),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: () => _open(i.route),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 11,
+                                        horizontal: 2,
                                       ),
-                                    ],
+                                      child: Column(
+                                        children: [
+                                          Icon(
+                                            i.icon,
+                                            size: 23,
+                                            color:
+                                                i.activeRoutes.contains(
+                                                  activeRoute,
+                                                )
+                                                ? Colors.white
+                                                : Colors.black,
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            i.label,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color:
+                                                  i.activeRoutes.contains(
+                                                    activeRoute,
+                                                  )
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: -.45,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -799,7 +881,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     },
                   ),
                 ],
-                if (_query.isEmpty)
+                if (!showMathLab && _query.isEmpty)
                   FutureBuilder<String?>(
                     future: _name,
                     builder: (context, name) => ListTile(

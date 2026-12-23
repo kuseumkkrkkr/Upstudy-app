@@ -342,7 +342,9 @@ class _NotepadPageState extends State<NotepadPage>
                         height: 5,
                         decoration: BoxDecoration(
                           color: const Color(0xFFD6D6D8),
-                          borderRadius: const BorderRadius.all(Radius.circular(10)),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(10),
+                          ),
                         ),
                       ),
                     ),
@@ -459,7 +461,9 @@ class _NotepadPageState extends State<NotepadPage>
                           foregroundColor: const Color(0xFFB42318),
                           side: const BorderSide(color: Color(0xFFF0C8C4)),
                           shape: RoundedRectangleBorder(
-                            borderRadius: const BorderRadius.all(Radius.circular(10)),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(10),
+                            ),
                           ),
                         ),
                         icon: const Icon(Icons.delete_outline_rounded),
@@ -487,7 +491,9 @@ class _NotepadPageState extends State<NotepadPage>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(10))),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
+        ),
         title: const Text('모두 지우기'),
         content: const Text('모든 필기 내용을 삭제하시겠습니까?'),
         actions: [
@@ -557,6 +563,7 @@ class _NotepadPageState extends State<NotepadPage>
           children: [
             _NotepadHeader(
               mobile: isMobile,
+              canPersist: _canPersist,
               onClose: () => Navigator.maybePop(context),
             ),
             Expanded(
@@ -577,11 +584,11 @@ class _NotepadPageState extends State<NotepadPage>
                                 ? const NeverScrollableScrollPhysics()
                                 : const BouncingScrollPhysics(),
                             child: Container(
-                              margin: EdgeInsets.all(isMobile ? 10 : 16),
+                              margin: EdgeInsets.all(isMobile ? 0 : 16),
                               decoration: BoxDecoration(
                                 color: paperColor,
                                 borderRadius: BorderRadius.circular(
-                                  isMobile ? 20 : 12,
+                                  isMobile ? 0 : 8,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
@@ -595,7 +602,7 @@ class _NotepadPageState extends State<NotepadPage>
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(
-                                  isMobile ? 20 : 12,
+                                  isMobile ? 0 : 8,
                                 ),
                                 child:
                                     isMobile &&
@@ -724,32 +731,6 @@ class _NotepadPageState extends State<NotepadPage>
                         ),
                     ],
                   ),
-                  // 웹에서는 저장 불가 알림
-                  if (!_canPersist)
-                    Positioned(
-                      bottom: isMobile ? 10 : 16,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black87,
-                            borderRadius: const BorderRadius.all(Radius.circular(10)),
-                          ),
-                          child: const Text(
-                            '웹에서는 저장되지 않습니다',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -820,7 +801,7 @@ class _MobileNotepadToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      elevation: 16,
+      elevation: 3,
       shadowColor: const Color(0x26000000),
       child: SafeArea(
         top: false,
@@ -970,6 +951,7 @@ class _MobileNotepadAction extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   label,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: foreground,
                     fontSize: 12,
@@ -1133,65 +1115,62 @@ class _MobileToolSettingRow extends StatelessWidget {
 }
 
 /// 노트패드 캔버스 위에 도구 이름과 세션 종료 동작을 고정한다.
-/// 필요한 변수: 모바일 여부와 종료 콜백. 작동 원리: PC는 세션 헤더를 유지하고
-/// 모바일은 제목과 닫기만 남긴 60px 헤더로 캔버스 공간을 확보한다.
+/// 캔버스 위에 안내 문구를 겹치지 않고 저장 여부를 항상 표시한다.
 class _NotepadHeader extends StatelessWidget {
-  const _NotepadHeader({required this.mobile, required this.onClose});
-
+  const _NotepadHeader({
+    required this.mobile,
+    required this.canPersist,
+    required this.onClose,
+  });
   final bool mobile;
+  final bool canPersist;
   final VoidCallback onClose;
-
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: mobile ? 60 : 82,
-      padding: EdgeInsets.symmetric(horizontal: mobile ? 14 : 24),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFdedede))),
+        border: Border(bottom: BorderSide(color: Color(0xffe5e5e8))),
       ),
       child: Row(
         children: [
+          const Icon(
+            Icons.edit_note_rounded,
+            color: Color(0xff1f50ed),
+            size: 28,
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (!mobile)
-                  const Text(
-                    'LEARNING TOOL · SESSION',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.1,
-                      color: Color(0xFF71717A),
-                    ),
-                  ),
-                if (!mobile) const SizedBox(height: 3),
                 Text(
                   mobile ? '필기 노트' : '노트패드',
-                  style: TextStyle(
-                    fontSize: mobile ? 21 : 24,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -.8,
+                    fontSize: 18,
+                  ),
+                ),
+                Text(
+                  canPersist ? '이 기기에 자동 저장' : '닫으면 필기가 사라져요',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xff55565a),
                   ),
                 ),
               ],
             ),
           ),
           IconButton(
+            tooltip: '노트 닫기',
             onPressed: onClose,
             icon: const Icon(Icons.close_rounded),
-            style: IconButton.styleFrom(
-              shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFdedede)),
-              ),
-            ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 //=============================================================================

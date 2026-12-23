@@ -23,9 +23,7 @@ Future<void> showStudentToolModal(BuildContext context, Widget page) {
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: mobile ? size.width : 940,
@@ -55,10 +53,9 @@ class StudentLearningToolsPage extends StatelessWidget {
   }
 
   /// 필요한 변수는 화면 폭과 세 도구의 모달 콜백이다.
-  /// 작동 원리는 390px에서는 한 열, PC에서는 세 열로 같은 도구 진입점과 계약 정보를 배치한다.
+  /// 설명이 길어져도 각 도구에 필요한 높이를 확보한다.
   @override
   Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
     return Scaffold(
       backgroundColor: StudentDensityTokens.background,
       drawer: const AppDrawer(),
@@ -87,62 +84,55 @@ class StudentLearningToolsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      StudentDensityPageHeader(
+                      const StudentDensityPageHeader(
                         eyebrow: 'LEARNING TOOLS',
                         title: '학습 도구',
-                        description: '그래프 그리기를 제외한 도구는 학습 맥락을 유지하는 모달로 실행됩니다.',
-                        showMobileDescription: true,
-                        action: StudentDensityButton(
-                          label: '홈으로 돌아가기',
-                          primary: true,
-                          onPressed: () => _goHome(context),
-                        ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = mobile
-                              ? 1
-                              : constraints.maxWidth < 980
-                              ? 2
-                              : 3;
-                          return GridView.count(
-                            crossAxisCount: columns,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            childAspectRatio: mobile ? 3.05 : 3.85,
+                          final width = constraints.maxWidth;
+                          final wide = width >= 920;
+                          final cards = [
+                            _ToolLaunchCard(
+                              key: const ValueKey('learning-tools-notepad'),
+                              icon: Icons.edit_outlined,
+                              title: '빠른 노트',
+                              subtitle: '풀이를 손으로 써 보세요',
+                              onTap: () =>
+                                  _openTool(context, const NotepadPage()),
+                            ),
+                            _ToolLaunchCard(
+                              key: const ValueKey('learning-tools-timer'),
+                              icon: Icons.schedule_outlined,
+                              title: '집중 타이머',
+                              subtitle: '문제마다 걸린 시간 재기',
+                              onTap: () =>
+                                  _openTool(context, const TimerPage()),
+                            ),
+                            _ToolLaunchCard(
+                              key: const ValueKey('learning-tools-focus'),
+                              icon: Icons.radio_button_checked,
+                              title: '집중 모드',
+                              subtitle: '30분부터 집중 시간 정하기',
+                              onTap: () =>
+                                  _openTool(context, const FocusModePage()),
+                            ),
+                          ];
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
                             children: [
-                              _ToolLaunchCard(
-                                key: const ValueKey('learning-tools-notepad'),
-                                icon: Icons.edit_outlined,
-                                title: '빠른 노트',
-                                subtitle: '자동 저장 · UTF-8',
-                                onTap: () =>
-                                    _openTool(context, const NotepadPage()),
-                              ),
-                              _ToolLaunchCard(
-                                key: const ValueKey('learning-tools-timer'),
-                                icon: Icons.schedule_outlined,
-                                title: '집중 타이머',
-                                subtitle: '25분 · 학습 시간 기록',
-                                onTap: () =>
-                                    _openTool(context, const TimerPage()),
-                              ),
-                              _ToolLaunchCard(
-                                key: const ValueKey('learning-tools-focus'),
-                                icon: Icons.radio_button_checked,
-                                title: '집중 모드',
-                                subtitle: '알림 보류 · 주변 UI 절제',
-                                onTap: () =>
-                                    _openTool(context, const FocusModePage()),
-                              ),
+                              for (final card in cards)
+                                SizedBox(
+                                  width: wide ? (width - 24) / 3 : width,
+                                  child: card,
+                                ),
                             ],
                           );
                         },
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       if (aiflowAiEnabled)
                         _TutorShortcut(
                           onTap: () => Navigator.of(context).push(
@@ -153,27 +143,14 @@ class StudentLearningToolsPage extends StatelessWidget {
                           ),
                         ),
                       const SizedBox(height: 14),
-                      const Wrap(
-                        spacing: 7,
-                        runSpacing: 7,
-                        children: [
-                          _ToolFeatureChip('모달 진입'),
-                          _ToolFeatureChip('노트패드 필압 필기'),
-                          _ToolFeatureChip('무한 확장 캔버스'),
-                          _ToolFeatureChip('펜·형광펜·3색·4굵기'),
-                          _ToolFeatureChip('지우개·라인·실행 취소'),
-                          _ToolFeatureChip('500ms 로컬 저장'),
-                          _ToolFeatureChip('스톱워치·타이머 전환'),
-                          _ToolFeatureChip('랩 기록'),
-                          _ToolFeatureChip('시·분·초 직접 입력'),
-                          _ToolFeatureChip('시간 프리셋'),
-                          _ToolFeatureChip('집중 모드 30분~12시간'),
-                          _ToolFeatureChip('3초 잠금 해제'),
-                          if (aiflowAiEnabled) _ToolFeatureChip('서버 AI 채팅'),
-                        ],
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                          onPressed: () => _goHome(context),
+                          label: const Text('홈으로 돌아가기'),
+                        ),
                       ),
-                      const SizedBox(height: 18),
-                      const _ToolContractNote(),
                     ],
                   ),
                 ),
@@ -201,10 +178,10 @@ class _ToolLaunchCard extends StatelessWidget {
   final VoidCallback onTap;
 
   /// 필요한 변수는 도구 아이콘·문구·모달 콜백이다.
-  /// 작동 원리는 HTML의 흰 카드와 우측 MODAL 표시를 같은 터치 영역으로 만든다.
+  /// 작동 원리는 아이콘과 설명을 같은 터치 영역으로 만든다.
   @override
   Widget build(BuildContext context) => StudentDensitySurface(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
     onTap: onTap,
     child: Row(
       children: [
@@ -213,11 +190,10 @@ class _ToolLaunchCard extends StatelessWidget {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: StudentDensityTokens.surfaceMuted,
-            borderRadius: BorderRadius.zero,
-            border: Border.all(color: StudentDensityTokens.line),
+            color: const Color(0xffedf2ff),
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: StudentDensityTokens.ink),
+          child: Icon(icon, color: const Color(0xff1f50ed)),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -236,20 +212,14 @@ class _ToolLaunchCard extends StatelessWidget {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   color: StudentDensityTokens.muted,
                 ),
               ),
             ],
           ),
         ),
-        const Text(
-          '모달 ›',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: StudentDensityTokens.muted,
-          ),
-        ),
+        const Icon(Icons.chevron_right, color: StudentDensityTokens.muted),
       ],
     ),
   );
@@ -280,7 +250,7 @@ class _TutorShortcut extends StatelessWidget {
               Text(
                 '기존 질문·개념 설명 대화를 이어갑니다.',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   color: StudentDensityTokens.muted,
                 ),
               ),
@@ -293,62 +263,6 @@ class _TutorShortcut extends StatelessWidget {
           child: const Text('열기'),
         ),
       ],
-    ),
-  );
-}
-
-class _ToolContractNote extends StatelessWidget {
-  const _ToolContractNote();
-
-  /// 필요한 변수는 노트·타이머·집중·AI 채팅의 실제 저장과 호출 계약이다.
-  /// 작동 원리는 시안의 작은 계약 블록을 유지하되 사용자 데이터나 비밀값은 노출하지 않는다.
-  @override
-  Widget build(BuildContext context) => StudentDensitySurface(
-    color: StudentDensityTokens.surfaceMuted,
-    radius: StudentDensityTokens.radiusMedium,
-    padding: const EdgeInsets.all(16),
-    child: const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('도구 계약', style: TextStyle(fontWeight: FontWeight.w900)),
-        SizedBox(height: 7),
-        Text(
-          aiflowAiEnabled
-              ? '노트는 로컬 저장하고, 타이머·집중 모드는 현재 기기에서 동작합니다. AI 튜터는 /serverchat/config와 /serverchat/message를 사용합니다.'
-              : '노트는 로컬 저장하고, 타이머·집중 모드는 현재 기기에서 동작합니다.',
-          style: TextStyle(
-            fontSize: 11,
-            height: 1.5,
-            color: StudentDensityTokens.muted,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _ToolFeatureChip extends StatelessWidget {
-  const _ToolFeatureChip(this.label);
-
-  final String label;
-
-  /// 필요한 변수는 기능 레이블이다.
-  /// 작동 원리는 시안의 조밀한 기능 태그를 작은 둥근 테두리로 표시한다.
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE1E1E3)),
-    ),
-    child: Text(
-      label,
-      style: const TextStyle(
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-        color: Colors.black54,
-      ),
     ),
   );
 }

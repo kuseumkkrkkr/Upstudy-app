@@ -1,4 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -471,7 +470,38 @@ class _ArenaPageState extends State<ArenaPage> {
                                 ),
                               )
                             else
-                              const _ArenaMobileHeader(),
+                              Row(
+                                children: [
+                                  const Expanded(
+                                    child: Text(
+                                      '대결장',
+                                      style: TextStyle(
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                  if (profile.isNotEmpty)
+                                    TextButton.icon(
+                                      onPressed: () =>
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) => ArenaRankingPage(
+                                                queueType:
+                                                    profile['queue_type']
+                                                        ?.toString() ??
+                                                    'duel_exam',
+                                              ),
+                                            ),
+                                          ),
+                                      icon: const Icon(
+                                        Icons.leaderboard_outlined,
+                                        size: 20,
+                                      ),
+                                      label: const Text('순위 보기'),
+                                    ),
+                                ],
+                              ),
                             if (resumableMatchId != null &&
                                 resumableMatchId.isNotEmpty)
                               Padding(
@@ -488,7 +518,7 @@ class _ArenaPageState extends State<ArenaPage> {
                                   onRetry: _load,
                                 ),
                               ),
-                            SizedBox(height: desktop ? 56 : 28),
+                            SizedBox(height: desktop ? 56 : 12),
                             if (desktop) ...[
                               const _ArenaMatchHeader(),
                               const SizedBox(height: 20),
@@ -553,6 +583,28 @@ class _ArenaPageState extends State<ArenaPage> {
                                     _ArenaUnavailableCard(onRetry: _load),
                                 ],
                               ),
+                            if (!desktop &&
+                                profile.isNotEmpty &&
+                                profile['rating'] != null) ...[
+                              const SizedBox(height: 16),
+                              const Text(
+                                '내 대결 기록',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                '$tier 등급 · 레이팅 $rating',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                '$wins승  $draws무  $losses패  ·  승률 ${winRate.round()}%',
+                              ),
+                            ],
                             if (desktop) ...[
                               const SizedBox(height: 20),
                               const _ArenaRules(desktop: true),
@@ -574,23 +626,6 @@ class _ArenaPageState extends State<ArenaPage> {
 
 /// 필요한 변수 없음.
 /// 작동 원리: 세로 화면에서는 영문 라벨·긴 설명·전적을 생략하고 기능명만 크게 표시한다.
-class _ArenaMobileHeader extends StatelessWidget {
-  const _ArenaMobileHeader();
-
-  @override
-  Widget build(BuildContext context) => const Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      nb.IndexRule('ARENA', end: '대결 기록'),
-      SizedBox(height: 10),
-      Text('대결장', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
-    ],
-  );
-}
-
-/// 필요한 변수: 참가 가능한 큐, 대기 상태와 참가·취소 콜백.
-/// 작동 원리: 모바일 세로폭에서 버튼을 카드 전체 폭으로 분리해
-/// 작은 가로 Row의 눌림 영역·오버플로우 때문에 대결장에 들어가지 못하는 일을 막는다.
 class _ArenaMobileEntryCard extends StatelessWidget {
   const _ArenaMobileEntryCard({
     required this.data,
@@ -613,8 +648,8 @@ class _ArenaMobileEntryCard extends StatelessWidget {
       key: const ValueKey('arena-mobile-entry-card'),
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: const Color(0xFF171719),
-        borderRadius: BorderRadius.zero,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -622,8 +657,8 @@ class _ArenaMobileEntryCard extends StatelessWidget {
           const Text(
             '1v1 문제풀이',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 26,
+              color: Colors.black,
+              fontSize: 24,
               letterSpacing: -1.2,
               fontWeight: FontWeight.w900,
             ),
@@ -631,7 +666,7 @@ class _ArenaMobileEntryCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '10문항 · 20분${waitSeconds > 0 ? ' · 약 $waitSeconds초 대기' : ''}',
-            style: const TextStyle(color: Colors.white60, fontSize: 13),
+            style: const TextStyle(color: Colors.black87, fontSize: 15),
           ),
           const SizedBox(height: 22),
           SizedBox(
@@ -641,11 +676,15 @@ class _ArenaMobileEntryCard extends StatelessWidget {
               key: const ValueKey('arena-mobile-join-button'),
               onPressed: disabled ? null : (waiting ? onCancel : onJoin),
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                disabledBackgroundColor: Colors.white24,
-                disabledForegroundColor: Colors.white54,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                backgroundColor: waiting
+                    ? Colors.black
+                    : const Color(0xff1f50ed),
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.black12,
+                disabledForegroundColor: Colors.black54,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: Text(
                 waiting ? '매칭 취소' : '대결 시작',
@@ -672,7 +711,7 @@ class _ArenaUnavailableCard extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

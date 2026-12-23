@@ -74,7 +74,7 @@ class _LevelResultScaffold extends StatelessWidget {
                     _ResultTopBar(compact: compact),
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: EdgeInsets.only(top: compact ? 22 : 34),
+                        padding: EdgeInsets.only(top: compact ? 12 : 20),
                         child: _ResultBody(report: report, compact: compact),
                       ),
                     ),
@@ -109,26 +109,18 @@ class _ResultTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Text(
-          'AIFLOW',
-          style: TextStyle(
-            fontSize: 15,
-            letterSpacing: 2.4,
-            fontWeight: FontWeight.w900,
-            color: _LevelResultTokens.ink,
+        const Icon(
+          Icons.functions_rounded,
+          color: _LevelResultTokens.blue,
+          size: 25,
+        ),
+        const SizedBox(width: 8),
+        const Expanded(
+          child: Text(
+            '테스트 결과',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
           ),
         ),
-        const SizedBox(width: 10),
-        const Text(
-          'LEVEL REPORT',
-          style: TextStyle(
-            fontSize: 10,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w800,
-            color: _LevelResultTokens.muted,
-          ),
-        ),
-        const Spacer(),
         OutlinedButton.icon(
           key: const ValueKey('level-result-home-button'),
           onPressed: () => _goHome(context),
@@ -139,7 +131,7 @@ class _ResultTopBar extends StatelessWidget {
             minimumSize: Size(0, compact ? 42 : 46),
             side: const BorderSide(color: _LevelResultTokens.line),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
         ),
@@ -164,21 +156,11 @@ class _ResultBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          report.isPlacement ? 'PLACEMENT COMPLETE' : 'TEST COMPLETE',
-          style: const TextStyle(
-            fontSize: 10,
-            letterSpacing: 1.8,
-            fontWeight: FontWeight.w900,
-            color: _LevelResultTokens.muted,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
           report.isPlacement ? '나의 학습 기준점이\n완성됐어요.' : '이번 테스트를\n완료했어요.',
           style: TextStyle(
-            fontSize: compact ? 36 : 54,
-            height: .98,
-            letterSpacing: -2.2,
+            fontSize: compact ? 24 : 32,
+            height: 1.22,
+            letterSpacing: -.75,
             fontWeight: FontWeight.w900,
             color: _LevelResultTokens.ink,
           ),
@@ -192,7 +174,7 @@ class _ResultBody extends StatelessWidget {
             color: _LevelResultTokens.muted,
           ),
         ),
-        SizedBox(height: compact ? 24 : 34),
+        SizedBox(height: compact ? 14 : 20),
         if (compact) ...[
           overview,
           const SizedBox(height: 14),
@@ -226,57 +208,93 @@ class _ResultOverview extends StatelessWidget {
     return Container(
       key: const ValueKey('level-result-overview'),
       padding: EdgeInsets.all(compact ? 22 : 30),
-      decoration: _LevelResultTokens.cardDecoration(dark: true),
+      decoration: _LevelResultTokens.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text(
-                'MY OVR',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.7,
+              Expanded(
+                child: Text(
+                  report.isPlacement ? '첫 학습 점수 · OVR' : '정답률',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
                 ),
               ),
-              const Spacer(),
-              _StatusPill(label: report.statusLabel),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 5,
+                  horizontal: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF3FF),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  report.statusLabel,
+                  style: const TextStyle(
+                    color: _LevelResultTokens.blue,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
             ],
           ),
-          SizedBox(height: compact ? 28 : 38),
+          const SizedBox(height: 6),
           Text(
             report.primaryValue,
             style: TextStyle(
-              color: Colors.white,
-              fontSize: compact ? 68 : 96,
-              height: .8,
-              letterSpacing: -5,
+              color: _LevelResultTokens.blue,
+              fontSize: compact ? 44 : 58,
               fontWeight: FontWeight.w900,
+              letterSpacing: -1.5,
             ),
           ),
-          const SizedBox(height: 14),
-          Text(
-            report.primaryCaption,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+          if (!report.isPlacement)
+            Text(
+              report.primaryCaption,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: report.accuracy.clamp(0.0, 1.0),
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(4),
+            color: _LevelResultTokens.blue,
+            backgroundColor: const Color(0xffedf1fa),
+            semanticsLabel: '정답률',
           ),
-          const SizedBox(height: 26),
-          const Divider(color: Colors.white24, height: 1),
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
+          const SizedBox(height: 12),
+          Row(
             children: [
-              _Metric(
-                label: report.firstMetricLabel,
-                value: report.firstMetricValue,
+              Expanded(
+                child: Text(
+                  report.firstMetricLabel,
+                  style: const TextStyle(color: _LevelResultTokens.muted),
+                ),
               ),
-              _Metric(
-                label: report.secondMetricLabel,
-                value: report.secondMetricValue,
+              Text(
+                report.firstMetricValue,
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
-              _Metric(label: '분석 상태', value: report.analysisState),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  report.secondMetricLabel,
+                  style: const TextStyle(color: _LevelResultTokens.muted),
+                ),
+              ),
+              Text(
+                report.secondMetricValue,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
             ],
           ),
         ],
@@ -285,8 +303,6 @@ class _ResultOverview extends StatelessWidget {
   }
 }
 
-/// 강점·보완 태그와 신뢰도를 가벼운 흑백 카드로 표시한다.
-/// API가 빈 목록을 내려도 안내 문구를 보이게 해 결과 화면의 정보 밀도를 안정적으로 유지한다.
 class _ResultAnalysis extends StatelessWidget {
   const _ResultAnalysis({required this.report, required this.compact});
 
@@ -302,39 +318,19 @@ class _ResultAnalysis extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'RESULT SUMMARY',
-            style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w900,
-              color: _LevelResultTokens.muted,
-            ),
-          ),
-          const SizedBox(height: 7),
           Text(
-            report.isPlacement ? 'OVR 배정 결과' : '다음 학습을 위한 분석',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            report.isPlacement ? 'OVR 배정 결과' : '학습 제안',
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
           ),
-          const SizedBox(height: 22),
-          if (report.isPlacement) ...[
-            _ResultFact(
-              label: report.firstMetricLabel,
-              value: report.firstMetricValue,
-            ),
-            const SizedBox(height: 14),
-            _ResultFact(
-              label: report.secondMetricLabel,
-              value: report.secondMetricValue,
-            ),
-          ] else ...[
-            _TagGroup(title: '강점 태그', tags: report.strongTags, positive: true),
-            const SizedBox(height: 18),
-            _TagGroup(title: '보완 태그', tags: report.weakTags),
+          if (report.weakTags.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _TagGroup(title: '먼저 복습할 단원', tags: report.weakTags),
           ],
-          const SizedBox(height: 22),
-          const Divider(height: 1, color: _LevelResultTokens.line),
-          const SizedBox(height: 16),
+          if (report.strongTags.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _TagGroup(title: '잘하는 단원', tags: report.strongTags, positive: true),
+          ],
+          const SizedBox(height: 14),
           Row(
             children: [
               const Icon(Icons.verified_outlined, size: 19),
@@ -357,41 +353,16 @@ class _ResultAnalysis extends StatelessWidget {
   }
 }
 
-class _ResultFact extends StatelessWidget {
-  const _ResultFact({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF3F3F1),
-      borderRadius: BorderRadius.zero,
-    ),
-    child: Row(
-      children: [
-        Text(label, style: const TextStyle(color: _LevelResultTokens.muted)),
-        const Spacer(),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
-      ],
-    ),
-  );
-}
-
-/// 결과 뒤의 다음 학습 행동을 기존 홈 라우팅으로 연결한다.
-/// 라우트 계약을 새로 만들지 않고 첫 라우트 복귀로 기존 대시보드 진입점을 보존한다.
 class _NextStepCard extends StatelessWidget {
   const _NextStepCard({required this.report, required this.compact});
 
   final _LevelResultReport report;
   final bool compact;
 
-  /// 필요한 값은 현재 Navigator다.
-  /// 기존 결과 화면의 홈 버튼과 같은 popUntil 동작으로 라우팅 회귀를 막는다.
   void _goHome(BuildContext context) {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil('/student/dashboard', (route) => false);
   }
 
   @override
@@ -414,16 +385,6 @@ class _NextStepCard extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'NEXT STEP',
-          style: TextStyle(
-            fontSize: 10,
-            letterSpacing: 1.5,
-            fontWeight: FontWeight.w900,
-            color: _LevelResultTokens.muted,
-          ),
-        ),
-        const SizedBox(height: 6),
         Text(
           report.nextTitle,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
@@ -445,7 +406,7 @@ class _NextStepCard extends StatelessWidget {
         foregroundColor: Colors.white,
         minimumSize: Size(0, compact ? 50 : 52),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
     if (stacked) return [copy, const SizedBox(height: 18), button];
@@ -465,7 +426,7 @@ class _LevelResultReport {
     required this.firstMetricValue,
     required this.secondMetricLabel,
     required this.secondMetricValue,
-    required this.analysisState,
+    required this.accuracy,
     required this.description,
     required this.confidenceCopy,
     required this.strongTags,
@@ -489,11 +450,11 @@ class _LevelResultReport {
       firstMetricValue: '${percentage.toStringAsFixed(1)}%',
       secondMetricLabel: '결과',
       secondMetricValue: passed ? '통과' : '복습 추천',
-      analysisState: '완료',
+      accuracy: percentage / 100,
       description: passed
           ? '현재 단원의 핵심 개념을 안정적으로 이해하고 있어요.'
           : '틀린 문항을 복습하면 다음 학습을 더 단단하게 시작할 수 있어요.',
-      confidenceCopy: '시험 결과가 저장되었습니다. 다음 학습에서 부족한 개념을 다시 확인할 수 있어요.',
+      confidenceCopy: '다음 학습 전에 헷갈렸던 문제의 풀이를 한 번 더 확인해 보세요.',
       strongTags: const [],
       weakTags: const [],
       nextTitle: passed ? '다음 학습으로 넘어갈 준비가 됐어요.' : '복습부터 차근차근 이어가 볼까요?',
@@ -506,19 +467,21 @@ class _LevelResultReport {
     final correctCount = (result.recentAccuracy * 25).round();
     return _LevelResultReport._(
       isPlacement: true,
-      primaryValue: result.ovr > 0 ? result.ovr.toStringAsFixed(1) : '--',
+      primaryValue: result.ovr > 0
+          ? result.ovr.toStringAsFixed(result.ovr == result.ovr.round() ? 0 : 1)
+          : '--',
       primaryCaption: '레벨 테스트로 배정된 첫 OVR',
-      statusLabel: 'MEASURED',
+      statusLabel: '배정 완료',
       firstMetricLabel: '정답 수',
       firstMetricValue: '$correctCount / 25',
       secondMetricLabel: '제한 시간',
       secondMetricValue: '30분',
-      analysisState: 'OVR 배정',
+      accuracy: result.recentAccuracy,
       description: '25문항의 전체 답안을 한 번에 채점해 첫 OVR을 배정했습니다.',
-      confidenceCopy: '측정 신뢰도 $confidence% · 이 시험 결과는 첫 OVR 배정에 사용됩니다.',
-      strongTags: const [],
-      weakTags: const [],
-      nextTitle: '첫 OVR 배정이 완료됐어요.',
+      confidenceCopy: '측정 신뢰도 $confidence%',
+      strongTags: result.strongTags,
+      weakTags: result.weakTags,
+      nextTitle: result.weakTags.isEmpty ? '다음 학습을 시작해요' : '복습할 단원부터 다시 풀어봐요',
       nextDescription: '학습 홈으로 돌아가 원하는 학습을 시작하세요.',
     );
   }
@@ -531,7 +494,7 @@ class _LevelResultReport {
   final String firstMetricValue;
   final String secondMetricLabel;
   final String secondMetricValue;
-  final String analysisState;
+  final double accuracy;
   final String description;
   final String confidenceCopy;
   final List<Map<String, dynamic>> strongTags;
@@ -563,134 +526,55 @@ class _TagGroup extends StatelessWidget {
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 9),
-        if (tags.isEmpty)
-          const Text(
-            '아직 충분한 분석 태그가 없습니다.',
-            style: TextStyle(fontSize: 13, color: _LevelResultTokens.muted),
-          )
-        else
-          Wrap(
-            spacing: 7,
-            runSpacing: 7,
-            children: tags
-                .take(5)
-                .map((tag) {
-                  final label = (tag['tag'] ?? '학습 태그').toString();
-                  final rating = (tag['rating'] as num?)?.toDouble();
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
+        Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: tags
+              .map((tag) {
+                final label = (tag['tag'] ?? '학습 태그').toString();
+                final correct = tag['correct'];
+                final count = tag['attempts'];
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: positive
+                        ? const Color(0xFFF2F3F5)
+                        : const Color(0xFFEFF3FF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    correct is num && count is num
+                        ? '$label   $correct/$count'
+                        : label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
                       color: positive
                           ? _LevelResultTokens.ink
-                          : const Color(0xFFF0F0F0),
-                      borderRadius: BorderRadius.zero,
+                          : _LevelResultTokens.blue,
                     ),
-                    child: Text(
-                      rating == null
-                          ? '#$label'
-                          : '#$label ${rating.toStringAsFixed(1)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: positive ? Colors.white : _LevelResultTokens.ink,
-                      ),
-                    ),
-                  );
-                })
-                .toList(growable: false),
-          ),
+                  ),
+                );
+              })
+              .toList(growable: false),
+        ),
       ],
     );
   }
 }
 
-/// 요약 카드의 보조 지표를 일정한 최소 폭으로 표시한다.
-/// Wrap을 사용해 390px에서도 지표가 잘리지 않고 다음 줄로 자연스럽게 이동한다.
-class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 112,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: Colors.white60),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 15,
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 결과 상태를 대비 높은 작은 배지로 제공한다.
-/// PASS·REVIEW·MEASURED 값을 고정 폭 없이 보여줘 상태 문자열 변경에도 대응한다.
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 10,
-          color: _LevelResultTokens.ink,
-          fontWeight: FontWeight.w900,
-          letterSpacing: .6,
-        ),
-      ),
-    );
-  }
-}
-
-/// 시안의 흑백 표면·여백을 한 곳에서 관리한다.
-/// 결과 전용 토큰만 두어 기존 전역 테마나 다른 학생 화면에 영향을 주지 않는다.
 abstract final class _LevelResultTokens {
-  static const canvas = Color(0xFFF5F5F3);
+  static const canvas = Color(0xFFF7F7F8);
   static const ink = Color(0xFF171717);
-  static const muted = Color(0xFF6C6C6C);
-  static const line = Color(0xFFD9D9D5);
-
-  /// 필요한 값은 어두운 요약 여부다.
-  /// 밝고 어두운 카드 모두 같은 모서리와 테두리 규칙을 사용해 HTML 시안의 표면 밀도를 맞춘다.
-  static BoxDecoration cardDecoration({bool dark = false}) {
-    return BoxDecoration(
-      color: dark ? const Color(0xff1f50ed) : Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: dark ? const Color(0xff1f50ed) : line),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? .08 : .035),
-          blurRadius: 20,
-          offset: const Offset(0, 8),
-        ),
-      ],
-    );
-  }
+  static const muted = Color(0xFF555962);
+  static const line = Color(0xFFE4E5EA);
+  static const blue = Color(0xff1f50ed);
+  static BoxDecoration cardDecoration() => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: line),
+  );
 }

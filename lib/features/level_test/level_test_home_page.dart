@@ -1,4 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -150,7 +149,7 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
   }
 
   /// 필요한 변수는 배치 테스트 로딩·오류 상태와 화면 폭이다.
-  /// 실제 제출 로직 위에 HTML의 OVR 히어로, 측정 과정, 시작 전 확인 영역을 순서대로 배치한다.
+  /// 작은 화면에서도 시험 조건과 시작 동작을 먼저 표시한다.
   @override
   Widget build(BuildContext context) {
     if (_completedResult != null) {
@@ -183,412 +182,153 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
             Expanded(
               child: SingleChildScrollView(
                 child: StudentDensityPage(
-                  child: mobile
-                      ? _MobilePlacementBody(
-                          loading: _loading,
-                          error: _error,
-                          stats: _stats,
-                          onStart: _startPlacement,
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const _PlacementHero(),
-                            const SizedBox(height: 34),
-                            const _PlacementIntro(),
-                            const SizedBox(height: 18),
-                            _PlacementStatistics(stats: _stats),
-                            const SizedBox(height: 14),
-                            _PlacementReady(
-                              loading: _loading,
-                              error: _error,
-                              onStart: _startPlacement,
-                            ),
-                            const SizedBox(height: 40),
-                          ],
-                        ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 필요한 변수는 레벨 테스트 준비 상태·오류·시작 콜백이다.
-/// 작동 원리: 모바일에서는 소개용 대형 카드들을 한 개의 시작 카드와 한 개의 과정 목록으로 압축한다.
-class _MobilePlacementBody extends StatelessWidget {
-  const _MobilePlacementBody({
-    required this.loading,
-    required this.error,
-    required this.stats,
-    required this.onStart,
-  });
-
-  final bool loading;
-  final String? error;
-  final LevelTestPlacementStats? stats;
-  final VoidCallback onStart;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    key: const ValueKey('level-test-mobile-flat'),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const nb.IndexRule('PLACEMENT', end: '진단 기록'),
-      const SizedBox(height: 12),
-      const Text(
-        '레벨 테스트',
-        style: TextStyle(
-          fontSize: 32,
-          letterSpacing: -1.4,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      const SizedBox(height: 18),
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: StudentDensityTokens.dark,
-          borderRadius: BorderRadius.zero,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.zero,
-                  ),
-                  child: const Icon(Icons.speed_rounded, size: 24),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Text(
-                    '25문제로\n첫 OVR을 배정해요',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      height: 1.12,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              '30분 · 자유 이동 · 마지막에 한 번 채점',
-              style: TextStyle(
-                color: Colors.white60,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              height: 54,
-              child: FilledButton(
-                key: const ValueKey('level-test-mobile-start'),
-                onPressed: loading ? null : onStart,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: StudentDensityTokens.ink,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
-                  ),
-                ),
-                child: loading
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text(
-                        '레벨 테스트 시작',
+                  child: Column(
+                    key: mobile
+                        ? const ValueKey('level-test-mobile-flat')
+                        : null,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        '레벨 테스트',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 28,
                           fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
                         ),
                       ),
-              ),
-            ),
-            if (error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                error!,
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
-              ),
-            ],
-          ],
-        ),
-      ),
-      const SizedBox(height: 26),
-      _PlacementStatistics(stats: stats),
-      const SizedBox(height: 32),
-    ],
-  );
-}
-
-class _PlacementHero extends StatelessWidget {
-  const _PlacementHero();
-
-  /// 필요한 변수는 화면 폭과 고정 배치 테스트 메타다.
-  /// HTML 시안의 밝은 그라데이션 안에 소개 문구·OVR 궤도·25문항 지표를 반응형으로 배치한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.zero,
-      child: Container(
-        constraints: BoxConstraints(minHeight: mobile ? 230 : 430),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.white, Color(0xFFF6F6F8), Color(0xFFE9E9ED)],
-            stops: [0, .55, 1],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                mobile ? 24 : 42,
-                mobile ? 24 : 42,
-                mobile ? 118 : 330,
-                mobile ? 68 : 94,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'FIRST STEP · OVR PLACEMENT',
-                    style: TextStyle(
-                      color: StudentDensityTokens.muted,
-                      fontSize: 10,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w900,
-                    ),
+                      const SizedBox(height: 16),
+                      if (mobile) ...[
+                        _startCard(),
+                        const SizedBox(height: 24),
+                        _PlacementStatistics(stats: _stats),
+                      ] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 5, child: _startCard()),
+                            const SizedBox(width: 24),
+                            Expanded(
+                              flex: 6,
+                              child: _PlacementStatistics(stats: _stats),
+                            ),
+                          ],
+                        ),
+                      const SizedBox(height: 32),
+                    ],
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    '처음 만나는\n나의 실력.',
-                    style: TextStyle(
-                      color: StudentDensityTokens.ink,
-                      fontSize: mobile ? 46 : 70,
-                      height: .9,
-                      letterSpacing: -3,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    '25개의 문제를 마지막에 한 번 채점해\n현재 실력을 나타내는 첫 OVR을 배정합니다.',
-                    style: TextStyle(
-                      color: StudentDensityTokens.muted,
-                      fontSize: mobile ? 11 : 13,
-                      height: 1.55,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              right: mobile ? -8 : -80,
-              top: mobile ? 50 : 34,
-              child: _OvrOrbit(mobile: mobile),
-            ),
-            Positioned(
-              left: mobile ? 14 : null,
-              right: mobile ? 14 : 28,
-              bottom: mobile ? 10 : 24,
-              child: SizedBox(
-                width: mobile ? null : 360,
-                child: const _PlacementMeta(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OvrOrbit extends StatelessWidget {
-  const _OvrOrbit({required this.mobile});
-
-  final bool mobile;
-
-  /// 필요한 변수는 모바일 여부다.
-  /// 측정 전 OVR을 두 개의 원형 궤도와 중앙 `--` 값으로 표현한다.
-  @override
-  Widget build(BuildContext context) => Container(
-    width: mobile ? 120 : 360,
-    height: mobile ? 120 : 360,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.black26),
-    ),
-    alignment: Alignment.center,
-    child: Container(
-      width: mobile ? 94 : 172,
-      height: mobile ? 94 : 172,
-      decoration: BoxDecoration(
-        color: mobile ? Colors.transparent : const Color(0xFF202022),
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.black38),
-        boxShadow: mobile
-            ? const []
-            : const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 28,
-                  spreadRadius: 4,
                 ),
-              ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            'MY OVR',
-            style: TextStyle(
-              color: mobile ? Colors.black54 : Colors.white54,
-              fontSize: 8,
-              letterSpacing: 1.2,
+              ),
             ),
-          ),
-          Text(
-            '--',
-            style: TextStyle(
-              color: mobile ? StudentDensityTokens.ink : Colors.white,
-              fontSize: 34,
-              height: .9,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          Text(
-            'READY TO MEASURE',
-            style: TextStyle(
-              color: mobile ? Colors.black38 : Colors.white54,
-              fontSize: 6,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
-
-class _PlacementMeta extends StatelessWidget {
-  const _PlacementMeta();
-
-  /// 필요한 변수는 문항 수·난이도·결과 유형이다.
-  /// 히어로 하단에 반투명 3열 지표를 띄워 테스트 범위를 표시한다.
-  @override
-  Widget build(BuildContext context) => const Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Expanded(child: _MetaCell('QUESTIONS', '25')),
-      SizedBox(width: 8),
-      Expanded(child: _MetaCell('DIFFICULTY', '기초–심화')),
-      SizedBox(width: 8),
-      Expanded(child: _MetaCell('RESULT', 'OVR')),
-    ],
-  );
-}
-
-class _MetaCell extends StatelessWidget {
-  const _MetaCell(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  /// 필요한 변수는 지표 이름과 값이다.
-  /// 동일 너비의 반투명 셀 안에 작은 영문 이름과 굵은 값을 표시한다.
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .72),
-      border: Border.all(color: StudentDensityTokens.line),
-      borderRadius: BorderRadius.zero,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: StudentDensityTokens.muted,
-            fontSize: 7,
-            fontWeight: FontWeight.w900,
-            letterSpacing: .8,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: const TextStyle(
-            color: StudentDensityTokens.ink,
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _PlacementIntro extends StatelessWidget {
-  const _PlacementIntro();
-
-  /// 필요한 변수는 화면 폭이다.
-  /// 측정 목적 제목과 설명을 PC 2열, 모바일 단일 열로 배치한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final title = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const StudentDensityEyebrow('HOW IT WORKS'),
-        const SizedBox(height: 10),
-        Text(
-          '30분 뒤,\n첫 OVR을 배정합니다.',
-          style: TextStyle(
-            fontSize: mobile ? 34 : 54,
-            height: 1,
-            letterSpacing: -1.5,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ],
-    );
-    const copy = Text(
-      '제한 시간 30분 동안 문항을 자유롭게 오간 뒤 전체 답안을 한 번에 채점해 첫 OVR을 배정합니다.',
-      style: TextStyle(
-        fontSize: 13,
-        height: 1.6,
-        color: StudentDensityTokens.muted,
-      ),
-    );
-    if (mobile) return title;
-    return Row(
-      children: [
-        Expanded(child: title),
-        const SizedBox(width: 40),
-        const Expanded(child: copy),
-      ],
     );
   }
+
+  Widget _startCard() => Container(
+    padding: const EdgeInsets.all(20),
+    decoration: _sheet,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.timer_outlined, color: _blue, size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '수학 · ${_stats?.questionCount ?? 25}문항',
+                style: const TextStyle(
+                  color: _blue,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          '지금 내 실력을 확인해요',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -.6,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          '첫 학습 점수(OVR)와 함께 잘하는 단원, 복습할 단원을 알려드려요.',
+          style: TextStyle(
+            color: StudentDensityTokens.muted,
+            height: 1.5,
+            fontSize: 15,
+          ),
+        ),
+        const Divider(height: 32),
+        const Text(
+          '30분 · 자유 이동 · 마지막에 한 번 채점',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          '모르는 문제는 건너뛰어도 돼요. 시작하면 화면을 나가도 시간은 계속 흘러요.',
+          style: TextStyle(
+            color: StudentDensityTokens.muted,
+            fontSize: 14,
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _error!,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        FilledButton(
+          key: const ValueKey('level-test-mobile-start'),
+          onPressed: _loading ? null : _startPlacement,
+          style: FilledButton.styleFrom(
+            backgroundColor: _blue,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: _loading
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: '문제 불러오는 중',
+                  ),
+                )
+              : Text(
+                  _error == null ? '레벨 테스트 시작' : '다시 시도',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+        ),
+      ],
+    ),
+  );
 }
+
+const _blue = Color(0xFF1F50ED);
+final _sheet = BoxDecoration(
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(10),
+  border: Border.all(color: StudentDensityTokens.line),
+);
 
 class _PlacementStatistics extends StatelessWidget {
   const _PlacementStatistics({required this.stats});
@@ -663,7 +403,9 @@ class _PlacementStatistics extends StatelessWidget {
     final difficulty = stats?.difficultyBands.isNotEmpty == true
         ? stats!.difficultyBands
         : _fallbackDifficulty;
-    final estimates = stats?.estimatedBands ?? _fallbackEstimates;
+    final estimates = stats?.estimatedBands.isNotEmpty == true
+        ? stats!.estimatedBands
+        : _fallbackEstimates;
     return Column(
       key: const ValueKey('level-test-statistics'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -675,58 +417,45 @@ class _PlacementStatistics extends StatelessWidget {
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.zero,
-            border: Border.all(color: StudentDensityTokens.line),
-          ),
+          decoration: _sheet,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                '25문항 난이도 배치',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 14),
-              ClipRRect(
-                borderRadius: BorderRadius.zero,
-                child: SizedBox(
-                  height: 12,
+              for (final band in difficulty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
                     children: [
-                      for (var index = 0; index < difficulty.length; index++)
-                        Expanded(
-                          flex: difficulty[index].questionCount,
-                          child: ColoredBox(
-                            color: [
-                              const Color(0xFFD6D6D3),
-                              const Color(0xFF9E9E9A),
-                              const Color(0xFF5F5F5C),
-                              const Color(0xFF191919),
-                            ][index.clamp(0, 3).toInt()],
+                      Expanded(
+                        flex: 2,
+                        child: Text(
+                          '${band.label} ${band.questionCount}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 5,
+                        child: LinearProgressIndicator(
+                          semanticsLabel: '${band.label} 문항 비율',
+                          value:
+                              (band.questionCount /
+                                      ((stats?.questionCount ?? 25) > 0
+                                          ? (stats?.questionCount ?? 25)
+                                          : 25))
+                                  .clamp(0.0, 1.0),
+                          minHeight: 8,
+                          color: _blue,
+                          backgroundColor: const Color(0xFFEDF1FA),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 14,
-                runSpacing: 8,
-                children: difficulty
-                    .map(
-                      (band) => Text(
-                        '${band.label} ${band.questionCount}',
-                        style: const TextStyle(
-                          color: StudentDensityTokens.muted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    )
-                    .toList(growable: false),
-              ),
             ],
           ),
         ),
@@ -737,19 +466,18 @@ class _PlacementStatistics extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         const Text(
-          '기존 OVR 분포와 25문항 난이도 기준 · 30초마다 자동 갱신',
+          '등급별 예상 정답 수예요. 실제 등급과 다를 수 있어요.',
           style: TextStyle(color: StudentDensityTokens.muted, fontSize: 12),
         ),
         const SizedBox(height: 10),
         Container(
           key: const ValueKey('level-test-grade-chart'),
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.zero,
-            border: Border.all(color: StudentDensityTokens.line),
+          decoration: _sheet,
+          child: Material(
+            color: Colors.transparent,
+            child: _EstimatedOvrChart(bands: estimates),
           ),
-          child: _EstimatedOvrChart(bands: estimates),
         ),
       ],
     );
@@ -785,10 +513,33 @@ class _EstimatedOvrChart extends StatelessWidget {
         child: CustomPaint(painter: _EstimatedOvrChartPainter(bands)),
       ),
       const SizedBox(height: 8),
-      Text(
-        '예: ${bands.last.grade} · ${bands.last.expectedCorrect.toStringAsFixed(1)}개 · OVR ${bands.last.ovrMin}+',
-        textAlign: TextAlign.right,
-        style: const TextStyle(color: StudentDensityTokens.muted, fontSize: 11),
+      ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: const Text(
+          '등급별 정답 수와 점수 범위',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+        children: [
+          for (final band in bands.reversed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(child: Text(band.grade)),
+                  Expanded(
+                    child: Text('${band.expectedCorrect.toStringAsFixed(1)}개'),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      'OVR ${band.ovrMin}–${band.ovrMax}',
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     ],
   );
@@ -811,7 +562,7 @@ class _EstimatedOvrChartPainter extends CustomPainter {
       ..color = const Color(0xFFE5E5E2)
       ..strokeWidth = 1;
     final line = Paint()
-      ..color = StudentDensityTokens.dark
+      ..color = _blue
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -819,6 +570,17 @@ class _EstimatedOvrChartPainter extends CustomPainter {
     for (final value in const [0, 5, 10, 15, 20, 25]) {
       final y = top + chartHeight * (1 - value / 25);
       canvas.drawLine(Offset(left, y), Offset(size.width - 8, y), grid);
+      final tick = TextPainter(
+        text: TextSpan(
+          text: '$value',
+          style: const TextStyle(
+            fontSize: 11,
+            color: StudentDensityTokens.muted,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tick.paint(canvas, Offset(0, y - tick.height / 2));
     }
     final path = Path();
     final divisor = bands.length > 1 ? bands.length - 1 : 1;
@@ -832,7 +594,7 @@ class _EstimatedOvrChartPainter extends CustomPainter {
       }
     }
     canvas.drawPath(path, line);
-    final dot = Paint()..color = StudentDensityTokens.dark;
+    final dot = Paint()..color = _blue;
     for (var index = 0; index < bands.length; index++) {
       final x = left + chartWidth * index / divisor;
       final y = top + chartHeight * (1 - bands[index].expectedCorrect / 25);
@@ -842,7 +604,7 @@ class _EstimatedOvrChartPainter extends CustomPainter {
           text: bands[index].grade.replaceAll('등급', ''),
           style: const TextStyle(
             color: StudentDensityTokens.muted,
-            fontSize: 9,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -855,124 +617,4 @@ class _EstimatedOvrChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _EstimatedOvrChartPainter oldDelegate) =>
       oldDelegate.bands != bands;
-}
-
-class _PlacementReady extends StatelessWidget {
-  const _PlacementReady({
-    required this.loading,
-    required this.error,
-    required this.onStart,
-  });
-
-  final bool loading;
-  final String? error;
-  final VoidCallback onStart;
-
-  /// 필요한 변수는 API 준비 상태·오류·시작 콜백과 화면 폭이다.
-  /// 준비 체크와 실제 시작 행동을 흑백 2열 또는 모바일 세로 카드로 표시한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final copy = Padding(
-      padding: const EdgeInsets.all(26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          StudentDensityEyebrow('BEFORE YOU START'),
-          SizedBox(height: 10),
-          Text(
-            '준비되었나요?',
-            style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900),
-          ),
-          SizedBox(height: 16),
-          _ReadyCheck('25문항 · 제한 시간 30분'),
-          _ReadyCheck('빈 답 허용 · 이전/다음 자유 이동'),
-          _ReadyCheck('마지막 제출에서 한 번만 채점'),
-        ],
-      ),
-    );
-    final action = Container(
-      color: StudentDensityTokens.dark,
-      padding: const EdgeInsets.all(26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const StudentDensityEyebrow('YOUR BASELINE', color: Colors.white54),
-          const SizedBox(height: 12),
-          const Text(
-            '첫 번째\n기준점을 만들 시간',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 28,
-              height: 1.05,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: loading ? null : onStart,
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: StudentDensityTokens.ink,
-              minimumSize: const Size.fromHeight(48),
-            ),
-            child: loading
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text(
-                    '레벨 테스트 시작 →',
-                    style: TextStyle(fontWeight: FontWeight.w900),
-                  ),
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              error!,
-              style: const TextStyle(color: Colors.redAccent, fontSize: 11),
-            ),
-          ],
-        ],
-      ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.zero,
-      child: Container(
-        color: Colors.white,
-        child: mobile
-            ? Column(children: [copy, action])
-            : Row(
-                children: [
-                  Expanded(child: copy),
-                  Expanded(child: action),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _ReadyCheck extends StatelessWidget {
-  const _ReadyCheck(this.label);
-
-  final String label;
-
-  /// 필요한 변수는 시작 전 확인 문구다.
-  /// 체크 아이콘과 안내 문구를 한 행으로 표시한다.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      children: [
-        const Icon(Icons.check_circle, size: 17),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-        ),
-      ],
-    ),
-  );
 }

@@ -55,6 +55,8 @@ class _TimerPageState extends State<TimerPage> {
       if (total <= 0) return;
       _setTimerSeconds(total);
     }
+    FocusScope.of(context).unfocus();
+    if (_isTimerMode) _syncInputsFromSeconds(_remainingSeconds);
 
     if (_isTimerMode && _timerTotalSeconds <= 0) {
       _timerTotalSeconds = _remainingSeconds;
@@ -90,6 +92,7 @@ class _TimerPageState extends State<TimerPage> {
     if (!_running) return;
     HapticFeedback.lightImpact();
     _tickTimer?.cancel();
+    if (_isTimerMode) _syncInputsFromSeconds(_remainingSeconds);
     setState(() => _running = false);
   }
 
@@ -138,6 +141,14 @@ class _TimerPageState extends State<TimerPage> {
     return h * 3600 + m * 60 + s;
   }
 
+  void _updateDuration(String _) {
+    if (_running) return;
+    setState(() {
+      _remainingSeconds = _parseInputSeconds();
+      _timerTotalSeconds = _remainingSeconds;
+    });
+  }
+
   void _setTimerSeconds(int seconds) {
     if (seconds < 0) return;
     setState(() {
@@ -162,9 +173,7 @@ class _TimerPageState extends State<TimerPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           title: const Text('타이머 종료'),
           content: const Text('설정한 시간이 모두 지났습니다.'),
           actions: [
@@ -233,25 +242,24 @@ class _TimerPageState extends State<TimerPage> {
                 child: StudentDensityPage(
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 900),
+                      constraints: const BoxConstraints(maxWidth: 620),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          StudentDensityPageHeader(
-                            eyebrow: 'LEARNING TOOL',
-                            title: '집중 타이머',
-                            description: '스톱워치와 타이머를 한 화면에서 기록합니다.',
-                            showMobileDescription: true,
-                            action: StudentDensityButton(
-                              label: '도구 닫기',
-                              icon: Icons.close_rounded,
-                              onPressed: () => Navigator.maybePop(context),
+                          const Text(
+                            '집중 타이머',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.8,
                             ),
                           ),
                           SizedBox(height: mobile ? 16 : 22),
                           _buildModeToggle(cs),
                           const SizedBox(height: 14),
                           _buildDisplayCard(cs, progress),
+                          const SizedBox(height: 12),
+                          _buildControls(cs),
                           const SizedBox(height: 14),
                           if (_isTimerMode) ...[
                             _buildTimerSetup(cs),
@@ -261,7 +269,6 @@ class _TimerPageState extends State<TimerPage> {
                             _buildLapsCard(cs),
                             const SizedBox(height: 14),
                           ],
-                          _buildControls(cs),
                         ],
                       ),
                     ),
@@ -305,118 +312,54 @@ class _TimerPageState extends State<TimerPage> {
 
   Widget _buildDisplayCard(ColorScheme cs, double? progress) {
     final seconds = _isTimerMode ? _remainingSeconds : _elapsedSeconds;
-    const accentSoft = Color(0xFFF4F4F5);
-
     return StudentDensitySurface(
       key: const ValueKey('timer-display-card'),
-      padding: EdgeInsets.fromLTRB(
-        isStudentDensityMobile(context) ? 18 : 24,
-        22,
-        isStudentDensityMobile(context) ? 18 : 24,
-        24,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: _running
-                      ? const Color(0xFF09090B)
-                      : const Color(0xFFD4D4D8),
-                  shape: BoxShape.circle,
-                ),
+              Icon(
+                _running ? Icons.play_circle_fill : Icons.pause_circle_outline,
+                size: 18,
+                color: _running ? const Color(0xff1f50ed) : Colors.black54,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Text(
-                _running ? '진행 중' : '대기 중',
+                _isTimerMode ? '남은 시간' : '경과 시간',
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: _running
-                      ? const Color(0xFF09090B)
-                      : cs.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: accentSoft,
-                  borderRadius: BorderRadius.zero,
-                ),
-                child: Text(
-                  _isTimerMode ? '남은 시간' : '경과 시간',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF09090B),
-                  ),
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
             child: Text(
               _formatTime(seconds),
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 68,
-                fontWeight: FontWeight.w300,
-                color: cs.onSurface,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -2,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _isTimerMode
-                ? '입력값이나 프리셋으로 시간을 빠르게 맞출 수 있습니다.'
-                : '필요할 때 랩을 찍어 구간 시간을 확인합니다.',
-            style: TextStyle(
-              fontSize: 14,
-              color: cs.onSurfaceVariant,
-              height: 1.4,
             ),
           ),
           if (progress != null) ...[
-            const SizedBox(height: 18),
-            ClipRRect(
-              borderRadius: BorderRadius.zero,
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 10,
-                backgroundColor: const Color(0xFFE9EDF0),
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  Color(0xFF09090B),
-                ),
-              ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              color: const Color(0xff1f50ed),
+              backgroundColor: const Color(0xffe8edff),
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Text(
-                  '${(progress * 100).round()}% 남음',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF09090B),
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '총 ${_formatTime(_timerTotalSeconds)}',
-                  style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
-                ),
-              ],
+            const SizedBox(height: 8),
+            Text(
+              '${(progress * 100).round()}% 남음 · 총 ${_formatTime(_timerTotalSeconds)}',
+              style: TextStyle(color: cs.onSurfaceVariant),
             ),
           ],
         ],
@@ -439,11 +382,6 @@ class _TimerPageState extends State<TimerPage> {
               color: cs.onSurface,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            '직접 입력하거나 자주 쓰는 시간으로 바로 맞춥니다.',
-            style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
-          ),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -452,6 +390,7 @@ class _TimerPageState extends State<TimerPage> {
                   controller: _hCtrl,
                   label: '시',
                   enabled: !_running,
+                  onChanged: _updateDuration,
                 ),
               ),
               const SizedBox(width: 10),
@@ -460,6 +399,7 @@ class _TimerPageState extends State<TimerPage> {
                   controller: _mCtrl,
                   label: '분',
                   enabled: !_running,
+                  onChanged: _updateDuration,
                 ),
               ),
               const SizedBox(width: 10),
@@ -468,6 +408,7 @@ class _TimerPageState extends State<TimerPage> {
                   controller: _sCtrl,
                   label: '초',
                   enabled: !_running,
+                  onChanged: _updateDuration,
                 ),
               ),
             ],
@@ -541,7 +482,7 @@ class _TimerPageState extends State<TimerPage> {
                     color: isLatest
                         ? StudentDensityTokens.dark.withValues(alpha: 0.08)
                         : StudentDensityTokens.surfaceMuted,
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
@@ -584,29 +525,44 @@ class _TimerPageState extends State<TimerPage> {
   }
 
   Widget _buildControls(ColorScheme cs) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      alignment: WrapAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ActionButton(
-          label: '리셋',
-          icon: Icons.refresh_rounded,
-          onTap: _reset,
-          filled: false,
-        ),
         _ActionButton(
           label: _running ? '일시정지' : '시작',
           icon: _running ? Icons.pause_rounded : Icons.play_arrow_rounded,
           onTap: _running ? _pause : _start,
           filled: true,
+          enabled:
+              _running ||
+              !_isTimerMode ||
+              _remainingSeconds > 0 ||
+              _parseInputSeconds() > 0,
         ),
-        _ActionButton(
-          label: _isTimerMode ? '+5분' : '랩 추가',
-          icon: _isTimerMode ? Icons.add_rounded : Icons.flag_rounded,
-          onTap: _isTimerMode ? () => _addTimerSeconds(5 * 60) : _recordLap,
-          filled: false,
-          enabled: _isTimerMode || _running,
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _ActionButton(
+                label: '리셋',
+                icon: Icons.refresh_rounded,
+                onTap: _reset,
+                filled: false,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _ActionButton(
+                label: _isTimerMode ? '+5분' : '랩 추가',
+                icon: _isTimerMode ? Icons.add_rounded : Icons.flag_rounded,
+                onTap: _isTimerMode
+                    ? () => _addTimerSeconds(5 * 60)
+                    : _recordLap,
+                filled: false,
+                enabled: _isTimerMode || _running,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -632,13 +588,13 @@ class _ModeToggleButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFF1f50ed) : Colors.transparent,
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -670,11 +626,13 @@ class _TimeInputField extends StatelessWidget {
     required this.controller,
     required this.label,
     required this.enabled,
+    required this.onChanged,
   });
 
   final TextEditingController controller;
   final String label;
   final bool enabled;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -684,7 +642,7 @@ class _TimeInputField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: enabled ? const Color(0xFFF7F8F9) : const Color(0xFFF0F2F3),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE4E4E7)),
       ),
       child: Column(
@@ -700,6 +658,7 @@ class _TimeInputField extends StatelessWidget {
           const SizedBox(height: 8),
           TextField(
             controller: controller,
+            onChanged: onChanged,
             enabled: enabled,
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
@@ -739,12 +698,12 @@ class _PresetChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(8),
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: const Color(0xFFF4F4F5),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: const Color(0xFFE4E4E7)),
           ),
           child: Text(
@@ -782,24 +741,26 @@ class _ActionButton extends StatelessWidget {
         ? (filled ? Colors.white : const Color(0xFF27272A))
         : const Color(0xFF98A1A8);
     final background = enabled
-        ? (filled ? const Color(0xFF09090B) : Colors.white)
+        ? (filled ? const Color(0xFF1f50ed) : Colors.white)
         : const Color(0xFFF0F2F3);
 
     return SizedBox(
-      width: 152,
       height: 54,
       child: FilledButton.tonal(
         onPressed: enabled ? onTap : null,
         style: FilledButton.styleFrom(
           backgroundColor: background,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           foregroundColor: foreground,
           disabledBackgroundColor: const Color(0xFFF0F2F3),
           disabledForegroundColor: const Color(0xFF98A1A8),
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(8),
             side: BorderSide(
-              color: filled ? const Color(0xFF09090B) : const Color(0xFFE4E4E7),
+              color: filled && enabled
+                  ? const Color(0xFF1f50ed)
+                  : const Color(0xFFE4E4E7),
             ),
           ),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),

@@ -149,19 +149,16 @@ class _FocusModePageState extends State<FocusModePage> {
                 child: StudentDensityPage(
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 900),
+                      constraints: const BoxConstraints(maxWidth: 620),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          StudentDensityPageHeader(
-                            eyebrow: 'LEARNING TOOL',
-                            title: '집중 모드',
-                            description: '정한 시간 동안 학습에만 집중할 수 있도록 합니다.',
-                            showMobileDescription: true,
-                            action: StudentDensityButton(
-                              label: '도구 닫기',
-                              icon: Icons.close_rounded,
-                              onPressed: () => Navigator.maybePop(context),
+                          const Text(
+                            '집중 모드',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.8,
                             ),
                           ),
                           SizedBox(height: mobile ? 16 : 22),
@@ -186,26 +183,26 @@ class _FocusModePageState extends State<FocusModePage> {
       key: const ValueKey('focus-setup-surface'),
       child: Column(
         children: [
-          const Text(
-            '설정한 시간 동안 방해를 차단합니다',
-            style: TextStyle(color: Color(0xFF73737C)),
-          ),
-          const SizedBox(height: 42),
-          Text(
-            _formatSelectedTime(_selectedMinutes),
-            style: const TextStyle(
-              fontSize: 56,
-              fontWeight: FontWeight.w300,
-              letterSpacing: -2,
+          const Text('얼마나 집중할까요?', style: TextStyle(color: Color(0xFF73737C))),
+          const SizedBox(height: 16),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _formatSelectedTime(_selectedMinutes),
+              style: const TextStyle(
+                fontSize: 56,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -2,
+              ),
             ),
           ),
-          const SizedBox(height: 34),
+          const SizedBox(height: 12),
           SliderTheme(
             data: SliderThemeData(
               trackHeight: 5,
-              activeTrackColor: const Color(0xFF09090B),
+              activeTrackColor: const Color(0xFF1f50ed),
               inactiveTrackColor: const Color(0xFFE4E4E7),
-              thumbColor: const Color(0xFF09090B),
+              thumbColor: const Color(0xFF1f50ed),
               overlayColor: Colors.black.withValues(alpha: .08),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
             ),
@@ -246,11 +243,31 @@ class _FocusModePageState extends State<FocusModePage> {
                 )
                 .toList(),
           ),
-          const SizedBox(height: 30),
-          _BlackButton(
-            label: '집중 시작',
-            icon: Icons.play_arrow_rounded,
-            onTap: _startFocus,
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.play_arrow_rounded),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xff1f50ed),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: _startFocus,
+              label: const Text(
+                '집중 시작',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            '화면을 닫으면 집중이 끝나요.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xff56565e)),
           ),
         ],
       ),
@@ -291,12 +308,15 @@ class _FocusModePageState extends State<FocusModePage> {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      _formatTime(_remainingSeconds),
-                      style: const TextStyle(
-                        fontSize: 38,
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: -1,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _formatTime(_remainingSeconds),
+                        style: const TextStyle(
+                          fontSize: 38,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -1,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -309,7 +329,7 @@ class _FocusModePageState extends State<FocusModePage> {
               ],
             ),
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 22),
           const Text(
             '집중 중',
             style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
@@ -318,10 +338,10 @@ class _FocusModePageState extends State<FocusModePage> {
           Text(
             _unlocking
                 ? '집중을 끝내려면 $_unlockCountdown초 기다려주세요.'
-                : '필요할 때만 집중을 해제할 수 있어요.',
+                : '집중 해제를 누르면 3초 후에 종료돼요.',
             style: const TextStyle(color: Color(0xFF71717A)),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 18),
           if (_unlocking)
             OutlinedButton(onPressed: _cancelUnlock, child: const Text('취소'))
           else
@@ -364,27 +384,9 @@ class _TimePreset extends StatelessWidget {
       side: BorderSide(
         color: selected ? const Color(0xFF1f50ed) : const Color(0xFFE4E4E7),
       ),
-      shape: const StadiumBorder(),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ),
     child: Text(label),
-  );
-}
-
-class _BlackButton extends StatelessWidget {
-  const _BlackButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => StudentDensityButton(
-    label: label,
-    icon: icon,
-    primary: true,
-    onPressed: onTap,
   );
 }
 
@@ -394,7 +396,7 @@ class _FocusRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF09090B)
+      ..color = const Color(0xFF1f50ed)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round;

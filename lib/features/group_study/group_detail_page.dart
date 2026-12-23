@@ -707,7 +707,7 @@ class _MobileGroupOverview extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0x0D000000)),
         boxShadow: const [
           BoxShadow(
@@ -724,18 +724,17 @@ class _MobileGroupOverview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 62,
-                height: 62,
+                width: 48,
+                height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F1EF),
-                  borderRadius: BorderRadius.zero,
-                  border: Border.all(color: const Color(0xFF161616), width: 2),
+                  color: const Color(0xFFEAF0FF),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   name.characters.first,
                   style: const TextStyle(
-                    color: Color(0xFF161616),
+                    color: Color(0xFF1F50ED),
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
                   ),
@@ -763,8 +762,8 @@ class _MobileGroupOverview extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Colors.black45,
-                        fontSize: 12,
+                        color: Colors.black54,
+                        fontSize: 13,
                         height: 1.35,
                       ),
                     ),
@@ -779,8 +778,8 @@ class _MobileGroupOverview extends StatelessWidget {
               Text(
                 group?.isPublic == true ? '공개 그룹' : '비공개 그룹',
                 style: const TextStyle(
-                  color: Color(0xFF161616),
-                  fontSize: 11,
+                  color: Color(0xFF1F50ED),
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -791,7 +790,7 @@ class _MobileGroupOverview extends StatelessWidget {
                     : '$memberCount명',
                 style: const TextStyle(
                   color: Colors.black54,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -799,12 +798,12 @@ class _MobileGroupOverview extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           ClipRRect(
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(10),
             child: LinearProgressIndicator(
               minHeight: 5,
               value: capacity,
               backgroundColor: const Color(0xFFEDEEF2),
-              valueColor: const AlwaysStoppedAnimation(Color(0xFF161616)),
+              valueColor: const AlwaysStoppedAnimation(Color(0xFF1F50ED)),
             ),
           ),
           const SizedBox(height: 18),
@@ -813,14 +812,14 @@ class _MobileGroupOverview extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(13, 11, 8, 11),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F9),
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.calendar_today_outlined,
                   size: 18,
-                  color: Color(0xFF161616),
+                  color: Color(0xFF1F50ED),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -830,8 +829,8 @@ class _MobileGroupOverview extends StatelessWidget {
                       const Text(
                         '다음 일정',
                         style: TextStyle(
-                          color: Colors.black45,
-                          fontSize: 10,
+                          color: Colors.black54,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -840,10 +839,10 @@ class _MobileGroupOverview extends StatelessWidget {
                         schedule == null
                             ? '예정된 일정이 없습니다.'
                             : '${schedule.scheduledDate}${schedule.scheduledTime == null ? '' : ' ${schedule.scheduledTime}'} · ${schedule.title}',
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -871,10 +870,11 @@ class _MobileGroupOverview extends StatelessWidget {
                     icon: const Icon(Icons.group_outlined, size: 18),
                     label: const Text('멤버 보기'),
                     style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       foregroundColor: const Color(0xFF202022),
                       side: const BorderSide(color: Color(0xFFB9B9BE)),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                   ),
@@ -893,9 +893,10 @@ class _MobileGroupOverview extends StatelessWidget {
                     ),
                     label: const Text('채팅 열기'),
                     style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       backgroundColor: const Color(0xFF1f50ed),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                   ),
@@ -1170,17 +1171,17 @@ class _ResourceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: InkWell(
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: selected
               ? mobile
-                    ? const Color(0xFFF1F1EF)
-                    : const Color(0xFF202022)
+                    ? const Color(0xFF1F50ED)
+                    : const Color(0xFF1F50ED)
               : Colors.transparent,
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1190,7 +1191,7 @@ class _ResourceButton extends StatelessWidget {
               style: TextStyle(
                 color: selected
                     ? mobile
-                          ? const Color(0xFF161616)
+                          ? Colors.white
                           : Colors.white
                     : Colors.black,
                 fontWeight: FontWeight.w900,
@@ -1202,10 +1203,10 @@ class _ResourceButton extends StatelessWidget {
               style: TextStyle(
                 color: selected
                     ? mobile
-                          ? const Color(0xFF161616)
-                          : Colors.white54
-                    : Colors.black45,
-                fontSize: 9,
+                          ? Colors.white
+                          : Colors.white
+                    : Colors.black54,
+                fontSize: 12,
               ),
             ),
           ],
