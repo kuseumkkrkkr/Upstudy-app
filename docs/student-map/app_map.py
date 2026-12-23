@@ -50,7 +50,13 @@ for scope,role in [('lib','학생'),('lab','학생'),('s11_teacher/lib','교사'
 def dump(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 html=(here/'app_map.html').read_text().replace('/*DEMO*/',(here/'demo.js').read_text())
-sources=[here/'interactive.js',*sorted(here.glob('*_interact.js'))]
+icons=(here/'views.js').read_text().split('const div=')[0]
+html=html.replace('/*ICONS*/',icons)
+# Dashboard and outcome screens reuse handlers and state from earlier modules.
+modules = ['assessment','catalog','entry','teacher','tools','community','review',
+           'classroom','dashboard','outcomes']
+sources = [here/'interactive.js', *(here/(name+'_interact.js') for name in modules)]
+assert set(sources[1:]) == set(here.glob('*_interact.js'))
 html=html.replace('/*LIVE*/','\n;\n'.join(path.read_text() for path in sources))
 html=html.replace('/*STYLE*/',(here/'interactive.css').read_text())
 for key,value in [('SCREENS',data),('NOTES',notes),('COUNTS',counts)]:
