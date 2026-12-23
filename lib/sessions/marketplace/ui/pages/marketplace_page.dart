@@ -412,7 +412,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     // 그렇지 않으면 상단 바는 숨는데 본문은 데스크톱 drawer를 택하는 seam이 생긴다.
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -1293,7 +1293,7 @@ class _MarketFilterSheetState extends State<_MarketFilterSheet> {
             const SizedBox(height: 4),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2457EB),
+                backgroundColor: const Color(0xFF1f50ed),
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,
@@ -1342,7 +1342,7 @@ class _FilterGroup extends StatelessWidget {
                 label: Text(value),
                 selected: selected == value,
                 showCheckmark: false,
-                selectedColor: const Color(0xFF2457EB),
+                selectedColor: const Color(0xFF1f50ed),
                 labelStyle: TextStyle(
                   color: selected == value ? Colors.white : Colors.black87,
                   fontWeight: FontWeight.w800,
@@ -1632,7 +1632,7 @@ class _MarketplacePreviewSheet extends StatelessWidget {
                 else
                   FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xff2457eb),
+                      backgroundColor: const Color(0xff1f50ed),
                       minimumSize: const Size.fromHeight(56),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero,

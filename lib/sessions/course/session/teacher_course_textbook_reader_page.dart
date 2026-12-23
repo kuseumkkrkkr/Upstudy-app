@@ -811,7 +811,7 @@ class _TeacherCourseTextbookReaderPageState
             FilledButton(
               onPressed: _closeReader,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xff2457eb),
+                backgroundColor: const Color(0xff1f50ed),
                 minimumSize: const Size(72, 38),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,

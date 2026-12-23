@@ -1,3 +1,4 @@
+import drillSchema from './drills.txt';
 import restoreSchema from './restore.txt';
 import dashboardSchema from './dashboard.txt';
 import parentSchema from "./parent.txt";
@@ -11,7 +12,7 @@ import papersSchema from "./papers.txt";
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema,restoreSchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema,restoreSchema,drillSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }
@@ -200,6 +201,20 @@ export default {async test(_controller,env) {
   if(newer.completed_modules.length) throw Error('stale completion counted');
   console.log('D1 practice fixture passed: missing data, answer privacy, first-submit lock, real grading and scoped progress');
   env={...env,D1_PARENT:'enabled',D1_CLASSROOM:'enabled'};
+  {
+    const route='/student/drills';
+    await must(await call(route,null,teacher.token),403);
+    await must(await call(route),401);
+    const allowance=await must(await call(route,null,alternate),200);
+    if(allowance.remaining!==3) throw new Error('Personal drill allowance');
+    await env.APP_DB.prepare("INSERT INTO d1_catalog_content(content_id,kind,title,state,source_hash,payload) VALUES (?,'problem_book','연습','published',?,?)")
+      .bind('problem_book:lab-v1-runtime','0'.repeat(64),JSON.stringify({items:[1,2,3,4,5,6]})).run();
+    for(let i=0;i<4;i++) {
+      const result=await must(await call(route,{unit:'lab-v1-runtime'},alternate),i===3?429:200);
+      if(i<3 && result.remaining!==2-i) throw new Error('Incorrect daily usage');
+    }
+    console.log('D1 optional drill allowance and role isolation passed');
+  }
   const found=await must(await call('/exam-editor/problems/search?text=x',null,teacher.token),200);
   if(found.items.length!==2)throw Error('question search');
   const manualPath='/exam-editor/problems/manual';

@@ -231,7 +231,7 @@ class BookLibraryPage extends StatelessWidget {
       );
     }
 
-    const primary = Color(0xFF2457EB);
+    const primary = Color(0xFF1f50ed);
     const bg = Color(0xFFF8F8F8);
     const border = Color(0x1A000000);
 
@@ -1285,9 +1285,9 @@ class _BookmarkListPageState extends State<BookmarkListPage> {
 
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xFF2457EB);
+    const primary = Color(0xFF1f50ed);
     const bg = Color(0xFFF8F8F8);
-    const border = Color(0xFFDCE2ED);
+    const border = Color(0xFFdedede);
     const shadow = BoxShadow(
       blurRadius: 4,
       color: Color(0x22000000),
@@ -2785,7 +2785,7 @@ class _BookWidgetState extends State<BookWidget> {
                   FilledButton(
                     onPressed: () {},
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xff2457eb),
+                      backgroundColor: const Color(0xff1f50ed),
                       foregroundColor: Colors.white,
                       minimumSize: const Size(88, 34),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -4656,9 +4656,9 @@ class _WidthChip extends StatelessWidget {
         width: 36,
         height: 28,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF2457EB) : Colors.white,
+          color: selected ? const Color(0xFF1f50ed) : Colors.white,
           borderRadius: BorderRadius.zero,
-          border: Border.all(color: const Color(0xFFDCE2ED)),
+          border: Border.all(color: const Color(0xFFdedede)),
         ),
         alignment: Alignment.center,
         child: Container(

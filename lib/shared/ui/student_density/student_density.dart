@@ -8,8 +8,8 @@ abstract final class StudentDensityTokens {
   static const Color surface = Colors.white;
   static const Color surfaceMuted = AppColors.tint;
   static const Color ink = Color(0xFF09090B);
-  static const Color muted = Color(0xff535e72);
-  static const Color faint = Color(0xFFA1A1AA);
+  static const Color muted = Color(0xff555555);
+  static const Color faint = Color(0xFF737373);
   static const Color line = AppColors.border;
   static const Color lineStrong = Color(0x2E09090B);
   static const Color dark = AppColors.primary;

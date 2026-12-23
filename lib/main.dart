@@ -110,7 +110,7 @@ ThemeData studentTheme() {
   const blue = AppColors.primary;
   const ink = StudentDensityTokens.ink;
   const line = BorderSide(color: AppColors.border);
-  const corners = BorderRadius.all(Radius.circular(10));
+  const corners = BorderRadius.all(Radius.circular(8));
   const control = RoundedRectangleBorder(borderRadius: corners);
   const panel = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -129,10 +129,14 @@ ThemeData studentTheme() {
     onPrimaryContainer: blue,
     onSecondaryContainer: blue,
     surfaceContainerLow: AppColors.background,
-    surfaceContainerHighest: AppColors.tint,
+    surfaceContainerHighest: AppColors.background,
+    surfaceContainer: AppColors.background,
+    surfaceContainerHigh: const Color(0xffefefef),
+    onSurfaceVariant: StudentDensityTokens.muted,
+    outline: const Color(0xff767676),
     outlineVariant: AppColors.border,
   );
-  const label = TextStyle(fontWeight: FontWeight.w700, fontSize: 15);
+  const label = TextStyle(fontFamily: 'Noto Sans KR', fontWeight: FontWeight.w700, fontSize: 15);
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'Noto Sans KR',
@@ -151,7 +155,7 @@ ThemeData studentTheme() {
         fontWeight: FontWeight.w800,
         color: ink,
       ),
-      actionsIconTheme: IconThemeData(color: blue),
+      actionsIconTheme: IconThemeData(color: ink),
       shape: Border(bottom: line),
     ),
     cardTheme: const CardThemeData(
@@ -190,7 +194,7 @@ ThemeData studentTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(48, 46),
+        minimumSize: const Size(48, 50),
         shape: control,
         textStyle: label,
       ),
@@ -205,10 +209,10 @@ ThemeData studentTheme() {
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(shape: control, side: line),
+      style: OutlinedButton.styleFrom(shape: control, side: line, foregroundColor: ink, minimumSize: const Size(44, 46)),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(shape: control),
+      style: TextButton.styleFrom(shape: control, foregroundColor: ink, minimumSize: const Size(44, 44)),
     ),
     tabBarTheme: const TabBarThemeData(
       labelColor: blue,

@@ -274,7 +274,7 @@ class _CourseActionDialog extends StatelessWidget {
                   const SizedBox(width: 8),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF2457EB),
+                      backgroundColor: const Color(0xFF1f50ed),
                     ),
                     onPressed: () => onPrimary!(),
                     child: Text(primaryLabel ?? '저장'),

@@ -148,7 +148,7 @@ class _LandingAboutPageState extends State<LandingAboutPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -341,7 +341,7 @@ class _HeaderButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: Colors.white,
         backgroundColor: filled
-            ? const Color(0xFF6087FF)
+            ? const Color(0xFF4169eb)
             : Colors.white.withValues(alpha: 0),
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 9 : 15,
@@ -498,7 +498,7 @@ class _HeroCopy extends StatelessWidget {
           Text(
             '학생이 직접 쓴 풀이와 그래프 해석을 한 화면에서 읽고, AI가 채점 근거와 다음 학습 방향까지 이어줍니다.',
             style: GoogleFonts.inter(
-              color: const Color(0xFFEEF3FF),
+              color: const Color(0xFFeef2ff),
               fontSize: compact ? 14 : 18,
               height: 1.45,
               fontWeight: FontWeight.w600,
@@ -603,7 +603,7 @@ class _ActionButton extends StatelessWidget {
       onPressed: onTap,
       style: FilledButton.styleFrom(
         backgroundColor: primary
-            ? const Color(0xFF6087FF)
+            ? const Color(0xFF4169eb)
             : Colors.white.withValues(alpha: 0.13),
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -690,7 +690,7 @@ class _AboutSection extends StatelessWidget {
         final compact = constraints.maxWidth < 980;
         return Container(
           width: double.infinity,
-          color: const Color(0xFFF7F9FD),
+          color: const Color(0xFFf7f7f7),
           padding: EdgeInsets.fromLTRB(
             compact ? 20 : 56,
             compact ? 52 : 76,
@@ -706,7 +706,7 @@ class _AboutSection extends StatelessWidget {
                   Text(
                     '알아보기',
                     style: GoogleFonts.inter(
-                      color: const Color(0xFF2457EB),
+                      color: const Color(0xFF1f50ed),
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
                     ),
@@ -802,7 +802,7 @@ class _ProblemDemo extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.edit_note_rounded,
-                          color: Color(0xFF2457EB),
+                          color: Color(0xFF1f50ed),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -811,7 +811,7 @@ class _ProblemDemo extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
-                              color: const Color(0xFF2457EB),
+                              color: const Color(0xFF1f50ed),
                               fontSize: narrow ? 15 : 18,
                               fontWeight: FontWeight.w900,
                             ),
@@ -887,9 +887,9 @@ class _ProblemCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F9FD),
+        color: const Color(0xFFf7f7f7),
         borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0xFFDCE2ED)),
+        border: Border.all(color: const Color(0xFFdedede)),
       ),
       child: Text(
         'f(x)=x²-4x+3 의 x절편을 구하고, 그래프로 풀이를 검산하세요.',
@@ -945,7 +945,7 @@ class _GraphDemo extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.stacked_line_chart_rounded,
-                          color: Color(0xFF2457EB),
+                          color: Color(0xFF1f50ed),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -954,7 +954,7 @@ class _GraphDemo extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
-                              color: const Color(0xFF2457EB),
+                              color: const Color(0xFF1f50ed),
                               fontSize: narrow ? 15 : 18,
                               fontWeight: FontWeight.w900,
                             ),
@@ -1050,7 +1050,7 @@ class _DemoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0xFFDCE2ED)),
+        border: Border.all(color: const Color(0xFFdedede)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x14000000),
@@ -1095,7 +1095,7 @@ class _Timeline extends StatelessWidget {
                   width: showLabels ? 20 : 8,
                   height: 2,
                   color: progress >= points[i + 1]
-                      ? const Color(0xFF6087FF)
+                      ? const Color(0xFF4169eb)
                       : const Color(0xFFDDE5DD),
                 ),
             ],
@@ -1124,10 +1124,10 @@ class _TimelineItem extends StatelessWidget {
       width: 18,
       height: 18,
       decoration: BoxDecoration(
-        color: active ? const Color(0xFF6087FF) : Colors.white,
+        color: active ? const Color(0xFF4169eb) : Colors.white,
         shape: BoxShape.circle,
         border: Border.all(
-          color: active ? const Color(0xFF6087FF) : const Color(0xFFCBD8CB),
+          color: active ? const Color(0xFF4169eb) : const Color(0xFFCBD8CB),
         ),
       ),
       child: active
@@ -1147,7 +1147,7 @@ class _TimelineItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
-              color: active ? const Color(0xFF2457EB) : const Color(0xFF7A877D),
+              color: active ? const Color(0xFF1f50ed) : const Color(0xFF7A877D),
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -1262,7 +1262,7 @@ class _ScanPainter extends CustomPainter {
         Offset(0, y + 26),
         [
           Colors.transparent,
-          const Color(0xFF6087FF).withValues(alpha: 0.24),
+          const Color(0xFF4169eb).withValues(alpha: 0.24),
           Colors.transparent,
         ],
         const [0, 0.5, 1],
@@ -1272,7 +1272,7 @@ class _ScanPainter extends CustomPainter {
       Offset(0, y),
       Offset(size.width, y),
       Paint()
-        ..color = const Color(0xFF6087FF).withValues(alpha: 0.75)
+        ..color = const Color(0xFF4169eb).withValues(alpha: 0.75)
         ..strokeWidth = 2,
     );
   }
@@ -1299,7 +1299,7 @@ class _GraphPainter extends CustomPainter {
     final plot = Rect.fromLTWH(38, 14, size.width - 52, size.height - 42);
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFFF7F9FD),
+      Paint()..color = const Color(0xFFf7f7f7),
     );
     canvas.drawRect(plot, Paint()..color = Colors.white);
 
@@ -1552,7 +1552,7 @@ class _ProcessCard extends StatelessWidget {
         color: active ? const Color(0xFFF6FAF6) : Colors.white,
         borderRadius: BorderRadius.zero,
         border: Border.all(
-          color: active ? step.color : const Color(0xFFDCE2ED),
+          color: active ? step.color : const Color(0xFFdedede),
           width: active ? 1.4 : 1,
         ),
       ),
@@ -1670,7 +1670,7 @@ class _ContactButton extends StatelessWidget {
     return FilledButton.icon(
       onPressed: onContact,
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF6087FF),
+        backgroundColor: const Color(0xFF4169eb),
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -1691,16 +1691,16 @@ class _StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFF6087FF).withValues(alpha: 0.14),
+        color: const Color(0xFF4169eb).withValues(alpha: 0.14),
         borderRadius: BorderRadius.zero,
         border: Border.all(
-          color: const Color(0xFF6087FF).withValues(alpha: 0.36),
+          color: const Color(0xFF4169eb).withValues(alpha: 0.36),
         ),
       ),
       child: Text(
         label,
         style: GoogleFonts.inter(
-          color: const Color(0xFF2457EB),
+          color: const Color(0xFF1f50ed),
           fontSize: 12,
           fontWeight: FontWeight.w900,
         ),

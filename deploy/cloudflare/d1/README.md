@@ -3,7 +3,7 @@
 
 `python3 scripts/build_web.py --define AIFLOW_AI_ENABLED=false --define AIFLOW_D1_CLASSROOM=true`로 학생·교사 앱과 학부모 화면을 빌드한다. `scripts/publish_pages.py`는 이전 외부 API용이므로 D1 배포에는 사용하지 않는다.
 
-- D1 초기 스키마 순서는 `deploy/d1/migrations/0001_baseline.sql` → `catalog/0001_catalog.sql` → `api/0002`부터 `api/0006`까지다. 이미 적용된 마이그레이션과 DB 식별자를 먼저 확인한다. 기존 DB 이관과 예제 적재는 수행하지 않는다.
+- D1 초기 스키마 순서는 `deploy/d1/migrations/0001_baseline.sql` → `catalog/0001_catalog.sql` → `api/0002`부터 `api/0009`까지다. 이미 적용된 마이그레이션과 DB 식별자를 먼저 확인한다. 기존 DB 이관과 예제 적재는 수행하지 않는다.
 - API Worker의 `APP_DB`와 요청 제한 바인딩, 환경별 별도 `D1_SESSION_SECRET`이 필요하다. Pages는 `D1_API` 서비스 바인딩을 사용한다. 프리뷰의 DB와 Worker는 운영과 분리한다. 프리뷰 Pages에는 `API_MODE=d1-preview`, Worker에는 `D1_STAGE`, `D1_SIGNUP`, `D1_COURSES`, `D1_PRACTICE`, `D1_EXAM_PAPERS`를 각각 `preview`로 지정한다. 양쪽 Worker 환경에 `D1_CLASSROOM=enabled`, `D1_PARENT=enabled`가 필요하다.
 - 운영은 원격 무료 플랜 프리뷰에서 인증 및 전 역할 흐름을 확인한 후에만 전환한다. 호스트 `math-flow.pages.dev`, Pages `API_MODE=d1-production`, 별도 Worker `D1_STAGE=production`, `D1_RELEASE=verified`, `D1_DATABASE_NAME=aiflow-primary-d1`가 필요하다. 이름 변수는 바인딩 ID를 검증하지 않으므로 실제 D1 ID를 배포 전에 대조한다. 운영 회원가입은 기본값으로 닫히며 `D1_SIGNUP=enabled`일 때만 허용한다. 프리뷰 테스트 계정과 비밀값은 복사하지 않는다.
 - 교사 시험지 편집기에서 객관식 5지선다 문항을 직접 작성하거나 검수된 접근 가능 문항을 담는다. 교사 작성 문항은 자체 비공개 테이블에 저장한다. 한 과제당 서로 다른 문항 1~30개를 학생 아이디로 배정한다. 서버는 첫 선택을 저장하고 모든 문제를 제출하면 정답 수를 계산한다. 60% 이상 정답이면 코스 완료로 기록한다. 교사 제출 현황에는 기준 미달도 제출로 표시한다.
@@ -145,3 +145,12 @@ AI 화면만 끈다. 전체 FastAPI를 별도로 실행하는 검증에서는 �
 - 레벨 테스트는 25문항 30분이다. 1대1 대결은 10문항 20분이며 첫 20초 내 답안을 내기 전까지 상대를 찾는다. 상대가 없으면 연습으로 진행하며 순위에서 제외한다. Flutter의 주기적 조회를 사용한다.
 - 친구 수락 후 개인 메시지를 보낼 수 있다. 상세 평점의 상호 공유 권한은 별도로 유지한다. 그룹 채팅은 가입자에게만 공개한다.
 - 학원 반 초대와 수락, 출결, 공개 코스 배정, 제출 확인, 교사 보고서를 지원한다. 교사 작성 보고서와 서버가 계산하는 코스 성적은 별도로 관리한다. 수납과 상담 내역은 읽기만 지원한다.
+
+## 학생 선택 연습
+
+학생 웹의 오늘 화면에는 단원별로 세 문항을 무작위로 골라 주는 기능이 있다. API 배포 전 각 대상 DB에 `api/0009_drills.sql`을 적용한다. 기존 코스와 문항을 다시 넣지 않는다.
+
+- 로그인한 학생은 `GET /backend/student/drills`로 한국 날짜, 개인 또는 학급 구분, 일일 허용량과 잔여량을 받는다. 활성 학급의 학생은 10회, 그 외 학생은 3회다. 결제나 구독은 발생하지 않는다.
+- `POST /backend/student/drills`에 공개 단원 ID를 `unit`으로 보내면 서로 다른 세 문항의 인덱스를 돌려준다. 서버가 세트를 발급한 시점에 일일 횟수를 한 번 차감한다. 기기·학급이 바뀌어도 학생별 사용 횟수는 유지한다. 한국 날짜가 바뀐 뒤 첫 발급 때 카운터를 갱신한다.
+- 학급 배정, 코스 평가, 일반 교재와 문제집은 이 한도를 사용하지 않는다. 추가 연습의 답은 해당 연습 세트에서만 표시한다. 개인 화면의 자체 광고는 수능 심화 교재를 연다. 외부 광고 SDK, 광고 식별자, 맞춤 추적과 과금 경로가 없다.
+- `bash scripts/test_d1_worker_runtime.sh`로 로컬 D1을 검증한다. 프리뷰 테스트에는 전용 학생 계정의 토큰을 환경 변수 `AIFLOW_PREVIEW_TOKEN`으로 전달한다. `python3 tests/student_launch_browser.py https://<배포ID>.math-flow-classroom-641469e.pages.dev build/lab-content.json`은 연습 한 세트를 차감하고 미이수 코스 한 개를 완료한다. 운영에서는 실행하지 않는다.

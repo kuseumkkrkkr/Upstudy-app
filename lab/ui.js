@@ -672,6 +672,12 @@ document.addEventListener('submit', (e) => {
   const c = current(),
     quick = id === 'quick',
     q = quick ? skills[quickId()].ask(2) : manuscript(topic.key, 3)[id];
+  const practice = !quick && desk?.practice();
+  if (practice) {
+    practice[id] = {answer:n, ok:n===q.value, tries:(practice[id]?.tries || 0)+1};
+    render();
+    return;
+  }
   const last = quick ? (topic.rows ? c.checks?.[quickId()] : c.quick) : c.work[id];
   const record = {
     answer: n,

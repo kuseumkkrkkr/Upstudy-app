@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// 공용 색상/레이아웃 유틸: 코스 페이지 전반에서 함께 쓰는 상수 모음.
-const Color kCourseGreen = Color(0xFF2457EB);
-const Color kCourseLightGreen = Color(0xFF6087FF);
+const Color kCourseGreen = Color(0xFF1f50ed);
+const Color kCourseLightGreen = Color(0xFF4169eb);
 const Color kCourseBgGrey = Color(0xFFF7F7F7);
 const Color kCourseSurface = Colors.white;
 const Color kCourseBorder = Color(0x1A000000);

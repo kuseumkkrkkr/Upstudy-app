@@ -328,7 +328,7 @@ class _SchedulePageState extends State<SchedulePage> {
                         );
                       },
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF2457EB),
+                        backgroundColor: const Color(0xFF1f50ed),
                         minimumSize: const Size.fromHeight(56),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.zero,
@@ -626,7 +626,7 @@ class _ModeButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF2457EB) : Colors.transparent,
+          color: selected ? const Color(0xFF1f50ed) : Colors.transparent,
           borderRadius: BorderRadius.zero,
         ),
         child: Text(
@@ -1084,7 +1084,7 @@ class _TodaySummaryCard extends StatelessWidget {
               label: Text(savingPersonalTask ? '저장 중…' : '개인 일정 추가'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
-                backgroundColor: const Color(0xFF2457EB),
+                backgroundColor: const Color(0xFF1f50ed),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,
@@ -1132,10 +1132,10 @@ class _SummaryTaskItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFF2457EB) : Colors.white,
+        color: active ? const Color(0xFF1f50ed) : Colors.white,
         borderRadius: BorderRadius.zero,
         border: Border.all(
-          color: active ? const Color(0xFF2457EB) : const Color(0xFFE0E0E2),
+          color: active ? const Color(0xFF1f50ed) : const Color(0xFFE0E0E2),
         ),
       ),
       child: Row(

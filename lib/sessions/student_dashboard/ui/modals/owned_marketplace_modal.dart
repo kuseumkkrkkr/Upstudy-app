@@ -151,7 +151,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
     final label = widget.kind == 'exam' ? '시험지' : '문제집';
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       appBar: mobile
           ? null
           : AppBar(
@@ -365,7 +365,7 @@ class _OwnedMarketplaceModalState extends State<_OwnedMarketplaceModal> {
                 decoration: BoxDecoration(
                   color: completed
                       ? const Color(0xFFEAF7EF)
-                      : const Color(0xff2457eb),
+                      : const Color(0xff1f50ed),
                   borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Icon(
@@ -452,7 +452,7 @@ class _OwnedItemsStateCard extends StatelessWidget {
               width: 58,
               height: 58,
               decoration: BoxDecoration(
-                color: const Color(0xff2457eb),
+                color: const Color(0xff1f50ed),
                 borderRadius: const BorderRadius.all(Radius.circular(10)),
               ),
               child: Icon(icon, color: Colors.white, size: 28),
@@ -473,7 +473,7 @@ class _OwnedItemsStateCard extends StatelessWidget {
             FilledButton(
               onPressed: onAction,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2457EB),
+                backgroundColor: const Color(0xFF1f50ed),
                 minimumSize: const Size.fromHeight(52),
               ),
               child: Text(actionLabel),

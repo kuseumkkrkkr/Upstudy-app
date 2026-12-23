@@ -1,3 +1,4 @@
+import {drills} from './drills.mjs';
 import {restored,restore} from './restore.mjs';
 import {dashboard,dashboardPath} from './dashboard.mjs';
 import {classroom} from './classroom.mjs';
@@ -367,6 +368,7 @@ export async function d1Api(request, env) {
       return json({available:!await env.APP_DB.prepare('SELECT 1 FROM users WHERE username=?').bind(login).first()});
     }
     const assigned=env.D1_CLASSROOM==='enabled';
+    if (assigned && path==='/student/drills') return await drills(request,env.APP_DB,await currentUser(request,env),body,json,fail);
     if (env.D1_DASHBOARD==='enabled' && method==='GET' && path==='/courses') {
       const user=await currentUser(request,env);
       if(!user)return fail(401,'로그인이 필요합니다.');

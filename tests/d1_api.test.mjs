@@ -157,3 +157,30 @@ test('pre-provisioned admin must activate once before sign-in',async t=>{
   assert.equal((await post(call,'/admin/login',{username,credential_v1},200)).role,'admin');
   assert.equal(db.prepare("SELECT status FROM users WHERE user_id='a'").get().status,'');
 });
+
+test('optional drills have atomic student allowances independent of course access',async t=>{
+  const {db,call,env}=make(t);
+  env.D1_CLASSROOM='enabled';
+  db.exec(readFileSync(new URL('../deploy/cloudflare/d1/api/0009_drills.sql',import.meta.url),'utf8'));
+  const unit='lab-v1-quad', path='/student/drills';
+  db.prepare("INSERT INTO d1_catalog_content(content_id,kind,title,state,source_hash,payload) VALUES (?,'problem_book','수학','published',?,?)")
+    .run('problem_book:'+unit,'a'.repeat(64),JSON.stringify({items:[1,2,3,4,5,6]}));
+  assert.equal((await call(path)).status,401);
+  const {token,user_id}=await post(call,'/auth/register',student(),201);
+  const use=()=>call(path,{token,method:'POST',data:{unit,limit:999}});
+  const status=async()=> (await call(path,{token})).json();
+  assert.equal((await status()).remaining,3);
+  assert.equal((await call(path,{token,method:'POST',data:{unit:'lab-v1-absent'}})).status,404);
+  const results=await Promise.all(Array.from({length:5},use));
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,200,200,429,429]);
+  const set=await results.find(r=>r.ok).json();
+  assert.equal(new Set(set.indices).size,3);
+  assert.equal((await status()).remaining,0);
+  db.prepare("INSERT INTO academy_group_member(member_id,group_id,user_id) VALUES ('m','g',?)").run(user_id);
+  assert.equal((await status()).remaining,7);
+  assert.equal((await use()).status,200);
+  db.exec("UPDATE academy_group_member SET status='inactive'");
+  assert.equal((await use()).status,429);
+  db.exec("UPDATE d1_drill_usage SET day='2020-01-01'");
+  assert.equal((await (await use()).json()).remaining,2);
+});

@@ -3,7 +3,7 @@
 이 디렉터리는 교재 뷰어와 독립인 HTML 아티팩트다. 학생 웹 로그인 화면과 대시보드에서 /lab/으로 이동한다. 파일로 열면 게스트만 지원한다.
 
 - `node lab/pack.mjs build/pages/lab`은 선수 관계 검사와 원고 정답 대조를 거쳐 HTML 한 파일을 만든다. `scripts/build_web.py`도 이 단계를 실행한다.
-- `node lab/pack.mjs seed build/lab-content.json`과 `python3 lab/seed.py build/lab-content.json > build/lab.sql`로 서버 전용 문제와 코스를 만든다. JSON과 SQL을 정적 파일 폴더에 넣지 않는다. 새 ID만 삽입하며 기존 데이터가 있으면 충돌한다. 프리뷰와 운영 DB를 구분하고 102코스, 612문항, 자동 채점 결과와 권한 검사를 확인한다.
+- `node lab/pack.mjs seed build/lab-content.json`과 `python3 lab/seed.py build/lab-content.json > build/lab.sql`로 서버 전용 문제와 코스를 만든다. JSON과 SQL을 정적 파일 폴더에 넣지 않는다. 새 ID만 삽입하며 기존 데이터가 있으면 충돌한다. 프리뷰와 운영 DB를 구분하고 109코스, 654문항, 자동 채점 결과와 권한 검사를 확인한다.
 - 개발 검사는 `python3 -m unittest discover -s tests -p test_math_lab.py`로 재현한다. HTML은 외부 스크립트를 요구하지 않는다. 브라우저의 인쇄 버튼으로 문제편과 해설편을 출력한다.
 
 ## 학습 설계

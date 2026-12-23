@@ -147,7 +147,7 @@ class _StudentAcademyPageState extends State<StudentAcademyPage> {
     final academy = _academy;
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(

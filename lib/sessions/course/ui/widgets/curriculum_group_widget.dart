@@ -161,14 +161,14 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: const Color(0xFF2457EB).withValues(alpha: 0.08),
+            color: const Color(0xFF1f50ed).withValues(alpha: 0.08),
             borderRadius: BorderRadius.zero,
           ),
           child: Icon(
             icon,
             color: isCompleted
-                ? const Color(0xFF6087FF)
-                : const Color(0xFF2457EB),
+                ? const Color(0xFF4169eb)
+                : const Color(0xFF1f50ed),
           ),
         ),
         title: Text(
@@ -176,7 +176,7 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
           style: GoogleFonts.inter(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF2457EB),
+            color: const Color(0xFF1f50ed),
           ),
         ),
         subtitle: Text(
@@ -184,7 +184,7 @@ class _CurriculumGroupWidgetState extends State<CurriculumGroupWidget> {
           style: GoogleFonts.inter(fontSize: 12, color: Colors.black54),
         ),
         trailing: isCompleted
-            ? const Icon(Icons.check_circle, color: Color(0xFF6087FF))
+            ? const Icon(Icons.check_circle, color: Color(0xFF4169eb))
             : const Icon(Icons.chevron_right, color: Colors.black38),
         onTap: isCompleted
             ? null

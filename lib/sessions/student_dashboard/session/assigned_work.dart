@@ -52,11 +52,11 @@ class _PendingAssignmentState extends State<PendingAssignment> {
         orElse: () => tasks.first,
       );
       return Material(
-        color: const Color(0xffeef3ff),
+        color: const Color(0xffeef2ff),
         child: ListTile(
           leading: const Icon(
             Icons.assignment_outlined,
-            color: Color(0xff2457eb),
+            color: Color(0xff1f50ed),
           ),
           title: Text(
             task['title'] as String,
@@ -292,7 +292,7 @@ class _SolveState extends State<_Solve> {
             ContentBlocksView(blocks: parseContentBlocks(data['quest_title'])),
             for (var n = 0; n < options.length; n++)
               ListTile(
-                tileColor: answers[id] == n ? const Color(0xffeef3ff) : null,
+                tileColor: answers[id] == n ? const Color(0xffeef2ff) : null,
                 leading: Icon(
                   answers[id] == n
                       ? Icons.radio_button_checked
@@ -332,7 +332,7 @@ class _SolveState extends State<_Solve> {
                 if (qs != null) ...[
                   LinearProgressIndicator(
                     value: answers.length / qs.length,
-                    color: const Color(0xff2457eb),
+                    color: const Color(0xff1f50ed),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(14),

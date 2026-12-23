@@ -169,7 +169,7 @@ class _SignupPageState extends State<SignupPage> {
     // 작동 원리: 인증 전용 스크롤 캔버스만 구성해 사용자·알림 상단바와
     // 인증이 필요한 데이터 접근을 분리하고, 좁은 화면은 한 열로 안전하게 흐르게 한다.
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => ClipRect(
@@ -490,7 +490,7 @@ class _SignupPageState extends State<SignupPage> {
     Widget buildCopy({required bool compact}) => Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: compact ? const Color(0xFFEEF3FF) : const Color(0xFF2457EB),
+        color: compact ? const Color(0xFFeef2ff) : const Color(0xFF1f50ed),
         borderRadius: const BorderRadius.all(Radius.circular(10)),
       ),
       child: Column(
@@ -599,7 +599,7 @@ class _SignupPageState extends State<SignupPage> {
   Widget _primaryButton(String label, VoidCallback? onPressed) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: const Color(0xFF2457EB),
+      backgroundColor: const Color(0xFF1f50ed),
       minimumSize: const Size.fromHeight(50),
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(Radius.circular(10)),
@@ -703,7 +703,7 @@ class _SignupLogo extends StatelessWidget {
     height: 34,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: const Color(0xFF2457EB),
+      color: const Color(0xFF1f50ed),
       borderRadius: const BorderRadius.all(Radius.circular(10)),
     ),
     child: const Text(
@@ -750,7 +750,7 @@ class _SignupSteps extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     color: stage == item.$1
-                        ? const Color(0xff2457eb)
+                        ? const Color(0xff1f50ed)
                         : Colors.black54,
                     fontWeight: stage == item.$1
                         ? FontWeight.w900

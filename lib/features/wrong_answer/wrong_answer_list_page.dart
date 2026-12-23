@@ -20,7 +20,7 @@ Future<T?> showWrongAnswerReviewPreview<T>({required BuildContext context}) {
       context: navigator.context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
@@ -129,7 +129,7 @@ class _ReviewPreviewDialog extends StatelessWidget {
     if (mobileSheet) {
       return Material(
         key: const ValueKey('review-preview-mobile-sheet'),
-        color: const Color(0xFFF7F9FD),
+        color: const Color(0xFFf7f7f7),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -177,7 +177,7 @@ class _ReviewPreviewDialog extends StatelessWidget {
                   onPressed: openDetails,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(56),
-                    backgroundColor: const Color(0xff2457eb),
+                    backgroundColor: const Color(0xff1f50ed),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.zero,
                     ),

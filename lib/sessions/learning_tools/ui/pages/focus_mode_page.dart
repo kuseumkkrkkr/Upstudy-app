@@ -359,10 +359,10 @@ class _TimePreset extends StatelessWidget {
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: onTap,
     style: OutlinedButton.styleFrom(
-      backgroundColor: selected ? const Color(0xFF2457EB) : Colors.white,
+      backgroundColor: selected ? const Color(0xFF1f50ed) : Colors.white,
       foregroundColor: selected ? Colors.white : const Color(0xFF52525B),
       side: BorderSide(
-        color: selected ? const Color(0xFF2457EB) : const Color(0xFFE4E4E7),
+        color: selected ? const Color(0xFF1f50ed) : const Color(0xFFE4E4E7),
       ),
       shape: const StadiumBorder(),
     ),

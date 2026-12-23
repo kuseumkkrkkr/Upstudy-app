@@ -42,8 +42,8 @@ import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/course_service.dart';
 import 'package:s11/sessions/course/session/course_learning_page.dart';
 
-const _green = Color(0xFF2457EB);
-const _lightGreen = Color(0xFF6087FF);
+const _green = Color(0xFF1f50ed);
+const _lightGreen = Color(0xFF4169eb);
 const _grey = Color(0xFFC9C9C9);
 
 const List<Color> _activityTileColors = [
@@ -430,7 +430,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
       (4, '전체', Icons.grid_view_outlined),
     ];
     void write() => showStudentToolModal(context, const NotepadPage());
-    const royal = Color(0xff2457eb);
+    const royal = Color(0xff1f50ed);
     final tabs = [
       for (final (i, title, icon) in destinations)
         Semantics(
@@ -550,31 +550,16 @@ class _MainStudentPageState extends State<MainStudentPage> {
         final library = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const nb.IndexRule('학습 자료', end: '01'),
-            const SizedBox(height: 12),
+            const nb.IndexRule('내 서재'),
+            const SizedBox(height: 8),
+            _ShelfEntry('코스', '순서대로 학습하고 평가 받기', Icons.route_outlined, _handleCourseTap, Colors.black),
             if (showMathLab) ...[
-              nb.Chapter(
-                '교재',
-                '개념을 읽고 직접 실험하기',
-                Icons.auto_stories_outlined,
-                () => showBookLibraryModal(context: context),
-              ),
-              nb.Chapter(
-                '문제집',
-                '단원별 연습과 수능 심화',
-                Icons.edit_note_outlined,
-                () => showOwnedMarketplaceModal(
-                  context: context,
-                  kind: 'problem_set',
-                ),
-              ),
+              _ShelfEntry('교재', '개념 읽기와 그래프 실험', Icons.auto_stories_outlined,
+                () => showBookLibraryModal(context: context), royal),
+              _ShelfEntry('문제집', '단원별 연습과 수능 심화', Icons.edit_note_outlined,
+                () => showOwnedMarketplaceModal(context: context, kind: 'problem_set'), const Color(0xff444444)),
             ],
-            nb.Chapter(
-              '코스',
-              '학습 순서와 이수 조건',
-              Icons.route_outlined,
-              _handleCourseTap,
-            ),
+            const SizedBox(height: 20),
             if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
               nb.Chapter(
                 '배정된 과제',
@@ -717,7 +702,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  nb.IndexRule(
+                  if (_tab == 0) nb.IndexRule(
                     label,
                     end:
                         (_displayName?.characters.take(10).toString() ??
@@ -753,7 +738,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       page: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const nb.IndexRule('학습 도구', end: '02'),
+                          const nb.IndexRule('학습 도구'),
                           const SizedBox(height: 18),
                           tools,
                         ],
@@ -769,7 +754,14 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('노트패드 열기'),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
+                    nb.Chapter(
+                      '오답 노트',
+                      '다시 풀 문제 확인하기',
+                      Icons.replay_outlined,
+                      () => Navigator.pushNamed(context, AppRoutes.wrongAnswers),
+                    ),
+                    const SizedBox(height: 24),
                     const nb.IndexRule('학습 기록'),
                   ],
                   if (_tab == 2) const _BottomSection(),
@@ -878,6 +870,43 @@ class _CourseLoaderState extends State<_CourseLoader> {
   }
 }
 
+class _ShelfEntry extends StatelessWidget {
+  const _ShelfEntry(this.title, this.subtitle, this.icon, this.open, this.color);
+  final String title, subtitle;
+  final IconData icon;
+  final VoidCallback open;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    child: InkWell(
+      onTap: open,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xffe5e5e5)))),
+        child: Row(children: [
+          Container(
+            width: 48, height: 62,
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
+            child: Row(children: [
+              const SizedBox(width: 6), const VerticalDivider(width: 1, color: Colors.white38),
+              Expanded(child: Icon(icon, color: Colors.white, size: 22)),
+            ]),
+          ),
+          const SizedBox(width: 16),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+            const SizedBox(height: 4),
+            Text(subtitle, style: const TextStyle(fontSize: 14, color: Color(0xff555555))),
+          ])),
+          const Icon(Icons.chevron_right, size: 21),
+        ]),
+      ),
+    ),
+  );
+}
+
 class _Header extends StatelessWidget {
   const _Header({required this.home, required this.onProfileChanged});
   final VoidCallback home;
@@ -896,7 +925,7 @@ class _Header extends StatelessWidget {
           TextButton.icon(
             key: const ValueKey('student-brand-home'),
             onPressed: home,
-            icon: const Icon(Icons.functions_rounded, color: Color(0xff2457eb), size: 25),
+            icon: const Icon(Icons.functions_rounded, color: Color(0xff1f50ed), size: 25),
             label: const Text(
               'AIFlow',
               style: TextStyle(
@@ -1079,7 +1108,7 @@ class _StatPagerState extends State<StatPager> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.zero,
             color: isActive
-                ? const Color(0xFF2457EB)
+                ? const Color(0xFF1f50ed)
                 : Colors.black.withValues(alpha: 0.35),
           ),
         );
@@ -3155,7 +3184,7 @@ class _ActivityHistorySheetState extends State<_ActivityHistorySheet> {
                     Container(
                       padding: EdgeInsets.all(14 * scale),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7F9FD),
+                        color: const Color(0xFFf7f7f7),
                         borderRadius: BorderRadius.zero,
                         border: Border.all(
                           color: Colors.black.withValues(alpha: 0.05),

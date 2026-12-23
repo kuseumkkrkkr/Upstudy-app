@@ -129,7 +129,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                   hintText: '단원명 또는 과목 검색',
                   prefixIcon: const Icon(
                     Icons.search,
-                    color: Color(0xff2457eb),
+                    color: Color(0xff444444),
                   ),
                   isDense: true,
                 ),
@@ -144,7 +144,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      selectedColor: const Color(0xff2457eb),
+                      selectedColor: const Color(0xff1f50ed),
                       showCheckmark: false,
                       labelStyle: TextStyle(
                         color: filter == name
@@ -233,7 +233,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                             children: [
                               if (first)
                                 Container(
-                                  color: const Color(0xffeef3ff),
+                                  color: const Color(0xfff6f6f6),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 10,
@@ -241,7 +241,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                   child: Text(
                                     item['subject'],
                                     style: const TextStyle(
-                                      color: Color(0xff1946cb),
+                                      color: Color(0xff191919),
                                       fontWeight: FontWeight.w800,
                                       fontSize: 14,
                                     ),
@@ -257,11 +257,11 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                     vertical: 4,
                                   ),
                                   leading: Container(
-                                    width: 38,
-                                    height: 38,
+                                    width: 36,
+                                    height: 46,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xffeef3ff),
-                                      borderRadius: BorderRadius.circular(10),
+                                      color: const Color(0xfff6f6f6),
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Icon(
                                       switch (widget.kind) {
@@ -269,8 +269,8 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                         '문제집' => Icons.edit_note_outlined,
                                         _ => Icons.route_outlined,
                                       },
-                                      color: const Color(0xff2457eb),
-                                      size: 22,
+                                      color: const Color(0xff222222),
+                                      size: 21,
                                     ),
                                   ),
                                   title: Text(
@@ -297,7 +297,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                         )
                                       : const Icon(
                                           Icons.chevron_right,
-                                          color: Color(0xff2457eb),
+                                          color: Color(0xff444444),
                                         ),
                                   onTap: () => open(item),
                                 ),

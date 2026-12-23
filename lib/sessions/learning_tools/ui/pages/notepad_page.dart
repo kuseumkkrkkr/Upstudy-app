@@ -509,7 +509,7 @@ class _NotepadPageState extends State<NotepadPage>
               _scheduleSave();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2457EB),
+              backgroundColor: const Color(0xFF1f50ed),
               foregroundColor: Colors.white,
             ),
             child: const Text('삭제'),
@@ -545,10 +545,10 @@ class _NotepadPageState extends State<NotepadPage>
     final isDark = theme.brightness == Brightness.dark;
     final isMobile = isStudentDensityMobile(context);
     // 학습 도구 세션 레퍼런스에 맞춰 캔버스와 툴바를 중립 흑백으로 고정한다.
-    const bgColor = Color(0xFFF7F9FD);
+    const bgColor = Color(0xFFf7f7f7);
     const paperColor = Colors.white;
     const sidebarBg = Colors.white;
-    const sidebarBorder = Color(0xFFDCE2ED);
+    const sidebarBorder = Color(0xFFdedede);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -939,7 +939,7 @@ class _MobileNotepadAction extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 54),
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF2457EB) : Colors.transparent,
+              color: selected ? const Color(0xFF1f50ed) : Colors.transparent,
               borderRadius: const BorderRadius.all(Radius.circular(10)),
             ),
             child: Column(
@@ -1010,7 +1010,7 @@ class _MobileColorChoice extends StatelessWidget {
           color: color,
           shape: BoxShape.circle,
           border: Border.all(
-            color: selected ? const Color(0xFF2457EB) : Colors.transparent,
+            color: selected ? const Color(0xFF1f50ed) : Colors.transparent,
             width: 3,
             strokeAlign: BorderSide.strokeAlignOutside,
           ),
@@ -1044,7 +1044,7 @@ class _MobileWidthChoice extends StatelessWidget {
       child: Container(
         height: 48,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF2457EB) : const Color(0xFFEEF3FF),
+          color: selected ? const Color(0xFF1f50ed) : const Color(0xFFeef2ff),
           borderRadius: const BorderRadius.all(Radius.circular(10)),
         ),
         alignment: Alignment.center,
@@ -1081,7 +1081,7 @@ class _MobileToolSettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFF7F9FD),
+      color: const Color(0xFFf7f7f7),
       borderRadius: const BorderRadius.all(Radius.circular(10)),
       child: InkWell(
         onTap: () => onChanged(!value),
@@ -1148,7 +1148,7 @@ class _NotepadHeader extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: mobile ? 14 : 24),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFDCE2ED))),
+        border: Border(bottom: BorderSide(color: Color(0xFFdedede))),
       ),
       child: Row(
         children: [
@@ -1184,7 +1184,7 @@ class _NotepadHeader extends StatelessWidget {
             icon: const Icon(Icons.close_rounded),
             style: IconButton.styleFrom(
               shape: const CircleBorder(
-                side: BorderSide(color: Color(0xFFDCE2ED)),
+                side: BorderSide(color: Color(0xFFdedede)),
               ),
             ),
           ),
@@ -1256,8 +1256,8 @@ class _RightSidebar extends StatelessWidget {
     final iconColor = isDark ? Colors.white70 : const Color(0xFF8E8E93);
     final selectedBg = isDark
         ? const Color(0xFF3A3A3C)
-        : const Color(0xFFEEF3FF);
-    final selectedIconColor = const Color(0xFF2457EB);
+        : const Color(0xFFeef2ff);
+    final selectedIconColor = const Color(0xFF1f50ed);
 
     return Container(
       width: 56,
@@ -1548,7 +1548,7 @@ class _ColorPanel extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: penColor == color
-                        ? (isDark ? Colors.white : const Color(0xFF2457EB))
+                        ? (isDark ? Colors.white : const Color(0xFF1f50ed))
                         : Colors.transparent,
                     width: 2,
                   ),
@@ -1601,7 +1601,7 @@ class _WidthPanel extends StatelessWidget {
         ? Colors.white.withValues(alpha: 0.15)
         : Colors.black.withValues(alpha: 0.08);
     final chipBg = isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF5F5F7);
-    final selectedColor = const Color(0xFF2457EB);
+    final selectedColor = const Color(0xFF1f50ed);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -1626,7 +1626,7 @@ class _WidthPanel extends StatelessWidget {
                   color: penWidth == width
                       ? (isDark
                             ? const Color(0xFF4A4A4C)
-                            : const Color(0xFFEEF3FF))
+                            : const Color(0xFFeef2ff))
                       : Colors.transparent,
                   borderRadius: const BorderRadius.all(Radius.circular(10)),
                   border: Border.all(

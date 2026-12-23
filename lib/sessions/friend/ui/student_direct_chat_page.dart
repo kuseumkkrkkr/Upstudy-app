@@ -306,7 +306,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
               decoration: InputDecoration(
                 hintText: '메시지 입력',
                 filled: true,
-                fillColor: const Color(0xFFF7F9FD),
+                fillColor: const Color(0xFFf7f7f7),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 15,
                   vertical: 12,
@@ -323,7 +323,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
             key: const ValueKey('mobile-chat-send'),
             onPressed: _sending ? null : _sendMessage,
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFF2457EB),
+              backgroundColor: const Color(0xFF1f50ed),
               foregroundColor: Colors.white,
               minimumSize: const Size(46, 46),
             ),
@@ -434,7 +434,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                     FilledButton(
                       onPressed: () => _controller.clear(),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF2457EB),
+                        backgroundColor: const Color(0xFF1f50ed),
                         minimumSize: const Size.fromHeight(46),
                       ),
                       child: const Text('새 메시지'),
@@ -525,7 +525,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
                                   FilledButton(
                                     onPressed: _sending ? null : _sendMessage,
                                     style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFF2457EB),
+                                      backgroundColor: const Color(0xFF1f50ed),
                                       minimumSize: const Size(58, 54),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.zero,

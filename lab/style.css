@@ -735,27 +735,27 @@ footer span {
 }
 
 /* The notebook grid belongs to the paper, never to text or plotted data. */
-body{background:#fff;color:#101216;accent-color:#2457eb}
-header{border-color:#dce2ed}
+body{background:#fff;color:#101216;accent-color:#1f50ed}
+header{border-color:#dedede}
 nav{counter-reset:section}
 nav button{counter-increment:section;color:#494949}
 nav button::before{content:counter(section,decimal-leading-zero);font:12px monospace;margin-right:6px}
-nav .on{color:#2457eb;border-color:#2457eb}
+nav .on{color:#1f50ed;border-color:#1f50ed}
 #topics{border:1px solid #cdcdcb;padding:16px;background:#fff}
-#topics .hardlinks .on,.primary,.primary:hover,.parts button.on,.choice .chosen{background:#2457eb;color:white;border-color:#2457eb}
+#topics .hardlinks .on,.primary,.primary:hover,.parts button.on,.choice .chosen{background:#1f50ed;color:white;border-color:#1f50ed}
 #topics .hardlinks button{min-height:42px}
 .heading{border-block:1px solid #191919;padding:22px;background:linear-gradient(90deg,#1616160b 1px,transparent 1px),linear-gradient(#1616160b 1px,transparent 1px),white;background-size:22px 22px}
 .heading p{margin-bottom:0;color:#373737}
-.folio{display:inline-block;background:#2457eb;color:white;padding:3px 9px;margin-right:8px}
+.folio{display:inline-block;background:#1f50ed;color:white;padding:3px 9px;margin-right:8px}
 .card{border-color:#cececc;box-shadow:none}
-.insight{background:#eef3ff;color:#101216}
+.insight{background:#f5f5f5;color:#101216}
 .insight :is(.formula,.kicker,p){color:#183778}
 #memo{border-block:1px solid #cdcdcb;background:white;padding:0 14px;margin:12px 0}
 #memo summary{font-weight:700;padding:10px 0;cursor:pointer}
 #memo label{font-weight:650}
 #memoText{display:block;box-sizing:border-box;width:100%;padding:0 12px;background:repeating-linear-gradient(#fff 0 29px,#ddd 29px 30px);line-height:30px;font-family:inherit;font-size:16px;border:1px solid #ccc;resize:vertical;margin:8px 0}
 #memoStatus{display:block;margin-bottom:12px}
-:focus-visible{outline:2px solid #2457eb;outline-offset:3px}
+:focus-visible{outline:2px solid #1f50ed;outline-offset:3px}
 @media(max-width:680px){
   nav button::before{display:none}
   #topics{padding:10px;margin-block:12px}
@@ -778,7 +778,7 @@ nav .on{color:#2457eb;border-color:#2457eb}
   #memo summary{padding-left:0}
   .heading{background:none;border-top:none;padding:6px 0 20px;margin-top:0}
   .heading h1{letter-spacing:-.055em}
-  nav .on{background:#2457eb;color:white;border-color:#2457eb}
+  nav .on{background:#1f50ed;color:white;border-color:#1f50ed}
   nav button{padding-inline:12px}
   nav{gap:0}
 }
@@ -808,12 +808,24 @@ nav .on{color:#2457eb;border-color:#2457eb}
 
 @media screen {
   body:not(.focused) :is(.card, .heading, .question, #topics, #memo, .insight) {
-    border: 1px solid #dce2ed;
+    border: 1px solid #dedede;
     border-radius: 12px;
   }
   body:not(.focused) :is(button, input, select, textarea) { border-radius: 9px }
   body:not(.focused) :is(.link, .kicker, #memo summary, .controls output) { color: #1946cb }
   body:not(.focused) :is(.primary:hover, .parts button.on:hover) { background: #1946cb }
-  body:not(.focused) .good { background:#eef3ff; border-color:#b6cbff }
-  body:not(.focused) .hint { border-left: 3px solid #2457eb; background:#f7f9fd }
+  body:not(.focused) .good { background:#f5f5f5; border-color:#b6cbff }
+  body:not(.focused) .hint { border-left: 3px solid #1f50ed; background:#f8f8f8 }
+}
+
+@media screen {
+  body:not(.focused) .heading { border:0;border-bottom:1px solid #dedede;border-radius:0;padding:12px 0 20px }
+  body:not(.focused) .heading h1 { font-size:clamp(25px,3vw,36px);letter-spacing:-.04em }
+  body:not(.focused) :is(.card,.question,.insight) { border-radius:8px }
+  body:not(.focused) :is(.heading .kicker,.insight p,#memo summary) { color:#414141 }
+  body:not(.focused) .folio { background:#f1f1f1;color:#191919;border-radius:4px }
+  body:not(.focused) .question { line-height:1.7;word-break:keep-all;overflow-wrap:anywhere }
+  body:not(.focused) .choice button { min-height:46px }
+  body:not(.focused) .choice button.chosen { color:white;background:#1f50ed }
+  body:not(.focused) .card :is(input,textarea,select) { font-size:16px }
 }

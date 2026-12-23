@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const primary = Color(0xff2457eb);
-  static const primaryLight = Color(0xff6087ff);
-  static const tint = Color(0xffeef3ff);
-  static const border = Color(0xffdce2ed);
-  static const background = Color(0xfff7f9fd);
+  static const primary = Color(0xff1f50ed);
+  static const primaryLight = Color(0xff4169eb);
+  static const tint = Color(0xffeef2ff);
+  static const border = Color(0xffdedede);
+  static const background = Color(0xfff7f7f7);
   static const headerGreen = primary;
   static const cardBg = Colors.white;
 

@@ -198,7 +198,10 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
         SizedBox(height: isAuthMobile(context) ? 12 : 18),
-        ElevatedButton.icon(
+        if (!showMathLab &&
+            (const String.fromEnvironment('KAKAO_JAVASCRIPT_APP_KEY').isNotEmpty ||
+             const String.fromEnvironment('KAKAO_NATIVE_APP_KEY').isNotEmpty))
+          ElevatedButton.icon(
           onPressed: _loading ? null : _loginWithKakao,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.background,
@@ -223,7 +226,7 @@ class _LoginPageState extends State<LoginPage> {
           label: Text(_loading ? '' : '카카오로 계속하기'),
         ),
         if (showMathLab)
-          TextButton.icon(
+          OutlinedButton.icon(
             onPressed: () => openMathLab(),
             icon: const Icon(Icons.auto_graph_rounded),
             label: const Text('로그인 없이 수학 실험실 체험하기'),
@@ -309,9 +312,11 @@ class StudentSignInTitle extends StatelessWidget {
               letterSpacing: -.6,
             ),
           ),
+          Spacer(),
+          Text('학생용', style: TextStyle(fontSize: 14, color: AuthDesignTokens.muted, fontWeight: FontWeight.w600)),
         ],
       ),
-      SizedBox(height: 24),
+      SizedBox(height: 34),
       Text(
         '학생 로그인',
         style: TextStyle(
@@ -322,7 +327,7 @@ class StudentSignInTitle extends StatelessWidget {
       ),
       SizedBox(height: 6),
       Text(
-        '로그인하고 지난 학습을 이어가세요.',
+        '지난 학습을 이어가세요.',
         style: TextStyle(color: AuthDesignTokens.muted, fontSize: 15),
       ),
     ],

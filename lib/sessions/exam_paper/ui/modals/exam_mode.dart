@@ -624,7 +624,7 @@ class _ExamBuildModalState extends State<_ExamBuildModal> {
                               _applyPaperTypeRules();
                             });
                           },
-                    selectedColor: const Color(0xFF2457EB),
+                    selectedColor: const Color(0xFF1f50ed),
                     backgroundColor: const Color(0xFFEFEFEF),
                     showCheckmark: false,
                   );
@@ -676,7 +676,7 @@ class _ExamBuildModalState extends State<_ExamBuildModal> {
                     onChanged: _submitting
                         ? null
                         : (value) => setState(() => _saveToLibrary = value),
-                    activeThumbColor: const Color(0xFF2457EB),
+                    activeThumbColor: const Color(0xFF1f50ed),
                   ),
                 ],
               ),
@@ -721,7 +721,7 @@ class _ExamBuildModalState extends State<_ExamBuildModal> {
                                 _applyCsatSelections();
                               });
                             },
-                      selectedColor: const Color(0xFF2457EB),
+                      selectedColor: const Color(0xFF1f50ed),
                       backgroundColor: const Color(0xFFEFEFEF),
                       showCheckmark: false,
                     );
@@ -769,7 +769,7 @@ class _ExamBuildModalState extends State<_ExamBuildModal> {
                   ElevatedButton(
                     onPressed: _submitting ? null : _submitExam,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2457EB),
+                      backgroundColor: const Color(0xFF1f50ed),
                       foregroundColor: Colors.white,
                     ),
                     child: _submitting

@@ -221,7 +221,7 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
                       Navigator.of(context).pop(tags);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2457EB),
+                      backgroundColor: const Color(0xFF1f50ed),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero,

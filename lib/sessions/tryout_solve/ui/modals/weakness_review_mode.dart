@@ -547,7 +547,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
 
   // 필요 변수: 화면 배율과 필터된 풀이 기록. 작동 원리: 선택·태그·재시도 상태를 밀도 높은 기록 카드로 표시한다.
   Widget _buildRecordPanel(double scale) {
-    const green = Color(0xFF2457EB);
+    const green = Color(0xFF1f50ed);
     final attempts = _filteredAttempts;
     return Container(
       padding: EdgeInsets.all(14 * scale),
@@ -973,7 +973,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                                   style: TextStyle(
                                     fontSize: 12 * scale,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF2457EB),
+                                    color: const Color(0xFF1f50ed),
                                   ),
                                 ),
                               ),
@@ -1076,12 +1076,12 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                     height: size,
                     decoration: BoxDecoration(
                       color: active
-                          ? const Color(0xFF2457EB).withValues(alpha: 0.12)
+                          ? const Color(0xFF1f50ed).withValues(alpha: 0.12)
                           : Colors.grey.shade300,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: active
-                            ? const Color(0xFF2457EB)
+                            ? const Color(0xFF1f50ed)
                             : Colors.grey.shade500,
                       ),
                     ),
@@ -1092,7 +1092,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                       style: TextStyle(
                         fontSize: 11 * scale,
                         color: active
-                            ? const Color(0xFF2457EB)
+                            ? const Color(0xFF1f50ed)
                             : Colors.grey.shade700,
                       ),
                     ),
@@ -1126,7 +1126,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                           value: total == 0 ? 0 : value / total,
                           minHeight: 8,
                           backgroundColor: Colors.grey.shade200,
-                          color: const Color(0xFF2457EB),
+                          color: const Color(0xFF1f50ed),
                         ),
                       ),
                       SizedBox(width: 8 * scale),
@@ -1254,7 +1254,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                       style: TextStyle(
                         fontSize: 12 * scale,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF2457EB),
+                        color: const Color(0xFF1f50ed),
                       ),
                     ),
                 ],
@@ -1275,7 +1275,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 child: ElevatedButton.icon(
                   onPressed: questions.isEmpty ? null : _startOxQuiz,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2457EB),
+                    backgroundColor: const Color(0xFF1f50ed),
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(
                       horizontal: 14 * scale,
@@ -1416,7 +1416,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
 
   // 필요 변수: 조회 기간·선택 문제·화면 배율. 작동 원리: 기간 필터와 일괄 다시 풀기 동작을 한 패널로 구성한다.
   Widget _buildFilterPanel(double scale) {
-    const green = Color(0xFF2457EB);
+    const green = Color(0xFF1f50ed);
     final filtered = _filteredAttempts;
 
     return Container(
@@ -1536,7 +1536,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 label: Text(_selectMode ? '선택 모드 종료' : '선택 다시풀기'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: green,
-                  side: const BorderSide(color: Color(0xFF2457EB), width: 1),
+                  side: const BorderSide(color: Color(0xFF1f50ed), width: 1),
                   padding: EdgeInsets.symmetric(vertical: 10 * scale),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.zero,
@@ -1627,12 +1627,12 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                     decoration: BoxDecoration(
                       color: isTutor
                           ? Colors.white
-                          : const Color(0xFF2457EB).withValues(alpha: 0.1),
+                          : const Color(0xFF1f50ed).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.zero,
                       border: Border.all(
                         color: isTutor
                             ? const Color(0xFFE5E7EB)
-                            : const Color(0xFF2457EB).withValues(alpha: 0.4),
+                            : const Color(0xFF1f50ed).withValues(alpha: 0.4),
                       ),
                     ),
                     child: Text(text, style: TextStyle(fontSize: 13 * scale)),
@@ -1672,7 +1672,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
             ElevatedButton.icon(
               onPressed: _chatSending ? null : _sendChat,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2457EB),
+                backgroundColor: const Color(0xFF1f50ed),
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(
                   horizontal: 14 * scale,
@@ -1775,7 +1775,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 style: TextStyle(fontSize: 12 * scale),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2457EB),
+                backgroundColor: const Color(0xFF1f50ed),
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(
                   horizontal: 12 * scale,
@@ -1788,8 +1788,8 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
               icon: const Icon(Icons.bar_chart),
               label: Text('보고서 보기', style: TextStyle(fontSize: 12 * scale)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF2457EB),
-                side: const BorderSide(color: Color(0xFF2457EB)),
+                foregroundColor: const Color(0xFF1f50ed),
+                side: const BorderSide(color: Color(0xFF1f50ed)),
                 padding: EdgeInsets.symmetric(
                   horizontal: 12 * scale,
                   vertical: 8 * scale,
@@ -1855,7 +1855,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
               style: TextStyle(fontSize: 14 * scale),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2457EB),
+              backgroundColor: const Color(0xFF1f50ed),
               foregroundColor: Colors.white,
               padding: EdgeInsets.symmetric(
                 horizontal: 20 * scale,
@@ -1891,7 +1891,7 @@ class _ReviewActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = const Color(0xFF2457EB);
+    final activeColor = const Color(0xFF1f50ed);
     final inactiveColor = Colors.grey.shade700;
     return InkWell(
       onTap: onTap,

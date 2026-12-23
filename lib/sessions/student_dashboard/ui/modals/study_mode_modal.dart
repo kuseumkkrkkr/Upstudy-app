@@ -22,7 +22,7 @@ Future<T?> showStudyModeModal<T>({required BuildContext context}) async {
             useSafeArea: true,
             isScrollControlled: true,
             showDragHandle: true,
-            backgroundColor: const Color(0xFFF7F9FD),
+            backgroundColor: const Color(0xFFf7f7f7),
             barrierColor: Colors.black.withValues(alpha: 0.38),
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.zero),

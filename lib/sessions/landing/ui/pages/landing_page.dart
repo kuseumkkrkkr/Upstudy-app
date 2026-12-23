@@ -128,8 +128,8 @@ class LandingPage extends StatelessWidget {
                           child: Container(
                             height: 520,
                             decoration: BoxDecoration(
-                              color: AppColors.tint,
-                              borderRadius: BorderRadius.circular(18),
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: CustomPaint(
                               painter: const _Parabola(),

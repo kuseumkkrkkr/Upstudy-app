@@ -21,7 +21,7 @@ Future<Course?> showCurriculumModal({required BuildContext context}) {
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFF7F9FD),
+      backgroundColor: const Color(0xFFf7f7f7),
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.zero),
@@ -183,7 +183,7 @@ class _CourseSelectModalState extends State<CourseSelectModal> {
           height: height,
           decoration: BoxDecoration(
             color: widget.mobileSheet
-                ? const Color(0xFFF7F9FD)
+                ? const Color(0xFFf7f7f7)
                 : StudentDensityTokens.surface,
             borderRadius: BorderRadius.circular(
               widget.mobileSheet

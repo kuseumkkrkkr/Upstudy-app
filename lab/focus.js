@@ -9,7 +9,7 @@ function createStudyDesk() {
   $('reading').insertAdjacentHTML('afterbegin', '<div id="deskBar"></div>');
   const button = (action, label, extra = '') =>
     `<button type="button" data-desk="${action}" ${extra}>${label}</button>`;
-  const key = () => scope + ':paper:' + topic.key + ':' + index;
+  const key = () => scope + (drill ? ':shuffle:' : ':paper:') + topic.key + ':' + index;
   function read() {
     try { return JSON.parse(sessionStorage.getItem(key())) || {}; }
     catch { return {}; }
@@ -62,6 +62,34 @@ function createStudyDesk() {
         <div id="deskMatches"></div>
       </dialog>`;
   }
+  let drill, loading = false;
+  function drillOffer() {
+    const slot = $('drillOffer');
+    if (!slot || !learner) return;
+    api('/student/drills').then(({plan,limit,remaining}) => {
+      if (!slot.isConnected) return;
+      slot.innerHTML = button('shuffle','3문제 섞어 풀기 <small>'+esc(plan)+' · 오늘 '+remaining+'/'+limit+'회 남음</small>',remaining?'':'disabled')+
+        '<details><summary>무료 이용 한도</summary>한국 시간 자정 기준으로 개인은 하루 3회, 학급 소속은 10회 이용할 수 있어요. 섞어 풀기 한 세트를 열면 1회가 차감돼요. 일반 문제집과 교재, 코스는 제한 없이 이용하세요.</details>'+
+        (plan==='개인' ? button('promotion','<small>자체 광고</small> 수능 심화 교재 살펴보기　↗') : '');
+    }).catch(()=>{ slot.textContent='추가 연습 한도를 불러오지 못했어요. 일반 문제집은 계속 풀 수 있어요.'; });
+  }
+  async function shuffle() {
+    if (!learner || loading) return;
+    const source=topic, slot=$('drillOffer');
+    loading=true;
+    slot.querySelector('button').disabled=true;
+    try {
+      const result=await api('/student/drills',{unit:source.id});
+      if (!slot.isConnected || topic!==source) return;
+      drill={indices:result.indices, position:0, answers:{}};
+      index=drill.indices[0];
+      unit=topic;
+      hint=atHome=false;
+      render();
+      window.scrollTo(0,0);
+    } catch (e) { slot.textContent=e.message; }
+    finally { loading=false; }
+  }
   function pickerDialog() {
     const dialog = $('unitList');
     const search = $('unitSearch');
@@ -82,6 +110,17 @@ function createStudyDesk() {
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-desk]')?.dataset.desk;
     if (!a || !ready) return;
+    if (a === 'shuffle') return shuffle();
+    if (a === 'promotion') {
+      original={topic,part};
+      supporting=true;
+      return choose(topics.find(t=>t.hard));
+    }
+    if (a === 'advance' && drill) {
+      index=drill.indices[++drill.position];
+      hint=false;
+    }
+    if (a === 'today' || a.startsWith('unit-') || a.startsWith('go-')) drill=null;
     if (a === 'today') {
       const items = manuscript(topic.key, 3);
       const work = current().work;
@@ -146,9 +185,9 @@ function createStudyDesk() {
         if (qs[selected] && !work[selected]?.ok) index = selected;
       } catch {}
     }
-    try { sessionStorage.setItem(cursor, String(index)); } catch {}
-    if (ready && !atHome) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
-    const q = qs[index], record = work[index], skill = skills[q.skill];
+    if (!drill) { try { sessionStorage.setItem(cursor, String(index)); } catch {} }
+    if (ready && !atHome && !drill) store.write(scope + ':position', {id:topic.id,skill:quickId(),view:'workbook'});
+    const q = qs[index], record = (drill ? drill.answers : work)[index], skill = skills[q.skill];
     const done = qs.filter((_,i)=>work[i]?.ok).length;
     const next = qs.map((_,i)=>(index+i+1)%qs.length).find(i=>!work[i]?.ok);
     const clue = q.hint || skill.hint;
@@ -161,27 +200,28 @@ function createStudyDesk() {
       const action = complete ? '풀이 다시 보기' : started ? (index+1)+'번 이어 풀기' : index === 0 ? '첫 문제 풀기' : (index+1)+'번 이어 풀기';
       $('deskBar').innerHTML = '';
       $('page').innerHTML = `<div id="daily">
-        <h1>오늘의 학습</h1>
+        <div class="dateLine"><h1>오늘의 학습</h1><time>${new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'})}</time></div>
         <section>
-          <div class="subject">${esc(topic.subject)} · 문제집</div>
+          <div class="subject"><b>${esc(topic.subject)}　/　문제집</b><span>${done} / ${qs.length} 정답</span></div>
           <h2>${esc(topic.name)}</h2>
-          <div>${qs.length}문제 중 ${done}문제 정답</div>
-          <progress aria-label="연습 문제 진도" value="${done}" max="${qs.length}"></progress>
           ${topic.key==='quad' && index===0 ? parabola() : '<p>'+esc(label)+'</p>'}
+          <progress aria-label="연습 문제 진도" value="${done}" max="${qs.length}"></progress>
           ${button('resume',action+' →','class="primary"')}
         </section>
         ${mistakes ? button('retry','오답 다시 풀기　'+mistakes+'문제 →') : ''}
         ${button('pick','다른 단원 찾기　⌄')}
+        <div id="drillOffer" aria-live="polite"></div>
       </div>`;
       $('page').insertAdjacentHTML('beforeend',unitDialog());
+      drillOffer();
       return true;
     }
     $('deskBar').innerHTML = `${dashboard ? button('today','← 오늘') : embedded?'':'<a href="/">AIFlow</a>'}
       ${button('pick',esc(topic.subject)+'　/　'+esc(topic.name)+'　⌄','aria-haspopup="dialog"')}
-      <span>${done} / ${qs.length} 정답</span>`;
+      <span>${drill ? '섞어 풀기 '+(drill.position+1)+' / 3' : done+' / '+qs.length+' 정답'}</span>`;
     $('page').innerHTML = `<div id="desk">
       <div id="problem">
-        <div id="sequence" role="group" aria-label="문제 선택">${qs.map((_,i)=>{
+        <div id="sequence" ${drill?"hidden":""} role="group" aria-label="문제 선택">${qs.map((_,i)=>{
           const result = work[i] ? work[i].ok?'정답':'오답':'미풀이';
           return button('go-'+i, (work[i]?.ok?'✓ ':work[i]?'× ':'')+(i+1),
             'aria-label="'+(i+1)+'번 '+result+'" aria-current="'+(i===index)+'"');
@@ -198,7 +238,7 @@ function createStudyDesk() {
           '<b>정답이에요　'+record.answer+'</b><div>'+esc(q.why)+'</div>' :
           '<b>입력한 답 '+esc(record.answer)+' · 다시 풀어 보세요.</b> '+(record.tries>1?
           '<details><summary>해설 보기</summary>'+esc(q.why)+'</details>':esc(clue || '개념을 확인하고 다시 풀어보세요.'))}</div>`:''}
-        ${correct ? (next===undefined ? button('view-3','모두 풀었어요 · 코스 확인 →','class="primary"') :
+        ${correct ? drill ? (drill.position<2 ? button('advance','다음 연습 문제 →','class="primary"') : button('today','세 문제 완료 · 오늘로','class="primary"')) : (next===undefined ? button('view-3','모두 풀었어요 · 코스 확인 →','class="primary"') :
           button('go-'+next,(work[next]?'오답 다시 풀기':'다음 문제')+' →','class="primary"')) :
           `<form data-q="${index}"><input id="response" type="number" required step="1" placeholder="정수 입력" aria-label="정답">
           <button class="primary">${record?'다시 확인':'정답 확인'}</button></form>`}
@@ -224,12 +264,13 @@ function createStudyDesk() {
   function parabola() {
     return `<svg viewBox="0 0 320 174" role="img" aria-label="포물선에서 x가 음의 3일 때의 높이">
       <path stroke="#aaa" fill="none" d="M15 143H305m-5 -4 5 4 -5 4M160 165V6m-4 6 4 -6 4 6"/>
-      <path stroke="#171717" stroke-width="2.5" fill="none" d="M61 15 Q160 223 259 15"/>
+      <path stroke="#1f50ed" stroke-width="2.5" fill="none" d="M61 15 Q160 223 259 15"/>
       <path stroke="#666" stroke-dasharray="4 4" fill="none" d="M76 143V44H160"/>
       <circle cx="76" cy="44" r="5"/><circle cx="160" cy="119" r="3"/>
       <g font-family="Georgia,serif" font-size="16"><text x="65" y="161">−3</text><text x="169" y="49">?</text>
       <text x="169" y="133">3</text><text x="145" y="161">0</text>
       <text x="167" y="16">y</text><text x="300" y="161">x</text></g></svg>`;
   }
-  return {draw, active:()=>!supporting};
+  // Extra attempts never overwrite workbook answers or course grades.
+  return {draw, active:()=>!supporting, practice:()=>!supporting && drill?.answers};
 }
