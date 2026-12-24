@@ -1,3 +1,4 @@
+import '../pages/exam_paper_editor_page.dart';
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'package:s11_teacher/pages/course_list_page.dart';
@@ -119,6 +120,27 @@ class TeacherAppDrawer extends StatelessWidget {
                           },
                         ),
                         const SizedBox(height: 4),
+                        if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM') &&
+                            currentRoute != '/exam-editor')
+                          _TeacherDrawerNavAction(
+                            icon: Icons.auto_awesome_outlined,
+                            title: '문제 생성',
+                            subtitle: modalTextEnabled
+                                ? '유형별 생성 · AI 출제'
+                                : '단원별 새 문항 만들기',
+                            selected: false,
+                            onTap: () {
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              nav.push(
+                                MaterialPageRoute(
+                                  builder: (_) => const ExamPaperEditorPage(
+                                    openGenerator: true,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         for (final (route, icon, label, hint) in const [
                           (
                             '/exam-editor',

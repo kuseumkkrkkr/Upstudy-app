@@ -2,7 +2,9 @@
 // or scratch notes to the grading API.
 let leaveWorkspace = () => {};
 let splitRatio = null, reversed = false, layoutMode = 'both';
-function mountWorkspace(key) {
+function mountWorkspace(key, question, hint) {
+  if (!splitRatio && !document.body.dataset.openedPaper && query.get('quick')==='1') layoutMode='task';
+  document.body.dataset.openedPaper='1';
   leaveWorkspace();
   const root = $('desk'), pad = $('paper');
   root.classList.add('workplane');
@@ -14,6 +16,7 @@ function mountWorkspace(key) {
   </div>`);
   root.insertAdjacentHTML('beforeend', `<div id="divider" tabindex="0" role="separator"
     aria-label="문제 영역 크기" title="끌어서 크기 조절 · 두 번 누르면 초기화" aria-valuemin="28" aria-valuemax="72" aria-controls="problem paper"></div>`);
+  const closeTutor = typeof attachTutor==='function' && question ? attachTutor(key,question,hint) : ()=>{};
   const grip = $('divider'), buttons = $('workspaceTools').querySelectorAll('[data-pane]');
   const wide = matchMedia('(min-width: 850px), (min-width: 660px) and (max-height: 480px)');
   function arrange() {
@@ -27,7 +30,7 @@ function mountWorkspace(key) {
     grip.setAttribute('aria-valuetext', '문제 ' + share + '%');
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.pane === layoutMode));
     $('swapSides').hidden = layoutMode !== 'both';
-    $('swapSides').textContent = (wide.matches ? '⇄' : '⇅') + ' 위치 바꾸기';
+    $('swapSides').textContent = (wide.matches ? '⇄' : '⇅') + ' 위치';
     $('swapSides').setAttribute('aria-pressed',String(reversed));
   }
   for (const b of buttons) b.onclick = () => { layoutMode = b.dataset.pane; arrange(); };
@@ -84,6 +87,7 @@ function mountWorkspace(key) {
     }
   });
   leaveWorkspace = () => {
+    closeTutor();
     detach();
     wide.removeEventListener('change', arrange);
     leaveWorkspace = () => {};

@@ -21,8 +21,9 @@ Future<void> readUnit(
   String title,
   String view,
 ) async {
-  final preferSingle =
-      view == 'workbook' &&
+  final preferSingle = view == 'workbook';
+  final quick =
+      preferSingle &&
       MediaQuery.sizeOf(context).width <= 780 &&
       ((await SharedPreferences.getInstance()).getBool(
             'settings.mobile_quick_solve',
@@ -37,6 +38,7 @@ Future<void> readUnit(
           'reader': '1',
           'view': view,
           if (preferSingle) 'single': '1',
+          if (quick) 'quick': '1',
         },
       );
   final frame = mathLabFrame(url);

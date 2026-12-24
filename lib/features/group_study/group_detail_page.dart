@@ -1856,6 +1856,14 @@ class _GroupFriendInviteSheetState extends State<_GroupFriendInviteSheet> {
   }
 }
 
+Future<void> openStudyChat(BuildContext context, StudyGroup group) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _GroupChatSheet(groupId: group.id, groupName: group.name),
+    );
+
 class _GroupChatSheet extends StatefulWidget {
   const _GroupChatSheet({
     required this.groupId,
@@ -2045,6 +2053,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
             limit: 30,
           );
       _messages = messages;
+      _error = null;
       _hasPrevious = widget.initialMessages == null && messages.length == 30;
     } catch (_) {
       _error = '최근 대화를 불러오지 못했습니다.';
@@ -2187,6 +2196,14 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                         ),
                       ),
                     ),
+                    if (widget.initialMessages == null)
+                      IconButton(
+                        tooltip: '새 메시지 확인',
+                        onPressed: _loading || _sending || _loadingPrevious
+                            ? null
+                            : _loadInitial,
+                        icon: const Icon(Icons.refresh),
+                      ),
                   ],
                 ),
               ),

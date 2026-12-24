@@ -1,3 +1,4 @@
+import '../services/variation.dart';
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -52,7 +53,13 @@ class ExamPaperEditorPage extends StatefulWidget {
   final String? initialExamId;
   final List<ExamEditorItem>? initialItems;
 
-  const ExamPaperEditorPage({super.key, this.initialExamId, this.initialItems});
+  final bool openGenerator;
+  const ExamPaperEditorPage({
+    super.key,
+    this.openGenerator = false,
+    this.initialExamId,
+    this.initialItems,
+  });
 
   @override
   State<ExamPaperEditorPage> createState() => _ExamPaperEditorPageState();
@@ -104,6 +111,11 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     }
     _rebuildPages(notify: false);
     if (_classroom) _performSearch();
+    if (_classroom && widget.openGenerator) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _draftQuestion();
+      });
+    }
   }
 
   @override
@@ -562,6 +574,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
 
   Future<void> _draftQuestion() async {
     var topic = '';
+    int? unit = 0;
     var waiting = false;
     String? message;
     final draft = await showDialog<Map<String, dynamic>>(
@@ -569,27 +582,77 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, update) => AlertDialog(
           scrollable: true,
-          title: const Text('AI 문항 초안'),
+          title: const Text('문제 생성'),
           content: SizedBox(
             width: 460,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '주제와 조건만 Modal로 전송해요. 학생 정보는 입력하지 마세요. 초안은 검토 후 직접 저장하세요. AI 한도는 전체 하루 3회예요.',
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('유형별 생성'),
+                      selected: unit != null,
+                      onSelected: waiting
+                          ? null
+                          : (_) => update(() {
+                              unit ??= 0;
+                              message = null;
+                            }),
+                    ),
+                    if (modalTextEnabled)
+                      ChoiceChip(
+                        label: const Text('AI 출제'),
+                        selected: unit == null,
+                        onSelected: waiting
+                            ? null
+                            : (_) => update(() {
+                                unit = null;
+                                message = null;
+                              }),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  maxLength: 160,
-                  enabled: !waiting,
-                  maxLines: 3,
-                  onChanged: (v) => update(() => topic = v.trim()),
-                  decoration: const InputDecoration(
-                    labelText: '주제와 조건',
-                    hintText: '예) 두 근의 차를 이용하는 이차방정식',
+                const SizedBox(height: 12),
+                if (unit != null) ...[
+                  const Text(
+                    '단원을 선택하면 수치와 보기가 다른 새 문항을 만들어요. AI 사용량은 차감되지 않아요.',
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<int>(
+                    decoration: const InputDecoration(
+                      labelText: '출제 단원',
+                      border: OutlineInputBorder(),
+                    ),
+                    initialValue: unit,
+                    isExpanded: true,
+                    items: [
+                      for (final (i, name) in variationTopics.indexed)
+                        DropdownMenuItem(value: i, child: Text(name)),
+                    ],
+                    onChanged: (v) => update(() => unit = v),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('객관식 5지선다 · 풀이와 정답 검토 후 시험지에 추가'),
+                ] else ...[
+                  const Text(
+                    '주제와 조건만 Modal에 보내요. 학생 정보는 제외하세요. 전체 하루 3회 한도를 사용해요.',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    maxLength: 160,
+                    enabled: !waiting,
+                    maxLines: 3,
+                    onChanged: (v) => update(() => topic = v.trim()),
+                    decoration: const InputDecoration(
+                      labelText: '주제와 조건',
+                      hintText: '예) 두 근의 차를 이용하는 이차방정식',
+                    ),
+                  ),
+                ],
                 if (waiting)
                   const LinearProgressIndicator(semanticsLabel: '문항 초안 작성 중'),
                 if (message != null)
@@ -602,13 +665,17 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: waiting ? null : () => Navigator.pop(ctx),
               child: const Text('닫기'),
             ),
             FilledButton(
-              onPressed: waiting || topic.isEmpty
+              onPressed: waiting || (unit == null && topic.isEmpty)
                   ? null
                   : () async {
+                      if (unit != null) {
+                        Navigator.pop(ctx, makeVariation(unit!, _rng));
+                        return;
+                      }
                       update(() {
                         waiting = true;
                         message = null;
@@ -629,7 +696,13 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                           });
                       }
                     },
-              child: Text(waiting ? '작성 중…' : '초안 만들기'),
+              child: Text(
+                waiting
+                    ? '작성 중…'
+                    : unit == null
+                    ? 'AI 초안 만들기'
+                    : '문제 만들기',
+              ),
             ),
           ],
         ),
@@ -665,10 +738,17 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (draft != null) ...[
-                          const Text('AI 초안 · 검산한 뒤 정답을 직접 선택하세요.'),
+                          Text(
+                            draft['variation'] == true
+                                ? '생성 문항 · 검산한 뒤 정답을 선택하세요.'
+                                : 'AI 초안 · 검산한 뒤 정답을 직접 선택하세요.',
+                          ),
                           ExpansionTile(
                             title: const Text('제안된 풀이 확인'),
-                            children: [Text(draft['reason'] as String)],
+                            children: [
+                              Text(draft['reason'] as String),
+                              Text('제안 정답 ${(draft['answer'] as int) + 1}번'),
+                            ],
                           ),
                         ],
                         TextFormField(
@@ -1244,12 +1324,11 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
               primary: true,
             ),
 
-          if (modalTextEnabled)
-            TeacherStudioAction(
-              label: 'AI 초안',
-              icon: Icons.auto_awesome_outlined,
-              onTap: _saving || _deploying ? null : _draftQuestion,
-            ),
+          TeacherStudioAction(
+            label: '문제 생성',
+            icon: Icons.auto_awesome_outlined,
+            onTap: _saving || _deploying ? null : _draftQuestion,
+          ),
           TeacherStudioAction(
             label: '문항 작성',
             primary: _state.items.isEmpty,

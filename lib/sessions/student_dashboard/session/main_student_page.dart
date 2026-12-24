@@ -1,3 +1,4 @@
+import 'study_chat.dart';
 import 'package:s11/shared/config/ai_features.dart';
 import 'package:s11/shared/theme/app_colors.dart';
 import 'package:aiflow_notebook/notebook.dart' as nb;
@@ -422,6 +423,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
         (3, '오늘', Icons.home_outlined),
         (1, '학습', Icons.auto_stories_outlined),
         (2, '노트', Icons.edit_note_outlined),
+        (5, '채팅', Icons.chat_bubble_outline_rounded),
       ] else ...[
         (0, '오늘', Icons.today_outlined),
         (1, '내 서재', Icons.auto_stories_outlined),
@@ -508,6 +510,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
     final page = _CourseLoader(
       key: _courseLoaderKey,
       builder: (course) {
+        if (_tab == 5) return const StudyChat();
         if (_tab == 4)
           return AppDrawer(onHome: () => _select(showMathLab ? 3 : 0));
         if (_tab == 3)

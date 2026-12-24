@@ -120,3 +120,27 @@ body .workplane canvas[data-paper=blank]{background-image:none}
   #desk form {margin-top:5px}
   #desk .sketch summary {padding:4px 0}
 }
+#workspaceTools #askTutor{margin-left:auto;color:#1f50ed;background:#edf3ff;font-weight:700}
+#workspaceTools #swapSides:not([hidden])+#askTutor{margin-left:0}
+#workspaceTools{flex-shrink:0}
+@media(max-width:420px){
+ #workspaceTools{padding:3px 4px;gap:1px}
+ #workspaceTools button{font-size:13px;padding:4px 6px;white-space:nowrap}
+}
+#deskTutor{width:min(430px,calc(100vw - 20px));height:min(620px,calc(100dvh - 32px));padding:0;border:1px solid #dee4ef;border-radius:18px;box-shadow:0 14px 55px #12295922;overflow:hidden;color:#111827}
+#deskTutor[open]{display:flex;flex-direction:column;margin:auto max(10px,calc((100vw - 1540px)/2)) auto auto}
+#deskTutor::backdrop{background:#0d1b302e}
+#deskTutor .tutorHead{display:flex;align-items:center;justify-content:space-between;padding:8px 16px}
+#deskTutor button{min-height:42px;border-radius:10px;font-weight:700;font-size:14px}
+#deskTutor details{padding:8px 16px;border-block:1px solid #e3e9f2;overflow:auto;max-height:26%;flex-shrink:0;font-size:14px}
+#deskTutor summary{cursor:pointer;font-weight:650}
+#deskTutor [role=log]{flex:1;min-height:0;overflow:auto;padding:12px 14px}
+#deskTutor p{font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#deskTutor [role=log] p{background:#f2f5f9;padding:10px 13px;border-radius:12px;max-width:93%;width:fit-content}
+#deskTutor [role=log] .mine{margin-left:auto;background:#1f50ed;color:white}
+#deskTutor [role=log] .warn{color:#882c22}
+#deskTutor .tutorInput{padding:12px 14px;border-top:1px solid #e3e9f2}
+#deskTutor small{font-size:12px;color:#53637b;display:block;line-height:1.45}
+#deskTutor .composer{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+#deskTutor textarea{width:auto;min-width:0;flex:1;resize:none;padding:8px;font:inherit;font-size:16px;border-radius:10px;border:1px solid #bdc8d9}
+#deskTutor button.primary{width:auto;flex:none;background:#204ee4;color:white}

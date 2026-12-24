@@ -168,7 +168,7 @@ async function init() {
     } catch {}
   }
   restorePosition();
-  // Apply the student's setting only when opening a workbook in the app.
+  // The reader opens on the first unfinished exercise with its own paper.
   if (!desk && embedded && query.get('reader')==='1' && query.get('single')==='1' && tab===2) {
     const unanswered = manuscript(topic.key,3).findIndex((_,i)=>!current().work[i]?.ok);
     desk=createStudyDesk();
@@ -637,7 +637,7 @@ function showExam() {
  <p class="question">${esc(q.data.quest_title.blocks[0].content)}</p><div class="choice">${q.data.quest_options.map((x, i) => btn('choose', '<span class="optionNumber">'+(i+1)+'</span> '+esc(x), '', i)).join('')}</div><div id="submitBox"><p class="dim space">제출 전까지 답을 바꿀 수 있어요.</p></div>
     </div><div id="paper"></div></div>`);
   if (typeof mountWorkspace === 'function')
-    mountWorkspace([scope, 'exam', exam.course_id, exam.attempt_id, q.header.quest_id].join(':'));
+    mountWorkspace([scope, 'exam', exam.course_id, exam.attempt_id, q.header.quest_id].join(':'),q.data.quest_title.blocks[0].content);
 }
 async function grade() {
   const e = exam,

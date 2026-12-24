@@ -64,6 +64,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('문제 2').hitTestable(), findsOneWidget);
     expect(find.text('과제 제출'), findsNothing);
+    final paper = find.byKey(
+      const ValueKey('course-textbook-annotation-canvas'),
+    );
+    expect(paper, findsOneWidget);
+    await tester.dragFrom(tester.getCenter(paper), const Offset(40, 22));
+    await tester.pump();
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byWidgetPredicate(
+              (w) => w is IconButton && w.tooltip == '실행 취소',
+            ),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    await tester.tap(find.byTooltip('필기장 확대'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(paper).height, greaterThan(370));
+    await tester.tap(find.byTooltip('문제와 함께 보기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('필기 접기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('필기 열기'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byWidgetPredicate(
+              (w) => w is IconButton && w.tooltip == '실행 취소',
+            ),
+          )
+          .onPressed,
+      isNotNull,
+    );
     await tester.tap(find.byTooltip('문제 선택'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, '1'));

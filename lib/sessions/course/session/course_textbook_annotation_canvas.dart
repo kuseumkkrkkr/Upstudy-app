@@ -13,11 +13,13 @@ class CourseTextbookAnnotationCanvas extends StatefulWidget {
     required this.storageKey,
     required this.child,
     this.collapseToolbar = false,
+    this.startWithPen = false,
   });
 
   final String storageKey;
   final Widget child;
   final bool collapseToolbar;
+  final bool startWithPen;
 
   // 필요 변수: storageKey와 child. 작동 원리: 페이지별 필기 상태를 관리하는 State를 만든다.
   @override
@@ -42,6 +44,27 @@ class _CourseTextbookAnnotationCanvasState
   Size _canvasSize = Size.zero;
   int _revision = 0;
   int _persistedRevision = 0;
+  // A quick switch to the next problem and back must see the last stroke.
+  // Serialize only operations for this sheet, including its initial read.
+  static final _operations = <String, Future<void>>{};
+  void _queue(Future<void> Function() operation) {
+    final key = widget.storageKey;
+    final previous = _operations[key] ?? Future<void>.value();
+    final next = previous.then((_) => operation());
+    _operations[key] = next;
+    unawaited(
+      next.whenComplete(() {
+        if (identical(_operations[key], next)) _operations.remove(key);
+      }),
+    );
+  }
+
+  void _flush() {
+    if (_revision == _persistedRevision) return;
+    final key = widget.storageKey;
+    _queue(() => _persist(key));
+  }
+
   late bool _toolbarExpanded;
 
   // 필요 변수: 현재 storageKey. 작동 원리: 첫 화면이 준비되면 저장된 페이지 필기를 한 번 읽는다.
@@ -49,21 +72,23 @@ class _CourseTextbookAnnotationCanvasState
   void initState() {
     super.initState();
     _toolbarExpanded = !widget.collapseToolbar;
-    unawaited(_load());
+    if (widget.startWithPen) _tool = _AnnotationTool.pen;
+    final key = widget.storageKey;
+    _queue(() => _load(key));
   }
 
   // 필요 변수: 대기 중인 저장 타이머와 현재 필기. 작동 원리: 종료 전에 지연 저장을 취소하고 최신 상태를 즉시 기록한다.
   @override
   void dispose() {
     _saveTimer?.cancel();
-    unawaited(_persist(widget.storageKey));
+    _flush();
     super.dispose();
   }
 
   // 필요 변수: storageKey. 작동 원리: UTF-8 JSON 문자열을 복원하고 손상된 로컬 데이터는 빈 필기로 안전하게 무시한다.
-  Future<void> _load() async {
+  Future<void> _load(String key) async {
     try {
-      final raw = await LocalDb.instance.getString(widget.storageKey);
+      final raw = await LocalDb.instance.getString(key);
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
       if (decoded is! List) return;
@@ -74,12 +99,8 @@ class _CourseTextbookAnnotationCanvasState
                 _NormalizedStroke.fromJson(Map<String, dynamic>.from(item)),
           )
           .toList(growable: false);
-      if (!mounted) return;
-      setState(() {
-        _strokes
-          ..clear()
-          ..addAll(loaded);
-      });
+      _strokes.insertAll(0, loaded);
+      if (mounted) setState(() {});
     } catch (_) {
       // 손상된 로컬 필기는 학습 화면 진입을 막지 않는다.
     }
@@ -88,10 +109,7 @@ class _CourseTextbookAnnotationCanvasState
   // 필요 변수: 현재 필기 목록. 작동 원리: 연속 포인터 입력을 합쳐 600ms 뒤 한 번만 로컬 DB에 기록한다.
   void _scheduleSave() {
     _saveTimer?.cancel();
-    _saveTimer = Timer(
-      const Duration(milliseconds: 600),
-      () => unawaited(_persist(widget.storageKey)),
-    );
+    _saveTimer = Timer(const Duration(milliseconds: 600), _flush);
   }
 
   // 필요 변수: 저장 키와 필기 목록. 작동 원리: 빈 목록은 키를 삭제하고 나머지는 정규화 좌표 JSON으로 저장한다.
@@ -211,6 +229,12 @@ class _CourseTextbookAnnotationCanvasState
                 child: GestureDetector(
                   key: const ValueKey('course-textbook-annotation-canvas'),
                   behavior: HitTestBehavior.translucent,
+                  onTapUp: (event) {
+                    _onPanStart(
+                      DragStartDetails(localPosition: event.localPosition),
+                    );
+                    _onPanEnd(DragEndDetails());
+                  },
                   onPanStart: _onPanStart,
                   onPanUpdate: _onPanUpdate,
                   onPanEnd: _onPanEnd,
@@ -229,7 +253,18 @@ class _CourseTextbookAnnotationCanvasState
         Positioned(
           top: 10,
           right: 10,
-          child: _toolbarExpanded ? _buildToolbar() : _buildToolbarLauncher(),
+          left: widget.startWithPen ? 10 : null,
+          child: widget.startWithPen
+              ? Align(
+                  alignment: Alignment.topRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _buildToolbar(),
+                  ),
+                )
+              : _toolbarExpanded
+              ? _buildToolbar()
+              : _buildToolbarLauncher(),
         ),
       ],
     );
@@ -255,16 +290,17 @@ class _CourseTextbookAnnotationCanvasState
     return Material(
       color: Colors.white.withValues(alpha: 0.94),
       elevation: 3,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(12),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _ToolButton(
-            tooltip: '이동',
-            icon: Icons.pan_tool_outlined,
-            selected: _tool == _AnnotationTool.move,
-            onPressed: () => setState(() => _tool = _AnnotationTool.move),
-          ),
+          if (!widget.startWithPen)
+            _ToolButton(
+              tooltip: '이동',
+              icon: Icons.pan_tool_outlined,
+              selected: _tool == _AnnotationTool.move,
+              onPressed: () => setState(() => _tool = _AnnotationTool.move),
+            ),
           _ToolButton(
             tooltip: '펜',
             icon: Icons.edit_outlined,

@@ -291,7 +291,7 @@ function createStudyDesk() {
       </div>
       <div id="paper"></div>
       ${unitDialog()}</div>`;
-    if (typeof mountWorkspace === 'function') mountWorkspace(key());
+    if (typeof mountWorkspace === 'function') mountWorkspace(key(),q.text,clue);
     if (!correct) {
       const input = $('response');
       input.value = read().answer || '';

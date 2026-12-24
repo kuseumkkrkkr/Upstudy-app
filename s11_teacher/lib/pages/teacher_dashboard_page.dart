@@ -82,7 +82,15 @@ class _ActionGrid extends StatelessWidget {
             detail: '문항을 선택하고 시험지를 편집해요',
             onTap: () => _push(const ExamPaperEditorPage()),
           ),
-          if (aiflowAiEnabled)
+          if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+            _WorkflowAction(
+              icon: Icons.auto_awesome_outlined,
+              title: '문제 생성',
+              detail: modalTextEnabled ? '유형별 생성 · AI 출제' : '단원별 새 문항과 풀이',
+              onTap: () =>
+                  _push(const ExamPaperEditorPage(openGenerator: true)),
+            )
+          else if (aiflowAiEnabled)
             _WorkflowAction(
               icon: Icons.auto_awesome_outlined,
               title: 'AI 출제',

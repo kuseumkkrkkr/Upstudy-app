@@ -1,3 +1,4 @@
+import 'package:s11/sessions/course/session/course_textbook_annotation_canvas.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -408,6 +409,7 @@ class _SolveState extends State<_Solve> {
   void jumpTo(int i) {
     setState(() {
       start = i;
+      fullInk = false;
       resumeKey = UniqueKey();
     });
   }
@@ -477,7 +479,7 @@ class _SolveState extends State<_Solve> {
     return Material(
       color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -574,6 +576,111 @@ class _SolveState extends State<_Solve> {
     );
   }
 
+  bool inkVisible = true;
+  bool fullInk = false;
+
+  Widget solvePane(List qs) {
+    final key = 'assignment.$attempt.${questionId(start)}';
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide =
+            box.maxWidth >= 740 || (box.maxHeight < 350 && box.maxWidth >= 550);
+        final task = SingleChildScrollView(
+          key: resumeKey,
+          child: question(qs, start),
+        );
+        final pad = CourseTextbookAnnotationCanvas(
+          key: ValueKey(key),
+          storageKey: key,
+          startWithPen: true,
+          child: const SizedBox.expand(
+            child: CustomPaint(painter: _RulePaper()),
+          ),
+        );
+        return Column(
+          children: [
+            Container(
+              color: Colors.white,
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: '이전 문제',
+                    onPressed: start == 0 || busy
+                        ? null
+                        : () => jumpTo(start - 1),
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Text(
+                    '${start + 1} / ${qs.length}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  IconButton(
+                    tooltip: '다음 문제',
+                    onPressed: start == qs.length - 1 || busy
+                        ? null
+                        : () => jumpTo(start + 1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() {
+                          inkVisible = !inkVisible;
+                          fullInk = false;
+                        }),
+                        icon: const Icon(Icons.draw_outlined, size: 18),
+                        label: Text(
+                          inkVisible ? '필기 접기' : '필기 열기',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (inkVisible)
+                    IconButton(
+                      tooltip: fullInk ? '문제와 함께 보기' : '필기장 확대',
+                      onPressed: () => setState(() => fullInk = !fullInk),
+                      icon: Icon(
+                        fullInk ? Icons.close_fullscreen : Icons.open_in_full,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Flex(
+                direction: wide ? Axis.horizontal : Axis.vertical,
+                children: [
+                  if (!fullInk) Expanded(flex: wide ? 44 : 52, child: task),
+                  if (inkVisible && !fullInk)
+                    SizedBox(
+                      width: wide ? 1 : null,
+                      height: wide ? null : 1,
+                      child: const ColoredBox(color: _border),
+                    ),
+                  Expanded(
+                    key: ValueKey(key),
+                    flex: inkVisible ? (wide ? 56 : 48) : 0,
+                    child: Offstage(
+                      offstage: !inkVisible,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        height: box.maxHeight,
+                        child: pad,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final qs = questions;
@@ -600,7 +707,7 @@ class _SolveState extends State<_Solve> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints: const BoxConstraints(maxWidth: 1520),
             child: Column(
               children: [
                 if (error != null)
@@ -648,24 +755,7 @@ class _SolveState extends State<_Solve> {
                     backgroundColor: _border,
                     semanticsLabel: '답안 저장률',
                   ),
-                  Expanded(
-                    child: CustomScrollView(
-                      key: resumeKey,
-                      center: resumeKey,
-                      slivers: [
-                        if (start > 0)
-                          SliverList.builder(
-                            itemCount: start,
-                            itemBuilder: (_, i) => question(qs, start - i - 1),
-                          ),
-                        SliverList.builder(
-                          key: resumeKey,
-                          itemCount: qs.length - start,
-                          itemBuilder: (_, i) => question(qs, start + i),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: solvePane(qs)),
                   if (error == null)
                     Padding(
                       padding: const EdgeInsets.all(12),
@@ -684,12 +774,20 @@ class _SolveState extends State<_Solve> {
                               ? null
                               : open < 0
                               ? () => send(null, null)
-                              : () => jumpTo(open),
+                              : () {
+                                  if (open == start && inkVisible && !fullInk) {
+                                    setState(() => inkVisible = false);
+                                  } else {
+                                    jumpTo(open);
+                                  }
+                                },
                           child: Text(
                             busy
                                 ? '저장 중'
                                 : open < 0
                                 ? '과제 제출'
+                                : open == start && inkVisible && !fullInk
+                                ? '보기 전체 펼치기'
                                 : '남은 문제 풀기 · ${open + 1}번',
                             style: const TextStyle(
                               fontSize: 16,
@@ -707,4 +805,21 @@ class _SolveState extends State<_Solve> {
       ),
     );
   }
+}
+
+class _RulePaper extends CustomPainter {
+  const _RulePaper();
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawColor(Colors.white, BlendMode.srcOver);
+    final pen = Paint()
+      ..color = const Color(0xffe7ebf3)
+      ..strokeWidth = 1;
+    for (double y = 70; y < size.height; y += 28) {
+      canvas.drawLine(Offset(12, y), Offset(size.width - 12, y), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RulePaper oldDelegate) => false;
 }
