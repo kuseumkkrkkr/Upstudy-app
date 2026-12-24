@@ -811,7 +811,7 @@ class _RulePaper extends CustomPainter {
   const _RulePaper();
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawColor(Colors.white, BlendMode.srcOver);
+    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
     final pen = Paint()
       ..color = const Color(0xffe7ebf3)
       ..strokeWidth = 1;

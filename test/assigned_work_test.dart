@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:s11/sessions/course/session/course_textbook_annotation_canvas.dart';
 import 'package:s11/sessions/student_dashboard/session/assigned_work.dart';
 
 void main() {
@@ -68,6 +69,22 @@ void main() {
       const ValueKey('course-textbook-annotation-canvas'),
     );
     expect(paper, findsOneWidget);
+    // Canvas.drawColor would cover earlier siblings, including the question.
+    final pad = tester.widget<CourseTextbookAnnotationCanvas>(
+      find.byType(CourseTextbookAnnotationCanvas),
+    );
+    final sheet = find.descendant(
+      of: find.byWidget(pad.child),
+      matching: find.byType(CustomPaint),
+    );
+    final background = tester.widget<CustomPaint>(sheet).painter!;
+    final size = tester.getSize(paper);
+    void paintSheet(Canvas canvas) => background.paint(canvas, size);
+    expect(paintSheet, paintsExactlyCountTimes(#drawColor, 0));
+    expect(
+      paintSheet,
+      paints..rect(rect: Offset.zero & size, color: Colors.white),
+    );
     await tester.dragFrom(tester.getCenter(paper), const Offset(40, 22));
     await tester.pump();
     expect(
