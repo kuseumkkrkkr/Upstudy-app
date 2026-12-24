@@ -178,7 +178,7 @@ async function init() {
   render();
 }
 function head(title, sub) {
-  return `<section class="heading"><div class="kicker"><span class="folio">0${tab+1}　${tabs[tab]}</span> ${topic.subject}　/　${topic.name}</div><h1>${title}</h1><p>${sub}</p></section>`;
+  return `<section class="heading"><div class="kicker"><span class="folio">${topic.subject}</span> ${topic.name}</div><h1>${title}</h1><p>${sub}</p></section>`;
 }
 let part = Math.max(0, topic.rows?.findIndex((r) => r.key === query.get('skill')) ?? 0);
 function restorePosition() {
@@ -289,6 +289,7 @@ function render() {
   document.querySelector('nav').innerHTML = tabs
     .map((t, i) => btn('tab', t, i === tab ? 'on' : '', i))
     .join('');
+  document.querySelector('nav button.on').setAttribute('aria-current', 'page');
   picker();
   if (ready && !guest) {
     store.write(scope + ':position', { id: topic.id, skill: quickId(), view: views[tab] });
@@ -521,23 +522,26 @@ function probe(answer) {
 function book() {
   const questions = manuscript(topic.key, 3),
     w = current().work,
-    allowPaper = !desk || desk.browsing();
+    allowPaper = !desk || desk.browsing(),
+    correct = questions.filter((_,i)=>w[i]?.ok).length,
+    next = questions.findIndex((_,i)=>!w[i]?.ok),
+    action = next < 0 ? '필기와 풀이 다시 보기' : correct || w[next] ? (next+1)+'번부터 이어 풀기' : '한 문제씩 필기하며 풀기';
   return (
     head(
       '스스로 푸는 ' + topic.name,
       topic.key === 'dice'
         ? '주사위는 공정한 6면체이며 서로 독립입니다. 답은 숫자로 입력하세요.'
-        : '답을 입력해 확인하세요. 첫 실수에는 개념 힌트, 두 번째에는 풀이를 보여 줘요.',
+        : '한 번 틀리면 힌트, 두 번 틀리면 풀이가 보여요.',
     ) +
-    (!allowPaper ? '' : '<div class="openPaper">'+btn('paper', '한 문제씩 필기하며 풀기', 'primary', Math.max(0, questions.findIndex((_,i)=>!w[i]?.ok)))+'</div>') +
+    (!allowPaper ? '' : '<div class="openPaper">'+btn('paper', action, 'primary', Math.max(0, next))+'</div>') +
     `<div class="bookActions">
-      <h3>연습 ${questions.filter((_,i)=>w[i]?.ok).length} / ${questions.length}</h3>
+      <h3>정답 ${correct} / ${questions.length}</h3>
       <details><summary>인쇄 · PDF</summary>
         ${btn('print','이 단원 인쇄 · PDF')}
         ${topic.hard ? btn('printHard','심화 전권 PDF') : btn('printAll','전 단원 인쇄 · PDF')}
       </details>
       ${btn('tab','코스 평가 →','link',3)}
-    </div>${meter(questions.filter((_, i) => w[i]?.ok).length, 6)}
+    </div>${meter(correct, questions.length)}
  <div class="sheet">${questions.map((q, i) => `<article class="card" id="item${i}"><div class="between"><b><span class="num">0${i + 1}</span>${q.title || skills[q.skill].label}</b>${badge(q.level || (i < 3 ? '기본' : '응용'))}</div>${question(i, q, w[i], q.skill)}${!allowPaper ? '' : btn('paper','풀이 노트 열기','openInk',i)}<details><summary>해설 펼치기</summary><p>${q.why}</p><b>정답　${q.value}</b></details></article>`).join('')}</div>`
   );
 }

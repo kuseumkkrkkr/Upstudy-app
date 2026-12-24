@@ -118,7 +118,7 @@ class _ResultTopBar extends StatelessWidget {
         const Expanded(
           child: Text(
             '테스트 결과',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
         ),
         OutlinedButton.icon(
@@ -128,10 +128,10 @@ class _ResultTopBar extends StatelessWidget {
           label: Text(compact ? '홈' : '학습 홈으로'),
           style: OutlinedButton.styleFrom(
             foregroundColor: _LevelResultTokens.ink,
-            minimumSize: Size(0, compact ? 42 : 46),
+            minimumSize: Size(0, compact ? 44 : 48),
             side: const BorderSide(color: _LevelResultTokens.line),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         ),
@@ -161,7 +161,7 @@ class _ResultBody extends StatelessWidget {
             fontSize: compact ? 24 : 32,
             height: 1.22,
             letterSpacing: -.75,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             color: _LevelResultTokens.ink,
           ),
         ),
@@ -249,7 +249,7 @@ class _ResultOverview extends StatelessWidget {
             style: TextStyle(
               color: _LevelResultTokens.blue,
               fontSize: compact ? 44 : 58,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
               letterSpacing: -1.5,
             ),
           ),
@@ -320,7 +320,7 @@ class _ResultAnalysis extends StatelessWidget {
         children: [
           Text(
             report.isPlacement ? 'OVR 배정 결과' : '학습 제안',
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
           if (report.weakTags.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -387,7 +387,7 @@ class _NextStepCard extends StatelessWidget {
       children: [
         Text(
           report.nextTitle,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
         Text(
@@ -406,7 +406,7 @@ class _NextStepCard extends StatelessWidget {
         foregroundColor: Colors.white,
         minimumSize: Size(0, compact ? 50 : 52),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
     if (stacked) return [copy, const SizedBox(height: 18), button];
@@ -523,7 +523,7 @@ class _TagGroup extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 9),
         Wrap(
@@ -543,7 +543,7 @@ class _TagGroup extends StatelessWidget {
                     color: positive
                         ? const Color(0xFFF2F3F5)
                         : const Color(0xFFEFF3FF),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     correct is num && count is num
@@ -567,14 +567,14 @@ class _TagGroup extends StatelessWidget {
 }
 
 abstract final class _LevelResultTokens {
-  static const canvas = Color(0xFFF7F7F8);
-  static const ink = Color(0xFF171717);
-  static const muted = Color(0xFF555962);
-  static const line = Color(0xFFE4E5EA);
+  static const canvas = Color(0xfff5f7fb);
+  static const ink = Color(0xff151922);
+  static const muted = Color(0xff586475);
+  static const line = Color(0xffe5e9f1);
   static const blue = Color(0xff1f50ed);
   static BoxDecoration cardDecoration() => BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: BorderRadius.circular(16),
     border: Border.all(color: line),
   );
 }

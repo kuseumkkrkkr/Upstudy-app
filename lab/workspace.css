@@ -89,3 +89,34 @@ body .workplane canvas[data-paper=blank]{background-image:none}
   #desk #paper .dp-tools{padding-block:0}
   body:has(.workplane) #deskBar button,#workspaceTools button{min-height:36px;padding-block:4px}
 }
+
+/* Keep the answer and primary tools within reach on short displays. */
+#workspaceTools button {min-height:44px}
+#workspaceTools #swapSides {font-size:13px}
+#desk #sequence button:not([aria-current=true]) {background:#f5f7fb;border:0;border-radius:9px;color:#465570}
+#desk #sequence button[aria-current=true] {border-radius:9px}
+#desk #tools button {border-radius:8px;color:#1946cb}
+#desk #tools button[aria-expanded=true] {background:#edf2ff}
+#desk #result,#desk #clue {border-radius:10px;border:0;color:#354059;background:#f5f7fb}
+#desk #result.success {background:#edf2ff;color:#1946cb}
+#desk #paper .dp-tools button:is(.hasNote,[data-pad=pen]) {position:relative}
+#desk #paper .dp-tools button:is(.hasNote,[data-pad=pen])::after {
+  content:"";position:absolute;top:7px;right:5px;width:7px;height:7px;
+  border:1.5px solid white;border-radius:50%;background:var(--ink,#1f50ed)
+}
+#desk #paper .dp-more :is(label,select) {min-height:44px}
+#desk #paper .dp-more select {font:inherit;background:white;border:1px solid #dce0e8;border-radius:8px;padding:0 12px}
+#desk #paper .dp-more button {min-height:44px}
+#desk .dp-more,#desk .dp-memo {overscroll-behavior:contain}
+#desk #prompt h1 {word-break:keep-all;text-wrap:pretty}
+#desk .sketch summary {padding:8px 0}
+#desk #links button {font-size:14px;min-height:44px}
+#desk #paper .dp-tools button {flex-basis:min(calc((100% - 12px)/7),54px)}
+@media(max-height:700px) and (max-width:659px) {
+  #desk.workplane #problem {padding-top:6px}
+  #desk #sequence button,#desk #tools button {min-height:42px}
+  #desk #prompt {padding-top:6px}
+  #desk #prompt h1 {margin:1px 0 4px}
+  #desk form {margin-top:5px}
+  #desk .sketch summary {padding:4px 0}
+}

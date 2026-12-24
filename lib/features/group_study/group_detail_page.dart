@@ -178,7 +178,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
             children: [
               const Text(
                 '그룹 일정 추가',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -288,7 +288,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
     }
   }
 
-  /// 필요한 변수는 소유한 공유 Flow ID다.
+  /// 필요한 변수는 소유한 공유 풀이 ID다.
   /// 작동 원리는 서버 삭제 성공 뒤 현재 목록에서 해당 항목만 제거해 불필요한 전체 재조회 요청을 피하는 것이다.
   Future<void> _deleteFlow(String shareId) async {
     try {
@@ -301,9 +301,9 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('공유를 취소하지 못했습니다: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('공유를 취소하지 못했어요. 잠시 후 다시 시도해 주세요.')),
+      );
     }
   }
 
@@ -334,6 +334,9 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
         groupName: _group?.name ?? '그룹',
         currentUsername: _currentUsername,
         initialMembers: _members,
+        onMembersChanged: (members) {
+          if (mounted) setState(() => _members = members);
+        },
       ),
     );
     if (result == 'deleted' && mounted) {
@@ -356,7 +359,6 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
         );
       }
     }
-    if (mounted) await _load();
   }
 
   /// 필요한 변수는 현재 자료 탭이다.
@@ -371,11 +373,10 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheetState) => _GroupActionSheet(
-          kicker: _showExamPapers ? 'GROUP EXAM FILTER' : 'GROUP FLOW FILTER',
-          title: _showExamPapers ? '공유 시험지 필터' : '공유 Flow 필터',
+          title: _showExamPapers ? '공유 시험지 필터' : '공유 풀이 필터',
           description: _showExamPapers
               ? '시험지 제목과 공유자를 화면에서 빠르게 확인합니다.'
-              : '태그, 공유자, 날짜 범위를 함께 적용해 그룹 Flow를 찾습니다.',
+              : '태그, 공유자, 날짜 범위를 함께 적용해 공유 풀이를 찾습니다.',
           children: [
             TextField(
               controller: tagsController,
@@ -520,8 +521,8 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
                                 child: Text(
                                   '학습 자료',
                                   style: TextStyle(
-                                    fontSize: 23,
-                                    fontWeight: FontWeight.w900,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
                                     letterSpacing: -0.7,
                                   ),
                                 ),
@@ -529,7 +530,7 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
                               Text(
                                 '${_sharedFlows.length + _sharedExams.length}개',
                                 style: const TextStyle(
-                                  color: Colors.black45,
+                                  color: const Color(0xff586475),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -736,7 +737,7 @@ class _MobileGroupOverview extends StatelessWidget {
                   style: const TextStyle(
                     color: Color(0xFF1F50ED),
                     fontSize: 24,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -752,7 +753,7 @@ class _MobileGroupOverview extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 21,
                         height: 1.15,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: -0.6,
                       ),
                     ),
@@ -934,21 +935,20 @@ class _GroupDetailHeader extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const StudentDensityEyebrow('STUDY GROUP'),
         const SizedBox(height: 7),
         Text(
           title,
           style: TextStyle(
             fontSize: mobile ? 30 : 42,
             height: 1.08,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             letterSpacing: mobile ? -1.2 : -2.1,
           ),
         ),
         const SizedBox(height: 5),
         const Text(
           '함께 공부하고, 풀이를 나누는 우리만의 학습 공간',
-          style: TextStyle(color: Colors.black45, fontSize: 13),
+          style: TextStyle(color: const Color(0xff586475), fontSize: 13),
         ),
       ],
     );
@@ -1000,14 +1000,14 @@ class _GroupHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teacherGroup = group?.isTeacherGroup == true;
-    final foreground = teacherGroup ? Colors.black : Colors.white;
-    final muted = teacherGroup ? Colors.black54 : Colors.white70;
+    const foreground = Color(0xff151922);
+    const muted = Color(0xff586475);
     final schedule = schedules.isEmpty ? null : schedules.first;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: teacherGroup ? Colors.white : const Color(0xFF202022),
-        borderRadius: BorderRadius.zero,
+        color: teacherGroup ? Colors.white : const Color(0xffeff4ff),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
         border: teacherGroup
             ? Border.all(color: const Color(0xFFE0E0E3))
             : null,
@@ -1023,7 +1023,7 @@ class _GroupHero extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .14),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(14)),
                 ),
                 child: Icon(Icons.auto_awesome_rounded, color: foreground),
               ),
@@ -1056,7 +1056,7 @@ class _GroupHero extends StatelessWidget {
                       group?.description ?? '',
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         color: foreground,
                       ),
                     ),
@@ -1069,7 +1069,7 @@ class _GroupHero extends StatelessWidget {
             height: 30,
             color: teacherGroup
                 ? const Color(0xFFE0E0E3)
-                : const Color(0xFF3A3A3D),
+                : const Color(0xffcedafa),
           ),
           Row(
             children: [
@@ -1080,7 +1080,7 @@ class _GroupHero extends StatelessWidget {
                       : '${schedule.scheduledDate}${schedule.scheduledTime == null ? '' : ' ${schedule.scheduledTime}'} ${schedule.title}',
                   style: TextStyle(
                     color: foreground,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1127,8 +1127,8 @@ class _ResourceSwitch extends StatelessWidget {
     key: mobile ? const ValueKey('mobile-group-resource-switch') : null,
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
-      color: mobile ? Colors.white : const Color(0xFFE9E9EC),
-      borderRadius: BorderRadius.zero,
+      color: const Color(0xfff5f7fb),
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
       border: mobile ? Border.all(color: const Color(0x0D000000)) : null,
     ),
     child: Row(
@@ -1176,11 +1176,7 @@ class _ResourceButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: selected
-              ? mobile
-                    ? const Color(0xFF1F50ED)
-                    : const Color(0xFF1F50ED)
-              : Colors.transparent,
+          color: selected ? const Color(0xff1f50ed) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -1189,23 +1185,15 @@ class _ResourceButton extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: selected
-                    ? mobile
-                          ? Colors.white
-                          : Colors.white
-                    : Colors.black,
-                fontWeight: FontWeight.w900,
+                color: selected ? Colors.white : Colors.black,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               subtitle,
               style: TextStyle(
-                color: selected
-                    ? mobile
-                          ? Colors.white
-                          : Colors.white
-                    : Colors.black54,
+                color: selected ? Colors.white : Colors.black54,
                 fontSize: 12,
               ),
             ),
@@ -1240,7 +1228,7 @@ class _SharedResourcesCard extends StatelessWidget {
   final VoidCallback onShare;
   final Future<void> Function(String shareId) onDeleteFlow;
 
-  /// 필요한 변수는 공유 Flow의 식별자와 제목이다.
+  /// 필요한 변수는 공유 풀이의 식별자와 제목이다.
   /// 작동 원리는 공유 상세 페이지에서 문제 원문을 재현하고, 그 위에 공유된 풀이 과정을 함께 보여주는 것이다.
   Future<void> _openFlow(BuildContext context, SharedFlowItem flow) async {
     if (flow.id.isEmpty) {
@@ -1267,7 +1255,7 @@ class _SharedResourcesCard extends StatelessWidget {
     padding: EdgeInsets.all(mobile ? 16 : 18),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
       border: Border.all(
         color: mobile ? const Color(0x0D000000) : const Color(0xFFE0E0E2),
       ),
@@ -1284,18 +1272,6 @@ class _SharedResourcesCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!mobile) ...[
-          Text(
-            showExamPapers ? 'SHARED PAPERS' : 'SHARED SOLVES',
-            style: const TextStyle(
-              fontSize: 10,
-              letterSpacing: 1.6,
-              color: Colors.black54,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
         Text(
           showExamPapers
               ? mobile
@@ -1306,7 +1282,7 @@ class _SharedResourcesCard extends StatelessWidget {
               : '그룹 문제풀이',
           style: TextStyle(
             fontSize: mobile ? 17 : 25,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
           ),
         ),
         SizedBox(height: mobile ? 4 : 6),
@@ -1314,13 +1290,17 @@ class _SharedResourcesCard extends StatelessWidget {
           showExamPapers
               ? '그룹 멤버가 공유한 시험지를 확인하세요.'
               : '문제 원문과 멤버의 풀이 과정을 함께 확인하세요.',
-          style: TextStyle(fontSize: mobile ? 11 : 13, color: Colors.black54),
+          style: TextStyle(fontSize: 13, color: Colors.black54),
         ),
         SizedBox(height: mobile ? 16 : 28),
         Row(
           children: [
             Expanded(
               child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                ),
                 onPressed: onFilter,
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1336,6 +1316,8 @@ class _SharedResourcesCard extends StatelessWidget {
             Expanded(
               child: FilledButton(
                 style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   backgroundColor: const Color(0xFF1f50ed),
                 ),
                 onPressed: onShare,
@@ -1390,7 +1372,7 @@ class _SharedResourcesCard extends StatelessWidget {
         else
           for (final flow in flows)
             _SharedResourceTile(
-              title: flow.title ?? '공유 Flow',
+              title: flow.title ?? '공유 풀이',
               tags: flow.tags.isEmpty
                   ? '문제와 풀이 과정 공유'
                   : flow.tags.map((tag) => '#$tag').join('  '),
@@ -1431,7 +1413,7 @@ class _SharedResourceTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: const Color(0xFFF8F8FA),
       border: Border.all(color: const Color(0xFFE4E4E8)),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1443,11 +1425,11 @@ class _SharedResourceTile extends StatelessWidget {
               height: 38,
               decoration: BoxDecoration(
                 color: const Color(0xFFEAEAFF),
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
               ),
               child: const Icon(
                 Icons.auto_stories_outlined,
-                color: Color(0xFF4B53A8),
+                color: Color(0xFF1F50ED),
               ),
             ),
             const SizedBox(width: 12),
@@ -1458,7 +1440,7 @@ class _SharedResourceTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -1480,7 +1462,10 @@ class _SharedResourceTile extends StatelessWidget {
           children: [
             Text(
               '$sender · $createdAt',
-              style: const TextStyle(fontSize: 11, color: Colors.black45),
+              style: const TextStyle(
+                fontSize: 11,
+                color: const Color(0xff586475),
+              ),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -1514,12 +1499,14 @@ class _GroupMembersSheet extends StatefulWidget {
     required this.groupName,
     required this.currentUsername,
     required this.initialMembers,
+    required this.onMembersChanged,
   });
 
   final String groupId;
   final String groupName;
   final String currentUsername;
   final List<StudyGroupMember> initialMembers;
+  final ValueChanged<List<StudyGroupMember>> onMembersChanged;
 
   @override
   State<_GroupMembersSheet> createState() => _GroupMembersSheetState();
@@ -1611,7 +1598,10 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
       final members = await ApiClient.instance.listStudyGroupMembers(
         widget.groupId,
       );
-      if (mounted) setState(() => _members = members);
+      if (mounted) {
+        widget.onMembersChanged(members);
+        setState(() => _members = members);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -1650,7 +1640,7 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
           children: [
             const Text(
               '그룹 멤버',
-              style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
+              style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
@@ -1672,14 +1662,14 @@ class _GroupMembersSheetState extends State<_GroupMembersSheet> {
                     padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF6F6F8),
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: const BorderRadius.all(Radius.circular(14)),
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
                             member.username,
-                            style: const TextStyle(fontWeight: FontWeight.w900),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
                         Text(
@@ -1801,7 +1791,7 @@ class _GroupFriendInviteSheetState extends State<_GroupFriendInviteSheet> {
             children: [
               const Text(
                 '내 친구 초대',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
               const Text('친구로 등록된 사용자만 이 그룹에 바로 초대할 수 있습니다.'),
@@ -1935,7 +1925,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
   Widget _buildMessageBubble(StudyGroupMessage message) {
     final isMine = message.isMine;
     final sender = _senderName(message);
-    final bubbleColor = isMine ? const Color(0xFF202022) : Colors.white;
+    final bubbleColor = isMine ? const Color(0xFF1F50ED) : Colors.white;
     final textColor = isMine ? Colors.white : const Color(0xFF202124);
     final timeColor = isMine ? Colors.white60 : Colors.black38;
     final bubble = ConstrainedBox(
@@ -2002,14 +1992,14 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
           height: 30,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
-            color: Color(0xFFE4E5FF),
+            color: Color(0xFFEAF0FF),
             shape: BoxShape.circle,
           ),
           child: Text(
             _avatarLetter(sender),
             style: const TextStyle(
-              color: Color(0xFF4B53A8),
-              fontWeight: FontWeight.w900,
+              color: Color(0xFF1F50ED),
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
@@ -2125,7 +2115,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
         text: message,
       );
       if (!mounted) return;
-      _controller.clear();
+      if (_controller.text.trim() == message) _controller.clear();
       setState(() {
         _messages = [..._messages, sent].reversed
             .take(_maxMessages)
@@ -2158,7 +2148,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return SafeArea(
       child: Container(
-        height: MediaQuery.sizeOf(context).height * .88,
+        height: MediaQuery.sizeOf(context).height * (bottomInset > 0 ? 1 : .88),
         decoration: const BoxDecoration(
           color: Color(0xFFF5F6FA),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -2193,7 +2183,7 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -2228,7 +2218,9 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFE8E9EF),
-                                      borderRadius: BorderRadius.zero,
+                                      borderRadius: const BorderRadius.all(
+                                        Radius.circular(14),
+                                      ),
                                     ),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(
@@ -2279,7 +2271,9 @@ class _GroupChatSheetState extends State<_GroupChatSheet> {
                             vertical: 12,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.zero,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(14),
+                            ),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -2425,7 +2419,7 @@ class _GroupShareSheetState extends State<_GroupShareSheet> {
       Navigator.of(context).pop();
       messenger.showSnackBar(
         SnackBar(
-          content: Text(widget.shareExam ? '시험지를 공유했습니다.' : '풀이 Flow를 공유했습니다.'),
+          content: Text(widget.shareExam ? '시험지를 공유했습니다.' : '풀이를 공유했습니다.'),
         ),
       );
     } catch (error) {
@@ -2448,11 +2442,10 @@ class _GroupShareSheetState extends State<_GroupShareSheet> {
   Widget build(BuildContext context) {
     final empty = widget.shareExam ? _exams.isEmpty : _history.isEmpty;
     return _GroupActionSheet(
-      kicker: widget.shareExam ? 'SHARE EXAM' : 'SHARE SOLVE HISTORY',
       title: widget.shareExam ? '시험지 공유' : '내 풀이 공유',
       description: widget.shareExam
           ? '내 시험지 제목과 문항만 공유하며 학생 답안은 제외합니다.'
-          : '최근 60일 풀이 내역에서 최대 5개를 선택해 Flow로 공유합니다.',
+          : '최근 60일 풀이 내역에서 최대 5개를 선택해 공유합니다.',
       children: [
         if (_loading)
           const Padding(
@@ -2476,7 +2469,7 @@ class _GroupShareSheetState extends State<_GroupShareSheet> {
                 exam.searchIndex.isEmpty
                     ? '시험지 ${exam.examId}'
                     : exam.searchIndex,
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               subtitle: Text('${exam.questionCount}문항 · 답안 제외'),
               controlAffinity: ListTileControlAffinity.trailing,
@@ -2490,7 +2483,7 @@ class _GroupShareSheetState extends State<_GroupShareSheet> {
                 item.questTitleRaw?.trim().isNotEmpty == true
                     ? item.questTitleRaw!
                     : '문제 ${item.questId ?? item.codebaseId ?? ''}',
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               subtitle: Text(
                 item.hashTags.isEmpty
@@ -2515,12 +2508,10 @@ class _GroupShareSheetState extends State<_GroupShareSheet> {
 
 class _GroupActionSheet extends StatelessWidget {
   const _GroupActionSheet({
-    required this.kicker,
     required this.title,
     required this.description,
     required this.children,
   });
-  final String kicker;
   final String title;
   final String description;
   final List<Widget> children;
@@ -2542,21 +2533,14 @@ class _GroupActionSheet extends StatelessWidget {
           shrinkWrap: true,
           children: [
             Text(
-              kicker,
-              style: const TextStyle(
-                fontSize: 10,
-                letterSpacing: 1.7,
-                color: Colors.black54,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 7),
-            Text(
               title,
-              style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 5),
-            Text(description, style: const TextStyle(color: Colors.black45)),
+            Text(
+              description,
+              style: const TextStyle(color: const Color(0xff586475)),
+            ),
             const SizedBox(height: 18),
             ...children,
           ],
@@ -2584,7 +2568,7 @@ class _GroupActionRow extends StatelessWidget {
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
       color: const Color(0xFFF6F6F8),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
     ),
     child: Row(
       children: [
@@ -2592,17 +2576,20 @@ class _GroupActionRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               Text(
                 detail,
-                style: const TextStyle(fontSize: 11, color: Colors.black45),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: const Color(0xff586475),
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(width: 10),
-        Text(meta, style: const TextStyle(fontWeight: FontWeight.w900)),
+        Text(meta, style: const TextStyle(fontWeight: FontWeight.w800)),
       ],
     ),
   );
@@ -2622,13 +2609,13 @@ class _MetaPill extends StatelessWidget {
       color: dark
           ? Colors.white.withValues(alpha: .14)
           : const Color(0xFFF5F5F6),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
     ),
     child: Text(
       label,
       style: TextStyle(
-        fontSize: 8,
-        color: dark ? Colors.white70 : Colors.black54,
+        fontSize: 13,
+        color: dark ? const Color(0xff1c47c8) : const Color(0xff586475),
         fontWeight: dark ? FontWeight.w700 : FontWeight.normal,
       ),
     ),

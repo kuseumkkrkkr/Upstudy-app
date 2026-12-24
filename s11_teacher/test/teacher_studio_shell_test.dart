@@ -48,9 +48,12 @@ void main() {
 
     expect(find.text('테스트 작업'), findsOneWidget);
     expect(find.text('홈'), findsOneWidget);
-    expect(find.text('문항'), findsOneWidget);
-    expect(find.text('편집'), findsOneWidget);
+    expect(find.text('시험지'), findsOneWidget);
+    expect(find.text('문서함'), findsOneWidget);
     expect(find.text('그룹'), findsOneWidget);
     expect(find.text('전체'), findsOneWidget);
+    await tester.tap(find.text('전체'));
+    await tester.pumpAndSettle();
+    expect(find.text('전체 메뉴'), findsOneWidget);
   });
 }

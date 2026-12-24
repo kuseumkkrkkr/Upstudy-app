@@ -201,23 +201,7 @@ void main() {
 String _dateKey(DateTime date) =>
     '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-String _monthLabel(DateTime date) {
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  return '${months[date.month - 1]} ${date.year}';
-}
+String _monthLabel(DateTime date) => '${date.year}년 ${date.month}월';
 
 String _koreanDateLabel(DateTime date) {
   const weekdays = ['월', '화', '수', '목', '금', '토', '일'];

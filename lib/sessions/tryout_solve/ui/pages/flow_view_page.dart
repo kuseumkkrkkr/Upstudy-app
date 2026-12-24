@@ -646,7 +646,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
                   style: TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               const SizedBox(height: 12),
-              if (!widget.sharedMode && aiflowAiEnabled)
+              if (!widget.sharedMode && tutorEnabled)
                 StudentDensityButton(
                   onPressed: () => _openInstantChat(
                     questTitleBlocks,
@@ -850,7 +850,7 @@ class _FlowViewPageState extends State<FlowViewPage> {
     List<ContentBlock> answerBlocks,
     dynamic allFormulas,
   ) async {
-    if (!aiflowAiEnabled) return;
+    if (!tutorEnabled) return;
     final contextMap = {
       'quest_title': _blocksToPlainText(questTitleBlocks),
       'answer_riddle': _blocksToPlainText(answerBlocks),

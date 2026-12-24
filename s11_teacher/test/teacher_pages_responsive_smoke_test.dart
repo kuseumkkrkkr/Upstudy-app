@@ -42,6 +42,15 @@ void main() {
 
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump(const Duration(milliseconds: 500));
+      if (entry.value is TeacherDashboardPage &&
+          const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')) {
+        // Network calls in widget tests can remain pending. Verify the timeout state too.
+        expect(tester.takeException(), isNull);
+        await tester.pump(const Duration(seconds: 16));
+        await tester.pump();
+        expect(find.byTooltip('제출 현황 새로고침'), findsOneWidget);
+        expect(find.text('시험지 만들기'), findsOneWidget);
+      }
 
       expect(tester.takeException(), isNull);
     });

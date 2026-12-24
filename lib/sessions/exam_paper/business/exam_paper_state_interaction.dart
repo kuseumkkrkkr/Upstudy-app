@@ -176,7 +176,7 @@ mixin _ExamPaperInteractionMixin on _ExamPaperStateBase {
     final dx = (viewport.width - contentWidth) / 2;
     final pageTop = _pageOffsetY(_currentPageIndex) * scale;
     final dy = _isPortrait
-        ? 72 - pageTop
+        ? 12 - pageTop
         : (viewport.height - _paperHeight * scale) / 2 - pageTop;
     _panOffset = Offset(dx, dy);
   }

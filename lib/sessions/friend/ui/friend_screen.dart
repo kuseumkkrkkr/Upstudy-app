@@ -10,7 +10,7 @@ const Color _green600 = Color(0xFF1F50ED);
 const Color _green800 = Color(0xFF153791);
 const Color _surfaceWhite = Color(0xFFFFFFFF);
 const Color _borderColor = Color(0x1A000000); // rgba(0,0,0,0.10)
-const Color _textMuted = Color(0xFF6B7280);
+const Color _textMuted = Color(0xFF586475);
 const Color _redAccent = Color(0xFFE24B4A);
 const String _docxFontFamily = 'Inter';
 const int _ratingEstimateMinSolved = 50;
@@ -86,9 +86,6 @@ class _MobileAddFriendSheet extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     key: panelKey,
     backgroundColor: Colors.white,
-    bottomNavigationBar: const MobileStudentBottomAppBar(
-      activeRoute: '/social',
-    ),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -107,13 +104,9 @@ class _MobileAddFriendSheet extends StatelessWidget {
                 child: IconButton(
                   key: const ValueKey('mobile-friend-add-back'),
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-                  style: IconButton.styleFrom(
-                    shape: const RoundedRectangleBorder(
-                      side: BorderSide(color: Color(0xFFE1E1E3)),
-                      borderRadius: BorderRadius.zero,
-                    ),
-                  ),
+                  tooltip: '뒤로가기',
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  style: IconButton.styleFrom(shape: const CircleBorder()),
                 ),
               ),
               const SizedBox(width: 12),
@@ -145,9 +138,6 @@ class _MobileFriendAddPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     key: const ValueKey('mobile-friend-add-page'),
     backgroundColor: Colors.white,
-    bottomNavigationBar: const MobileStudentBottomAppBar(
-      activeRoute: '/social',
-    ),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -166,13 +156,9 @@ class _MobileFriendAddPage extends StatelessWidget {
                 child: IconButton(
                   key: const ValueKey('mobile-friend-add-back'),
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-                  style: IconButton.styleFrom(
-                    shape: const RoundedRectangleBorder(
-                      side: BorderSide(color: Color(0xFFE1E1E3)),
-                      borderRadius: BorderRadius.zero,
-                    ),
-                  ),
+                  tooltip: '뒤로가기',
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  style: IconButton.styleFrom(shape: const CircleBorder()),
                 ),
               ),
               const SizedBox(width: 12),
@@ -239,10 +225,10 @@ class _SocialNoticeRow extends StatelessWidget {
             height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF202022),
-              borderRadius: BorderRadius.zero,
+              color: _green50,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: Colors.white, size: 20),
+            child: Icon(icon, color: _green600, size: 20),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -260,7 +246,7 @@ class _SocialNoticeRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 10, color: Colors.black45),
+                  style: const TextStyle(fontSize: 13, color: _textMuted),
                 ),
               ],
             ),
@@ -350,15 +336,12 @@ class _SocialPersonRow extends StatelessWidget {
             height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF343438),
+              color: const Color(0xffeff4ff),
               shape: BoxShape.circle,
             ),
             child: Text(
               name.isEmpty ? '?' : name.characters.first,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-              ),
+              style: TextStyle(color: _green600, fontWeight: FontWeight.w900),
             ),
           ),
           const SizedBox(width: 14),
@@ -432,6 +415,10 @@ class _SoWidgetState extends State<SoWidget> {
   List<_FriendRequest> _friendRequests = [];
   List<_MessageInfo> _messages = [];
   bool _loadingThreads = false;
+  bool _threadsError = false;
+  bool _friendsError = false;
+  bool _requestsError = false;
+
   bool _threadsHasMore = true;
   String? _threadsBefore;
   bool _refreshingPage = false;
@@ -518,7 +505,8 @@ class _SoWidgetState extends State<SoWidget> {
   // ── 원본과 동일한 비즈니스 로직 (변경 없음) ──────────────────
   Future<void> _refreshPageData() async {
     if (_refreshingPage) return;
-    _refreshingPage = true;
+    if (widget.preview) return;
+    setState(() => _refreshingPage = true);
     try {
       final legacy = const bool.fromEnvironment('USE_LEGACY_SOCIAL');
       await Future.wait([
@@ -528,7 +516,7 @@ class _SoWidgetState extends State<SoWidget> {
         if (legacy) ...[_loadFriendRanks(), _loadMyGroups(), _loadTagRatings()],
       ]);
     } finally {
-      _refreshingPage = false;
+      if (mounted) setState(() => _refreshingPage = false);
     }
   }
 
@@ -548,6 +536,7 @@ class _SoWidgetState extends State<SoWidget> {
                 .toList(growable: false)
           : const <String>[];
       setState(() {
+        _friendsError = false;
         _friends = profiles
             .map(
               (profile) => _FriendInfo(
@@ -570,6 +559,7 @@ class _SoWidgetState extends State<SoWidget> {
         ).showSnackBar(SnackBar(content: Text('$name님이 친구 요청을 수락했어요.')));
       }
     } catch (e, st) {
+      if (mounted && !_friendsError) setState(() => _friendsError = true);
       debugPrint('_refreshFriends error: $e\n$st');
     }
   }
@@ -676,9 +666,13 @@ class _SoWidgetState extends State<SoWidget> {
               .where((request) => !request.isIncoming && request.isPending)
               .map((request) => request.username.toLowerCase()),
         );
-        setState(() => _friendRequests = mapped);
+        setState(() {
+          _friendRequests = mapped;
+          _requestsError = false;
+        });
       }
     } catch (e, st) {
+      if (mounted && !_requestsError) setState(() => _requestsError = true);
       debugPrint('_loadFriendRequests error: $e\n$st');
     } finally {
       _syncNotificationCounts();
@@ -762,6 +756,7 @@ class _SoWidgetState extends State<SoWidget> {
         if (dedupeNames.add(thread.name)) deduped.add(thread);
       }
       setState(() {
+        _threadsError = false;
         _messages = deduped;
         _threadsHasMore = fetched.length >= 15;
         _threadsBefore = fetched.isNotEmpty
@@ -776,6 +771,7 @@ class _SoWidgetState extends State<SoWidget> {
       });
       _syncNotificationCounts();
     } catch (_) {
+      if (mounted && !_threadsError) setState(() => _threadsError = true);
     } finally {
       _loadingThreads = false;
       if (mounted && !silent) setState(() {});
@@ -2206,7 +2202,7 @@ class _SoWidgetState extends State<SoWidget> {
           primaryName,
           key: const ValueKey('friend-profile-display-name'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
         ),
         if (showUsername) ...[
           const SizedBox(height: 4),
@@ -2862,6 +2858,10 @@ class _SoWidgetState extends State<SoWidget> {
                                 ),
                               ),
                             SizedBox(height: mobile ? 12 : 18),
+                            if (_friendsError ||
+                                _requestsError ||
+                                _threadsError)
+                              _socialRetry('일부 내용을 새로 불러오지 못했어요.'),
                             _buildSocialSummary(mobile: mobile),
                             const SizedBox(height: 14),
                             _buildSocialDirectory(mobile: mobile),
@@ -3134,7 +3134,7 @@ class _SoWidgetState extends State<SoWidget> {
                       SizedBox(height: 5),
                       Text(
                         '문제 · 학생 답안을 제외한 시험지 · 필터 가능한 Flow · 그룹 최근 메시지 30개',
-                        style: TextStyle(fontSize: 10, color: Colors.black45),
+                        style: TextStyle(fontSize: 13, color: _textMuted),
                       ),
                     ],
                   ),
@@ -3306,7 +3306,7 @@ class _SoWidgetState extends State<SoWidget> {
                     '${group.members}명 · ${group.description}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10, color: Colors.black45),
+                    style: const TextStyle(fontSize: 13, color: _textMuted),
                   ),
                 ],
               ),
@@ -3347,7 +3347,7 @@ class _SoWidgetState extends State<SoWidget> {
                   SizedBox(height: 4),
                   Text(
                     '검색 · 초대 코드 · 비밀번호 참가',
-                    style: TextStyle(fontSize: 10, color: Colors.black45),
+                    style: TextStyle(fontSize: 13, color: _textMuted),
                   ),
                 ],
               ),
@@ -3617,9 +3617,9 @@ class _SoWidgetState extends State<SoWidget> {
     final mobile = isStudentDensityMobile(context);
     return BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(16),
       border: Border.all(
-        color: mobile ? StudentDensityTokens.line : const Color(0xFFE0E0E2),
+        color: mobile ? StudentDensityTokens.line : const Color(0xFFE5E9F1),
       ),
     );
   }
@@ -3632,34 +3632,13 @@ class _SoWidgetState extends State<SoWidget> {
     setState(() => _mobileSocialTab = tab);
   }
 
-  Widget _mobileTab(int tab, String label) {
-    final active = _mobileSocialTab == tab;
-    return Expanded(
-      child: InkWell(
-        key: ValueKey('mobile-social-tab-$tab'),
-        onTap: () => _selectMobileSocialTab(tab),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: active ? _green600 : const Color(0xFFE2E2E4),
-                width: active ? 3 : 1,
-              ),
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: active ? _green600 : Colors.black54,
-              fontSize: 15,
-              fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _socialRetry(String message) => ListTile(
+    title: Text(message, style: const TextStyle(fontSize: 14)),
+    trailing: TextButton(
+      onPressed: _refreshPageData,
+      child: const Text('다시 시도'),
+    ),
+  );
 
   Widget _mobilePersonRow({
     Key? key,
@@ -3684,12 +3663,12 @@ class _SoWidgetState extends State<SoWidget> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: unread ? _green600 : const Color(0xFF202020),
+              color: unread ? _green600 : _green50,
             ),
             child: Text(
               name.isEmpty ? '?' : name.characters.first,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: unread ? Colors.white : _green600,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
               ),
@@ -3813,63 +3792,29 @@ class _SoWidgetState extends State<SoWidget> {
   Widget _buildMobileSocial(BuildContext context) => Scaffold(
     key: _scaffoldKey,
     backgroundColor: Colors.white,
-    bottomNavigationBar: const MobileStudentBottomAppBar(
-      activeRoute: '/social',
-    ),
+    drawer: const AppDrawer(),
     body: SafeArea(
-      bottom: false,
       child: Column(
         children: [
-          SizedBox(
-            key: const ValueKey('mobile-social-topbar'),
-            height: 64,
-            child: Row(
-              children: [
-                IconButton(
-                  key: const ValueKey('mobile-social-back'),
-                  tooltip: '뒤로',
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back),
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    '함께 공부',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-                  ),
-                ),
-                if (_mobileSocialTab == 1)
-                  IconButton(
+          StudyTogetherHeader(
+            index: _mobileSocialTab,
+            requests: _pendingIncomingRequests.length,
+            unread: _unreadMessages,
+            onChange: _selectMobileSocialTab,
+            action: _mobileSocialTab == 1
+                ? TextButton.icon(
                     key: const ValueKey('mobile-friend-add-open'),
-                    tooltip: '친구 찾기',
                     onPressed: _openAddFriendModal,
-                    icon: const Icon(
-                      Icons.person_add_alt_1_outlined,
-                      color: _green600,
-                    ),
+                    icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                    label: const Text('친구 찾기'),
                   )
-                else
-                  TextButton.icon(
+                : TextButton.icon(
                     onPressed: () => _selectMobileSocialTab(1),
-                    icon: const Icon(Icons.edit_outlined, size: 17),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
                     label: const Text('새 대화'),
-                    style: TextButton.styleFrom(foregroundColor: _green600),
                   ),
-                const SizedBox(width: 10),
-              ],
-            ),
           ),
-          SizedBox(
-            key: const ValueKey('mobile-social-tabs'),
-            height: 52,
-            child: Row(
-              children: [
-                _mobileTab(0, '대화'),
-                _mobileTab(1, '친구'),
-                _mobileTab(2, '그룹'),
-              ],
-            ),
-          ),
+          if (_refreshingPage) const LinearProgressIndicator(minHeight: 2),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refreshPageData,
@@ -3892,10 +3837,11 @@ class _SoWidgetState extends State<SoWidget> {
         padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: Text(
           '최근 대화',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
         ),
       ),
-      if (_messages.isEmpty)
+      if (_threadsError) _socialRetry('대화를 불러오지 못했어요.'),
+      if (_messages.isEmpty && !_threadsError && !_refreshingPage)
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
           child: Text(
@@ -3911,6 +3857,16 @@ class _SoWidgetState extends State<SoWidget> {
             subtitle: '${message.lastMessage} · ${message.timeAgo}',
             onTap: () => _openMessageThread(message),
           ),
+      if (_messages.isNotEmpty &&
+          _threadsHasMore &&
+          !widget.preview &&
+          !_threadsError)
+        TextButton(
+          onPressed: _loadingThreads
+              ? null
+              : () => _loadConversationThreads(loadMore: true),
+          child: Text(_loadingThreads ? '불러오는 중…' : '이전 대화 보기'),
+        ),
     ],
   );
 
@@ -3923,17 +3879,19 @@ class _SoWidgetState extends State<SoWidget> {
         padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: Text(
           '친구',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
         ),
       ),
+      if (_friendsError) _socialRetry('친구 목록을 불러오지 못했어요.'),
+      if (_requestsError) _socialRetry('요청을 불러오지 못했어요.'),
       if (_pendingIncomingRequests.isNotEmpty ||
           _pendingOutgoingRequests.isNotEmpty)
         InkWell(
           key: const ValueKey('mobile-friend-requests-open'),
           onTap: _openMobileFriendRequests,
           child: Container(
-            height: 76,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            constraints: const BoxConstraints(minHeight: 76),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: Color(0xFFE1E1E3))),
             ),
@@ -3962,7 +3920,7 @@ class _SoWidgetState extends State<SoWidget> {
             ),
           ),
         ),
-      if (_friends.isEmpty)
+      if (_friends.isEmpty && !_friendsError && !_refreshingPage)
         SizedBox(
           height: 180,
           child: Center(

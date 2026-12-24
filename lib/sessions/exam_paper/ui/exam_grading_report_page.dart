@@ -155,16 +155,16 @@ class ExamGradingReportPage extends StatelessWidget {
   }) {
     final scoreValue = (score * 100).round();
     final statusColor = passed
-        ? const Color(0xFF2E7D57)
+        ? const Color(0xff1f50ed)
         : const Color(0xFFB5473C);
 
     return Scaffold(
       key: const ValueKey('exam-result-portrait-mobile'),
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xfff5f7fb),
       appBar: AppBar(
         title: const Text(
           '시험 결과',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
         centerTitle: true,
         backgroundColor: Colors.white,
@@ -216,7 +216,7 @@ class ExamGradingReportPage extends StatelessWidget {
                     style: TextStyle(
                       color: StudentDensityTokens.ink,
                       fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       letterSpacing: -1,
                     ),
                   ),
@@ -271,7 +271,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .1),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -287,7 +287,7 @@ class ExamGradingReportPage extends StatelessWidget {
           style: TextStyle(
             color: color,
             fontSize: 12,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],
@@ -305,8 +305,8 @@ class ExamGradingReportPage extends StatelessWidget {
     key: const ValueKey('exam-result-mobile-score'),
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
-      color: StudentDensityTokens.dark,
-      borderRadius: BorderRadius.zero,
+      color: const Color(0xffeff4ff),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,7 +314,7 @@ class ExamGradingReportPage extends StatelessWidget {
         Text(
           passed ? '잘했어요!' : '조금만 더 연습해요',
           style: const TextStyle(
-            color: Color(0xFFD4D4D8),
+            color: Color(0xff465570),
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),
@@ -326,10 +326,10 @@ class ExamGradingReportPage extends StatelessWidget {
             Text(
               '$score',
               style: const TextStyle(
-                color: Colors.white,
-                fontSize: 66,
+                color: Color(0xff1f50ed),
+                fontSize: 48,
                 height: .9,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
                 letterSpacing: -3.5,
               ),
             ),
@@ -338,9 +338,9 @@ class ExamGradingReportPage extends StatelessWidget {
               child: Text(
                 '점',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Color(0xff151922),
                   fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -360,7 +360,7 @@ class ExamGradingReportPage extends StatelessWidget {
         Text('$total문제 중 $correct문제를 맞혔어요', style: _paperMetaStyle),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 20),
-          child: Divider(height: 1, color: Color(0xFF343438)),
+          child: Divider(height: 1, color: Color(0xffd6dff1)),
         ),
         Row(
           children: [
@@ -380,16 +380,16 @@ class ExamGradingReportPage extends StatelessWidget {
       Text(
         '$value',
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xff151922),
           fontSize: 22,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
         ),
       ),
       const SizedBox(height: 3),
       Text(
         label,
         style: const TextStyle(
-          color: Color(0xFFA1A1AA),
+          color: Color(0xff586475),
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),
@@ -407,7 +407,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Column(
       children: [
@@ -418,18 +418,18 @@ class ExamGradingReportPage extends StatelessWidget {
             const Expanded(
               child: Text(
                 '채점 완료',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
               ),
             ),
             Text(
               '$processed / $total',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
             ),
           ],
         ),
         const SizedBox(height: 12),
         ClipRRect(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 7,
@@ -459,7 +459,7 @@ class ExamGradingReportPage extends StatelessWidget {
 
   Widget _buildMobileResultTile(BuildContext context, ExamGradeResult result) {
     final color = result.isCorrect == true
-        ? const Color(0xFF2E7D57)
+        ? const Color(0xff1f50ed)
         : result.isCorrect == false
         ? const Color(0xFFB5473C)
         : const Color(0xFF71717A);
@@ -476,7 +476,7 @@ class ExamGradingReportPage extends StatelessWidget {
     return Material(
       key: ValueKey('exam-result-mobile-question-${result.itemIndex}'),
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         tilePadding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
@@ -491,7 +491,7 @@ class ExamGradingReportPage extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: color.withValues(alpha: .1),
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: Icon(
             result.isCorrect == true
@@ -505,7 +505,7 @@ class ExamGradingReportPage extends StatelessWidget {
         ),
         title: Text(
           '${result.itemIndex}번 문제',
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 2),
@@ -526,7 +526,7 @@ class ExamGradingReportPage extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF7E8),
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: Text(
                 result.warnings.join(', '),
@@ -560,7 +560,7 @@ class ExamGradingReportPage extends StatelessWidget {
                   ),
                   minimumSize: const Size.fromHeight(44),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
               ),
@@ -579,13 +579,16 @@ class ExamGradingReportPage extends StatelessWidget {
     required double score,
   }) {
     return StudentDensitySurface(
-      color: StudentDensityTokens.dark,
+      color: const Color(0xffeff4ff),
       radius: StudentDensityTokens.radiusExtraLarge,
       padding: const EdgeInsets.all(28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const StudentDensityEyebrow('FINAL SCORE', color: Color(0xFFA1A1AA)),
+          const Text(
+            '시험 점수',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 18),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -596,10 +599,10 @@ class ExamGradingReportPage extends StatelessWidget {
                   Text(
                     '${(score * 100).round()}점',
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 64,
+                      color: Color(0xff1f50ed),
+                      fontSize: 48,
                       height: .95,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       letterSpacing: -3,
                     ),
                   ),
@@ -639,7 +642,7 @@ class ExamGradingReportPage extends StatelessWidget {
   }
 
   static const TextStyle _paperMetaStyle = TextStyle(
-    color: Color(0xFFD4D4D8),
+    color: Color(0xff465570),
     fontSize: 14,
     fontWeight: FontWeight.w700,
   );
@@ -652,16 +655,16 @@ class ExamGradingReportPage extends StatelessWidget {
       Text(
         '$count',
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xff151922),
           fontSize: 22,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
         ),
       ),
       const SizedBox(height: 2),
       Text(
         label,
         style: const TextStyle(
-          color: Color(0xFFA1A1AA),
+          color: Color(0xff586475),
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),
@@ -695,20 +698,20 @@ class ExamGradingReportPage extends StatelessWidget {
                   '채점 현황',
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -1,
                   ),
                 ),
               ),
               Text(
                 '$processed / $total',
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ],
           ),
           const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -740,7 +743,7 @@ class ExamGradingReportPage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
       border: Border.all(color: StudentDensityTokens.lineStrong),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Text(
       '$label $count',
@@ -762,7 +765,7 @@ class ExamGradingReportPage extends StatelessWidget {
           '문항별 결과',
           style: TextStyle(
             fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             letterSpacing: -1.2,
           ),
         ),
@@ -838,7 +841,7 @@ class ExamGradingReportPage extends StatelessWidget {
         ),
         title: Text(
           '문제 ${result.itemIndex}',
-          style: const TextStyle(fontWeight: FontWeight.w900),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         subtitle: Text(
           statusLabel,
@@ -899,7 +902,7 @@ class ExamGradingReportPage extends StatelessWidget {
                     color: StudentDensityTokens.lineStrong,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
               ),
@@ -917,7 +920,7 @@ class ExamGradingReportPage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: StudentDensityTokens.lineStrong),
       ),
       child: Text(
@@ -933,7 +936,7 @@ class _MobileStatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(width: 1, height: 34, color: const Color(0xFF343438));
+      Container(width: 1, height: 34, color: const Color(0xffd6dff1));
 }
 
 class _MobileEmptyResult extends StatelessWidget {
@@ -945,7 +948,7 @@ class _MobileEmptyResult extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: const Column(
       children: [
@@ -976,13 +979,13 @@ class _ExamIdLabel extends StatelessWidget {
     decoration: BoxDecoration(
       color: StudentDensityTokens.surface,
       border: Border.all(color: StudentDensityTokens.lineStrong),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Text(
       'EXAM ${examId.substring(0, math.min(8, examId.length)).toUpperCase()}',
       style: const TextStyle(
         fontSize: 11,
-        fontWeight: FontWeight.w900,
+        fontWeight: FontWeight.w800,
         letterSpacing: .5,
       ),
     ),
@@ -1067,7 +1070,7 @@ class _ModuleSubmissionFooterState extends State<ModuleSubmissionFooter> {
               side: const BorderSide(color: StudentDensityTokens.lineStrong),
               minimumSize: const Size.fromHeight(46),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
             ),
           ),
@@ -1085,9 +1088,9 @@ class _ModuleSubmissionFooterState extends State<ModuleSubmissionFooter> {
             disabledForegroundColor: StudentDensityTokens.muted,
             minimumSize: const Size.fromHeight(48),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
-            textStyle: const TextStyle(fontWeight: FontWeight.w900),
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
           ),
           child: Text(
             widget.passed

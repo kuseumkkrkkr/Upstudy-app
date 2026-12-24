@@ -772,13 +772,13 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
   .inner,main{width:min(1460px,94%)}
   #reading,#reference{min-width:0}
   #directory summary,#memo summary{cursor:pointer;font-weight:760;min-height:46px;padding:11px 14px}
-  #directory summary{background:#191919;color:white}
+  #directory summary{background:#edf2ff;color:#1946cb;border-radius:12px;font-weight:700}
   #topics{margin:0;border-top:0}
   #memo{padding:0 12px}
   #memo summary{padding-left:0}
   .heading{background:none;border-top:none;padding:6px 0 20px;margin-top:0}
   .heading h1{letter-spacing:-.055em}
-  nav .on{background:#1f50ed;color:white;border-color:#1f50ed}
+  nav .on{background:#edf2ff;color:#1946cb;border-color:#1f50ed}
   nav button{padding-inline:12px}
   nav{gap:0}
 }
@@ -821,9 +821,9 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
 @media screen {
   body:not(.focused) .heading { border:0;border-bottom:1px solid #dedede;border-radius:0;padding:12px 0 20px }
   body:not(.focused) .heading h1 { font-size:clamp(25px,3vw,36px);letter-spacing:-.04em }
-  body:not(.focused) :is(.card,.question,.insight) { border-radius:8px }
+  body:not(.focused) :is(.card,.question,.insight) { border-radius:15px;border-color:#e5e9f1 }
   body:not(.focused) :is(.heading .kicker,.insight p,#memo summary) { color:#414141 }
-  body:not(.focused) .folio { background:#f1f1f1;color:#191919;border-radius:4px }
+  body:not(.focused) .folio { background:#edf2ff;color:#1946cb;border-radius:7px }
   body:not(.focused) .question { line-height:1.7;word-break:keep-all;overflow-wrap:anywhere }
   body:not(.focused) .choice button { min-height:46px }
   body:not(.focused) .choice button.chosen { color:white;background:#1f50ed }
@@ -852,7 +852,7 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
   #reading .heading { border:0;border-radius:0;padding:8px 0 4px;margin:12px 0 }
   #reading .heading p { font-size:15px;line-height:1.6 }
   #reading .heading h1 { margin:8px 0;line-height:1.35 }
-  #reading .sheet .question { padding:12px 14px;background:#f7f7f7;border:none }
+  #reading .sheet .question { padding:12px 14px;background:#f5f7fb;border:none }
   #reading .openPaper { margin:12px 0 4px }
   .bookActions { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap }
   .bookActions h3 { font-size:16px;margin:0 auto 0 0 }
@@ -861,4 +861,24 @@ nav .on{color:#1f50ed;border-color:#1f50ed}
   .bookActions details button { margin:3px;font-size:14px;min-height:44px }
   #reading .meter { height:5px;background:#eee;border-radius:3px;overflow:hidden }
   #reading .meter span { background:#1f50ed }
+  #reading .sheet .card { padding:clamp(14px,2vw,22px) }
+  #reading .sheet summary { min-height:44px;display:list-item;align-content:center }
+  #reading .sheet .openInk { color:#1946cb;border-color:#d7e1fd;background:#f7f9ff;font-size:15px }
+  #reading .sheet .num { color:#1946cb }
+  #reading .insight { background:#f5f7fb }
+  #reading .controls input[type=range] { accent-color:#1f50ed;min-height:40px }
+  #reading .controls label { min-width:0 }
+  #reading .controls output { border-radius:6px;background:#edf2ff }
+  #reference #memo { border:1px solid #e5e9f1;border-radius:12px }
+  #reference #memo summary,#directory summary {font-size:15px}
+  .reader #reference {margin-bottom:4px}
+  .reader #reference #memo:not([open]) {background:#f5f7fb;border-color:transparent}
+  .reader #reference #memo summary {color:#354059;min-height:44px;padding:9px 0}
+  #reading .heading .kicker {color:#586475;font-size:13px;letter-spacing:0}
+  #reading .heading p {color:#465570}
+  #reading .heading h1,#reading .heading p {word-break:keep-all;text-wrap:pretty}
+  #reading .bookActions details[open] {background:#f5f7fb;border-radius:12px}
+  body:not(.focused) .primary {border-radius:12px}
+  #reading .meter {margin:4px 0 14px}
+  nav button::before {display:none}
 }

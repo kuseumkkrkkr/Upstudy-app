@@ -81,7 +81,7 @@ mixin _ExamPaperUiMixin
               child: GestureDetector(
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: Scaffold(
-                  backgroundColor: const Color(0xFFF1F1F1),
+                  backgroundColor: const Color(0xfff5f7fb),
                   body: SafeArea(
                     child: Row(
                       children: [
@@ -105,57 +105,49 @@ mixin _ExamPaperUiMixin
     );
   }
 
-  /// 필요한 변수는 화면 폭·모바일 여부·시험 생성 상태다.
-  /// 작동 원리는 종이 캔버스 위에 HTML형 상단 상태바·도구 레일·진행 오버레이를 계층별로 배치하는 것이다.
+  // Keep the entire sheet interactive. Tools have their own row outside the
+  // transformed paper and use the same hit areas in portrait and landscape.
   Widget _buildMainPanel({required double maxWidth, required bool isCompact}) {
     final showGeneratingOverlay = _isGenerating;
+    final stacked =
+        maxWidth < 650 || MediaQuery.textScalerOf(context).scale(16) > 21;
     return Stack(
-      key: _mainStackKey,
       clipBehavior: Clip.none,
       children: [
-        Positioned.fill(child: _buildCanvasArea()),
-        Positioned(
-          left: 0,
-          top: 0,
-          right: 0,
-          height: 72,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xFFF4F4F4),
-              border: Border(
-                bottom: BorderSide(color: Colors.black.withValues(alpha: 0.04)),
-              ),
-            ),
-          ),
-        ),
-        if (_remainingSeconds != null)
-          Positioned(
-            top: 16,
-            right: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.zero,
-              ),
-              child: Text(
-                _formatRemaining(_remainingSeconds!),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+        Positioned.fill(
+          child: Column(
+            children: [
+              _buildExamTools(isCompact: isCompact, stacked: stacked),
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _buildCanvasArea(),
+                    if (_colorPickerOpen || _widthPickerOpen) ...[
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() {
+                          _colorPickerOpen = false;
+                          _widthPickerOpen = false;
+                        }),
+                        child: const SizedBox.expand(),
+                      ),
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: _colorPickerOpen
+                              ? _buildColorPickerOverlay()
+                              : _buildWidthPickerOverlay(),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
+            ],
           ),
-        if (isCompact) _buildCompactThumbnailButton(),
-        Positioned(
-          left: 12,
-          top: 80,
-          child: _buildIconRail(isCompact: isCompact),
         ),
-        if (_colorPickerOpen) _buildColorPickerOverlay(),
-        if (_widthPickerOpen) _buildWidthPickerOverlay(),
         if (_thumbnailRenderIndex != null)
           Positioned(
             left: -_paperWidth - 40,
@@ -175,48 +167,10 @@ mixin _ExamPaperUiMixin
     return '$m:$s';
   }
 
-  // header removed
-
-  /// 필요한 변수는 현재 페이지와 전체 페이지 수다.
-  /// 작동 원리는 HTML의 좌측 상단 페이지 배지를 누르면 기존 썸네일 바텀시트를 여는 것이다.
-  Widget _buildCompactThumbnailButton() {
-    return Positioned(
-      top: 16,
-
-      left: 16,
-
-      child: Material(
-        color: Colors.white.withValues(alpha: 0.92),
-
-        elevation: 4,
-
-        borderRadius: BorderRadius.zero,
-        child: InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: _openThumbnailsSheet,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.description_outlined, size: 19),
-                const SizedBox(width: 8),
-                Text(
-                  '${_currentPageIndex + 1} / $_pageCount',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildSidebar() {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFF4F4F4),
+        color: Color(0xfff5f7fb),
 
         border: Border(right: BorderSide(color: Color(0x22000000))),
       ),
@@ -301,7 +255,7 @@ mixin _ExamPaperUiMixin
           }
         },
 
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,7 +269,7 @@ mixin _ExamPaperUiMixin
               decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
 
                 border: Border.all(
                   color: isSelected ? _kGreen : const Color(0xFFD0D0D0),
@@ -513,7 +467,7 @@ mixin _ExamPaperUiMixin
 
       elevation: 0,
 
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
 
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -578,7 +532,7 @@ mixin _ExamPaperUiMixin
               decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
 
                 boxShadow: const [
                   BoxShadow(
@@ -673,7 +627,7 @@ mixin _ExamPaperUiMixin
               decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
 
                 boxShadow: const [
                   BoxShadow(
@@ -722,7 +676,9 @@ mixin _ExamPaperUiMixin
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F5F5),
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
+                        ),
                         border: Border.all(color: const Color(0x22000000)),
                       ),
                       child: Column(
@@ -739,7 +695,9 @@ mixin _ExamPaperUiMixin
                           AspectRatio(
                             aspectRatio: previewAspect,
                             child: ClipRRect(
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(12),
+                              ),
                               child: Image.memory(
                                 previewBytes,
                                 fit: BoxFit.contain,
@@ -971,9 +929,6 @@ mixin _ExamPaperUiMixin
 
   bool _colorPickerOpen = false;
   bool _widthPickerOpen = false;
-  final GlobalKey _mainStackKey = GlobalKey();
-  final GlobalKey _penButtonKey = GlobalKey();
-  final GlobalKey _paletteButtonKey = GlobalKey();
 
   void _toggleColorPicker() {
     setState(() {
@@ -998,7 +953,7 @@ mixin _ExamPaperUiMixin
     final dx = (viewport.width - contentWidth) / 2;
     final pageTop = _pageOffsetY(_currentPageIndex) * scale;
     final dy = _isPortrait
-        ? 72 - pageTop
+        ? 12 - pageTop
         : (viewport.height - _paperHeight * scale) / 2 - pageTop;
     _panOffset = Offset(dx, dy);
   }
@@ -1136,208 +1091,218 @@ mixin _ExamPaperUiMixin
 
   /// 필요한 변수는 현재 필기 도구·완료 가능 상태·모바일 여부다.
   /// 작동 원리는 모든 시험 조작을 하나의 흰색 세로 캡슐 안에 유지하고 선택 도구만 검게 강조하는 것이다.
-  Widget _buildIconRail({required bool isCompact}) {
-    final active = Colors.black;
-    final inactive = const Color(0xFF6B6B6B);
+  Widget _buildExamTools({required bool isCompact, required bool stacked}) {
+    const primary = Color(0xff1f50ed);
     final canFinish =
         !_examFinished && !_isGenerating && _pageLayouts.isNotEmpty;
     void selectTool(_ToolMode mode) {
       setState(() {
-        if (_toolMode == mode && mode == _ToolMode.pen) {
-          _toggleWidthPicker();
-          return;
-        }
         _toolMode = mode;
         if (mode != _ToolMode.eraser) {
           _eraserCursorPosition = null;
           _eraserCursorPageIndex = null;
         }
         _scrollEnabled = mode == _ToolMode.pan;
-        if (mode != _ToolMode.pan) {
-          _colorPickerOpen = false;
-        }
-        if (mode != _ToolMode.pen) {
-          _widthPickerOpen = false;
-        }
+        _colorPickerOpen = _widthPickerOpen = false;
       });
     }
 
-    Widget railButton(
-      IconData icon, {
-      required String tooltip,
-      required VoidCallback? onTap,
+    Widget tool(
+      IconData icon,
+      String tooltip,
+      VoidCallback? onTap, {
       bool selected = false,
-      Key? key,
-    }) {
-      return Tooltip(
-        message: tooltip,
-        child: InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: onTap,
-          child: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: selected ? active : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              icon,
-              key: key,
-              size: 20,
-              color: selected ? Colors.white : inactive,
+    }) => IconButton(
+      tooltip: tooltip,
+      isSelected: selected,
+      onPressed: onTap,
+      icon: Icon(icon, size: 21),
+      style: IconButton.styleFrom(
+        foregroundColor: selected ? primary : const Color(0xff38445a),
+        backgroundColor: selected
+            ? const Color(0xffedf2ff)
+            : Colors.transparent,
+        minimumSize: const Size.square(44),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+      ),
+    );
+
+    final tools = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tool(
+            Icons.pan_tool_alt_outlined,
+            '이동',
+            () => selectTool(_ToolMode.pan),
+            selected: _toolMode == _ToolMode.pan,
+          ),
+          tool(
+            Icons.edit_outlined,
+            '펜',
+            () => selectTool(_ToolMode.pen),
+            selected: _toolMode == _ToolMode.pen,
+          ),
+          tool(
+            Icons.cleaning_services_outlined,
+            '지우개',
+            () => selectTool(_ToolMode.eraser),
+            selected: _toolMode == _ToolMode.eraser,
+          ),
+          tool(
+            Icons.color_lens_outlined,
+            '팔레트',
+            _toggleColorPicker,
+            selected: _colorPickerOpen,
+          ),
+          tool(
+            Icons.line_weight_rounded,
+            '펜 굵기',
+            _toggleWidthPicker,
+            selected: _widthPickerOpen,
+          ),
+          tool(Icons.undo_rounded, '실행 취소', _undoStack.isEmpty ? null : _undo),
+        ],
+      ),
+    );
+    return Material(
+      color: Colors.white,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+            child: Row(
+              children: [
+                tool(
+                  Icons.arrow_back_rounded,
+                  '나가기',
+                  () => Navigator.of(context).maybePop(),
+                ),
+                Flexible(
+                  child: TextButton.icon(
+                    onPressed: isCompact
+                        ? _openThumbnailsSheet
+                        : () => setState(
+                            () => _sidebarVisible = !_sidebarVisible,
+                          ),
+                    icon: const Icon(Icons.view_sidebar_outlined, size: 18),
+                    label: Text(
+                      '${_currentPageIndex + 1} / $_pageCount',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      foregroundColor: _sidebarVisible && !isCompact
+                          ? primary
+                          : const Color(0xff354059),
+                    ),
+                  ),
+                ),
+                if (!stacked) Expanded(flex: 4, child: Center(child: tools)),
+                if (_remainingSeconds != null)
+                  Semantics(
+                    label: '남은 시간',
+                    child: Text(
+                      _formatRemaining(_remainingSeconds!),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(64, 44),
+                    backgroundColor: primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  onPressed: canFinish ? _confirmFinishExam : null,
+                  child: const Text('시험 종료'),
+                ),
+              ],
             ),
           ),
-        ),
-      );
-    }
-
-    return Material(
-      color: Colors.white.withValues(alpha: 0.96),
-      elevation: 3,
-      borderRadius: BorderRadius.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            railButton(
-              Icons.view_sidebar_outlined,
-              tooltip: '페이지 목록',
-              onTap: () => setState(() => _sidebarVisible = !_sidebarVisible),
-              selected: _sidebarVisible,
-            ),
-            railButton(
-              Icons.edit_outlined,
-              tooltip: '펜',
-              onTap: () => selectTool(_ToolMode.pen),
-              selected: _toolMode == _ToolMode.pen,
-              key: _penButtonKey,
-            ),
-            railButton(
-              Icons.cleaning_services_outlined,
-              tooltip: '지우개',
-              onTap: () => selectTool(_ToolMode.eraser),
-              selected: _toolMode == _ToolMode.eraser,
-            ),
-            railButton(
-              Icons.pan_tool_alt,
-              tooltip: '이동',
-              onTap: () => selectTool(_ToolMode.pan),
-              selected: _toolMode == _ToolMode.pan,
-            ),
-            railButton(
-              Icons.color_lens_outlined,
-              tooltip: '팔레트',
-              onTap: _toggleColorPicker,
-              key: _paletteButtonKey,
-            ),
-            railButton(
-              Icons.undo_outlined,
-              tooltip: '실행 취소',
-              onTap: _undoStack.isEmpty ? null : _undo,
-              selected: false,
-            ),
-            railButton(
-              _examFinished ? Icons.flag : Icons.flag_outlined,
-              tooltip: '시험 종료',
-              onTap: canFinish ? _confirmFinishExam : null,
-              selected: false,
-            ),
-            railButton(
-              Icons.exit_to_app,
-              tooltip: '나가기',
-              onTap: () => Navigator.of(context).maybePop(),
-            ),
-          ],
-        ),
+          if (stacked)
+            Padding(padding: const EdgeInsets.only(bottom: 4), child: tools),
+          const Divider(height: 1, color: Color(0xffe5e9f1)),
+        ],
       ),
     );
   }
 
   Widget _buildColorPickerOverlay() {
-    final rect = _buttonRect(_paletteButtonKey);
-    if (rect == null) return const SizedBox.shrink();
-    const gap = 6.0;
-    return Positioned(
-      left: rect.right + gap,
-      top: rect.top,
-      child: _MiniChooser(
-        height: rect.height,
-        children: _penColors
-            .map(
-              (c) => _MiniChoice(
-                onTap: () {
-                  setState(() {
-                    _penColor = c;
-                    _toolMode = _ToolMode.pen;
-                    _colorPickerOpen = false;
-                  });
-                },
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.black12),
-                  ),
+    return _MiniChooser(
+      children: _penColors
+          .map(
+            (c) => _MiniChoice(
+              selected: _penColor == c,
+              label: c == _penBlue
+                  ? '파란색'
+                  : c == _penRed
+                  ? '빨간색'
+                  : '검은색',
+              onTap: () {
+                setState(() {
+                  _penColor = c;
+                  _toolMode = _ToolMode.pen;
+                  _scrollEnabled = false;
+                  _colorPickerOpen = false;
+                });
+              },
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: c,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black12),
                 ),
               ),
-            )
-            .toList(),
-      ),
+            ),
+          )
+          .toList(),
     );
   }
 
   Widget _buildWidthPickerOverlay() {
-    final rect = _buttonRect(_penButtonKey);
-    if (rect == null) return const SizedBox.shrink();
-    const gap = 6.0;
-    return Positioned(
-      left: rect.right + gap,
-      top: rect.top,
-      child: _MiniChooser(
-        height: rect.height,
-        children: _penWidths
-            .map(
-              (w) => _MiniChoice(
-                onTap: () {
-                  setState(() {
-                    _penWidth = w;
-                    _toolMode = _ToolMode.pen;
-                    _widthPickerOpen = false;
-                  });
-                },
+    return _MiniChooser(
+      children: _penWidths
+          .map(
+            (w) => _MiniChoice(
+              selected: _penWidth == w,
+              label: '펜 굵기 ${w.toInt()}',
+              onTap: () {
+                setState(() {
+                  _penWidth = w;
+                  _toolMode = _ToolMode.pen;
+                  _scrollEnabled = false;
+                  _widthPickerOpen = false;
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 4,
-                  ),
-                  child: Container(
-                    width: w * 4,
-                    height: w * 4,
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                      shape: BoxShape.circle,
-                    ),
+                  width: w * 4,
+                  height: w * 4,
+                  decoration: const BoxDecoration(
+                    color: Colors.black,
+                    shape: BoxShape.circle,
                   ),
                 ),
               ),
-            )
-            .toList(),
-      ),
+            ),
+          )
+          .toList(),
     );
-  }
-
-  Rect? _buttonRect(GlobalKey key) {
-    final stackBox =
-        _mainStackKey.currentContext?.findRenderObject() as RenderBox?;
-    final btnBox = key.currentContext?.findRenderObject() as RenderBox?;
-    if (stackBox == null || btnBox == null || !btnBox.attached) return null;
-    final topLeft = btnBox.localToGlobal(Offset.zero, ancestor: stackBox);
-    final size = btnBox.size;
-    return topLeft & size;
   }
 }

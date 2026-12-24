@@ -1,7 +1,7 @@
+import 'dart:ui' show ImageFilter;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:s11/shared/business/repositories/activity_store.dart';
@@ -90,163 +90,133 @@ class Ios26TopBar extends StatelessWidget {
     onMenu?.call();
   }
 
-  /// 필요 변수: 현재 화면 폭과 전달받은 메뉴·행동 목록.
-  /// 작동 원리: HTML처럼 PC는 브랜드·중앙 캡슐 메뉴·우측 행동을, 모바일은 햄버거와 행동만 분리 정렬합니다.
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     final compact = width <= StudentDensityTokens.mobileBreakpoint;
-    // 필요한 변수는 모바일 숨김 설정과 현재 화면 폭이다.
-    // 작동 원리: 하단 앱바와 화면 내부 제목이 탐색을 맡는 최상위 모바일 화면에서는
-    // 브랜드 바를 만들지 않고, PC와 뒤로가기가 필요한 상세 화면은 기존 상단 바를 유지한다.
     if (compact && hideOnMobile) return const SizedBox.shrink();
-    final barHeight = compact ? 62.0 : 68.0;
-    final effectiveLeftInset = leftInset ?? (compact ? 12.0 : 40.0);
-    final showBackButton = onBack != null;
-    final showMenuButton =
-        onMenu != null && (!showBackButton || showMenuWithBack);
-    final hasLeadingControl = showBackButton || showMenuButton;
-
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          height: barHeight,
-          padding: EdgeInsets.only(
-            left: effectiveLeftInset,
-            right: compact ? 12 : 40,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border(
-              bottom: BorderSide(color: StudentDensityTokens.line),
-            ),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Align(
+    final showMenu = onMenu != null && (onBack == null || showMenuWithBack);
+    final actions = trailingIcons.isEmpty ? actionIcons : trailingIcons;
+    final hasNav = !compact && items.isNotEmpty;
+    final showLevel = showLevelIndicator && width >= 600;
+    final iconOnly =
+        width < 410 &&
+        (actions.isNotEmpty ||
+            trailing != null ||
+            (showMenu && onBack != null));
+    return Material(
+      color: Colors.white,
+      child: Container(
+        height: compact ? 56 : 64,
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: StudentDensityTokens.line)),
+        ),
+        padding: EdgeInsets.only(
+          left: leftInset ?? (compact ? 6.0 : 20.0),
+          right: compact ? 6 : 20,
+        ),
+        child: Row(
+          children: [
+            if (onBack != null)
+              _TopCircleButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: '뒤로가기',
+                onTap: onBack,
+              ),
+            if (showMenu)
+              _TopCircleButton(
+                key: const ValueKey('student-mobile-menu'),
+                icon: Icons.menu_rounded,
+                tooltip: '전체 메뉴',
+                onTap: () => _handleMenuTap(context),
+              ),
+            Flexible(
+              flex: hasNav ? 0 : 1,
+              fit: hasNav ? FlexFit.loose : FlexFit.tight,
+              child: Align(
+                widthFactor: 1,
                 alignment: Alignment.centerLeft,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showBackButton)
-                      _TopCircleButton(
-                        icon: Icons.arrow_back_ios_new_rounded,
-                        tooltip: '뒤로가기',
-                        onTap: onBack,
-                      ),
-                    if (showBackButton && showMenuButton)
-                      SizedBox(width: compact ? 7 : 8),
-                    if (showMenuButton)
-                      _TopCircleButton(
-                        key: const ValueKey('student-mobile-menu'),
-                        icon: Icons.menu_rounded,
-                        tooltip: '전체 메뉴',
-                        onTap: () => _handleMenuTap(context),
-                      ),
-                    if (hasLeadingControl) SizedBox(width: compact ? 7 : 10),
-                    GestureDetector(
-                      key: const ValueKey('student-brand-home'),
-                      onTap: onTitleTap,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.functions_rounded,
-                            color: StudentDensityTokens.dark,
-                            size: 25,
-                          ),
-                          const SizedBox(width: 9),
-                          Text(
-                            title,
-                            style: TextStyle(
-                              color: StudentDensityTokens.ink,
-                              fontSize: compact ? 20 : 17,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: compact ? -0.8 : -0.5,
+                child: InkWell(
+                  key: const ValueKey('student-brand-home'),
+                  onTap: onTitleTap,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.functions_rounded,
+                          color: StudentDensityTokens.dark,
+                          size: 24,
+                        ),
+                        if (!iconOnly) ...[
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: StudentDensityTokens.ink,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.6,
+                              ),
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (items.isNotEmpty && !compact)
-                Container(
-                  // 앱바와 캡슐 사이의 상하 여백이 드러나도록 시안보다 세로 패딩만 얇게 유지한다.
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.68),
-                    borderRadius: BorderRadius.zero,
-                    border: Border.all(color: StudentDensityTokens.line),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [for (final item in items) _NavChip(item: item)],
-                  ),
-                ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showUtilityActions) ...[
-                      _TopCircleButton(
-                        icon: Icons.search_rounded,
-                        tooltip: '검색',
-                        onTap:
-                            onSearch ?? () => showStudentQuickSearch(context),
-                      ),
-                      const SizedBox(width: 8),
-                      _TopCircleButton(
-                        icon: Icons.notifications_none_rounded,
-                        tooltip: '알림',
-                        showBadge: true,
-                        onTap:
-                            onNotifications ??
-                            () => showStudentNotifications(context),
-                      ),
-                      if (!compact) ...[
-                        const SizedBox(width: 8),
-                        _StoredProfile(
-                          label: profileLabel,
-                          onTap:
-                              onProfile ??
-                              () => Navigator.of(context).pushNamed('/profile'),
-                        ),
                       ],
-                    ],
-                    if (trailing != null)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 10),
-                        child: trailing!,
-                      ),
-                    if (showLevelIndicator)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 10),
-                        child: _Ios26LevelIndicator(
-                          brandColor: brandColor,
-                          compact: compact,
-                        ),
-                      ),
-                    for (final item
-                        in (trailingIcons.isNotEmpty
-                            ? trailingIcons
-                            : actionIcons))
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: _ActionIcon(item: item, brandColor: brandColor),
-                      ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
+            ),
+            if (hasNav)
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final item in items) _NavChip(item: item),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+            if (showUtilityActions) ...[
+              _TopCircleButton(
+                icon: Icons.search_rounded,
+                tooltip: '검색',
+                onTap: onSearch ?? () => showStudentQuickSearch(context),
+              ),
+              _TopCircleButton(
+                icon: Icons.notifications_none_rounded,
+                tooltip: '알림',
+                showBadge: true,
+                onTap:
+                    onNotifications ?? () => showStudentNotifications(context),
+              ),
+              if (!compact)
+                _StoredProfile(
+                  label: profileLabel,
+                  onTap:
+                      onProfile ??
+                      () => Navigator.of(context).pushNamed('/profile'),
+                ),
             ],
-          ),
+            if (trailing != null) trailing!,
+            if (showLevel)
+              _Ios26LevelIndicator(brandColor: brandColor, compact: compact),
+            for (final item in actions)
+              _ActionIcon(item: item, brandColor: brandColor),
+          ],
         ),
       ),
     );
@@ -417,7 +387,7 @@ class _StudentQuickSearchSheetState extends State<_StudentQuickSearchSheet> {
           keywords: '그룹 학원 같이 공부',
           route: '/groups',
         ),
-        if (aiflowAiEnabled)
+        if (tutorEnabled)
           (
             title: 'AI 학습 튜터',
             detail: '개념과 막힌 문제 질문',
@@ -504,18 +474,22 @@ class _QuickSearchEmpty extends StatelessWidget {
     margin: const EdgeInsets.only(top: 8),
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
-      color: const Color(0xFF202022),
-      borderRadius: BorderRadius.zero,
+      color: StudentDensityTokens.background,
+      borderRadius: BorderRadius.circular(12),
     ),
     child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.search_off_rounded, color: Colors.white, size: 30),
+        Icon(
+          Icons.search_off_rounded,
+          color: StudentDensityTokens.dark,
+          size: 30,
+        ),
         SizedBox(height: 14),
         Text(
           '검색 결과가 없어요',
           style: TextStyle(
-            color: Colors.white,
+            color: StudentDensityTokens.ink,
             fontSize: 19,
             fontWeight: FontWeight.w900,
           ),
@@ -523,7 +497,7 @@ class _QuickSearchEmpty extends StatelessWidget {
         SizedBox(height: 6),
         Text(
           '코스, 교재, 오답, 친구, 그룹처럼 기능 이름이나 학습 키워드로 다시 검색해 보세요.',
-          style: TextStyle(color: Colors.white70, height: 1.45),
+          style: TextStyle(color: StudentDensityTokens.muted, height: 1.45),
         ),
       ],
     ),
@@ -958,7 +932,7 @@ class _UtilityNoticeRow extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: mobile ? Colors.white : Colors.transparent,
-        borderRadius: mobile ? BorderRadius.zero : null,
+        borderRadius: mobile ? BorderRadius.circular(12) : null,
         border: mobile
             ? null
             : const Border(bottom: BorderSide(color: Color(0xFFE4E4E6))),
@@ -1018,7 +992,11 @@ class _UtilityNoticeRow extends StatelessWidget {
     if (onTap == null) return row;
     return Material(
       color: Colors.transparent,
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.zero, child: row),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: row,
+      ),
     );
   }
 }
@@ -1128,7 +1106,7 @@ Future<void> showStudentNoticeDetail(
                     color: Colors.white,
                     elevation: 2,
                     shadowColor: Colors.black.withValues(alpha: .10),
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(12),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(20),
                       child: SelectableText(
@@ -1229,7 +1207,7 @@ class _Ios26LevelIndicatorState extends State<_Ios26LevelIndicator> {
 
         return InkWell(
           onTap: () => LevelDetailModal.show(context, account),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(12),
           child: Container(
             width: widget.compact ? 40 : 132,
             height: widget.compact ? 40 : null,
@@ -1239,7 +1217,7 @@ class _Ios26LevelIndicatorState extends State<_Ios26LevelIndicator> {
             ),
             decoration: BoxDecoration(
               color: widget.brandColor.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: widget.brandColor.withValues(alpha: 0.16),
               ),
@@ -1268,7 +1246,7 @@ class _Ios26LevelIndicatorState extends State<_Ios26LevelIndicator> {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.circular(12),
                           child: LinearProgressIndicator(
                             value: account.levelProgress,
                             minHeight: 6,
@@ -1305,27 +1283,31 @@ class _NavChip extends StatelessWidget {
   final Ios26NavItem item;
 
   /// 필요 변수: `item.label`, `item.active`, `item.onTap`이다.
-  /// 작동 원리: 30px 높이의 캡슐 안에서 텍스트를 중앙 정렬하고, 활성 상태는 배경과 글자색만 바꾼다.
+  /// 작동 원리: 42px 높이의 캡슐 안에서 텍스트를 중앙 정렬하고, 활성 상태는 배경과 글자색만 바꾼다.
   @override
   Widget build(BuildContext context) {
     return InkWell(
       key: ValueKey('student-top-nav-${item.label}'),
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(12),
       onTap: item.onTap,
       child: Container(
-        height: 30,
+        height: 42,
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 13),
         decoration: BoxDecoration(
-          color: item.active ? StudentDensityTokens.dark : Colors.transparent,
-          borderRadius: BorderRadius.zero,
+          color: item.active
+              ? StudentDensityTokens.surfaceMuted
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           item.label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: item.active ? Colors.white : StudentDensityTokens.muted,
-            fontSize: 12,
+            color: item.active
+                ? StudentDensityTokens.dark
+                : StudentDensityTokens.muted,
+            fontSize: 14,
             fontWeight: FontWeight.w800,
             height: 1,
           ),
@@ -1350,26 +1332,25 @@ class _TopCircleButton extends StatelessWidget {
   final bool showBadge;
 
   /// 필요한 변수는 아이콘·툴팁·선택 콜백과 알림 배지 여부다.
-  /// 작동 원리: HTML의 38px 원형 상단 행동 버튼과 우측 상단 상태점을 그린다.
+  /// 작동 원리: HTML의 44px 원형 상단 행동 버튼과 우측 상단 상태점을 그린다.
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(12),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             Container(
-              width: 38,
-              height: 38,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.76),
+                color: Colors.transparent,
                 shape: BoxShape.circle,
-                border: Border.all(color: StudentDensityTokens.line),
               ),
-              child: Icon(icon, size: 18, color: StudentDensityTokens.ink),
+              child: Icon(icon, size: 22, color: StudentDensityTokens.ink),
             ),
             if (showBadge)
               Positioned(top: 5, right: 4, child: const StudentAlertDot()),
@@ -1393,13 +1374,13 @@ class _CompactProfile extends StatelessWidget {
     final initial = label.trim().isEmpty ? '학' : label.trim().characters.first;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.fromLTRB(4, 3, 11, 3),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.76),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: StudentDensityTokens.line),
         ),
         child: Row(
@@ -1448,14 +1429,14 @@ class _ActionIcon extends StatelessWidget {
     return Tooltip(
       message: item.label,
       child: InkWell(
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(12),
         onTap: item.onTap,
         child: Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: StudentDensityTokens.line),
           ),
           child: Icon(

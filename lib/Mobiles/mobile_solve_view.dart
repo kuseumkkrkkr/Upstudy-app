@@ -89,7 +89,7 @@ Future<void> _showPlacementQuestionGrid(_BuildpageWidgetState state) async {
                 const Expanded(
                   child: Text(
                     '문항 이동',
-                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
+                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
                   ),
                 ),
                 IconButton(
@@ -201,7 +201,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
   final timerUrgent = state._timerDisplaySeconds <= 5 * 60;
   return Scaffold(
     key: const ValueKey('placement-exam-screen'),
-    backgroundColor: const Color(0xFFF7F7F8),
+    backgroundColor: const Color(0xFFF5F7FB),
     body: SafeArea(
       child: Column(
         children: [
@@ -228,7 +228,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                             style: TextStyle(
                               fontSize: 19,
                               letterSpacing: -.6,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -263,7 +263,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                                       ? const Color(0xFFFFFFFF)
                                       : Colors.black87,
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ],
@@ -278,7 +278,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   semanticsLabel: '응답한 문항 비율',
                   minHeight: 3,
                   color: _examBlue,
-                  backgroundColor: const Color(0xFFE8E8E6),
+                  backgroundColor: const Color(0xFFE5E9F1),
                 ),
               ],
             ),
@@ -302,7 +302,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                       '${state._currentProblemIndex + 1}번',
                       style: const TextStyle(
                         fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const Spacer(),
@@ -329,7 +329,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE2E2DF)),
+                    border: Border.all(color: const Color(0xFFE5E9F1)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,12 +339,12 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         textStyle: const TextStyle(
                           fontSize: 18,
                           height: 1.5,
-                          color: Color(0xFF202020),
+                          color: Color(0xFF151922),
                         ),
                         latexStyle: const TextStyle(
                           fontSize: 18,
                           height: 1.5,
-                          color: Color(0xFF202020),
+                          color: Color(0xFF151922),
                         ),
                         inline: true,
                       ),
@@ -365,7 +365,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE2E2DF)),
+                      border: Border.all(color: const Color(0xFFE5E9F1)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -374,7 +374,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           '정답 입력',
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -403,7 +403,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           decoration: InputDecoration(
                             hintText: '숫자 답을 입력하세요',
                             filled: true,
-                            fillColor: const Color(0xFFF7F7F8),
+                            fillColor: const Color(0xFFF5F7FB),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide.none,
@@ -434,7 +434,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE2E2DF)),
+                    border: Border.all(color: const Color(0xFFE5E9F1)),
                   ),
                   child: Row(
                     children: [
@@ -446,14 +446,14 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                               '풀이 필기',
                               style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                             Text(
-                              'OVR 채점에는 사용하지 않아요',
+                              '채점 제외',
                               style: TextStyle(
-                                color: Colors.black45,
-                                fontSize: 10,
+                                color: const Color(0xFF586475),
+                                fontSize: 12,
                               ),
                             ),
                           ],
@@ -467,7 +467,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           size: 16,
                           color: !state._placementWritingMode
                               ? Colors.white
-                              : Colors.black54,
+                              : const Color(0xFF586475),
                         ),
                         selected: !state._placementWritingMode,
                         onSelected: (_) =>
@@ -492,7 +492,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                           size: 16,
                           color: state._placementWritingMode
                               ? Colors.white
-                              : Colors.black54,
+                              : const Color(0xFF586475),
                         ),
                         selected: state._placementWritingMode,
                         onSelected: (_) => state._setPlacementWritingMode(true),
@@ -522,8 +522,8 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         icon: Icon(
                           Icons.edit_outlined,
                           color: state._toolMode == _ToolMode.pen
-                              ? Colors.black
-                              : Colors.black38,
+                              ? _examBlue
+                              : const Color(0xff586475),
                         ),
                       ),
                       IconButton(
@@ -533,8 +533,8 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         icon: Icon(
                           Icons.cleaning_services_outlined,
                           color: state._toolMode == _ToolMode.eraser
-                              ? Colors.black
-                              : Colors.black38,
+                              ? _examBlue
+                              : const Color(0xff586475),
                         ),
                       ),
                       IconButton(
@@ -542,7 +542,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         tooltip: '되돌리기',
                         onPressed: state._undoStack.isEmpty
                             ? null
-                            : state._undo,
+                            : () => state._updateMobileView(state._undo),
                         icon: const Icon(Icons.undo_rounded),
                       ),
                       IconButton(
@@ -550,7 +550,7 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                         tooltip: '전체 지우기',
                         onPressed: state._strokes.isEmpty
                             ? null
-                            : state._clearAll,
+                            : () => state._updateMobileView(state._clearAll),
                         icon: const Icon(Icons.delete_outline_rounded),
                       ),
                     ],
@@ -566,14 +566,14 @@ Widget _renderPlacementExamScaffold(_BuildpageWidgetState state) {
                     Icon(
                       Icons.info_outline_rounded,
                       size: 16,
-                      color: Colors.black45,
+                      color: const Color(0xFF586475),
                     ),
                     SizedBox(width: 7),
                     Expanded(
                       child: Text(
                         '빈 답도 넘길 수 있으며 마지막에 전체 문항을 한 번만 채점합니다.',
                         style: TextStyle(
-                          color: Colors.black54,
+                          color: const Color(0xFF586475),
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -751,7 +751,7 @@ void _placeMobileFlowNode(
 ) {
   final previousSlot = session.slots.indexOf(nodeIndex);
   final displacedNode = session.slots[slotIndex];
-  state.setState(() {
+  state._updateMobileView(() {
     if (previousSlot >= 0) session.slots[previousSlot] = displacedNode;
     session.slots[slotIndex] = nodeIndex;
   });
@@ -787,7 +787,7 @@ Future<void> _submitMobileQuickSolve(_BuildpageWidgetState state) async {
     return;
   }
 
-  state.setState(() => state._analysisBusy = true);
+  state._updateMobileView(() => state._analysisBusy = true);
   try {
     final options = state._currentQuestOptionBlocks();
     final selectedIndex = state._currentSelectedChoice();
@@ -890,7 +890,8 @@ Future<void> _submitMobileQuickSolve(_BuildpageWidgetState state) async {
       ),
     );
   } finally {
-    if (state.mounted) state.setState(() => state._analysisBusy = false);
+    if (state.mounted)
+      state._updateMobileView(() => state._analysisBusy = false);
   }
 }
 
@@ -907,7 +908,7 @@ Widget _renderMobileSolveScaffold(_BuildpageWidgetState state) {
       GestureDetector(
         onTap: () => FocusScope.of(state.context).unfocus(),
         child: Scaffold(
-          backgroundColor: const Color(0xFFF5F5F3),
+          backgroundColor: const Color(0xFFF5F7FB),
           body: SafeArea(
             child: Column(
               children: [
@@ -932,14 +933,14 @@ Widget _renderMobileSolveScaffold(_BuildpageWidgetState state) {
                                 style: TextStyle(
                                   fontSize: 19,
                                   letterSpacing: -.6,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ),
                             Text(
                               '${state._currentProblemIndex + 1} / ${state._problemCount}',
                               style: const TextStyle(
-                                color: Colors.black54,
+                                color: const Color(0xFF586475),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -959,7 +960,7 @@ Widget _renderMobileSolveScaffold(_BuildpageWidgetState state) {
                         value: progress,
                         minHeight: 3,
                         color: _examBlue,
-                        backgroundColor: const Color(0xFFE8E8E6),
+                        backgroundColor: const Color(0xFFE5E9F1),
                       ),
                     ],
                   ),
@@ -978,10 +979,6 @@ Widget _renderMobileSolveScaffold(_BuildpageWidgetState state) {
                         state._buildMobileQuickAnswerCard(),
                       ] else if (showWritingSurface)
                         state._buildMobileWritingSurface(),
-                      if (!state._mobileQuickSolve &&
-                          hasOptions &&
-                          !showWritingSurface)
-                        _renderMobileNoteLauncher(state),
                     ],
                   ),
                 ),
@@ -1018,7 +1015,7 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
       : state._handleGrade;
   return Material(
     color: Colors.white,
-    elevation: 12,
+    elevation: 2,
     shadowColor: Colors.black12,
     child: SafeArea(
       top: false,
@@ -1051,7 +1048,7 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
                 enabled: state._undoStack.isNotEmpty,
                 onTap: () {
                   state._undo();
-                  state.setState(() {});
+                  state._updateMobileView(() {});
                 },
               ),
               _MobileSolveTool(
@@ -1061,20 +1058,23 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
                     state._strokes.isNotEmpty || state._currentStroke != null,
                 onTap: () {
                   state._clearAll();
-                  state.setState(() {});
+                  state._updateMobileView(() {});
                 },
               ),
               const SizedBox(width: 6),
             ] else if (!state._mobileQuickSolve) ...[
               Expanded(
+                flex: 2,
                 child: OutlinedButton.icon(
+                  key: const ValueKey('mobile-solve-note-launcher'),
                   onPressed: state._toggleMobileNote,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(96, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     foregroundColor: Colors.black,
-                    side: const BorderSide(color: Color(0xFFD8D8D6)),
+                    side: const BorderSide(color: Color(0xFFDCE3ED)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                   ),
                   icon: const Icon(Icons.draw_outlined, size: 19),
@@ -1097,17 +1097,20 @@ Widget _renderMobileToolbar(_BuildpageWidgetState state) {
                     ? null
                     : submit,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(88, 48),
+                  minimumSize: const Size(64, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   backgroundColor: const Color(0xff1f50ed),
-                  disabledBackgroundColor: const Color(0xFFD8D8D6),
+                  disabledBackgroundColor: const Color(0xFFDCE3ED),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
-                icon: const Icon(Icons.check_rounded, size: 19),
+                icon: showWritingTools
+                    ? null
+                    : const Icon(Icons.check_rounded, size: 19),
                 label: Text(
                   state._mobileQuickSolve ? '풀이 제출' : '제출',
-                  style: const TextStyle(fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
             ),
@@ -1130,8 +1133,8 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE3E3E0)),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      border: Border.all(color: const Color(0xFFE5E9F1)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1143,14 +1146,14 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
               height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.zero,
+                color: _examBlue,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: const Text(
                 '2',
                 style: TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -1161,11 +1164,14 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
                 children: [
                   Text(
                     '최종 정답 입력',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                   ),
                   Text(
                     '객관식 또는 숫자 답안을 입력하세요.',
-                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                    style: TextStyle(
+                      color: const Color(0xFF586475),
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -1180,7 +1186,7 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
             Text(
               '${selected + 1}번을 선택했습니다.',
               style: const TextStyle(
-                color: Color(0xFF2E7D57),
+                color: Color(0xFF1946CB),
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -1200,7 +1206,7 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             onChanged: (value) {
               session.numericAnswer = value;
-              state.setState(() {});
+              state._updateMobileView(() {});
             },
             validator: (value) {
               final text = value?.trim() ?? '';
@@ -1211,17 +1217,17 @@ Widget _renderMobileQuickAnswerCard(_BuildpageWidgetState state) {
               hintText: '예: -2.5',
               prefixIcon: const Icon(Icons.numbers_rounded),
               filled: true,
-              fillColor: const Color(0xFFF5F5F3),
+              fillColor: const Color(0xFFF5F7FB),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: const BorderSide(color: Color(0xFFE1E1DE)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: const BorderSide(color: Color(0xFFE5E9F1)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 borderSide: const BorderSide(color: Colors.black, width: 1.5),
               ),
             ),
@@ -1244,8 +1250,8 @@ Widget _renderMobileProblemCard(_BuildpageWidgetState state) {
     key: const ValueKey('mobile-solve-problem-card'),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE7E7E4)),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      border: Border.all(color: const Color(0xFFE5E9F1)),
     ),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
@@ -1261,8 +1267,8 @@ Widget _renderMobileProblemCard(_BuildpageWidgetState state) {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Colors.black45,
-                      fontSize: 11,
+                      color: const Color(0xFF586475),
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1272,9 +1278,8 @@ Widget _renderMobileProblemCard(_BuildpageWidgetState state) {
               TextButton(
                 onPressed: state._showHint,
                 style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 32),
+                  minimumSize: const Size(52, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  visualDensity: VisualDensity.compact,
                 ),
                 child: const Text('힌트'),
               ),
@@ -1295,12 +1300,12 @@ Widget _renderMobileProblemCard(_BuildpageWidgetState state) {
                 fontSize: 17,
                 height: 1.35,
                 letterSpacing: -.35,
-                color: Color(0xFF202020),
+                color: Color(0xFF151922),
               ),
               latexStyle: const TextStyle(
                 fontSize: 17,
                 height: 1.35,
-                color: Color(0xFF202020),
+                color: Color(0xFF151922),
               ),
               inline: true,
             ),
@@ -1312,44 +1317,6 @@ Widget _renderMobileProblemCard(_BuildpageWidgetState state) {
             ),
           ],
         ],
-      ),
-    ),
-  );
-}
-
-/// 필요한 변수는 객관식 문제의 접힌 풀이 노트 상태다.
-/// 작동 원리는 작은 한 줄 행동만 보여 주고, 탭하면 기존 필기판과 편집 도구를 함께 펼친다.
-Widget _renderMobileNoteLauncher(_BuildpageWidgetState state) {
-  return Material(
-    key: const ValueKey('mobile-solve-note-launcher'),
-    color: Colors.white,
-    borderRadius: BorderRadius.zero,
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: state._toggleMobileNote,
-      child: const SizedBox(
-        height: 56,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Icon(Icons.draw_outlined, size: 20),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  '풀이 노트',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
-                ),
-              ),
-              Text(
-                '필요할 때 펼치기',
-                style: TextStyle(color: Colors.black45, fontSize: 11),
-              ),
-              SizedBox(width: 4),
-              Icon(Icons.expand_more_rounded, color: Colors.black45, size: 20),
-            ],
-          ),
-        ),
       ),
     ),
   );
@@ -1368,8 +1335,8 @@ Widget _renderMobileWritingSurface(
     key: const ValueKey('mobile-solve-writing-surface'),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE7E7E4)),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      border: Border.all(color: const Color(0xFFE5E9F1)),
     ),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -1382,33 +1349,33 @@ Widget _renderMobileWritingSurface(
               const SizedBox(width: 7),
               const Text(
                 '풀이 노트',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
               ),
               const Spacer(),
               if (canCollapse)
                 TextButton.icon(
                   onPressed: state._toggleMobileNote,
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.black54,
-                    visualDensity: VisualDensity.compact,
+                    foregroundColor: const Color(0xFF586475),
+                    minimumSize: const Size(62, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                   ),
                   icon: const Icon(Icons.expand_less_rounded, size: 18),
                   label: const Text(
                     '접기',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 )
               else
                 const Text(
-                  '손가락이나 펜으로 작성',
-                  style: TextStyle(color: Colors.black38, fontSize: 10),
+                  '손가락 또는 펜',
+                  style: TextStyle(color: Color(0xFF586475), fontSize: 12),
                 ),
             ],
           ),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             child: AspectRatio(
               aspectRatio:
                   _BuildpageWidgetState._baseWidth /
@@ -1471,7 +1438,7 @@ Widget _renderMobileWritingSurface(
                               } else {
                                 state._finishEraser();
                               }
-                              state.setState(() {});
+                              state._updateMobileView(() {});
                             },
                             onPanCancel: () {
                               if (state._toolMode == _ToolMode.pen) {
@@ -1479,7 +1446,7 @@ Widget _renderMobileWritingSurface(
                               } else {
                                 state._finishEraser();
                               }
-                              state.setState(() {});
+                              state._updateMobileView(() {});
                             },
                             child: ValueListenableBuilder<int>(
                               valueListenable: state._paintVersion,
@@ -1522,9 +1489,9 @@ Widget _renderMobileWritingSurface(
                                     vertical: 7,
                                   ),
                                   child: Text(
-                                    '이동 모드 · 화면을 위아래로 움직일 수 있어요',
+                                    '필기하려면 위에서 필기를 선택하세요',
                                     style: TextStyle(
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -1533,7 +1500,8 @@ Widget _renderMobileWritingSurface(
                             ),
                           ),
                         ),
-                      if (state._strokes.isEmpty &&
+                      if (interactive &&
+                          state._strokes.isEmpty &&
                           state._currentStroke == null)
                         const Positioned(
                           left: 14,
@@ -1542,8 +1510,8 @@ Widget _renderMobileWritingSurface(
                             child: Text(
                               '여기에 풀이를 적어보세요',
                               style: TextStyle(
-                                color: Colors.black26,
-                                fontSize: 11,
+                                color: const Color(0xff586475),
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -1580,57 +1548,77 @@ class _MobileSolveTool extends StatelessWidget {
   /// 필요한 변수는 도구 아이콘·활성 상태·동작 콜백이다.
   /// 작동 원리는 좁은 하단 바에서 최소 44px 터치 영역과 현재 선택 상태를 함께 제공하는 것이다.
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 45,
-    height: 48,
-    child: InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.zero,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          AnimatedContainer(
+  Widget build(BuildContext context) => Semantics(
+    selected: active,
+    enabled: enabled,
+    button: true,
+    label: label,
+    child: ExcludeSemantics(
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(10),
+          child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
-            width: 38,
-            height: 38,
+            width: 45,
+            height: 52,
             decoration: BoxDecoration(
-              color: active ? const Color(0xFFEEEEEC) : Colors.transparent,
-              borderRadius: BorderRadius.zero,
+              color: active ? const Color(0xffedf2ff) : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              icon,
-              size: 21,
-              color: enabled ? Colors.black : Colors.black26,
+            padding: const EdgeInsets.symmetric(horizontal: 1),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 21,
+                      color: !enabled
+                          ? Colors.black26
+                          : active
+                          ? _examBlue
+                          : const Color(0xff354059),
+                    ),
+                    if (indicatorColor != null)
+                      Positioned(
+                        bottom: -1,
+                        right: -3,
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: indicatorColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: !enabled
+                          ? Colors.black38
+                          : active
+                          ? _examBlue
+                          : const Color(0xff354059),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (indicatorColor != null)
-            Positioned(
-              right: 6,
-              bottom: 5,
-              child: Container(
-                width: 9,
-                height: 9,
-                decoration: BoxDecoration(
-                  color: indicatorColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-              ),
-            ),
-          Positioned(
-            bottom: 0,
-            child: ExcludeSemantics(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: enabled ? Colors.black54 : Colors.black26,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     ),
   );
@@ -1647,8 +1635,8 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0xFFE3E3E0)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: Border.all(color: const Color(0xFFE5E9F1)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1658,7 +1646,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
           Expanded(
             child: Text(
               '이 문제에는 조립할 Flow 노드가 없습니다. 최종 정답만 입력해 제출하세요.',
-              style: TextStyle(color: Colors.black54, height: 1.4),
+              style: TextStyle(color: const Color(0xFF586475), height: 1.4),
             ),
           ),
         ],
@@ -1673,8 +1661,8 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: const Color(0xFFE3E3E0)),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      border: Border.all(color: const Color(0xFFE5E9F1)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1686,14 +1674,14 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
               height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.zero,
+                color: _examBlue,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: const Text(
                 '1',
                 style: TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -1704,11 +1692,14 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
                 children: [
                   Text(
                     'Flow 조립',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                   ),
                   Text(
                     '노드를 길게 눌러 순서 칸에 끌어놓으세요.',
-                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                    style: TextStyle(
+                      color: const Color(0xFF586475),
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -1716,7 +1707,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
             IconButton(
               tooltip: 'Flow 조립 초기화',
               onPressed: session.slots.any((node) => node != null)
-                  ? () => state.setState(
+                  ? () => state._updateMobileView(
                       () => session.slots.fillRange(
                         0,
                         session.slots.length,
@@ -1734,14 +1725,14 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
             const Expanded(
               child: Text(
                 'Flow 노드 보관함',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
               ),
             ),
             Text(
               '${unplaced.length}개 남음',
               style: const TextStyle(
-                color: Colors.black45,
-                fontSize: 11,
+                color: const Color(0xFF586475),
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1752,21 +1743,21 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF6EF),
-              borderRadius: BorderRadius.zero,
+              color: const Color(0xFFEDF2FF),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF2E7D57),
+                  color: Color(0xFF1946CB),
                   size: 18,
                 ),
                 SizedBox(width: 8),
                 Text(
                   '모든 노드를 배치했습니다.',
                   style: TextStyle(
-                    color: Color(0xFF2E7D57),
+                    color: Color(0xFF1946CB),
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1809,7 +1800,7 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
         const SizedBox(height: 16),
         const Text(
           '나의 풀이 순서',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         for (var slotIndex = 0; slotIndex < session.slots.length; slotIndex++)
@@ -1823,8 +1814,9 @@ Widget _renderMobileQuickSolveCard(_BuildpageWidgetState state) {
               trayOrder: session.trayOrder,
               onAccept: (nodeIndex) =>
                   _placeMobileFlowNode(state, session, nodeIndex, slotIndex),
-              onRemove: () =>
-                  state.setState(() => session.slots[slotIndex] = null),
+              onRemove: () => state._updateMobileView(
+                () => session.slots[slotIndex] = null,
+              ),
             ),
           ),
       ],
@@ -1870,10 +1862,10 @@ class _MobileFlowSlot extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFEAF6EF) : const Color(0xFFF5F5F3),
-          borderRadius: BorderRadius.zero,
+          color: active ? const Color(0xFFEDF2FF) : const Color(0xFFF5F7FB),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(
-            color: active ? const Color(0xFF2E7D57) : const Color(0xFFDADAD6),
+            color: active ? const Color(0xFF1946CB) : const Color(0xFFDADAD6),
             width: active ? 1.5 : 1,
           ),
         ),
@@ -1892,7 +1884,7 @@ class _MobileFlowSlot extends StatelessWidget {
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -1948,7 +1940,7 @@ class _MobileFlowDraggableNode extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: const Color(0xFFD5D5D2)),
         boxShadow: feedback
             ? const [
@@ -1975,9 +1967,9 @@ class _MobileFlowDraggableNode extends StatelessWidget {
                 Text(
                   label,
                   style: const TextStyle(
-                    color: Colors.black45,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF586475),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1986,7 +1978,7 @@ class _MobileFlowDraggableNode extends StatelessWidget {
                   maxLines: compact ? 2 : 4,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF202020),
+                    color: Color(0xFF151922),
                     fontSize: 13,
                     height: 1.35,
                     fontWeight: FontWeight.w700,
@@ -2016,7 +2008,7 @@ class _MobileFlowDraggableNode extends StatelessWidget {
       childWhenDragging: Opacity(opacity: .32, child: _card()),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: _card(),
       ),
     ),
@@ -2034,7 +2026,7 @@ class _MobileQuickResultRow extends StatelessWidget {
     children: [
       Icon(
         correct ? Icons.check_circle_rounded : Icons.cancel_rounded,
-        color: correct ? const Color(0xFF2E7D57) : const Color(0xFFB5473C),
+        color: correct ? const Color(0xFF1946CB) : const Color(0xFFB5473C),
         size: 20,
       ),
       const SizedBox(width: 8),
@@ -2044,8 +2036,8 @@ class _MobileQuickResultRow extends StatelessWidget {
       Text(
         correct ? '정답' : '오답',
         style: TextStyle(
-          color: correct ? const Color(0xFF2E7D57) : const Color(0xFFB5473C),
-          fontWeight: FontWeight.w900,
+          color: correct ? const Color(0xFF1946CB) : const Color(0xFFB5473C),
+          fontWeight: FontWeight.w800,
         ),
       ),
     ],

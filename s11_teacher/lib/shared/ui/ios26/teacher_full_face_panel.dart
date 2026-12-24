@@ -45,21 +45,11 @@ class TeacherFullFacePanel extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          eyebrow,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 1.4,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
                           title,
                           style: TextStyle(
-                            fontSize: compact ? 25 : 30,
+                            fontSize: compact ? 20 : 23,
                             height: 1.1,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],

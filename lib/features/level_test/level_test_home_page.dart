@@ -158,7 +158,7 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
       key: const ValueKey('level-test-screen'),
-      backgroundColor: StudentDensityTokens.background,
+      backgroundColor: Colors.white,
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -191,8 +191,8 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
                       const Text(
                         '레벨 테스트',
                         style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
                           letterSpacing: -1,
                         ),
                       ),
@@ -226,8 +226,8 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
   }
 
   Widget _startCard() => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: _sheet,
+    padding: const EdgeInsets.all(18),
+    decoration: _sheet.copyWith(color: const Color(0xffeff4ff)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -252,13 +252,13 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
           '지금 내 실력을 확인해요',
           style: TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             letterSpacing: -.6,
           ),
         ),
         const SizedBox(height: 6),
         const Text(
-          '첫 학습 점수(OVR)와 함께 잘하는 단원, 복습할 단원을 알려드려요.',
+          '첫 학습 점수(OVR)와 복습할 단원을 확인할 수 있어요.',
           style: TextStyle(
             color: StudentDensityTokens.muted,
             height: 1.5,
@@ -272,7 +272,7 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
         ),
         const SizedBox(height: 6),
         const Text(
-          '모르는 문제는 건너뛰어도 돼요. 시작하면 화면을 나가도 시간은 계속 흘러요.',
+          '모르는 문제는 건너뛰어도 돼요.\n시작 후에는 화면을 나가도 시간이 흘러요.',
           style: TextStyle(
             color: StudentDensityTokens.muted,
             fontSize: 14,
@@ -299,7 +299,7 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(52),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
           child: _loading
@@ -326,8 +326,8 @@ class _LevelTestHomePageState extends State<LevelTestHomePage> {
 const _blue = Color(0xFF1F50ED);
 final _sheet = BoxDecoration(
   color: Colors.white,
-  borderRadius: BorderRadius.circular(10),
-  border: Border.all(color: StudentDensityTokens.line),
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(color: const Color(0xffe5e9f1)),
 );
 
 class _PlacementStatistics extends StatelessWidget {
@@ -412,7 +412,7 @@ class _PlacementStatistics extends StatelessWidget {
       children: [
         const Text(
           '시험 난이도',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
         Container(
@@ -462,12 +462,12 @@ class _PlacementStatistics extends StatelessWidget {
         const SizedBox(height: 24),
         const Text(
           '등급대별 추정 결과',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         const Text(
           '등급별 예상 정답 수예요. 실제 등급과 다를 수 있어요.',
-          style: TextStyle(color: StudentDensityTokens.muted, fontSize: 12),
+          style: TextStyle(color: StudentDensityTokens.muted, fontSize: 13),
         ),
         const SizedBox(height: 10),
         Container(
@@ -497,7 +497,7 @@ class _EstimatedOvrChart extends StatelessWidget {
         children: [
           Text(
             '예상 정답 수',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
           ),
           Spacer(),
           Text(

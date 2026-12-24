@@ -40,7 +40,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('390×844 그룹 탭은 시안의 64/52 헤더와 92px 계층을 유지한다', (tester) async {
+  testWidgets('그룹 탭은 메뉴·그룹 추가·검색을 겹침 없이 제공한다', (tester) async {
     await pumpPage(tester, groups: const []);
 
     final topbar = find.byKey(const ValueKey('groups-mobile-topbar'));
@@ -50,37 +50,48 @@ void main() {
     final add = find.byKey(const ValueKey('groups-mobile-add'));
     final emptyAdd = find.byKey(const ValueKey('groups-mobile-empty-add'));
 
-    expect(tester.getSize(topbar), const Size(390, 64));
-    expect(tester.getTopLeft(tabs).dy, closeTo(64, 1));
-    expect(tester.getSize(tabs).height, closeTo(52, 1));
-    expect(tester.getTopLeft(heading).dy, closeTo(116, 1));
-    expect(tester.getTopLeft(add), const Offset(262, 138));
-    expect(tester.getSize(add), const Size(114, 48));
-    expect(tester.getTopLeft(emptyAdd).dx, closeTo(262, 1));
-    expect(tester.getSize(emptyAdd), const Size(114, 60));
-    expect(tester.getTopLeft(empty).dy, closeTo(201, 1));
-    expect(tester.getSize(empty).height, closeTo(92, 1));
-    expect(find.text('그룹 0/3'), findsOneWidget);
-    expect(find.text('참여 중인 그룹에서 학습을 이어가세요.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('student-mobile-menu')), findsOneWidget);
+    expect(
+      tester.getBottomLeft(topbar).dy,
+      lessThanOrEqualTo(tester.getTopLeft(tabs).dy),
+    );
+    expect(tester.getSize(tabs).height, greaterThanOrEqualTo(44));
+    expect(
+      tester.getTopLeft(heading).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(tabs).dy),
+    );
+    expect(add.hitTestable(), findsOneWidget);
+    expect(emptyAdd.hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(empty).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(heading).dy),
+    );
+    expect(find.text('내 그룹'), findsOneWidget);
+    expect(find.text('코드로 참여'), findsOneWidget);
     expect(find.text('참여 중인 그룹이 없어요.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('그룹 추가는 사각 시트 세 진입과 기존 검색/생성 흐름을 연다', (tester) async {
+  testWidgets('그룹 추가는 하단 시트 세 진입과 기존 검색/생성 흐름을 연다', (tester) async {
     await pumpPage(tester, groups: const []);
 
     await tester.tap(find.byKey(const ValueKey('groups-mobile-add')));
     await tester.pumpAndSettle();
     final sheet = find.byKey(const ValueKey('group-mobile-add-sheet'));
     expect(sheet, findsOneWidget);
-    expect(tester.getTopLeft(sheet).dy, closeTo(539, 10));
-    expect(tester.getSize(sheet).height, closeTo(305, 1));
+    expect(tester.getBottomLeft(sheet).dy, lessThanOrEqualTo(viewport.height));
     expect(
       tester.getSize(find.byKey(const ValueKey('group-mobile-add-close'))),
       const Size(48, 48),
     );
-    expect(find.text('공개 그룹 찾기'), findsOneWidget);
-    expect(find.text('코드로 참여'), findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text('공개 그룹 찾기')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('코드로 참여')),
+      findsOneWidget,
+    );
     expect(find.text('그룹 만들기'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('group-mobile-find')));
@@ -92,7 +103,8 @@ void main() {
     await pumpPage(tester, groups: [group]);
 
     await tester.tap(find.byKey(const ValueKey('groups-mobile-tab-대화')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     final conversation = find.byType(FriendScreen);
     expect(conversation, findsOneWidget);
     expect(tester.widget<FriendScreen>(conversation).initialTab, 0);
@@ -100,7 +112,8 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('groups-mobile-tab-친구')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     final friends = find.byType(FriendScreen);
     expect(friends, findsOneWidget);
     expect(tester.widget<FriendScreen>(friends).initialTab, 1);

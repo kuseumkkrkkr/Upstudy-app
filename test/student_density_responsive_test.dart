@@ -127,7 +127,7 @@ Map<String, dynamic> _arenaResponsiveSummary() => {
 };
 
 /// 필요한 변수는 검증할 논리 화면 크기와 모바일 여부다.
-/// 지정 크기로 공용 학생 셸을 렌더하고 HTML 시안의 햄버거·탭 노출 규칙을 확인한다.
+/// 지정 크기로 공용 학생 셸을 렌더하고 시안의 햄버거·탭 노출 규칙을 확인한다.
 Future<void> _verifyViewport(
   WidgetTester tester,
   Size size, {
@@ -229,7 +229,7 @@ void main() {
     expect(find.text('마켓플레이스'), findsOneWidget);
 
     final activeNavChip = find.byKey(const ValueKey('student-top-nav-학습터'));
-    expect(tester.getSize(activeNavChip).height, 30);
+    expect(tester.getSize(activeNavChip).height, 42);
 
     await tester.tap(find.byTooltip('검색'));
     await tester.pumpAndSettle();
@@ -311,12 +311,12 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LevelTestHomePage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('처음 만나는\n나의 실력.'), findsOneWidget);
-    expect(find.text('50'), findsWidgets);
-    expect(find.text('레벨 테스트 시작 →'), findsOneWidget);
+    expect(find.text('지금 내 실력을 확인해요'), findsOneWidget);
+    expect(find.text('30분 · 자유 이동 · 마지막에 한 번 채점'), findsOneWidget);
+    expect(find.text('레벨 테스트 시작'), findsOneWidget);
   });
 
-  testWidgets('500px 문제 풀이는 HTML 집중 헤더와 세로 선택지를 유지한다', (tester) async {
+  testWidgets('500px 문제 풀이는 집중 헤더와 세로 선택지를 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -348,17 +348,17 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('PROBLEM SESSION'), findsOneWidget);
-    expect(find.text('오늘의 문제'), findsOneWidget);
-    expect(find.text('SAVED'), findsOneWidget);
+    expect(find.text('문제 풀이'), findsOneWidget);
+    expect(find.textContaining('두 점을 지나는 일차함수'), findsOneWidget);
+    expect(find.text('힌트'), findsOneWidget);
     expect(find.text('y = 2x + 1'), findsOneWidget);
     expect(find.text('y = 4x - 1'), findsOneWidget);
     final firstChoice = tester.getTopLeft(find.text('y = 2x + 1'));
     final secondChoice = tester.getTopLeft(find.text('y = x + 2'));
     expect((firstChoice.dx - secondChoice.dx).abs(), lessThan(4));
     expect(secondChoice.dy, greaterThan(firstChoice.dy));
-    expect(find.byTooltip('펜'), findsOneWidget);
-    expect(find.byTooltip('제출'), findsOneWidget);
+    expect(find.text('풀이 노트'), findsOneWidget);
+    expect(find.text('제출'), findsOneWidget);
   });
 
   testWidgets('500px 홈 액션 패널은 일일 테스트와 오늘 할 일 구조를 유지한다', (tester) async {
@@ -419,11 +419,11 @@ void main() {
     );
     expect(find.text('TODAY TASKS'), findsOneWidget);
     expect(find.text('문제 12개'), findsOneWidget);
-    expect(find.text('교재 3장 읽기'), findsOneWidget);
+    expect(find.text('교재 3장 읽기'), findsWidgets);
     expect(find.text('개인 복습 20분'), findsOneWidget);
   });
 
-  testWidgets('500px 시험지는 HTML 페이지 배지와 통합 도구 레일을 유지한다', (tester) async {
+  testWidgets('500px 시험지는 페이지 배지와 통합 도구 레일을 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -445,7 +445,7 @@ void main() {
     expect(find.byTooltip('지우개'), findsOneWidget);
     expect(find.byTooltip('이동'), findsOneWidget);
     expect(find.byTooltip('팔레트'), findsOneWidget);
-    expect(find.byTooltip('시험 종료'), findsOneWidget);
+    expect(find.text('시험 종료'), findsOneWidget);
 
     await tester.tap(find.text('2 / 5'));
     await tester.pumpAndSettle();
@@ -493,7 +493,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('REAL-TIME MATCH'), findsOneWidget);
+    expect(find.text('대결 시작'), findsOneWidget);
     expect(find.text('대결장'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('arena-mobile-join-button')),
@@ -555,7 +555,7 @@ void main() {
     expect(find.text('코스 미리보기'), findsOneWidget);
   });
 
-  testWidgets('500px 일정은 HTML 주간 타임라인과 월간 전환을 유지한다', (tester) async {
+  testWidgets('500px 일정은 주간 타임라인과 월간 전환을 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -579,11 +579,11 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('JULY 2026'), findsOneWidget);
-    expect(find.text('교재 3장 읽기'), findsOneWidget);
+    expect(find.text('학습 일정'), findsOneWidget);
+    expect(find.text('교재 3장 읽기'), findsWidgets);
     await tester.tap(find.text('월간'));
     await tester.pump();
-    expect(find.text('July 2026'), findsOneWidget);
+    expect(find.text('2026년 7월'), findsOneWidget);
   });
 
   testWidgets('500px 그룹 허브와 상세는 탐색·채팅 상호작을 유지한다', (tester) async {
@@ -603,7 +603,7 @@ void main() {
       MaterialApp(home: GroupListPage(initialGroups: [group])),
     );
     await tester.pump();
-    expect(find.text('GROUP STUDY'), findsOneWidget);
+    expect(find.text('내 그룹'), findsOneWidget);
     expect(find.text('중2 심화 스터디'), findsOneWidget);
     expect(find.byKey(const ValueKey('group-mobile-actions')), findsOneWidget);
     await tester.tap(find.text('코드로 참여'));
@@ -625,11 +625,14 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('GROUP SPACE'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('mobile-group-dashboard')),
+      findsOneWidget,
+    );
     await tester.tap(find.textContaining('채팅 열기'));
     await tester.pumpAndSettle();
-    expect(find.text('중2 심화 스터디 채팅'), findsOneWidget);
-    Navigator.of(tester.element(find.text('중2 심화 스터디 채팅'))).pop();
+    expect(find.byTooltip('메시지 전송'), findsOneWidget);
+    Navigator.of(tester.element(find.byTooltip('메시지 전송'))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('멤버 보기'));
@@ -639,22 +642,24 @@ void main() {
     Navigator.of(tester.element(find.text('그룹 멤버'))).pop();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, '필터'));
-    await tester.tap(find.widgetWithText(OutlinedButton, '필터'));
+    await tester.ensureVisible(find.text('문제풀이'));
+    await tester.tap(find.text('문제풀이'));
     await tester.pumpAndSettle();
-    expect(find.text('GROUP FLOW FILTER'), findsOneWidget);
+    await tester.ensureVisible(find.text('필터'));
+    await tester.tap(find.text('필터'));
+    await tester.pumpAndSettle();
+    expect(find.text('공유 풀이 필터'), findsOneWidget);
     expect(find.text('필터 적용'), findsOneWidget);
-    Navigator.of(tester.element(find.text('GROUP FLOW FILTER'))).pop();
+    Navigator.of(tester.element(find.text('공유 풀이 필터'))).pop();
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('내 풀이 공유'));
     await tester.tap(find.text('내 풀이 공유'));
     await tester.pumpAndSettle();
-    expect(find.text('SHARE SOLVE HISTORY'), findsOneWidget);
     expect(find.text('선택 항목 공유'), findsOneWidget);
   });
 
-  testWidgets('500px 학원은 HTML 정보·오늘 할 일·시간표 구조를 유지한다', (tester) async {
+  testWidgets('500px 학원은 정보·오늘 할 일·시간표 구조를 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -703,7 +708,7 @@ void main() {
     expect(find.textContaining('18:54'), findsNothing);
   });
 
-  testWidgets('500px 친구/소셜은 HTML 소식·대화·친구 순서를 유지한다', (tester) async {
+  testWidgets('500px 친구/소셜은 소식·대화·친구 순서를 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -711,16 +716,15 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: SoWidget(preview: true)));
     await tester.pump();
-    expect(find.text('FRIENDS & SOCIAL'), findsOneWidget);
-    expect(find.text('친구 요청'), findsOneWidget);
+    expect(find.text('함께 공부'), findsOneWidget);
     expect(find.text('최근 대화'), findsOneWidget);
     expect(find.text('이수학'), findsWidgets);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -650));
-    await tester.pump();
-    expect(find.text('친구 상태'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mobile-social-tab-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('친구 요청'), findsOneWidget);
   });
 
-  testWidgets('500px 학습 도구는 HTML 세 모달 카드와 타이머 실행을 유지한다', (tester) async {
+  testWidgets('500px 학습 도구는 세 모달 카드와 타이머 실행을 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -734,7 +738,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('LEARNING TOOLS'), findsOneWidget);
+    expect(find.text('학습 도구'), findsOneWidget);
     expect(find.text('빠른 노트'), findsOneWidget);
     expect(find.text('집중 타이머'), findsOneWidget);
     expect(find.text('집중 모드'), findsOneWidget);
@@ -788,7 +792,7 @@ void main() {
     expect(find.text('타이머'), findsWidgets);
   });
 
-  testWidgets('500px 채팅은 HTML 실시간 대화 카드와 전송 입력을 유지한다', (tester) async {
+  testWidgets('500px 채팅은 실시간 대화 카드와 전송 입력을 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -799,15 +803,14 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('SOCIAL'), findsOneWidget);
-    expect(find.text('채팅'), findsOneWidget);
-    expect(find.text('오늘 일차함수 챌린지 같이 풀래?'), findsOneWidget);
-    expect(find.text('좋아! 8시에 시작하자.'), findsOneWidget);
+    expect(find.text('이수학'), findsWidgets);
+    expect(find.text('오늘 일차함수 챌린지 같이 풀래?', findRichText: true), findsOneWidget);
+    expect(find.text('좋아! 8시에 시작하자.', findRichText: true), findsOneWidget);
     expect(find.text('메시지 입력'), findsOneWidget);
-    expect(find.text('전송'), findsOneWidget);
+    expect(find.byTooltip('전송'), findsOneWidget);
   });
 
-  testWidgets('500px 로그인은 HTML 복원 히어로와 학생 폼을 유지한다', (tester) async {
+  testWidgets('500px 로그인은 학생 로그인 폼과 회원가입 경로을 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -821,9 +824,9 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('WELCOME BACK'), findsOneWidget);
-    expect(find.text('멈춘 곳에서\n다시 시작해요.'), findsOneWidget);
-    expect(find.text('STUDENT LOGIN'), findsOneWidget);
+    expect(find.text('학생 로그인'), findsOneWidget);
+    expect(find.text('student01'), findsOneWidget);
+    expect(find.text('처음 오셨나요? 회원가입'), findsOneWidget);
     expect(find.text('로그인'), findsWidgets);
   });
 
@@ -847,24 +850,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('500px 회원가입은 HTML 세 단계와 학생 기본 폼을 유지한다', (tester) async {
+  testWidgets('500px 회원가입은 세 단계와 학생 기본 폼을 유지한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const MaterialApp(home: SignupPage(preview: true)));
     await tester.pump();
-    expect(find.text('CREATE ACCOUNT'), findsOneWidget);
-    expect(find.text('나에게 맞는 학습을\n설정해 볼까요?'), findsOneWidget);
+    expect(find.text('학생 회원가입'), findsOneWidget);
+    expect(find.text('학습 정보를 설정해요'), findsOneWidget);
     expect(find.text('01  기본 정보'), findsOneWidget);
     expect(find.text('계정 정보 입력하기 →'), findsOneWidget);
     await tester.tap(find.text('02  계정 만들기'));
     await tester.pumpAndSettle();
-    expect(find.text('STEP 02 · ACCOUNT'), findsOneWidget);
+    expect(find.text('2단계 · 로그인 정보'), findsOneWidget);
     expect(find.text('입력 정보 확인하기 →'), findsOneWidget);
     await tester.tap(find.text('03  최종 확인'));
     await tester.pumpAndSettle();
-    expect(find.text('STEP 03 · CONFIRM'), findsOneWidget);
+    expect(find.text('3단계 · 입력 확인'), findsOneWidget);
     expect(find.text('가입하고 학습 시작하기'), findsOneWidget);
   });
 
@@ -877,7 +880,7 @@ void main() {
     await tester.pump();
 
     final brand = tester.getTopLeft(find.text('AIFlow').last);
-    final title = tester.getTopLeft(find.text('CREATE ACCOUNT'));
+    final title = tester.getTopLeft(find.text('학생 회원가입'));
     final login = tester.getTopLeft(find.text('로그인으로 돌아가기'));
     expect(brand.dx, lessThan(title.dx));
     expect(title.dx, lessThan(login.dx));
@@ -975,7 +978,7 @@ void main() {
     expect(find.text('자동 저장'), findsOneWidget);
   });
 
-  testWidgets('500px 학습 액션은 HTML처럼 전체 화면 패널과 하단 닫기를 사용한다', (tester) async {
+  testWidgets('500px 학습 액션은 한 손으로 닫을 수 있는 하단 패널를 사용한다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -998,9 +1001,13 @@ void main() {
 
     final panel = find.byType(StudypageCopyWidget);
     expect(panel, findsOneWidget);
-    expect(tester.getTopLeft(panel), Offset.zero);
-    expect(tester.getSize(panel), const Size(500, 1000));
-    expect(find.text('닫기'), findsOneWidget);
+    expect(tester.getTopLeft(panel).dx, 0);
+    expect(tester.getSize(panel).width, 500);
+    expect(tester.getBottomRight(panel).dy, closeTo(1000, 1));
+    expect(find.text('학습하기'), findsWidgets);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
   });
 
   testWidgets('390px 아레나는 세로 화면에서 1v1 입장 버튼을 유지한다', (tester) async {
@@ -1135,7 +1142,7 @@ void main() {
     expect(tabs.top, greaterThan(field.bottom));
   });
 
-  testWidgets('500px 코스 완료 조건은 HTML 전체 화면 액션 패널로 열린다', (tester) async {
+  testWidgets('500px 코스 완료 조건은 전체 화면 액션 패널로 열린다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -1169,7 +1176,7 @@ void main() {
     expect(tester.getTopLeft(panel).dx, 0);
   });
 
-  testWidgets('1280px 레이팅 상세는 HTML 요약·개념·레이더 구조를 유지한다', (tester) async {
+  testWidgets('1280px 레이팅 상세는 요약·개념·레이더 구조를 유지한다', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

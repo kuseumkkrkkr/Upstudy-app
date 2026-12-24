@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:s11/shared/theme/app_colors.dart';
 import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11/shared/services/math_lab.dart';
@@ -769,6 +770,14 @@ class _MainStudentPageState extends State<MainStudentPage> {
                                 '그래프',
                                 tools.onGraph,
                               ),
+                              if (modalTextEnabled)
+                                _StudyLink(
+                                  Icons.auto_awesome_outlined,
+                                  'AI 튜터',
+                                  () =>
+                                      Navigator.of(context).pushNamed('/tools'),
+                                  hint: '개념 질문과 풀이 힌트',
+                                ),
                             ])
                           else
                             tools,

@@ -34,19 +34,6 @@ class TeacherDashboardPage extends StatelessWidget {
         currentRoute: '/dashboard',
         onConfirmLogout: () => _logout(context),
       ),
-      actions: [
-        TeacherStudioAction(
-          label: '시험지 만들기',
-          icon: Icons.add_task_rounded,
-          primary: true,
-          onTap: () => _open(context, const ExamPaperEditorPage()),
-        ),
-        TeacherStudioAction(
-          label: '문서함',
-          icon: Icons.folder_open_rounded,
-          onTap: () => _open(context, const TeacherDocumentCenterPage()),
-        ),
-      ],
       child: CustomScrollView(
         slivers: [
           if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
@@ -64,10 +51,6 @@ class TeacherDashboardPage extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  void _open(BuildContext context, Widget page) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 }
 
@@ -96,11 +79,16 @@ class _ActionGrid extends StatelessWidget {
           _WorkflowAction(
             icon: Icons.assignment_rounded,
             title: '시험지 만들기',
-            detail: aiflowAiEnabled ? '난이도와 문항 범위 설정' : '문서를 골라 시험지 편집',
-            onTap: () => aiflowAiEnabled
-                ? _push(const ExamPaperBuilderPage())
-                : _push(const ExamPaperEditorPage()),
+            detail: '문항을 선택하고 시험지를 편집해요',
+            onTap: () => _push(const ExamPaperEditorPage()),
           ),
+          if (aiflowAiEnabled)
+            _WorkflowAction(
+              icon: Icons.auto_awesome_outlined,
+              title: 'AI 출제',
+              detail: '난이도와 문항 범위 설정',
+              onTap: () => _push(const ExamPaperBuilderPage()),
+            ),
           _WorkflowAction(
             icon: Icons.edit_note_rounded,
             title: aiflowAiEnabled ? '문항 제작' : '보유 문항',
@@ -222,7 +210,7 @@ class _PlannerState extends State<_Planner> {
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             hintText: '수업 도구 검색',
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: q.isEmpty
                 ? null
                 : IconButton(
@@ -240,6 +228,8 @@ class _PlannerState extends State<_Planner> {
             children: [
               for (final (i, p) in phases.indexed)
                 ChoiceChip(
+                  selectedColor: AppColors.primary,
+                  backgroundColor: Colors.white,
                   showCheckmark: false,
                   label: Text(
                     p.title,
@@ -287,7 +277,18 @@ class _PlannerState extends State<_Planner> {
                           horizontal: 16,
                           vertical: 10,
                         ),
-                        leading: Icon(a.icon, color: AppColors.primary),
+                        leading: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            a.icon,
+                            color: AppColors.primary,
+                            size: 22,
+                          ),
+                        ),
                         title: Text(
                           a.title,
                           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -313,9 +314,10 @@ class _SubmissionOverview extends StatefulWidget {
 }
 
 class _SubmissionOverviewState extends State<_SubmissionOverview> {
-  late Future<Map<String, dynamic>> load = ApiClient.instance.classroom(
-    '/assignments',
-  );
+  Future<Map<String, dynamic>> _fetch() => ApiClient.instance
+      .classroom('/assignments')
+      .timeout(const Duration(seconds: 15));
+  late Future<Map<String, dynamic>> load = _fetch();
   @override
   Widget build(BuildContext context) => Card(
     child: FutureBuilder<Map<String, dynamic>>(
@@ -347,16 +349,12 @@ class _SubmissionOverviewState extends State<_SubmissionOverview> {
                     icon: const Icon(Icons.refresh),
                     onPressed: waiting
                         ? null
-                        : () => setState(
-                            () => load = ApiClient.instance.classroom(
-                              '/assignments',
-                            ),
-                          ),
+                        : () => setState(() => load = _fetch()),
                   ),
                 ],
               ),
               if (waiting)
-                const LinearProgressIndicator()
+                const LinearProgressIndicator(semanticsLabel: '제출 현황 불러오는 중')
               else if (snapshot.hasError)
                 const Text('제출 현황을 불러오지 못했습니다. 새로고침을 눌러 주세요.')
               else if (items.isEmpty)
@@ -375,13 +373,17 @@ class _SubmissionOverviewState extends State<_SubmissionOverview> {
                   backgroundColor: AppColors.surfaceMuted,
                 ),
                 const SizedBox(height: 8),
-                for (final row in items.take(3)) _assignment(row),
-                if (items.length > 3)
+                for (final row in items.take(1)) _assignment(row),
+                if (items.length > 1)
                   TextButton(
                     onPressed: () => showModalBottomSheet<void>(
                       context: context,
                       useSafeArea: true,
                       builder: (context) => ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 8,
+                        ),
                         itemCount: items.length,
                         itemBuilder: (_, i) => _assignment(items[i]),
                       ),

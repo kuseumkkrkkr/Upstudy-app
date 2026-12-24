@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/student_facing_api_error.dart';
 import 'package:s11/sessions/student_dashboard/session/main_student_page.dart';
-import 'package:s11/sessions/student_dashboard/ui/modals/rating_detail_modal.dart';
+import 'package:s11/sessions/friend/ui/study_together_header.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
@@ -21,9 +21,6 @@ class GroupListPage extends StatefulWidget {
 
 class _GroupListPageState extends State<GroupListPage> {
   List<StudyGroup> _groups = const [];
-  List<FriendRank> _friendRanks = const [];
-  List<TagRating> _tagRatings = const [];
-  UserRating? _rating;
   bool _loading = true;
   String? _error;
 
@@ -63,30 +60,8 @@ class _GroupListPageState extends State<GroupListPage> {
     });
     try {
       final groups = await ApiClient.instance.listStudyGroups();
-      final social = await Future.wait<Object>([
-        ApiClient.instance.fetchFriendRankings().onError(
-          (_, _) => const <FriendRank>[],
-        ),
-        ApiClient.instance.fetchTagRatings().onError(
-          (_, _) => const <TagRating>[],
-        ),
-        ApiClient.instance.fetchUserRating().onError(
-          (_, _) => const UserRating(
-            rating: 0,
-            ovr: 0,
-            ovrDelta: 0,
-            recentAccuracy: 0,
-            loseStreak: 0,
-          ),
-        ),
-      ]);
       if (!mounted) return;
-      setState(() {
-        _groups = groups;
-        _friendRanks = social[0] as List<FriendRank>;
-        _tagRatings = social[1] as List<TagRating>;
-        _rating = social[2] as UserRating;
-      });
+      setState(() => _groups = groups);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -142,278 +117,10 @@ class _GroupListPageState extends State<GroupListPage> {
 
   /// 필요한 변수는 그룹 검색·초대 참가 API와 목록 갱신 콜백이다.
   /// 작동 원리는 독립 모달에서 서버 검색과 코드 확인 후 참가를 실제로 수행하는 것이다.
-  void _openFindSheet() {
+  void _openFindSheet({bool withCode = false}) {
     showDialog<void>(
       context: context,
-      builder: (_) => _GroupFindDialog(onJoined: _load),
-    );
-  }
-
-  BoxDecoration _mobileCardDecoration({Color color = Colors.white}) =>
-      BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0x0D000000)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 16,
-            offset: Offset(0, 5),
-          ),
-        ],
-      );
-
-  /// 필요한 변수는 그룹 로딩·목록과 찾기·생성 동작이다.
-  /// 작동 원리는 모바일 그룹 전용 카드 안에 핵심 행동과 현재 그룹만 배치한다.
-  Widget _buildMobileActiveGroupsCard() => Column(
-    key: const ValueKey('mobile-active-groups-card'),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          const Expanded(
-            child: Text(
-              '참여 중인 그룹',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.8,
-              ),
-            ),
-          ),
-          Text(
-            '${_groups.length}개',
-            style: const TextStyle(
-              color: Colors.black45,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 5),
-      const Text(
-        '문제 · 시험지 · Flow · 채팅을 한곳에서 이어가세요.',
-        style: TextStyle(fontSize: 12, color: Colors.black45),
-      ),
-      const SizedBox(height: 18),
-      _MobileGroupActions(onFind: _openFindSheet, onCreate: _openCreateDialog),
-      const SizedBox(height: 20),
-      if (_loading)
-        Container(
-          height: 140,
-          decoration: _mobileCardDecoration(),
-          child: const Center(child: CircularProgressIndicator()),
-        )
-      else if (_error != null)
-        _GroupLoadError(message: _error!, onRetry: _load)
-      else if (_groups.isEmpty)
-        Container(
-          key: const ValueKey('mobile-group-empty'),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
-          decoration: _mobileCardDecoration(),
-          child: Column(
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F1EF),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.groups_2_rounded,
-                  color: Color(0xFF161616),
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                '아직 참여한 그룹이 없어요',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                '그룹을 찾거나 초대 코드로 바로 참가해 보세요.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.black45),
-              ),
-            ],
-          ),
-        )
-      else
-        for (var index = 0; index < _groups.length; index++) ...[
-          _GroupRow(group: _groups[index], index: index),
-          if (index != _groups.length - 1) const SizedBox(height: 12),
-        ],
-    ],
-  );
-
-  Widget _buildMobileInsightsCard() => Container(
-    key: const ValueKey('mobile-group-insights'),
-    decoration: const BoxDecoration(
-      borderRadius: BorderRadius.all(Radius.circular(24)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x08000000),
-          blurRadius: 16,
-          offset: Offset(0, 5),
-        ),
-      ],
-    ),
-    child: Material(
-      color: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: const BorderSide(color: Color(0x0D000000)),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
-          childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-          title: const Text(
-            '학습 현황',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-          ),
-          subtitle: const Text(
-            '친구 OVR · 내 평점',
-            style: TextStyle(fontSize: 11, color: Colors.black45),
-          ),
-          children: [
-            const Divider(height: 1),
-            _buildMobileRankingCard(),
-            const Divider(height: 1),
-            _buildMobileRatingCard(),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  Widget _buildMobileRankingCard() => Padding(
-    key: const ValueKey('mobile-friend-ranking-card'),
-    padding: const EdgeInsets.symmetric(vertical: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          '친구 OVR 랭킹',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 10),
-        if (_friendRanks.isEmpty)
-          const Text(
-            '표시할 친구 랭킹이 없습니다.',
-            style: TextStyle(fontSize: 12, color: Colors.black45),
-          )
-        else
-          for (final rank in _friendRanks.take(3))
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-              dense: true,
-              leading: CircleAvatar(
-                radius: 18,
-                backgroundColor: const Color(0xFF1f50ed),
-                foregroundColor: Colors.white,
-                child: Text(rank.username.isEmpty ? 'F' : rank.username[0]),
-              ),
-              title: Text(
-                '${rank.rank}. ${rank.username}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-              trailing: Text('OVR ${rank.visibleOvr.toStringAsFixed(1)}'),
-            ),
-      ],
-    ),
-  );
-
-  String _ratingTier(double rating) {
-    if (rating <= 0 || rating.isNaN) return '--';
-    if (rating >= 2000) return 'A';
-    if (rating >= 1750) return 'B';
-    if (rating >= 1500) return 'C';
-    if (rating >= 1000) return 'D';
-    return 'E';
-  }
-
-  Widget _buildMobileRatingCard() {
-    final rating = _rating;
-    final strong = [..._tagRatings]
-      ..sort((a, b) => b.rating.compareTo(a.rating));
-    final rising = [..._tagRatings]..sort((a, b) => b.delta.compareTo(a.delta));
-    final falling = [..._tagRatings]
-      ..sort((a, b) => a.delta.compareTo(b.delta));
-    final tier = _ratingTier(rating?.rating ?? 0);
-    final delta = rating?.ovrDelta ?? 0;
-    return Padding(
-      key: const ValueKey('mobile-my-rating-card'),
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Expanded(
-                child: Text(
-                  '내 평점',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-                ),
-              ),
-              Text(
-                (rating?.ovr ?? 0).toStringAsFixed(1),
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 3),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '$tier Tier · 전날 대비 ${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
-              style: const TextStyle(color: Colors.black45, fontSize: 11),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _MobileRatingMetric('강점', strong.firstOrNull?.tag),
-              ),
-              Expanded(
-                child: _MobileRatingMetric('상승', rising.firstOrNull?.tag),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _MobileRatingMetric('약점', strong.lastOrNull?.tag),
-              ),
-              Expanded(
-                child: _MobileRatingMetric('하락', falling.firstOrNull?.tag),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: () => showRatingDetailModal(context: context),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF202022),
-              minimumSize: const Size.fromHeight(44),
-            ),
-            child: const Text('내 평점 상세'),
-          ),
-        ],
-      ),
+      builder: (_) => _GroupFindDialog(onJoined: _load, withCode: withCode),
     );
   }
 
@@ -427,14 +134,24 @@ class _GroupListPageState extends State<GroupListPage> {
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(),
-      builder: (sheetContext) => SizedBox(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
         key: const ValueKey('group-mobile-add-sheet'),
-        height: 305,
-        child: Column(
+        child: ListView(
+          shrinkWrap: true,
           children: [
             const SizedBox(height: 10),
-            Container(width: 44, height: 4, color: const Color(0xFFB8B8BD)),
+            Center(
+              child: Container(
+                width: 44,
+                height: 4,
+                color: const Color(0xFFB8B8BD),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
               child: Row(
@@ -447,13 +164,16 @@ class _GroupListPageState extends State<GroupListPage> {
                           '그룹 추가',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         SizedBox(height: 3),
                         Text(
                           '검색하거나 초대 코드로 함께 시작하세요.',
-                          style: TextStyle(fontSize: 11, color: Colors.black45),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Color(0xff586475),
+                          ),
                         ),
                       ],
                     ),
@@ -506,7 +226,7 @@ class _GroupListPageState extends State<GroupListPage> {
     );
     if (!mounted) return;
     if (action == 'find' || action == 'join') {
-      _openFindSheet();
+      _openFindSheet(withCode: action == 'join');
     } else if (action == 'create') {
       _openCreateDialog();
     }
@@ -515,16 +235,19 @@ class _GroupListPageState extends State<GroupListPage> {
   Widget _buildMobilePage() {
     return Scaffold(
       backgroundColor: Colors.white,
-      bottomNavigationBar: const MobileStudentBottomAppBar(
-        activeRoute: '/groups',
-      ),
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
           children: [
-            const _MobileGroupTopBar(),
-            _MobileGroupTabs(
-              onConversation: () => _openSocialTab(0),
-              onFriends: () => _openSocialTab(1),
+            StudyTogetherHeader(
+              index: 2,
+              onChange: _openSocialTab,
+              action: TextButton.icon(
+                key: const ValueKey('groups-mobile-add'),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                onPressed: _openMobileAddSheet,
+                label: const Text('그룹 추가'),
+              ),
             ),
             Expanded(
               child: RefreshIndicator(
@@ -533,9 +256,39 @@ class _GroupListPageState extends State<GroupListPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.zero,
                   children: [
-                    _MobileGroupHeading(
-                      count: _groups.length,
-                      onAdd: _openMobileAddSheet,
+                    Padding(
+                      key: const ValueKey('groups-mobile-heading'),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Row(
+                        children: [
+                          const Text(
+                            '내 그룹',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (!_loading && _error == null)
+                            Text(
+                              '  ${_groups.length}',
+                              style: const TextStyle(
+                                color: Color(0xff1f50ed),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          Expanded(
+                            key: const ValueKey('group-mobile-actions'),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () => _openFindSheet(withCode: true),
+                                child: const Text('코드로 참여'),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     if (_loading)
                       const SizedBox(
@@ -567,21 +320,8 @@ class _GroupListPageState extends State<GroupListPage> {
     final mobile = isStudentDensityMobile(context);
     if (mobile) return _buildMobilePage();
     return Scaffold(
-      backgroundColor: const Color(0xFFf7f7f7),
-      drawer: mobile ? null : const AppDrawer(),
-      appBar: mobile
-          ? AppBar(
-              title: const Text(
-                '스터디 그룹',
-                style: TextStyle(fontWeight: FontWeight.w900),
-              ),
-              backgroundColor: const Color(0xFFf7f7f7),
-              surfaceTintColor: Colors.transparent,
-            )
-          : null,
-      bottomNavigationBar: mobile
-          ? const MobileStudentBottomAppBar(activeRoute: '/groups')
-          : null,
+      backgroundColor: Colors.white,
+      drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
           children: [
@@ -589,9 +329,8 @@ class _GroupListPageState extends State<GroupListPage> {
               builder: (context) => Ios26TopBar(
                 brandColor: Colors.black,
                 showLevelIndicator: false,
-                showUtilityActions: !mobile,
-                hideOnMobile: true,
-                onMenu: mobile ? null : () => toggleAppDrawer(context),
+                showUtilityActions: true,
+                onMenu: () => toggleAppDrawer(context),
                 onTitleTap: () => Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => const MainStudentPage()),
                   (route) => false,
@@ -618,45 +357,39 @@ class _GroupListPageState extends State<GroupListPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (mobile) ...[
-                            _buildMobileActiveGroupsCard(),
-                            const SizedBox(height: 18),
-                            _buildMobileInsightsCard(),
-                          ] else ...[
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const Expanded(
-                                  child: _GroupListHeading(fontSize: 32),
-                                ),
-                                StudentDensityButton(
-                                  onPressed: _openFindSheet,
-                                  label: '그룹 찾기 · 코드 참가',
-                                ),
-                                const SizedBox(width: 8),
-                                StudentDensityButton(
-                                  onPressed: _openCreateDialog,
-                                  label: '그룹 만들기',
-                                  primary: true,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 22),
-                            const Text(
-                              '내 그룹',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w900,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              const Expanded(
+                                child: _GroupListHeading(fontSize: 32),
                               ),
+                              StudentDensityButton(
+                                onPressed: _openFindSheet,
+                                label: '그룹 찾기 · 코드 참가',
+                              ),
+                              const SizedBox(width: 8),
+                              StudentDensityButton(
+                                onPressed: _openCreateDialog,
+                                label: '그룹 만들기',
+                                primary: true,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 22),
+                          const Text(
+                            '내 그룹',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
                             ),
-                            const SizedBox(height: 20),
-                            if (_loading)
-                              const Center(child: CircularProgressIndicator())
-                            else if (_error != null)
-                              _GroupLoadError(message: _error!, onRetry: _load)
-                            else
-                              _GroupListCard(groups: _groups),
-                          ],
+                          ),
+                          const SizedBox(height: 20),
+                          if (_loading)
+                            const Center(child: CircularProgressIndicator())
+                          else if (_error != null)
+                            _GroupLoadError(message: _error!, onRetry: _load)
+                          else
+                            _GroupListCard(groups: _groups),
                         ],
                       ),
                     ),
@@ -671,186 +404,6 @@ class _GroupListPageState extends State<GroupListPage> {
   }
 }
 
-class _MobileRatingMetric extends StatelessWidget {
-  const _MobileRatingMetric(this.label, this.value);
-
-  final String label;
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: const TextStyle(color: Colors.black45, fontSize: 11)),
-      const SizedBox(height: 3),
-      Text(
-        value?.trim().isNotEmpty == true ? '#$value' : '-',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Color(0xFF202022),
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    ],
-  );
-}
-
-class _MobileGroupTopBar extends StatelessWidget {
-  const _MobileGroupTopBar();
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    key: const ValueKey('groups-mobile-topbar'),
-    height: 64,
-    child: Row(
-      children: [
-        SizedBox.square(
-          dimension: 44,
-          child: IconButton(
-            key: const ValueKey('groups-mobile-back'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back, size: 22),
-          ),
-        ),
-        const SizedBox(width: 8),
-        const Text(
-          '함께 공부',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-        ),
-      ],
-    ),
-  );
-}
-
-class _MobileGroupTabs extends StatelessWidget {
-  const _MobileGroupTabs({
-    required this.onConversation,
-    required this.onFriends,
-  });
-
-  final VoidCallback onConversation;
-  final VoidCallback onFriends;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    key: const ValueKey('groups-mobile-tabs'),
-    height: 52,
-    child: Row(
-      children: [
-        _MobileGroupTab(label: '대화', onTap: onConversation, active: false),
-        _MobileGroupTab(label: '친구', onTap: onFriends, active: false),
-        const _MobileGroupTab(label: '그룹', active: true),
-      ],
-    ),
-  );
-}
-
-class _MobileGroupTab extends StatelessWidget {
-  const _MobileGroupTab({
-    required this.label,
-    this.onTap,
-    required this.active,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: InkWell(
-      key: ValueKey('groups-mobile-tab-$label'),
-      onTap: onTap,
-      child: Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: active ? const Color(0xFF1F50ED) : const Color(0xFFE2E2E4),
-              width: active ? 3 : 1,
-            ),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-            color: active ? const Color(0xFF1F50ED) : Colors.black54,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _MobileGroupHeading extends StatelessWidget {
-  const _MobileGroupHeading({required this.count, required this.onAdd});
-
-  final int count;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    key: const ValueKey('groups-mobile-heading'),
-    height: 85,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(14, 22, 14, 15),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '그룹 $count/3',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  '참여 중인 그룹에서 학습을 이어가세요.',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 114,
-            height: 48,
-            child: OutlinedButton.icon(
-              key: const ValueKey('groups-mobile-add'),
-              onPressed: onAdd,
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text('그룹 추가'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: const Color(0xff1f50ed),
-                side: BorderSide.none,
-
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: EdgeInsets.zero,
-                textStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
 class _MobileGroupEmpty extends StatelessWidget {
   const _MobileGroupEmpty({required this.onAdd});
 
@@ -859,35 +412,33 @@ class _MobileGroupEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const ValueKey('groups-mobile-empty'),
-    height: 92,
-    margin: const EdgeInsets.symmetric(horizontal: 14),
-    child: Row(
+    margin: const EdgeInsets.symmetric(horizontal: 16),
+    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+    decoration: BoxDecoration(
+      color: const Color(0xfff5f7fb),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
       children: [
-        const Expanded(
-          child: Text(
-            '참여 중인 그룹이 없어요.',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-          ),
+        const Icon(Icons.groups_2_outlined, size: 36, color: Color(0xff1f50ed)),
+        const SizedBox(height: 12),
+        const Text(
+          '참여 중인 그룹이 없어요.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
-        SizedBox(
-          width: 114,
-          height: 60,
-          child: OutlinedButton.icon(
-            key: const ValueKey('groups-mobile-empty-add'),
-            onPressed: onAdd,
-            icon: const Icon(Icons.search, size: 18),
-            label: const Text('그룹 검색'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.black,
-              side: const BorderSide(color: Color(0xFFD8D8DC)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: EdgeInsets.zero,
-              textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          key: const ValueKey('groups-mobile-empty-add'),
+          onPressed: onAdd,
+          icon: const Icon(Icons.search_rounded, size: 19),
+          label: const Text('공개 그룹 찾기'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 46),
+            backgroundColor: const Color(0xff1f50ed),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         ),
@@ -968,7 +519,7 @@ class _MobileGroupRow extends StatelessWidget {
               style: const TextStyle(
                 color: Color(0xff1f50ed),
                 fontSize: 20,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -984,7 +535,7 @@ class _MobileGroupRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1029,10 +580,10 @@ class _MobileGroupSheetRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     key: rowKey,
     onTap: onTap,
-    child: SizedBox(
-      height: 59,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 68),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         child: Row(
           children: [
             Icon(icon, size: 20),
@@ -1052,7 +603,10 @@ class _MobileGroupSheetRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     detail,
-                    style: const TextStyle(fontSize: 10, color: Colors.black45),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xff586475),
+                    ),
                   ),
                 ],
               ),
@@ -1078,7 +632,7 @@ class _GroupListHeading extends StatelessWidget {
     children: [
       Text(
         '그룹 스터디',
-        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900),
+        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 6),
       const Text(
@@ -1091,52 +645,9 @@ class _GroupListHeading extends StatelessWidget {
 
 /// 필요한 변수: 그룹 찾기·만들기 콜백이다.
 /// 작동 원리: 모바일의 두 핵심 행동만 같은 높이의 둥근 버튼으로 나란히 배치한다.
-class _MobileGroupActions extends StatelessWidget {
-  const _MobileGroupActions({required this.onFind, required this.onCreate});
-
-  final VoidCallback onFind;
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    key: const ValueKey('group-mobile-actions'),
-    children: [
-      Expanded(
-        child: SizedBox(
-          height: 46,
-          child: OutlinedButton(
-            onPressed: onFind,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF202022),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              side: const BorderSide(color: Color(0xFFB9B9BE)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-            ),
-            child: const FittedBox(child: Text('찾기 · 코드 참가')),
-          ),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: SizedBox(
-          height: 46,
-          child: FilledButton(
-            onPressed: onCreate,
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1f50ed),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-            ),
-            child: const Text('그룹 만들기'),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 class _GroupFindDialog extends StatefulWidget {
-  const _GroupFindDialog({required this.onJoined});
+  const _GroupFindDialog({required this.onJoined, required this.withCode});
+  final bool withCode;
 
   final Future<void> Function() onJoined;
 
@@ -1255,7 +766,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
   @override
   Widget build(BuildContext context) => Dialog(
     insetPadding: const EdgeInsets.all(20),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
       child: Padding(
@@ -1270,20 +781,10 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'FIND STUDY GROUP',
-                        style: TextStyle(
-                          fontSize: 10,
-                          letterSpacing: 1.7,
-                          color: Colors.black54,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      SizedBox(height: 7),
-                      Text(
                         '그룹 찾기',
                         style: TextStyle(
                           fontSize: 28,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
@@ -1298,7 +799,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
             ),
             const SizedBox(height: 8),
             const Text(
-              '이름으로 공개 그룹을 찾거나 초대 코드로 바로 참가하세요.',
+              '그룹 이름이나 초대 코드를 입력하세요.',
               style: TextStyle(color: Colors.black45),
             ),
             const SizedBox(height: 24),
@@ -1327,7 +828,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF7F7F8),
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -1385,6 +886,7 @@ class _GroupFindDialogState extends State<_GroupFindDialog> {
             const SizedBox(height: 12),
             TextField(
               controller: _invite,
+              autofocus: widget.withCode,
               textCapitalization: TextCapitalization.characters,
               decoration: const InputDecoration(
                 labelText: '초대 코드',
@@ -1454,12 +956,12 @@ class _GroupListCard extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   border: Border.all(color: const Color(0xFFDEDEE1)),
                 ),
                 child: const Text(
                   '최근 활동순',
-                  style: TextStyle(fontSize: 10, color: Colors.black45),
+                  style: TextStyle(fontSize: 13, color: Color(0xff586475)),
                 ),
               ),
             ),
@@ -1518,7 +1020,7 @@ class _GroupLoadError extends StatelessWidget {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: content,
       );
@@ -1560,7 +1062,7 @@ class _GroupRow extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         onTap: () => Navigator.pushNamed(
           context,
           '/group/detail',
@@ -1600,11 +1102,11 @@ class _GroupRow extends StatelessWidget {
                       : index == 0
                       ? const Color(0xFF202022)
                       : const Color(0xFFE8E8EB),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   border: mobile ? Border.all(color: accent, width: 2) : null,
                 ),
                 child: Text(
-                  group.name.isEmpty ? 'G' : group.name.substring(0, 1),
+                  group.name.isEmpty ? 'G' : group.name.characters.first,
                   style: TextStyle(
                     color: mobile
                         ? accent
@@ -1612,7 +1114,7 @@ class _GroupRow extends StatelessWidget {
                         ? Colors.white
                         : Colors.black,
                     fontSize: mobile ? 20 : null,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1627,7 +1129,7 @@ class _GroupRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -1636,8 +1138,8 @@ class _GroupRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.black45,
+                        fontSize: 14,
+                        color: Color(0xff586475),
                       ),
                     ),
                     if (mobile) ...[
@@ -1651,7 +1153,9 @@ class _GroupRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       ClipRRect(
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
+                        ),
                         child: LinearProgressIndicator(
                           value: capacity,
                           minHeight: 4,
@@ -1689,7 +1193,7 @@ class _GroupRow extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 )
@@ -1715,202 +1219,12 @@ class _GroupMetaBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: .7),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Text(
       label,
-      style: const TextStyle(fontSize: 8, color: Colors.black54),
+      style: const TextStyle(fontSize: 13, color: Color(0xff586475)),
     ),
-  );
-}
-
-class _InviteCodeCard extends StatefulWidget {
-  const _InviteCodeCard({required this.onJoined});
-
-  final Future<void> Function() onJoined;
-
-  @override
-  State<_InviteCodeCard> createState() => _InviteCodeCardState();
-}
-
-class _InviteCodeCardState extends State<_InviteCodeCard> {
-  final TextEditingController _controller = TextEditingController();
-  bool _checking = false;
-
-  /// 필요한 변수는 초대 코드 입력 컨트롤러다.
-  /// 작동 원리는 카드 종료 시 텍스트 리소스를 해제하는 것이다.
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// 필요한 변수는 입력 초대 코드와 선택 비밀번호다.
-  /// 작동 원리는 서버에서 그룹 메타를 먼저 확인해 사용자에게 보여준 뒤 확인 시 실제 코드 참가 API를 호출하는 것이다.
-  Future<void> _verify() async {
-    final code = _controller.text.trim();
-    if (code.isEmpty || _checking) {
-      if (code.isEmpty) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('초대 코드를 입력하세요.')));
-      }
-      return;
-    }
-    setState(() => _checking = true);
-    try {
-      final meta = await ApiClient.instance.fetchStudyGroupInviteMeta(code);
-      if (!mounted) return;
-      final password = await showDialog<String>(
-        context: context,
-        builder: (_) => _InviteConfirmDialog(meta: meta),
-      );
-      if (password == null || !mounted) return;
-      await ApiClient.instance.joinStudyGroupByInviteCode(
-        inviteCode: code,
-        password: password.isEmpty ? null : password,
-      );
-      await widget.onJoined();
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${meta.name}에 참가했습니다.')));
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('초대 코드를 확인하지 못했습니다: $error')));
-    } finally {
-      if (mounted) setState(() => _checking = false);
-    }
-  }
-
-  /// 필요한 변수는 초대 코드 입력과 확인 동작이다.
-  /// 작동 원리는 HTML의 INVITE CODE 카드와 우측 검은 확인 버튼을 같은 높이로 배치하는 것이다.
-  @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 720;
-    final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: const [
-        Text(
-          'INVITE CODE',
-          style: TextStyle(
-            fontSize: 10,
-            letterSpacing: 1.6,
-            color: Colors.black54,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        SizedBox(height: 10),
-        Text(
-          '초대받은 그룹이 있나요?',
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
-        ),
-        SizedBox(height: 6),
-        Text(
-          '코드를 확인하면 그룹명·설명·인원을 먼저 보여줍니다.',
-          style: TextStyle(fontSize: 11, color: Colors.black45),
-        ),
-      ],
-    );
-    final codeField = Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _controller,
-            decoration: const InputDecoration(hintText: 'AF-24K8'),
-          ),
-        ),
-        const SizedBox(width: 8),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF1f50ed),
-          ),
-          onPressed: _checking ? null : _verify,
-          child: Text(_checking ? '확인 중…' : '코드 확인'),
-        ),
-      ],
-    );
-    return Container(
-      padding: EdgeInsets.all(compact ? 18 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0xFFE0E0E2)),
-      ),
-      child: compact
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [copy, const SizedBox(height: 20), codeField],
-            )
-          : Row(
-              children: [
-                Expanded(flex: 5, child: copy),
-                const SizedBox(width: 36),
-                Expanded(flex: 7, child: codeField),
-              ],
-            ),
-    );
-  }
-}
-
-class _InviteConfirmDialog extends StatefulWidget {
-  const _InviteConfirmDialog({required this.meta});
-
-  final StudyGroupInviteMeta meta;
-
-  /// 필요한 변수는 초대 메타다.
-  /// 작동 원리는 비밀번호 필요 여부에 따라 참가 확인 폼 상태를 만든다.
-  @override
-  State<_InviteConfirmDialog> createState() => _InviteConfirmDialogState();
-}
-
-class _InviteConfirmDialogState extends State<_InviteConfirmDialog> {
-  final TextEditingController _password = TextEditingController();
-
-  /// 필요한 변수는 비밀번호 입력 컨트롤러다.
-  /// 작동 원리는 다이얼로그 종료 시 민감한 입력 리소스를 즉시 해제하는 것이다.
-  @override
-  void dispose() {
-    _password.dispose();
-    super.dispose();
-  }
-
-  /// 필요한 변수는 그룹 초대 메타와 비밀번호 입력이다.
-  /// 작동 원리는 서버 참가 전 그룹명·설명·현재 인원을 HTML 확인 모달처럼 표시하는 것이다.
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.meta.name),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(widget.meta.description),
-        const SizedBox(height: 10),
-        Text('${widget.meta.members} / ${widget.meta.maxMembers}명'),
-        if (widget.meta.lockEnabled) ...[
-          const SizedBox(height: 14),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: '그룹 비밀번호'),
-          ),
-        ],
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('취소'),
-      ),
-      FilledButton(
-        onPressed: () => Navigator.of(context).pop(_password.text.trim()),
-        child: const Text('참가'),
-      ),
-    ],
   );
 }
 
@@ -1959,7 +1273,7 @@ class _CreateGroupDialogState extends State<_CreateGroupDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       insetPadding: const EdgeInsets.all(20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
         child: Padding(
@@ -1976,20 +1290,10 @@ class _CreateGroupDialogState extends State<_CreateGroupDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'NEW STUDY GROUP',
-                            style: TextStyle(
-                              fontSize: 10,
-                              letterSpacing: 1.7,
-                              color: Colors.black54,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          SizedBox(height: 7),
-                          Text(
                             '그룹 만들기',
                             style: TextStyle(
                               fontSize: 28,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ],

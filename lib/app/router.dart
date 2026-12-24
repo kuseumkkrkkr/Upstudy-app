@@ -117,7 +117,7 @@ Map<String, WidgetBuilder> appRoutes() {
     AppRoutes.graph: (_) => const JsxGraphPage(),
     // 필요한 변수는 서버 AI 챗봇과 전체 화면 표시 여부다.
     // 작동 원리: 기존 /tools 딥링크는 AI 학습 튜터로 유지해 기존 공유 링크와 문제 풀이 동선을 끊지 않는다.
-    AppRoutes.tools: (_) => aiflowAiEnabled
+    AppRoutes.tools: (_) => tutorEnabled
         ? const ServerChatPage(standalone: true)
         : const StudentLearningToolsPage(),
 

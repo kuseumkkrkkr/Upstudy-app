@@ -31,7 +31,12 @@ void main() {
       );
       if (!aiflowAiEnabled) {
         expect(find.text('AI 배치'), findsNothing);
-        expect(find.text('문서함 저장'), findsWidgets);
+        if (find.text('시험지 저장').evaluate().isEmpty) {
+          await tester.tap(find.byTooltip('작업 더보기'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        expect(find.text('시험지 저장').hitTestable(), findsOneWidget);
       }
     },
   );

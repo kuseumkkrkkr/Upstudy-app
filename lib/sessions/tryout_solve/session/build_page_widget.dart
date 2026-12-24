@@ -65,7 +65,6 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
   bool _placementWritingMode = false;
   final List<String> _placementAnswers = <String>[];
   bool _mobileNoteExpanded = false;
-  int _mobileFlowNextIndex = 0;
 
   double _problemElapsedOffset = 0.0;
   int _nextStrokeId = 0;
@@ -193,7 +192,6 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     _timeLimitSeconds = config.timeLimitSeconds?.clamp(1, 24 * 60 * 60).toInt();
     _timeLimitReached = false;
     _mobileNoteExpanded = false;
-    _mobileFlowNextIndex = 0;
     final minTier = math
         .min(config.minDifficultyTier, config.maxDifficultyTier)
         .clamp(1, 5)
@@ -385,75 +383,10 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     });
   }
 
-  /// 필요한 변수는 현재 모바일 flow의 다음 순서와 문제 채점 카운터다.
-  /// 작동 원리는 flow 원장의 순서와 사용자의 선택을 비교해 틀린 단계는 거부하고, 마지막 단계에서 정답으로 기록하는 것이다.
-  void _selectMobileFlowStep(int index) {
-    final steps = _mobileFlowStepsFor(_currentQuest?['solves']);
-    if (steps.isEmpty || _mobileFlowNextIndex >= steps.length) return;
-    if (index != _mobileFlowNextIndex) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('풀이 흐름의 다음 단계를 선택해 주세요.')));
-      return;
-    }
-    setState(() => _mobileFlowNextIndex += 1);
-  }
-
-  /// 필요한 변수는 flow 단계, 현재 문제, 활동 저장소다.
-  /// 작동 원리는 모바일 간편풀이의 순서 검증을 기존 문제 완료 콜백과 활동 기록에 연결하는 것이다.
-  Future<void> _handleMobileQuickSolve() async {
-    final steps = _mobileFlowStepsFor(_currentQuest?['solves']);
-    if (steps.isEmpty || _mobileFlowNextIndex < steps.length) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('풀이 흐름을 순서대로 모두 선택해 주세요.')));
-      return;
-    }
-    if (_currentProblemIndex < _problemGraded.length &&
-        _problemGraded[_currentProblemIndex]) {
-      return;
-    }
-    final quest = _currentQuest;
-    final fingerprint = _problemFingerprint(quest, _currentProblemIndex);
-    if (_currentProblemIndex < _problemGraded.length) {
-      _problemGraded[_currentProblemIndex] = true;
-    }
-    _gradedCount += 1;
-    _correctCount += 1;
-    await widget.config?.onProblemGraded?.call(
-      itemIndex: _currentProblemIndex + 1,
-      quest: quest,
-      isCorrect: true,
-      stepCorrectness: const <Map<String, dynamic>>[],
-      selectedIndex: null,
-      elapsedSeconds: _sessionClock.elapsed.inSeconds,
-    );
-    try {
-      await ActivityStore.recordProblemSolve(
-        problemId: fingerprint,
-        problemNumber: fingerprint,
-        difficultyTier: _tierForProblemIndex(_currentProblemIndex),
-      );
-    } catch (_) {}
-    if (!mounted) return;
-    final hasNext = _currentProblemIndex < _problemCount - 1;
-    await showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('정답'),
-        content: const Text('풀이 흐름을 올바른 순서로 완성했습니다.'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              if (hasNext) _goToNextProblem();
-            },
-            child: Text(hasNext ? '다음 문제' : '확인'),
-          ),
-        ],
-      ),
-    );
-    _completeCourseModuleIfNeeded();
+  // Mobile renderers live in a separate part. Keep state mutations within the
+  // owning State so detached callbacks cannot update a closed session.
+  void _updateMobileView(VoidCallback update) {
+    if (mounted) setState(update);
   }
 
   Future<void> _loadQuestsForTags() async {
@@ -730,7 +663,6 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
   }
 
   void _loadProblem(int index) {
-    _mobileFlowNextIndex = 0;
     final snapshot = _problemSnapshots[index];
     _strokes
       ..clear()
@@ -1385,7 +1317,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                 padding: const EdgeInsets.fromLTRB(28, 26, 28, 24),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   border: Border.all(color: const Color(0xFFE4EAE3)),
                   boxShadow: const [
                     BoxShadow(
@@ -1406,7 +1338,9 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                           height: 48,
                           decoration: BoxDecoration(
                             color: _kGreen.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.zero,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(12),
+                            ),
                           ),
                           child: const Icon(
                             Icons.auto_awesome_rounded,
@@ -1449,7 +1383,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                     ),
                     const SizedBox(height: 24),
                     ClipRRect(
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       child: LinearProgressIndicator(
                         value: progressValue,
                         minHeight: 10,
@@ -1491,7 +1425,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(color: const Color(0xFFE4EAE3)),
             boxShadow: const [
               BoxShadow(
@@ -1530,7 +1464,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               ),
               const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 child: LinearProgressIndicator(
                   value: progressValue,
                   minHeight: 6,
@@ -1548,80 +1482,58 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
   /// 필요한 변수는 현재 문제 번호·풀이 시간·자동 저장 상태다.
   /// 작동 원리는 HTML 집중 풀이 헤더처럼 나가기, 세션 제목, 상태 지표를 한 행에 놓고 아래에 진행 막대를 표시하는 것이다.
   Widget _buildHeader() {
-    final compact = MediaQuery.sizeOf(context).width < 720;
     final progress = (_currentProblemIndex + 1) / math.max(1, _problemCount);
-    return Container(
-      color: Colors.white,
-      child: Column(
-        children: [
-          SizedBox(
-            height: compact ? 74 : 84,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 24),
-              child: Row(
-                children: [
-                  IconButton.outlined(
-                    tooltip: '문제 풀이 나가기',
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.chevron_left_rounded),
-                  ),
-                  SizedBox(width: compact ? 8 : 16),
-                  const Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'PROBLEM SESSION',
-                          style: TextStyle(
-                            color: Colors.black45,
-                            fontSize: 8,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        SizedBox(height: 3),
-                        Text(
-                          '오늘의 문제',
-                          style: TextStyle(
-                            fontSize: 20,
-                            height: 1,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _SolveHeaderStatus(
-                    label: '진행 시간',
-                    value: _formatSolveElapsed(_timerDisplaySeconds),
-                    compact: compact,
-                  ),
-                  SizedBox(width: compact ? 8 : 20),
-                  _SolveHeaderStatus(
-                    label: compact ? '저장' : '자동 저장',
-                    value: 'SAVED',
-                    compact: compact,
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.outlined(
-                    tooltip: '문제 풀이 안내',
-                    onPressed: _showSolveInfo,
-                    icon: const Icon(Icons.info_outline_rounded),
-                  ),
-                ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: '문제 풀이 나가기',
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back_rounded),
               ),
-            ),
+              const SizedBox(width: 8),
+              const Text(
+                '문제 풀이',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.5,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Text(
+                '${_currentProblemIndex + 1} / $_problemCount',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xff586475),
+                ),
+              ),
+              const Spacer(),
+              _SolveHeaderStatus(
+                label: '진행 시간',
+                value: _formatSolveElapsed(_timerDisplaySeconds),
+                compact: false,
+              ),
+              const SizedBox(width: 12),
+              IconButton(
+                tooltip: '문제 풀이 안내',
+                onPressed: _showSolveInfo,
+                icon: const Icon(Icons.info_outline_rounded),
+              ),
+            ],
           ),
-          LinearProgressIndicator(
-            value: progress,
-            minHeight: 4,
-            color: Colors.black,
-            backgroundColor: const Color(0xFFE5E5E7),
-          ),
-        ],
-      ),
+        ),
+        LinearProgressIndicator(
+          value: progress,
+          minHeight: 3,
+          color: const Color(0xff1f50ed),
+          backgroundColor: const Color(0xffe5e9f1),
+        ),
+      ],
     );
   }
 
@@ -1630,11 +1542,12 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('문제풀이 안내'),
-        content: const Text(
-          '문제를 읽고 노트 공간에 풀이를 작성하세요.\n'
-          '긴 풀이공간은 화면을 키우지 않고 아래로만 확장됩니다.\n'
-          '노트 줄은 하단 스위치로 켜고 끌 수 있습니다.',
+        content: Text(
+          isStudentDensityMobile(context)
+              ? '객관식은 답을 선택한 뒤 제출하세요. 풀이 노트를 펼치면 필기할 수 있어요. 지운 내용은 되돌리기로 복구할 수 있어요.'
+              : '문제를 읽고 풀이를 작성하세요. 화면을 아래로 내려 이어 쓰거나 하단에서 노트 줄을 켜고 끌 수 있어요.',
         ),
+
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -1849,7 +1762,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: _lineColor),
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
@@ -1877,7 +1790,9 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: Colors.black,
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(12),
+                              ),
                             ),
                             child: Text(
                               (_currentProblemIndex + 1).toString().padLeft(
@@ -1887,7 +1802,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 17,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
@@ -1899,10 +1814,10 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                                 const Text(
                                   'MULTIPLE CHOICE',
                                   style: TextStyle(
-                                    color: Colors.black45,
+                                    color: const Color(0xFF586475),
                                     fontSize: 8,
                                     letterSpacing: 1,
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -1912,7 +1827,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                                       : _hashTags.first.replaceFirst('#', ''),
                                   style: const TextStyle(
                                     fontSize: 20,
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ],
@@ -1924,7 +1839,9 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size(68, 46),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
                                 ),
                               ),
                               child: const Text('힌트 2'),
@@ -2003,7 +1920,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
     const activeColor = Color(0xff1f50ed);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = MediaQuery.sizeOf(context).width < 720;
+        final compact = constraints.maxWidth < 480;
         final itemWidth = compact
             ? constraints.maxWidth
             : (constraints.maxWidth - 10) / 2;
@@ -2095,8 +2012,8 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
   }
 
   Widget _buildToolbar() {
-    final activeColor = Colors.black;
-    final inactiveColor = const Color(0xFF6B6B6B);
+    const activeColor = Color(0xff1f50ed);
+    final inactiveColor = const Color(0xFF586475);
     final optionBlocks = _currentQuestOptionBlocks();
     final hasOptions = optionBlocks.isNotEmpty;
     final selectedIndex = _currentSelectedChoice();
@@ -2114,7 +2031,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: const Color(0xFFD9D9DC)),
-                borderRadius: BorderRadius.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: .05),
@@ -2278,7 +2195,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
             Icon(
               Icons.notes_rounded,
               size: 23,
-              color: _noteLinesEnabled ? activeColor : const Color(0xFF6B6B6B),
+              color: _noteLinesEnabled ? activeColor : const Color(0xFF586475),
             ),
             const SizedBox(width: 2),
             Transform.scale(
@@ -2312,7 +2229,7 @@ class _BuildpageWidgetState extends State<BuildpageWidget> {
         onSelected: _toggleChoice,
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           side: const BorderSide(color: _lineColor),
         ),
         itemBuilder: (context) => List.generate(optionCount, (index) {
@@ -2873,12 +2790,12 @@ class _SolveMetaPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
       color: dark ? Colors.black : const Color(0xFFF2F2F4),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Text(
       label,
       style: TextStyle(
-        color: dark ? Colors.white : Colors.black54,
+        color: dark ? Colors.white : const Color(0xFF586475),
         fontSize: 11,
         fontWeight: FontWeight.w800,
       ),
@@ -2907,7 +2824,7 @@ class _SolveHeaderStatus extends StatelessWidget {
       Text(
         label,
         style: TextStyle(
-          color: Colors.black45,
+          color: const Color(0xFF586475),
           fontSize: compact ? 7 : 8,
           fontWeight: FontWeight.w700,
         ),
@@ -2917,7 +2834,7 @@ class _SolveHeaderStatus extends StatelessWidget {
         value,
         style: TextStyle(
           fontSize: compact ? 12 : 14,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
         ),
       ),
     ],

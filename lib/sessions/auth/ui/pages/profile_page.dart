@@ -397,15 +397,15 @@ class _ProfilePageState extends State<ProfilePage> {
         filled: true,
         fillColor: const Color(0xFFF7F7F4),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: const BorderSide(color: Color(0xFFE3E5DF)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: const BorderSide(color: Color(0xFFE3E5DF)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
@@ -420,14 +420,8 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 24,
-            offset: Offset(0, 10),
-          ),
-        ],
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: Border.all(color: AppColors.border),
       ),
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -436,7 +430,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
             ),
@@ -537,7 +531,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     children: [
                       CircleAvatar(
                         radius: 27,
-                        backgroundColor: Colors.black,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         child: Text(_avatarLetter()),
                       ),

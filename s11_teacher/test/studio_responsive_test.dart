@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:s11_teacher/shared/config/ai_features.dart';
+import 'package:s11_teacher/shared/ui/ios26/teacher_studio_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:s11_teacher/pages/exam_paper_editor_page.dart';
 import 'package:s11_teacher/pages/problem_editor_page.dart';
@@ -13,16 +15,22 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
   }
 
-  testWidgets('문항 제작 스튜디오는 모바일에서 세 작업 탭을 유지한다', (tester) async {
+  testWidgets('문항 화면은 빌드에 따라 제작 또는 자료 탐색 탭을 표시한다', (tester) async {
     await setMobileSurface(tester);
     await tester.pumpWidget(
       const MaterialApp(home: ProblemEditorPage(initialTags: ['#함수'])),
     );
     await tester.pump();
 
-    expect(find.text('입력'), findsWidgets);
-    expect(find.text('흐름'), findsOneWidget);
-    expect(find.text('설정'), findsOneWidget);
+    if (aiflowAiEnabled) {
+      expect(find.text('입력'), findsWidgets);
+      expect(find.text('흐름'), findsOneWidget);
+      expect(find.text('설정'), findsOneWidget);
+    } else {
+      expect(find.widgetWithText(Tab, '문서함'), findsOneWidget);
+      expect(find.widgetWithText(Tab, '임시저장함'), findsOneWidget);
+      expect(find.text('문항 생성'), findsNothing);
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -32,7 +40,14 @@ void main() {
     await tester.pump();
 
     expect(find.text('문제 검색'), findsWidgets);
-    expect(find.text('시험지'), findsOneWidget);
+    final paperTab = find.descendant(
+      of: find.byType(TeacherStudioTabStrip),
+      matching: find.text('시험지'),
+    );
+    expect(paperTab.hitTestable(), findsOneWidget);
+    await tester.tap(paperTab);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(DefaultTabController.of(tester.element(paperTab)).index, 1);
     expect(find.text('편집 설정'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

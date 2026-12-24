@@ -21,7 +21,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
   bool _obscureConfirmPassword = true;
   String? _errorMessage;
 
-  static const Color _themeColor = Color(0xFF27272A);
+  static const Color _themeColor = AppColors.primary;
   static const Color _primary = AppColors.primary;
 
   @override
@@ -72,7 +72,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) {
+    if (_isLoading || !_formKey.currentState!.validate()) {
       return;
     }
 
@@ -99,8 +99,14 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
         Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _errorMessage = '회원가입 중 오류가 발생했습니다: $e';
+        final duplicate =
+            e.toString().toLowerCase().contains('already') ||
+            e.toString().contains('409');
+        _errorMessage = duplicate
+            ? '이미 가입된 이메일이에요. 로그인해 주세요.'
+            : '가입을 완료하지 못했어요. 입력한 정보와 연결 상태를 확인해 주세요.';
       });
     } finally {
       if (mounted) {
@@ -120,12 +126,12 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
         elevation: 0,
         surfaceTintColor: Colors.white,
         shadowColor: Colors.transparent,
-        toolbarHeight: 72,
+        toolbarHeight: 56,
         shape: const Border(bottom: BorderSide(color: AppColors.surfaceBorder)),
         iconTheme: const IconThemeData(color: _primary),
         title: const Text(
           '선생님 회원가입',
-          style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700),
         ),
       ),
       body: SafeArea(
@@ -134,47 +140,43 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
           child: Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 620),
-              padding: const EdgeInsets.all(28),
+              padding: EdgeInsets.all(
+                MediaQuery.sizeOf(context).width < 540 ? 8 : 28,
+              ),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: const BorderRadius.all(Radius.circular(10)),
-                border: Border.all(color: AppColors.surfaceBorder),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 30,
-                    offset: const Offset(0, 16),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(16),
+                border: MediaQuery.sizeOf(context).width < 540
+                    ? null
+                    : Border.all(color: AppColors.border),
               ),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 16),
-                    Center(
-                      child: Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceMuted,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                    const Row(
+                      children: [
+                        Icon(Icons.functions_rounded, color: AppColors.primary),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'AIFlow',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.ink,
+                            ),
                           ),
-                          border: Border.all(color: AppColors.surfaceBorder),
                         ),
-                        child: const Icon(
-                          Icons.person_add_outlined,
-                          size: 40,
-                          color: _primary,
-                        ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
                     TextFormField(
                       controller: _nameController,
                       validator: _validateName,
+                      enabled: !_isLoading,
+                      textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
                         labelText: '이름',
                         prefixIcon: const Icon(
@@ -183,12 +185,12 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         border: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
@@ -196,7 +198,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: _themeColor,
@@ -204,10 +206,10 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           ),
                         ),
                         filled: true,
-                        fillColor: AppColors.surfaceMuted,
+                        fillColor: const Color(0xfff5f7fb),
                         errorBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
@@ -217,6 +219,8 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                     TextFormField(
                       controller: _emailController,
                       validator: _validateEmail,
+                      enabled: !_isLoading,
+                      textInputAction: TextInputAction.next,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         labelText: '이메일',
@@ -226,12 +230,12 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         border: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
@@ -239,7 +243,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: _themeColor,
@@ -247,10 +251,10 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           ),
                         ),
                         filled: true,
-                        fillColor: AppColors.surfaceMuted,
+                        fillColor: const Color(0xfff5f7fb),
                         errorBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
@@ -260,6 +264,8 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                     TextFormField(
                       controller: _passwordController,
                       validator: _validatePassword,
+                      enabled: !_isLoading,
+                      textInputAction: TextInputAction.next,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
                         labelText: '비밀번호',
@@ -268,6 +274,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           color: _primary,
                         ),
                         suffixIcon: IconButton(
+                          tooltip: _obscurePassword ? "비밀번호 보기" : "비밀번호 숨기기",
                           icon: Icon(
                             _obscurePassword
                                 ? Icons.visibility_off
@@ -282,12 +289,12 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         border: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
@@ -295,7 +302,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: _themeColor,
@@ -303,10 +310,10 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           ),
                         ),
                         filled: true,
-                        fillColor: AppColors.surfaceMuted,
+                        fillColor: const Color(0xfff5f7fb),
                         errorBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
@@ -316,6 +323,9 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                     TextFormField(
                       controller: _confirmPasswordController,
                       validator: _validateConfirmPassword,
+                      enabled: !_isLoading,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _register(),
                       obscureText: _obscureConfirmPassword,
                       decoration: InputDecoration(
                         labelText: '비밀번호 확인',
@@ -324,6 +334,9 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           color: _primary,
                         ),
                         suffixIcon: IconButton(
+                          tooltip: _obscureConfirmPassword
+                              ? "비밀번호 확인 보기"
+                              : "비밀번호 확인 숨기기",
                           icon: Icon(
                             _obscureConfirmPassword
                                 ? Icons.visibility_off
@@ -339,12 +352,12 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         border: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: AppColors.surfaceBorder,
@@ -352,7 +365,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: const BorderSide(
                             color: _themeColor,
@@ -360,10 +373,10 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                           ),
                         ),
                         filled: true,
-                        fillColor: AppColors.surfaceMuted,
+                        fillColor: const Color(0xfff5f7fb),
                         errorBorder: OutlineInputBorder(
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           borderSide: BorderSide(color: Colors.red.shade300),
                         ),
@@ -376,7 +389,7 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         decoration: BoxDecoration(
                           color: Colors.red.shade50,
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
+                            Radius.circular(12),
                           ),
                           border: Border.all(color: Colors.red.shade200),
                         ),
@@ -424,8 +437,9 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                             ),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           '이미 계정이 있으신가요?',
@@ -433,7 +447,13 @@ class _TeacherRegisterPageState extends State<TeacherRegisterPage> {
                         ),
                         TextButton(
                           onPressed: () {
-                            Navigator.pop(context);
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              Navigator.of(
+                                context,
+                              ).pushReplacementNamed('/login');
+                            }
                           },
                           style: TextButton.styleFrom(
                             foregroundColor: _themeColor,
@@ -470,10 +490,10 @@ class _RegisterAction extends StatelessWidget {
       opacity: onTap == null ? 0.5 : 1,
       child: Material(
         color: AppColors.primary,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: InkWell(
           onTap: onTap,
-          borderRadius: const BorderRadius.all(Radius.circular(10)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           child: SizedBox(height: 56, child: Center(child: child)),
         ),
       ),

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
@@ -31,7 +29,7 @@ class Ios26ActionIcon {
 }
 
 /// 필요 변수: 제목, 메뉴/뒤로가기 콜백, 탐색 및 액션 목록.
-/// 작동 원리: 기존 콜백은 그대로 호출하고 반투명 블러와 캡슐 상태만 공통 적용한다.
+/// 작동 원리: 기존 콜백은 그대로 호출하고 넓이에 따라 아이콘과 메뉴를 배치한다.
 class Ios26TopBar extends StatelessWidget {
   const Ios26TopBar({
     super.key,
@@ -58,96 +56,83 @@ class Ios26TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final compact = width < 980;
-    final barHeight = compact ? 54.0 : 60.0;
-    final effectiveLeftInset = leftInset ?? (compact ? 18.0 : 24.0);
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 10 : 16, 10, compact ? 10 : 16, 0),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+    final controls = trailingIcons.isNotEmpty ? trailingIcons : actionIcons;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final compact = box.maxWidth < 850;
+        final maxIcons = box.maxWidth < 390
+            ? 1
+            : box.maxWidth < 600
+            ? 2
+            : 5;
+        final overflow = controls.length > maxIcons;
+        final visible = overflow ? maxIcons - 1 : controls.length;
+        return Material(
+          color: Colors.white,
           child: Container(
-            height: barHeight,
-            padding: EdgeInsets.only(
-              left: effectiveLeftInset,
-              right: compact ? 12 : 16,
+            height: 56,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
-            decoration: BoxDecoration(
-              color: AppColors.glassSurface,
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
-              border: Border.all(color: AppColors.surfaceBorder),
-              boxShadow: const [
-                BoxShadow(
-                  blurRadius: 28,
-                  color: Color(0x00000000),
-                  offset: Offset(0, 10),
-                ),
-              ],
+            padding: EdgeInsets.only(
+              left: leftInset ?? (compact ? 8 : 20),
+              right: compact ? 8 : 20,
             ),
             child: Row(
               children: [
-                if (onBack != null) ...[
+                if (onBack != null)
                   IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: AppColors.primary,
-                    ),
                     tooltip: '뒤로 가기',
                     onPressed: onBack,
+                    icon: const Icon(Icons.arrow_back_rounded),
                   ),
-                  const SizedBox(width: 2),
-                ],
-                if (onMenu != null) ...[
+                if (onMenu != null)
                   IconButton(
-                    icon: const Icon(
-                      Icons.menu_rounded,
-                      color: AppColors.primary,
-                    ),
                     tooltip: '전체 메뉴',
                     onPressed: onMenu,
+                    icon: const Icon(Icons.menu_rounded),
                   ),
-                  const SizedBox(width: 6),
-                ],
-                if (compact)
-                  Flexible(
-                    child: GestureDetector(
-                      onTap: onTitleTap,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.ink,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  GestureDetector(
+                if (onBack != null || onMenu != null) const SizedBox(width: 4),
+                Expanded(
+                  child: InkWell(
                     onTap: onTitleTap,
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (title.startsWith('AIFlow')) ...[
+                          Icon(
+                            Icons.functions_rounded,
+                            size: 23,
+                            color: brandColor,
+                          ),
+                          const SizedBox(width: 5),
+                        ],
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 19,
+                              color: AppColors.ink,
+                              letterSpacing: -.5,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                const Spacer(),
+                ),
                 if (items.isNotEmpty && !compact)
-                  Flexible(
+                  Expanded(
+                    flex: 3,
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
                             for (final item in items)
                               Padding(
@@ -159,25 +144,34 @@ class Ios26TopBar extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (trailingIcons.isNotEmpty || actionIcons.isNotEmpty)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final item
-                          in (trailingIcons.isNotEmpty
-                              ? trailingIcons
-                              : actionIcons))
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: _ActionIcon(item: item),
+
+                for (final item in controls.take(visible))
+                  _ActionIcon(item: item),
+                if (overflow)
+                  PopupMenuButton<Ios26ActionIcon>(
+                    tooltip: '도구 더보기',
+                    icon: const Icon(Icons.more_horiz_rounded),
+                    onSelected: (item) => item.onTap?.call(),
+                    itemBuilder: (_) => [
+                      for (final item in controls.skip(visible))
+                        PopupMenuItem(
+                          value: item,
+                          enabled: item.onTap != null,
+                          child: Row(
+                            children: [
+                              Icon(item.icon),
+                              const SizedBox(width: 10),
+                              Flexible(child: Text(item.label)),
+                            ],
+                          ),
                         ),
                     ],
                   ),
               ],
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -195,16 +189,14 @@ class _NavChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: item.active ? AppColors.primary : AppColors.surfaceMuted,
+          color: item.active ? AppColors.surfaceMuted : Colors.white,
           borderRadius: const BorderRadius.all(Radius.circular(10)),
-          border: Border.all(
-            color: item.active ? AppColors.primary : AppColors.surfaceBorder,
-          ),
+          border: Border.all(color: Colors.transparent),
         ),
         child: Text(
           item.label,
           style: TextStyle(
-            color: item.active ? Colors.white : AppColors.primary,
+            color: item.active ? AppColors.primary : AppColors.ink,
             fontSize: 13,
             fontWeight: item.active ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -221,29 +213,16 @@ class _ActionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = item.active ? AppColors.primary : AppColors.surfaceMuted;
-    return Tooltip(
-      message: item.label,
-      child: InkWell(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        onTap: item.onTap,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
-            border: Border.all(
-              color: item.active ? AppColors.primary : AppColors.surfaceBorder,
-            ),
-          ),
-          child: Icon(
-            item.icon,
-            size: 18,
-            color: item.active ? Colors.white : AppColors.primary,
-          ),
-        ),
+    return IconButton(
+      onPressed: item.onTap,
+      tooltip: item.label,
+      style: IconButton.styleFrom(
+        backgroundColor: item.active
+            ? AppColors.surfaceMuted
+            : Colors.transparent,
+        foregroundColor: item.active ? AppColors.primary : AppColors.ink,
       ),
+      icon: Icon(item.icon, size: 21),
     );
   }
 }
@@ -269,7 +248,7 @@ class Ios26FrostedCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(radius.clamp(0, 12).toDouble()),
+        borderRadius: BorderRadius.circular(radius.clamp(0, 16).toDouble()),
         border: Border.all(color: AppColors.border),
       ),
       child: child,

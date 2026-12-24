@@ -6,18 +6,18 @@ abstract final class StudentDensityTokens {
   static const Color background = AppColors.background;
   static const Color surface = Colors.white;
   static const Color surfaceMuted = AppColors.tint;
-  static const Color ink = Color(0xFF09090B);
-  static const Color muted = Color(0xff555555);
-  static const Color faint = Color(0xFF737373);
+  static const Color ink = Color(0xff151922);
+  static const Color muted = Color(0xff586475);
+  static const Color faint = Color(0xff626e80);
   static const Color line = AppColors.border;
   static const Color lineStrong = Color(0x2E09090B);
   static const Color dark = AppColors.primary;
   static const Color darkSecondary = Color(0xFF191919);
   static const double desktopMaxWidth = 1220;
   static const double mobileBreakpoint = 780;
-  static const double radiusSmall = 6;
-  static const double radiusMedium = 8;
-  static const double radius = 10;
+  static const double radiusSmall = 8;
+  static const double radiusMedium = 12;
+  static const double radius = 14;
   static const double radiusExtraLarge = 16;
 }
 
@@ -131,7 +131,7 @@ class StudentDensityEyebrow extends StatelessWidget {
       style: TextStyle(
         color: color ?? StudentDensityTokens.muted,
         fontSize: 12,
-        fontWeight: FontWeight.w900,
+        fontWeight: FontWeight.w800,
         letterSpacing: 1.3,
       ),
     );
@@ -162,7 +162,10 @@ class StudentDensityPageHeader extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!mobile && eyebrow.isNotEmpty && eyebrow != title) ...[
+        if (!mobile &&
+            eyebrow.isNotEmpty &&
+            eyebrow != title &&
+            RegExp('[가-힣]').hasMatch(eyebrow)) ...[
           StudentDensityEyebrow(eyebrow),
           const SizedBox(height: 8),
         ],
@@ -170,10 +173,10 @@ class StudentDensityPageHeader extends StatelessWidget {
           title,
           style: TextStyle(
             color: StudentDensityTokens.ink,
-            fontSize: mobile ? 26 : 32,
+            fontSize: mobile ? 24 : 28,
             height: 1.25,
-            fontWeight: FontWeight.w900,
-            letterSpacing: mobile ? -1 : -1.6,
+            fontWeight: FontWeight.w800,
+            letterSpacing: mobile ? -.7 : -.9,
           ),
         ),
         if (description != null && (!mobile || showMobileDescription)) ...[
@@ -253,11 +256,8 @@ class StudentDensityButton extends StatelessWidget {
           horizontal: mobile ? 18 : 16,
           vertical: mobile ? 14 : 12,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-        textStyle: TextStyle(
-          fontSize: mobile ? 14 : 13,
-          fontWeight: FontWeight.w800,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:s11/sessions/course/session/course_learning_page.dart';
 import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
 
 import 'package:flutter/material.dart';
@@ -65,12 +66,12 @@ class BookWidget extends StatefulWidget {
 
   final bool previewMode;
 
-  static const Color primaryGreen = Colors.black;
+  static const Color primaryGreen = Color(0xff1f50ed);
   static const Color brightGreen = Color(0xFF707075);
   static const Color darkGreen = Color(0xFF202024);
   static const Color mediumGreen = Color(0xFF4B4B50);
   static const Color borderColor = Color(0xFFdedede);
-  static const Color bgColor = Color(0xFFF8F8F8);
+  static const Color bgColor = Colors.white;
 
   @override
   State<BookWidget> createState() => _BookWidgetState();
@@ -425,7 +426,7 @@ class _BookWidgetState extends State<BookWidget> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         key: const ValueKey('bookbag-mobile-redesign'),
-        backgroundColor: const Color(0xFFF7F7F7),
+        backgroundColor: Colors.white,
         drawer: const AppDrawer(),
         body: SafeArea(
           child: Column(
@@ -437,19 +438,25 @@ class _BookWidgetState extends State<BookWidget> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(18, 22, 18, 30),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
                       sliver: SliverList.list(
                         children: [
                           Row(
                             children: [
+                              if (Navigator.canPop(context))
+                                IconButton(
+                                  tooltip: '이전 화면',
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                  onPressed: () => Navigator.maybePop(context),
+                                ),
                               const Expanded(
                                 child: Text(
                                   '자료실',
                                   style: TextStyle(
-                                    fontSize: 27,
+                                    fontSize: 24,
                                     height: 1,
-                                    letterSpacing: -2,
-                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -.8,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -466,17 +473,17 @@ class _BookWidgetState extends State<BookWidget> {
                                   ),
                                   label: const Text('마켓'),
                                 ),
-                              IconButton.filled(
+                              IconButton(
                                 key: const ValueKey('bookbag-mobile-search'),
                                 tooltip: '자료실 검색',
                                 onPressed: () => _showGlobalSearch(context),
                                 style: IconButton.styleFrom(
-                                  backgroundColor: const Color(0xff1f50ed),
+                                  backgroundColor: const Color(0xffeff4ff),
                                   minimumSize: const Size(48, 48),
                                 ),
                                 icon: const Icon(
                                   Icons.search_rounded,
-                                  color: Colors.white,
+                                  color: BookWidget.primaryGreen,
                                   size: 25,
                                 ),
                               ),
@@ -486,8 +493,8 @@ class _BookWidgetState extends State<BookWidget> {
                           Text(
                             '내 학습 자료 $total개',
                             style: const TextStyle(
-                              fontSize: 16,
-                              color: Color(0xFF71717A),
+                              fontSize: 14,
+                              color: Color(0xff586475),
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -524,9 +531,9 @@ class _BookWidgetState extends State<BookWidget> {
                           const Text(
                             '내 자료',
                             style: TextStyle(
-                              fontSize: 27,
+                              fontSize: 19,
                               letterSpacing: -1,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -537,7 +544,10 @@ class _BookWidgetState extends State<BookWidget> {
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: const Color(0xffe5e9f1),
+                              ),
                             ),
                             child: Column(
                               children: [
@@ -577,7 +587,7 @@ class _BookWidgetState extends State<BookWidget> {
                               style: TextStyle(
                                 fontSize: 20,
                                 letterSpacing: -1,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -628,7 +638,7 @@ class _BookWidgetState extends State<BookWidget> {
   Widget _buildMobileFeatured(BigSectionItem? item) {
     return Material(
       key: const ValueKey('bookbag-mobile-featured'),
-      color: Colors.white,
+      color: const Color(0xffeff4ff),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: () =>
@@ -662,7 +672,7 @@ class _BookWidgetState extends State<BookWidget> {
                     _LatexLine(
                       item?.title ?? '교재에서 단원 선택하기',
                       style: const TextStyle(
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 18,
                       ),
                     ),
@@ -697,8 +707,8 @@ class _BookWidgetState extends State<BookWidget> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 68,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 58),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
@@ -708,10 +718,10 @@ class _BookWidgetState extends State<BookWidget> {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F2),
-                    borderRadius: BorderRadius.zero,
+                    color: const Color(0xffeff4ff),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
-                  child: Icon(icon, size: 21),
+                  child: Icon(icon, size: 21, color: BookWidget.primaryGreen),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -719,7 +729,7 @@ class _BookWidgetState extends State<BookWidget> {
                     label,
                     style: const TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -727,13 +737,13 @@ class _BookWidgetState extends State<BookWidget> {
                   '$count',
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(width: 6),
                 const Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF8A8A91),
+                  color: Color(0xff586475),
                 ),
               ],
             ),
@@ -758,10 +768,14 @@ class _BookWidgetState extends State<BookWidget> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0F2),
-                  borderRadius: BorderRadius.zero,
+                  color: const Color(0xffeff4ff),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
-                child: Icon(_bigItemIcon(item.type), size: 20),
+                child: Icon(
+                  _bigItemIcon(item.type),
+                  size: 20,
+                  color: BookWidget.primaryGreen,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -772,7 +786,7 @@ class _BookWidgetState extends State<BookWidget> {
                       item.title,
                       style: const TextStyle(
                         fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -803,6 +817,7 @@ class _BookWidgetState extends State<BookWidget> {
     return Ios26TopBar(
       brandColor: BookWidget.primaryGreen,
       showUtilityActions: true,
+      showLevelIndicator: false,
       onMenu: () => toggleAppDrawer(context),
       onTitleTap: () => Navigator.of(
         context,
@@ -827,11 +842,11 @@ class _BookWidgetState extends State<BookWidget> {
         key: ValueKey(
           vertical ? 'bookbag-hero-stacked' : 'bookbag-hero-columns',
         ),
-        constraints: const BoxConstraints(maxWidth: 1440),
+        constraints: const BoxConstraints(maxWidth: 1220),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
-            vertical ? 28 : 54,
+            vertical ? 18 : 26,
             horizontalPadding,
             14,
           ),
@@ -839,12 +854,10 @@ class _BookWidgetState extends State<BookWidget> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildLibraryOverview(vertical: vertical),
-              SizedBox(height: vertical ? 36 : 44),
-              const Divider(height: 1, color: Color(0xFFDCDCE0)),
-              SizedBox(height: vertical ? 28 : 22),
-              _buildRecentAndPinned(vertical: vertical),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _buildLibraryActions(vertical: vertical),
+              const SizedBox(height: 20),
+              _buildRecentAndPinned(vertical: vertical),
             ],
           ),
         ),
@@ -861,16 +874,16 @@ class _BookWidgetState extends State<BookWidget> {
         Text(
           '자료실',
           style: TextStyle(
-            fontSize: 38,
+            fontSize: 27,
             height: 1,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -1.9,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.8,
           ),
         ),
         SizedBox(height: 18),
         Text(
-          '교재와 시험지, 책·문제 북마크를 빠르게 열고 마지막 위치에서 이어서 학습합니다.',
-          style: TextStyle(color: Color(0xFF77777E), fontSize: 14, height: 1.7),
+          '교재, 시험지와 저장한 문제를 찾아 이어서 공부하세요.',
+          style: TextStyle(color: Color(0xff586475), fontSize: 14, height: 1.7),
         ),
       ],
     );
@@ -921,14 +934,14 @@ class _BookWidgetState extends State<BookWidget> {
           style: TextStyle(
             fontSize: vertical ? 36 : 48,
             height: 1.32,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             letterSpacing: vertical ? -2.2 : -3.0,
           ),
         ),
         SizedBox(height: vertical ? 46 : 68),
         const Text(
           '교재 목차와 요약, 시험지 내용까지 한 번에 검색할 수 있습니다.',
-          style: TextStyle(color: Color(0xFF77777E), fontSize: 14, height: 1.7),
+          style: TextStyle(color: Color(0xff586475), fontSize: 14, height: 1.7),
         ),
       ],
     );
@@ -1171,20 +1184,18 @@ class _BookWidgetState extends State<BookWidget> {
                 label,
                 style: const TextStyle(
                   fontSize: 20,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.8,
                 ),
               ),
             ),
-            _BookbagCountBadge(
-              label: isPinnedCol ? '${items.length}개' : '최대 4개',
-            ),
+            _BookbagCountBadge(label: '${items.length}개'),
           ],
         ),
         const SizedBox(height: 14),
         if (items.isEmpty)
           const SizedBox(
-            height: 126,
+            height: 62,
             child: Center(
               child: Text(
                 '아직 없어요',
@@ -1235,10 +1246,10 @@ class _BookWidgetState extends State<BookWidget> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F7F9),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   border: Border.all(color: const Color(0xFFDDDDE1)),
                 ),
-                child: Icon(icon, color: Colors.black, size: 19),
+                child: Icon(icon, color: BookWidget.primaryGreen, size: 19),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1258,7 +1269,7 @@ class _BookWidgetState extends State<BookWidget> {
                       item.subtitle,
                       style: TextStyle(
                         color: const Color(0xFF707075),
-                        fontSize: 11,
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -1316,29 +1327,25 @@ class _BookWidgetState extends State<BookWidget> {
     final actions = <Widget>[
       _BookbagLibraryAction(
         icon: Icons.menu_book_outlined,
-        title: '교재보기',
-        description: '제목·태그 검색, 교재 상세, 최근 읽기와 고정',
+        description: '교재를 찾고 읽던 곳부터 계속하기',
         buttonLabel: '보관된 교재',
         onTap: () => _showTextbookModal(context),
       ),
       _BookbagLibraryAction(
         icon: Icons.description_outlined,
-        title: '시험지보기',
-        description: '시험지 검색, 응시 상태, 이어풀기와 고정',
+        description: '응시 상태 확인 및 이어 풀기',
         buttonLabel: '보관된 시험지',
         onTap: () => _showExamModal(context),
       ),
       _BookbagLibraryAction(
         icon: Icons.bookmark,
-        title: '책 북마크',
-        description: '교재 장·절 위치 검색, 상세 보기와 고정',
+        description: '저장한 교재 페이지로 이동',
         buttonLabel: '책 북마크',
         onTap: () => _showBookmarkDetailModal(isBook: true),
       ),
       _BookbagLibraryAction(
         icon: Icons.edit_outlined,
-        title: '문제 북마크',
-        description: '서버·로컬 문항 병합, 출처 검색과 고정',
+        description: '저장한 문제와 풀이 다시 보기',
         buttonLabel: '문제 북마크',
         onTap: () => _showBookmarkDetailModal(isBook: false),
       ),
@@ -1380,7 +1387,7 @@ class _BookWidgetState extends State<BookWidget> {
         key: ValueKey(
           vertical ? 'bookbag-bottom-stacked' : 'bookbag-bottom-columns',
         ),
-        constraints: const BoxConstraints(maxWidth: 1440),
+        constraints: const BoxConstraints(maxWidth: 1220),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             vertical ? 16 : 54,
@@ -1399,13 +1406,11 @@ class _BookWidgetState extends State<BookWidget> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _BookbagEyebrow('ACTIVE COURSES'),
-                        SizedBox(height: 16),
                         Text(
                           '진행 중인 코스',
                           style: TextStyle(
                             fontSize: 24,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -1.1,
                           ),
                         ),
@@ -1444,14 +1449,15 @@ class _BookWidgetState extends State<BookWidget> {
             title: course.title,
             detail: _courseProgressDetail(course),
             icon: Icons.play_arrow_rounded,
-            onTap: () => Navigator.of(context).pushNamed('/courses'),
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => CourseLearningPage(course: course),
+                ),
+              );
+              if (mounted) await _loadActiveCourse();
+            },
           ),
-      _BookbagCourseItem(
-        title: '새 코스 찾기',
-        detail: 'OVR에 맞는 코스 탐색',
-        icon: Icons.add_rounded,
-        onTap: () => Navigator.of(context).pushNamed('/courses'),
-      ),
     ];
     return Container(
       decoration: const BoxDecoration(
@@ -1639,7 +1645,7 @@ class _BookWidgetState extends State<BookWidget> {
       margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(
           color: BookWidget.primaryGreen.withValues(alpha: 0.2),
         ),
@@ -1739,7 +1745,7 @@ class _BookWidgetState extends State<BookWidget> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       border: Border.all(
                         color: BookWidget.primaryGreen.withValues(alpha: 0.2),
                       ),
@@ -1921,15 +1927,8 @@ class _BookWidgetState extends State<BookWidget> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: const Color(0xFFE0E0E2)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1949,7 +1948,7 @@ class _BookWidgetState extends State<BookWidget> {
                   ),
                   if (onArrowTap != null)
                     InkWell(
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       onTap: onArrowTap,
                       child: const Padding(
                         padding: EdgeInsets.all(8),
@@ -1977,14 +1976,14 @@ class _BookWidgetState extends State<BookWidget> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         onTap: () => _showGlobalSearch(context),
         child: Container(
           width: isCompact ? 88 : 120,
           height: 46,
           decoration: BoxDecoration(
             color: Colors.black,
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           alignment: Alignment.center,
           child: const Text(
@@ -1992,7 +1991,7 @@ class _BookWidgetState extends State<BookWidget> {
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -2008,6 +2007,31 @@ class _BookWidgetState extends State<BookWidget> {
 
   void _showTextbookModal(BuildContext context) =>
       _showArchiveModal(context, archiveType: _ArchiveType.textbook);
+
+  Future<bool> _confirmRemoval(
+    BuildContext context,
+    String label,
+    int count,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('$label $count개를 삭제할까요?'),
+        content: const Text('삭제한 항목은 되돌릴 수 없어요.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('삭제'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && context.mounted;
+  }
 
   void _showArchiveModal(
     BuildContext context, {
@@ -2027,6 +2051,12 @@ class _BookWidgetState extends State<BookWidget> {
         builder: (context, setState) {
           final dialogContext = context;
           Future<void> deleteSelected() async {
+            if (!await _confirmRemoval(
+              context,
+              isExam ? '시험지' : '교재',
+              selected.length,
+            ))
+              return;
             final ids = List<String>.from(selected);
             if (isExam) {
               for (final id in ids) {
@@ -2044,7 +2074,7 @@ class _BookWidgetState extends State<BookWidget> {
             }
             selected.clear();
             editMode = false;
-            setState(() {});
+            if (context.mounted) setState(() {});
           }
 
           Widget listWidget() {
@@ -2253,6 +2283,8 @@ class _BookWidgetState extends State<BookWidget> {
               icon: Icon(
                 selected.isNotEmpty
                     ? Icons.delete_outline
+                    : editMode
+                    ? Icons.done_rounded
                     : Icons.edit_outlined,
                 color: BookWidget.primaryGreen,
               ),
@@ -2346,6 +2378,8 @@ class _BookWidgetState extends State<BookWidget> {
               }).toList();
 
               Future<void> deleteSelected() async {
+                if (!await _confirmRemoval(context, '북마크', selected.length))
+                  return;
                 for (final id in selected) {
                   if (isBook) {
                     await BookmarkStore.remove(id);
@@ -2365,7 +2399,7 @@ class _BookWidgetState extends State<BookWidget> {
                 );
                 selected.clear();
                 editMode = false;
-                setModalState(() {});
+                if (context.mounted) setModalState(() {});
               }
 
               Widget listWidget() {
@@ -2373,7 +2407,7 @@ class _BookWidgetState extends State<BookWidget> {
                   return const Center(
                     child: Text(
                       '북마크가 없습니다.',
-                      style: TextStyle(color: Color(0xFF69756D)),
+                      style: TextStyle(color: Color(0xff586475)),
                     ),
                   );
                 }
@@ -2569,7 +2603,7 @@ class _BookWidgetState extends State<BookWidget> {
                 children: [
                   const Text(
                     '교재 목차/요약과 시험지를 한 번에 찾아요',
-                    style: TextStyle(color: Color(0xFF69756D), fontSize: 13),
+                    style: TextStyle(color: Color(0xff586475), fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   _searchField(
@@ -2704,11 +2738,11 @@ class _BookWidgetState extends State<BookWidget> {
       filled: true,
       fillColor: const Color(0xFFF4F5F7),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         borderSide: const BorderSide(color: Color(0xFFdedede)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         borderSide: const BorderSide(color: Color(0xFFdedede)),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
@@ -2935,7 +2969,7 @@ class _ArchiveSearchRow {
             label,
             style: const TextStyle(
               color: BookWidget.primaryGreen,
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -2975,7 +3009,7 @@ class _DocGhostCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x17000000),
@@ -3039,9 +3073,9 @@ class _BookbagEyebrow extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     label,
     style: const TextStyle(
-      color: Color(0xFF77777E),
+      color: Color(0xff586475),
       fontSize: 10,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: 1.5,
     ),
   );
@@ -3065,13 +3099,14 @@ class _BookbagButton extends StatelessWidget {
     height: 46,
     child: Material(
       color: primary ? const Color(0xff1f50ed) : const Color(0xFFF7F7F9),
-      shape: StadiumBorder(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: primary ? const Color(0xff1f50ed) : const Color(0xFFDCDCE0),
         ),
       ),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -3081,7 +3116,7 @@ class _BookbagButton extends StatelessWidget {
               style: TextStyle(
                 color: primary ? Colors.white : Colors.black,
                 fontSize: 13,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -3151,15 +3186,15 @@ class _BookbagMetricText extends StatelessWidget {
   /// 작동 원리는 한 항목을 작은 회색 보조 텍스트로 표시해 본문 시선을 방해하지 않는 것이다.
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.zero,
+    borderRadius: const BorderRadius.all(Radius.circular(12)),
     onTap: onTap,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
       child: Text(
         '$label $value',
         style: const TextStyle(
-          color: Color(0xFF8A8A91),
-          fontSize: 11,
+          color: Color(0xff586475),
+          fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -3179,14 +3214,14 @@ class _BookbagCountBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: const Color(0xFFF7F7F9),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
       border: Border.all(color: const Color(0xFFDCDCE0)),
     ),
     child: Text(
       label,
       style: const TextStyle(
         color: Color(0xFF66666D),
-        fontSize: 9,
+        fontSize: 13,
         fontWeight: FontWeight.w800,
       ),
     ),
@@ -3196,56 +3231,59 @@ class _BookbagCountBadge extends StatelessWidget {
 class _BookbagLibraryAction extends StatelessWidget {
   const _BookbagLibraryAction({
     required this.icon,
-    required this.title,
     required this.description,
     required this.buttonLabel,
     required this.onTap,
   });
 
   final IconData icon;
-  final String title;
   final String description;
   final String buttonLabel;
   final VoidCallback onTap;
 
-  /// 필요한 변수는 자료 종류의 아이콘·제목·설명·버튼 문구와 열기 콜백이다.
-  /// 작동 원리는 시안의 네 자료 진입 칸을 만들고 하단 버튼으로 실제 보관함을 연다.
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(22),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F7F9),
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: const Color(0xFFDCDCE0)),
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 22, color: BookWidget.primaryGreen),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    buttonLabel,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Color(0xff586475),
+                  size: 19,
+                ),
+              ],
             ),
-            child: Icon(icon, size: 21, color: Colors.black),
-          ),
+            const SizedBox(height: 10),
+            Text(
+              description,
+              style: const TextStyle(
+                color: Color(0xff586475),
+                fontSize: 14,
+                height: 1.45,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 38),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          description,
-          style: const TextStyle(
-            color: Color(0xFF77777E),
-            fontSize: 11,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: 16),
-        _BookbagButton(label: buttonLabel, onTap: onTap),
-      ],
+      ),
     ),
   );
 }
@@ -3277,10 +3315,10 @@ class _BookbagCourseItem extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F9),
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),
-            child: Icon(icon, color: Colors.black, size: 23),
+            child: Icon(icon, color: BookWidget.primaryGreen, size: 23),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -3293,7 +3331,7 @@ class _BookbagCourseItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -3302,8 +3340,8 @@ class _BookbagCourseItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF77777E),
-                    fontSize: 11,
+                    color: Color(0xff586475),
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -3334,7 +3372,7 @@ class _LibraryStat extends StatelessWidget {
       children: [
         Text(
           '$value',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 5),
         Text(
@@ -3378,10 +3416,10 @@ class _LibraryLinkRow extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: const Color(0xFFf7f7f7),
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
               border: Border.all(color: const Color(0xFFDCDCE0)),
             ),
-            child: Icon(icon, color: Colors.black, size: 20),
+            child: Icon(icon, color: BookWidget.primaryGreen, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -3392,7 +3430,7 @@ class _LibraryLinkRow extends StatelessWidget {
                   label,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -3405,7 +3443,7 @@ class _LibraryLinkRow extends StatelessWidget {
           ),
           Text(
             '$count',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 8),
           const Icon(Icons.chevron_right_rounded, color: Colors.black45),

@@ -86,7 +86,7 @@ class TeacherAppDrawer extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.black.withValues(alpha: 0.58),
+                                  color: const Color(0xff586475),
                                   height: 1.35,
                                 ),
                               ),
@@ -94,6 +94,7 @@ class TeacherAppDrawer extends StatelessWidget {
                           ),
                         ),
                         IconButton(
+                          tooltip: "메뉴 닫기",
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => Navigator.pop(context),
                         ),
@@ -109,7 +110,7 @@ class TeacherAppDrawer extends StatelessWidget {
                         _TeacherDrawerNavAction(
                           icon: Icons.dashboard_customize_outlined,
                           title: '내 수업',
-                          subtitle: '교사용 홈으로 이동합니다.',
+                          subtitle: '수업 준비와 과제 제출 현황',
                           selected: currentRoute == '/dashboard',
                           onTap: () {
                             Navigator.pop(context);
@@ -117,7 +118,7 @@ class TeacherAppDrawer extends StatelessWidget {
                             Navigator.of(context).pushNamed('/dashboard');
                           },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         for (final (route, icon, label, hint) in const [
                           (
                             '/exam-editor',
@@ -157,12 +158,12 @@ class TeacherAppDrawer extends StatelessWidget {
                               }
                             },
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 4),
                         ],
                         _TeacherDrawerNavAction(
                           icon: Icons.groups_rounded,
                           title: '그룹스터디',
-                          subtitle: '교사 그룹 생성, 공유, 멤버 관리를 엽니다.',
+                          subtitle: '그룹 만들기와 학생 관리',
                           selected: currentRoute == GroupListPage.routeName,
                           onTap: () {
                             Navigator.pop(context);
@@ -172,11 +173,11 @@ class TeacherAppDrawer extends StatelessWidget {
                             ).pushNamed(GroupListPage.routeName);
                           },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         _TeacherDrawerNavAction(
                           icon: Icons.menu_book_outlined,
                           title: '코스 관리',
-                          subtitle: '교재 목록과 코스 자료를 관리합니다.',
+                          subtitle: '교재와 코스 구성 확인',
                           selected: currentRoute == CourseListPage.routeName,
                           onTap: () {
                             Navigator.pop(context);
@@ -188,7 +189,7 @@ class TeacherAppDrawer extends StatelessWidget {
                             ).pushNamed(CourseListPage.routeName);
                           },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         _TeacherDrawerNavAction(
                           icon: Icons.forum_outlined,
                           title: '친구/채팅',
@@ -204,7 +205,7 @@ class TeacherAppDrawer extends StatelessWidget {
                             ).pushNamed(TeacherSocialPage.routeName);
                           },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         _TeacherDrawerNavAction(
                           icon: Icons.edit_note_rounded,
                           title: aiflowAiEnabled ? '문항 제작' : '보유 문항',
@@ -221,7 +222,7 @@ class TeacherAppDrawer extends StatelessWidget {
                             );
                           },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         _TeacherDrawerNavAction(
                           icon: Icons.storefront_rounded,
                           title: '스토어',
@@ -237,7 +238,7 @@ class TeacherAppDrawer extends StatelessWidget {
                             ).pushNamed(TeacherStorePage.routeName);
                           },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         if (onOpenProfile != null) ...[
                           _TeacherDrawerNavAction(
                             icon: Icons.person_outline,
@@ -248,7 +249,7 @@ class TeacherAppDrawer extends StatelessWidget {
                               onOpenProfile?.call();
                             },
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 4),
                         ],
                         if (onOpenSettings != null) ...[
                           _TeacherDrawerNavAction(
@@ -260,7 +261,7 @@ class TeacherAppDrawer extends StatelessWidget {
                               onOpenSettings?.call();
                             },
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 4),
                         ],
                         _TeacherDrawerNavAction(
                           icon: Icons.logout_rounded,
@@ -314,7 +315,7 @@ class _TeacherDrawerNavAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = selected ? AppColors.surfaceMuted : Colors.white;
-    final borderColor = selected ? AppColors.primary : AppColors.surfaceBorder;
+    final borderColor = selected ? AppColors.border : Colors.transparent;
     return Material(
       color: bgColor,
       borderRadius: const BorderRadius.all(Radius.circular(10)),
@@ -336,7 +337,7 @@ class _TeacherDrawerNavAction extends StatelessWidget {
                   color: AppColors.surfaceMuted,
                   borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
-                child: Icon(icon, color: kCourseGreen),
+                child: Icon(icon, color: AppColors.primary),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -355,8 +356,8 @@ class _TeacherDrawerNavAction extends StatelessWidget {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black.withValues(alpha: 0.56),
+                        fontSize: 13,
+                        color: const Color(0xff586475),
                         height: 1.35,
                       ),
                     ),

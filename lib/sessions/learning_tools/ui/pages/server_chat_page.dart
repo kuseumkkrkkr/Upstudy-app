@@ -71,7 +71,9 @@ class _ServerChatPageState extends State<ServerChatPage> {
     super.initState();
     _messages.add(
       _ChatMessage(
-        text: widget.initialContext == null
+        text: modalTextEnabled
+            ? '수학 개념이나 막힌 단계를 물어보세요. 질문과 연결된 문제 제목만 Modal에 보내요. 이름이나 학교는 적지 마세요. AI 답은 직접 검산해 주세요.'
+            : widget.initialContext == null
             ? '안녕하세요. 오늘 공부할 내용이나 막힌 문제를 알려주세요.'
             : '문제 맥락이 연결되었습니다. 막힌 부분을 편하게 물어보세요.',
         isUser: false,
@@ -134,9 +136,9 @@ class _ServerChatPageState extends State<ServerChatPage> {
         message: text,
         mode: widget.initialMode == 'problem' ? 'problem' : 'chat',
         ephemeral: widget.ephemeral,
-        includeUserData: includeUserData,
+        includeUserData: !modalTextEnabled && includeUserData,
         questTitle: _questTitle,
-        flow: _flow,
+        flow: modalTextEnabled ? null : _flow,
       );
       if (!mounted) return;
       setState(() {
@@ -192,6 +194,11 @@ class _ServerChatPageState extends State<ServerChatPage> {
   /// 필요한 변수는 API 또는 네트워크 오류다.
   /// 작동 원리: 서버 내부 표현을 숨기고 학생이 바로 대응할 수 있는 짧은 한국어 안내로 바꾼다.
   String _friendlyError(Object error) {
+    if (modalTextEnabled && error is ApiException && error.statusCode == 429) {
+      return error.message.contains('오늘')
+          ? '오늘의 AI 사용량을 모두 사용했어요. 일반 학습은 계속할 수 있어요.'
+          : '요청이 많아요. 잠시 후 다시 시도해 주세요.';
+    }
     if (error is ApiException && error.statusCode == 400) {
       return '질문 내용을 조금 더 구체적으로 입력해 주세요.';
     }
@@ -219,7 +226,7 @@ class _ServerChatPageState extends State<ServerChatPage> {
   /// 작동 원리: `/tools`는 공용 학생 내비게이션을 가진 전체 화면으로, 풀이 중 채팅은 기존 오버레이로 렌더한다.
   @override
   Widget build(BuildContext context) {
-    if (!aiflowAiEnabled) return const SizedBox.shrink();
+    if (!tutorEnabled) return const SizedBox.shrink();
     return widget.standalone
         ? _buildStandalone(context)
         : _buildOverlay(context);
@@ -268,7 +275,9 @@ class _ServerChatPageState extends State<ServerChatPage> {
                       showClose: false,
                       edgeToEdge: mobile,
                       showPrompts: true,
-                      onPersonalized: _canSend ? _askWithMyData : null,
+                      onPersonalized: !modalTextEnabled && _canSend
+                          ? _askWithMyData
+                          : null,
                     ),
                   ),
                 ),
@@ -456,7 +465,7 @@ class _PromptChipStrip extends StatelessWidget {
             side: BorderSide.none,
             backgroundColor: const Color(0xFFF1F1F3),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             labelStyle: const TextStyle(
               fontSize: 12,
@@ -465,32 +474,6 @@ class _PromptChipStrip extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _LiveBadge extends StatelessWidget {
-  const _LiveBadge();
-
-  /// 필요한 변수는 현재 대화 연결 상태다.
-  /// 작동 원리: 레퍼런스의 옅은 회색 캡슐로 온라인 상태를 간결하게 표시한다.
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F7),
-        borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0xFFE2E2E5)),
-      ),
-      child: const Text(
-        'LIVE',
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w900,
-          color: StudentDensityTokens.muted,
-        ),
       ),
     );
   }
@@ -517,7 +500,7 @@ class _ChatHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '과외봇',
+                  'AI 튜터',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -529,7 +512,7 @@ class _ChatHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 const Text(
-                  '온라인 · 개념 설명과 풀이 힌트',
+                  '개념 설명과 풀이 힌트',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -551,9 +534,8 @@ class _ChatHeader extends StatelessWidget {
                 foregroundColor: StudentDensityTokens.ink,
                 minimumSize: const Size(44, 44),
               ),
-            )
-          else
-            const _LiveBadge(),
+            ),
+
           if (onClose != null) ...[
             const SizedBox(width: 6),
             IconButton(
@@ -742,12 +724,12 @@ class _PromptCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         side: const BorderSide(color: Color(0xFFE1E1E3)),
       ),
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Row(
@@ -758,7 +740,7 @@ class _PromptCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF6F6F8),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   border: Border.all(color: const Color(0xFFE1E1E3)),
                 ),
                 child: Text(
@@ -970,7 +952,7 @@ class _ChatComposer extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: const Color(0xFFF4F4F5),
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(color: const Color(0xFFE1E1E3)),
           ),
           child: Row(
@@ -989,7 +971,7 @@ class _ChatComposer extends StatelessWidget {
                   ],
                   onSubmitted: (_) => onSend(),
                   decoration: InputDecoration(
-                    hintText: blocked ? '잠시 후 다시 입력해 주세요' : '과외봇에게 질문하기',
+                    hintText: blocked ? '잠시 후 다시 입력해 주세요' : '수학 질문을 입력하세요',
                     counterText: '',
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.fromLTRB(16, 15, 8, 15),

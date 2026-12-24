@@ -20,7 +20,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   String? _errorMessage;
 
   static const Color _primary = AppColors.primary;
-  static const Color _mutedText = Color(0xFF71717A);
+  static const Color _mutedText = Color(0xff586475);
 
   @override
   void initState() {
@@ -38,6 +38,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   Future<void> _login() async {
     if (_isLoading || !_formKey.currentState!.validate()) return;
 
+    FocusScope.of(context).unfocus();
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -113,7 +114,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   }) {
     OutlineInputBorder outline(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(10)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: BorderSide(color: color, width: width),
         );
     return InputDecoration(
@@ -122,7 +123,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
       prefixIcon: Icon(prefixIcon, color: _primary, size: 20),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFFF6F6F7),
+      fillColor: const Color(0xfff5f7fb),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       border: outline(AppColors.border),
       enabledBorder: outline(AppColors.border),
@@ -135,11 +136,15 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: MediaQuery.sizeOf(context).width < 540
+          ? Colors.white
+          : AppColors.background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 820;
+            final isWide =
+                constraints.maxWidth >= 820 &&
+                MediaQuery.textScalerOf(context).scale(16) < 21;
             final horizontalPadding = constraints.maxWidth < 480 ? 16.0 : 24.0;
             final verticalPadding = constraints.maxHeight < 720 ? 24.0 : 40.0;
 
@@ -170,7 +175,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   Widget _buildLoginShell(BuildContext context, bool isWide) {
     final shell = isWide
         ? SizedBox(
-            height: 630,
+            height: 610,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -193,8 +198,10 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        border: Border.all(color: AppColors.border),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: MediaQuery.sizeOf(context).width < 540
+            ? null
+            : Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: AutofillGroup(child: shell),
@@ -334,7 +341,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
 
     return Container(
       color: Colors.white,
-      padding: EdgeInsets.all(compact ? 24 : 40),
+      padding: EdgeInsets.all(compact ? 12 : 40),
       child: Form(
         key: _formKey,
         child: LayoutBuilder(
@@ -359,7 +366,9 @@ class _BrandPanel extends StatelessWidget {
   final bool compact;
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.all(compact ? 22 : 32),
+    padding: compact
+        ? const EdgeInsets.fromLTRB(12, 0, 12, 24)
+        : const EdgeInsets.all(32),
     color: compact ? Colors.white : AppColors.surfaceMuted,
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -368,27 +377,16 @@ class _BrandPanel extends StatelessWidget {
       children: [
         const Row(
           children: [
-            Text(
-              '∑',
-              style: TextStyle(
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-              ),
-            ),
-            Text(
-              '  AIFlow',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: AppColors.ink,
-              ),
-            ),
-            Text(
-              '   교사',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryLight,
+            Icon(Icons.functions_rounded, color: AppColors.primary, size: 27),
+            SizedBox(width: 7),
+            Flexible(
+              child: Text(
+                'AIFlow',
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
               ),
             ),
           ],
@@ -426,7 +424,7 @@ class _ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: Colors.red.shade200),
       ),
       child: Row(
@@ -469,15 +467,15 @@ class _LoginAction extends StatelessWidget {
       opacity: onTap == null ? 0.48 : 1,
       child: Material(
         color: AppColors.primary,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: InkWell(
           onTap: onTap,
-          borderRadius: const BorderRadius.all(Radius.circular(10)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           child: Container(
             height: 56,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             child:
                 child ??

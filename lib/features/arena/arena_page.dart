@@ -197,158 +197,159 @@ class _ArenaPageState extends State<ArenaPage> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => SafeArea(
         top: false,
-        child: Container(
-          key: const ValueKey('arena-mobile-confirm-sheet'),
-          margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.zero,
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x26000000),
-                blurRadius: 36,
-                offset: Offset(0, -8),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD6D6D8),
-                    borderRadius: BorderRadius.zero,
+        child: SingleChildScrollView(
+          child: Container(
+            key: const ValueKey('arena-mobile-confirm-sheet'),
+            margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x26000000),
+                  blurRadius: 36,
+                  offset: Offset(0, -8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD6D6D8),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                '대결 시작',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                '매칭을 시작하면 상대를 찾는 동안 이 화면을 유지합니다.',
-                style: TextStyle(
-                  color: Color(0xFF68686E),
-                  fontSize: 15,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF171719),
-                  borderRadius: BorderRadius.zero,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.zero,
-                      ),
-                      child: const Icon(
-                        Icons.sports_mma_rounded,
-                        color: Colors.black,
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            '1v1 문제풀이',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '$questionCount문항 · $durationMinutes분'
-                            '${waitSeconds > 0 ? ' · 약 $waitSeconds초 대기' : ''}',
-                            style: const TextStyle(
-                              color: Colors.white60,
-                              fontSize: 13.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F3F4),
-                  borderRadius: BorderRadius.zero,
-                ),
-                child: const Text(
-                  '실전 대결 결과는 티어와 레이팅에 반영될 수 있습니다.',
+                const SizedBox(height: 18),
+                const Text(
+                  '대결 시작',
                   style: TextStyle(
-                    color: Color(0xFF55555A),
-                    fontSize: 14,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  '매칭을 시작하면 상대를 찾는 동안 이 화면을 유지합니다.',
+                  style: TextStyle(
+                    color: Color(0xFF68686E),
+                    fontSize: 15,
                     height: 1.4,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: FilledButton(
-                  key: const ValueKey('arena-mobile-confirm-join'),
-                  onPressed: () => Navigator.of(sheetContext).pop(true),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF1f50ed),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xffeff4ff),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Text(
-                    '매칭 시작',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.sports_mma_rounded,
+                        color: Color(0xff1f50ed),
+                        size: 26,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              queueType == 'team_exam'
+                                  ? '2v2 문제풀이'
+                                  : '1v1 문제풀이',
+                              style: const TextStyle(
+                                color: Color(0xff151922),
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '$questionCount문항 · $durationMinutes분'
+                              '${waitSeconds > 0 ? ' · 약 $waitSeconds초 대기' : ''}',
+                              style: const TextStyle(
+                                color: Color(0xff586475),
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: TextButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(false),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3F3F4),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
+                  ),
                   child: const Text(
-                    '취소',
+                    '실전 대결 결과는 티어와 레이팅에 반영될 수 있습니다.',
                     style: TextStyle(
-                      color: Color(0xFF67676C),
-                      fontSize: 15,
+                      color: Color(0xFF55555A),
+                      fontSize: 14,
+                      height: 1.4,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: FilledButton(
+                    key: const ValueKey('arena-mobile-confirm-join'),
+                    onPressed: () => Navigator.of(sheetContext).pop(true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF1f50ed),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
+                        ),
+                      ),
+                    ),
+                    child: const Text(
+                      '매칭 시작',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(false),
+                    child: const Text(
+                      '취소',
+                      style: TextStyle(
+                        color: Color(0xFF67676C),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -374,7 +375,8 @@ class _ArenaPageState extends State<ArenaPage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final desktop = width >= 1000;
+    final desktop =
+        width >= 1000 && MediaQuery.textScalerOf(context).scale(16) <= 21;
     final queues = List<Map<String, dynamic>>.from(
       (_summary?['queues'] as List? ?? const []).map(
         (e) => Map<String, dynamic>.from(e as Map),
@@ -411,7 +413,7 @@ class _ArenaPageState extends State<ArenaPage> {
         .where((queue) => queue['coming_soon'] != true)
         .toList(growable: false);
     return Scaffold(
-      backgroundColor: const Color(0xFFf7f7f7),
+      backgroundColor: Colors.white,
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -476,8 +478,8 @@ class _ArenaPageState extends State<ArenaPage> {
                                     child: Text(
                                       '대결장',
                                       style: TextStyle(
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.w900,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ),
@@ -518,7 +520,7 @@ class _ArenaPageState extends State<ArenaPage> {
                                   onRetry: _load,
                                 ),
                               ),
-                            SizedBox(height: desktop ? 56 : 12),
+                            SizedBox(height: desktop ? 24 : 12),
                             if (desktop) ...[
                               const _ArenaMatchHeader(),
                               const SizedBox(height: 20),
@@ -531,7 +533,12 @@ class _ArenaPageState extends State<ArenaPage> {
                                 crossAxisCount: 2,
                                 crossAxisSpacing: 14,
                                 mainAxisSpacing: 14,
-                                childAspectRatio: 1.7,
+                                mainAxisExtent:
+                                    328 *
+                                    MediaQuery.textScalerOf(
+                                      context,
+                                    ).scale(16).clamp(16, 24) /
+                                    16,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 children: [
@@ -543,7 +550,7 @@ class _ArenaPageState extends State<ArenaPage> {
                                     _QueueCard(
                                       data: visibleQueues[index],
                                       desktop: true,
-                                      // 1v1은 어둡게 강조하고 2v2는 밝게 반전한다.
+
                                       featured:
                                           visibleQueues[index]['queue_type'] ==
                                           'duel_exam',
@@ -556,9 +563,8 @@ class _ArenaPageState extends State<ArenaPage> {
                                           (_waitingQueue != null &&
                                               _waitingQueue !=
                                                   visibleQueues[index]['queue_type']),
-                                      onJoin: () => _join(
-                                        visibleQueues[index]['queue_type']
-                                            .toString(),
+                                      onJoin: () => _confirmMobileJoin(
+                                        visibleQueues[index],
                                       ),
                                       onCancel: _cancel,
                                     ),
@@ -646,26 +652,27 @@ class _ArenaMobileEntryCard extends StatelessWidget {
     final waitSeconds = (data['estimated_wait_seconds'] as num? ?? 0).round();
     return Container(
       key: const ValueKey('arena-mobile-entry-card'),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xffeff4ff),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '1v1 문제풀이',
-            style: TextStyle(
+          Text(
+            data['queue_type'] == 'team_exam' ? '2v2 문제풀이' : '1v1 문제풀이',
+            style: const TextStyle(
               color: Colors.black,
               fontSize: 24,
               letterSpacing: -1.2,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '10문항 · 20분${waitSeconds > 0 ? ' · 약 $waitSeconds초 대기' : ''}',
+            '${data['question_count'] ?? 10}문항 · ${data['duration_minutes'] ?? 20}분${waitSeconds > 0 ? ' · 약 $waitSeconds초 대기' : ''}',
             style: const TextStyle(color: Colors.black87, fontSize: 15),
           ),
           const SizedBox(height: 22),
@@ -688,7 +695,7 @@ class _ArenaMobileEntryCard extends StatelessWidget {
               ),
               child: Text(
                 waiting ? '매칭 취소' : '대결 시작',
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
           ),
@@ -710,8 +717,8 @@ class _ArenaUnavailableCard extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: const Color(0xfff5f7fb),
+      borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -720,7 +727,7 @@ class _ArenaUnavailableCard extends StatelessWidget {
         const SizedBox(height: 14),
         const Text(
           '참가 가능한 대결이 없어요',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 7),
         const Text(
@@ -765,7 +772,7 @@ class _ArenaErrorBanner extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
     decoration: BoxDecoration(
       color: const Color(0xFFFFF0EE),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
       border: Border.all(color: const Color(0xFFE8AAA3)),
     ),
     child: Row(
@@ -816,62 +823,24 @@ class _ArenaHero extends StatelessWidget {
   final VoidCallback onTierTap;
 
   /// 필요한 변수는 티어·레이팅·승패무·승률이다.
-  /// 작동 원리는 HTML의 랭크 소개와 검은 프로필 카드를 한 덩어리로 구성해 첫 화면 정보 밀도를 고정하는 것이다.
+  /// 프로필은 서버가 제공한 대결 전적만 사용한다.
   @override
   Widget build(BuildContext context) {
-    final nextTierRating = ((rating ~/ 300) + 1) * 300;
-    final progress = (rating % 300) / 300;
-    final copy = Column(
+    const copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          'RANKED MATCH',
+        Text(
+          '대결장',
           style: TextStyle(
-            fontSize: 10,
-            letterSpacing: 1.6,
-            color: Colors.black54,
-            fontWeight: FontWeight.w900,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -.8,
           ),
         ),
-        SizedBox(height: desktop ? 38 : 44),
+        SizedBox(height: 8),
         Text(
-          '실력으로 증명하는\n20분.',
-          style: TextStyle(
-            fontSize: desktop ? 58 : 42,
-            height: .98,
-            letterSpacing: desktop ? -3.1 : -2.2,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        SizedBox(height: desktop ? 30 : 46),
-        const Text(
-          '시험 대결은 객관식 5문항과 숫자 단답형 5문항, OX 대결은 10문항으로 진행됩니다.',
-          style: TextStyle(fontSize: 15, height: 1.8, color: Colors.black54),
-        ),
-        const SizedBox(height: 34),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('$tier TIER까지', style: const TextStyle(fontSize: 11)),
-            Text(
-              '${math.max(0, nextTierRating - rating)}점',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          value: progress,
-          minHeight: 7,
-          borderRadius: BorderRadius.zero,
-          color: Colors.black,
-          backgroundColor: const Color(0xFFE8E8EB),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '현재 $rating · 다음 티어 $nextTierRating',
-          style: const TextStyle(fontSize: 10, color: Colors.black45),
+          '대결 방식을 고르고 같은 문제를 풀어 보세요.',
+          style: TextStyle(color: Color(0xff586475), height: 1.5, fontSize: 16),
         ),
       ],
     );
@@ -892,12 +861,12 @@ class _ArenaHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(26, 28, 26, 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: const Color(0xFFE2E2E2)),
       ),
       child: desktop
           ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(flex: 6, child: copy),
                 const SizedBox(width: 30),
@@ -923,21 +892,11 @@ class _ArenaMatchHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'CHOOSE YOUR MATCH',
-          style: TextStyle(
-            fontSize: 10,
-            letterSpacing: 1.8,
-            color: Colors.black54,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        SizedBox(height: 12),
-        Text(
           '대결 방식 선택',
           style: TextStyle(
-            fontSize: 38,
-            letterSpacing: -1.8,
-            fontWeight: FontWeight.w900,
+            fontSize: 21,
+            letterSpacing: -.5,
+            fontWeight: FontWeight.w800,
           ),
         ),
         SizedBox(height: 8),
@@ -963,13 +922,13 @@ class _ArenaRules extends StatelessWidget {
       ('01', '동일 문항', '모든 참가자가 같은 문제를 풉니다.'),
       ('02', '20분 제한', '서버 시간을 기준으로 동시에 종료됩니다.'),
       ('03', '재시도 제한', '남은 횟수가 모두에게 표시됩니다.'),
-      ('04', '채팅 파쇄', '팀 채팅은 경기 종료 즉시 삭제됩니다.'),
+      ('04', '팀 채팅 삭제', '팀 채팅은 경기 종료 즉시 삭제됩니다.'),
     ];
     return Container(
       padding: EdgeInsets.all(desktop ? 34 : 22),
       decoration: BoxDecoration(
         color: const Color(0xFFEEEEF1),
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: const Color(0xFFE2E2E2)),
       ),
       child: desktop
@@ -1013,21 +972,11 @@ class _ArenaRulesTitle extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'FAIR PLAY PROTOCOL',
-        style: TextStyle(
-          fontSize: 9,
-          letterSpacing: 1.4,
-          color: Colors.black54,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      SizedBox(height: 10),
-      Text(
         '모두에게 같은 조건',
         style: TextStyle(
           fontSize: 26,
           height: 1.05,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
         ),
       ),
     ],
@@ -1049,13 +998,13 @@ class _ArenaRule extends StatelessWidget {
           style: const TextStyle(
             fontSize: 9,
             color: Colors.black45,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 22),
         Text(
           rule.$2,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 7),
         Text(
@@ -1099,24 +1048,20 @@ class _ArenaProfileCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF171719), Color(0xFF3B3B40)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.zero,
+        color: const Color(0xfff5f7fb),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Column(
         children: [
           const Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'MY ARENA PROFILE',
+              '내 대결 기록',
               style: TextStyle(
-                color: Colors.white54,
-                fontSize: 8,
+                color: const Color(0xff586475),
+                fontSize: 14,
                 letterSpacing: 1.6,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -1128,7 +1073,7 @@ class _ArenaProfileCard extends StatelessWidget {
                 label: '대결장 랭킹 열기',
                 child: InkWell(
                   onTap: onTierTap,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   child: TierBadge(tier: tier, size: 80),
                 ),
               ),
@@ -1140,18 +1085,18 @@ class _ArenaProfileCard extends StatelessWidget {
                     Text(
                       _formatArenaRating(rating),
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 44,
+                        color: const Color(0xff151922),
+                        fontSize: 30,
                         height: 1,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '$tier TIER · 티어를 눌러 랭킹 보기',
+                      '$tier 등급 · 등급을 눌러 순위 보기',
                       style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 10,
+                        color: const Color(0xff586475),
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1161,7 +1106,7 @@ class _ArenaProfileCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          const Divider(color: Colors.white12),
+          const Divider(color: const Color(0xffdce3f1)),
           Row(
             children: [
               _ArenaStat(value: '$wins', label: '승'),
@@ -1170,18 +1115,21 @@ class _ArenaProfileCard extends StatelessWidget {
               _ArenaStat(value: '${winRate.toStringAsFixed(1)}%', label: '승률'),
             ],
           ),
-          const Divider(color: Colors.white12),
+          const Divider(color: const Color(0xffdce3f1)),
           Row(
             children: [
               const Text(
                 '최근 전적',
-                style: TextStyle(color: Colors.white38, fontSize: 10),
+                style: TextStyle(color: const Color(0xff586475), fontSize: 10),
               ),
               const Spacer(),
               if (recentResults.isEmpty)
                 const Text(
                   '아직 경기 전적이 없습니다.',
-                  style: TextStyle(color: Colors.white38, fontSize: 10),
+                  style: TextStyle(
+                    color: const Color(0xff586475),
+                    fontSize: 10,
+                  ),
                 )
               else
                 for (final result in recentResults.reversed.take(5))
@@ -1191,8 +1139,10 @@ class _ArenaProfileCard extends StatelessWidget {
                     margin: const EdgeInsets.only(left: 6),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: result == 'win' ? Colors.white : Colors.white12,
-                      borderRadius: BorderRadius.zero,
+                      color: result == 'win'
+                          ? const Color(0xffc8d7ff)
+                          : const Color(0xffdce3f1),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                     child: Text(
                       result == 'win'
@@ -1201,9 +1151,11 @@ class _ArenaProfileCard extends StatelessWidget {
                           ? '패'
                           : '무',
                       style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                        color: result == 'win' ? Colors.black : Colors.white54,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: result == 'win'
+                            ? Colors.black
+                            : const Color(0xff586475),
                       ),
                     ),
                   ),
@@ -1240,15 +1192,15 @@ class _ArenaStat extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-              color: Colors.white,
+              color: const Color(0xff151922),
               fontSize: 16,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 5),
           Text(
             label,
-            style: const TextStyle(color: Colors.white38, fontSize: 9),
+            style: const TextStyle(color: const Color(0xff586475), fontSize: 9),
           ),
         ],
       ),
@@ -1285,16 +1237,16 @@ class _QueueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final comingSoon = data['coming_soon'] == true;
     final tier = data['tier']?.toString() ?? 'C';
-    final foreground = featured ? Colors.white : Colors.black;
-    final muted = featured ? Colors.white54 : Colors.black54;
+    const foreground = Color(0xff151922);
+    const muted = Color(0xff586475);
     if (desktop) {
       return Container(
         padding: const EdgeInsets.all(30),
         decoration: BoxDecoration(
-          color: featured ? const Color(0xFF171719) : Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: featured ? const Color(0xffeff4ff) : Colors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(
-            color: featured ? const Color(0xFF171719) : const Color(0xFFE1E1E3),
+            color: featured ? const Color(0xffd2dfff) : const Color(0xffe5e9f1),
           ),
         ),
         child: Column(
@@ -1308,18 +1260,18 @@ class _QueueCard extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: featured ? Colors.white : const Color(0xFFf7f7f7),
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: TierBadge(tier: tier, size: 42),
                 ),
                 const Spacer(),
                 Text(
-                  comingSoon ? '● COMING SOON' : '● LIVE QUEUE',
+                  comingSoon ? '준비 중' : '참가 가능',
                   style: TextStyle(
                     fontSize: 9,
                     color: muted,
                     letterSpacing: 1.1,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
@@ -1328,10 +1280,10 @@ class _QueueCard extends StatelessWidget {
             Text(
               _label,
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 24,
                 letterSpacing: -1.2,
                 color: foreground,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
@@ -1361,13 +1313,13 @@ class _QueueCard extends StatelessWidget {
               child: FilledButton(
                 onPressed: disabled ? null : (waiting ? onCancel : onJoin),
                 style: FilledButton.styleFrom(
-                  backgroundColor: featured ? Colors.white : Colors.black,
-                  foregroundColor: featured ? Colors.black : Colors.white,
+                  backgroundColor: const Color(0xff1f50ed),
+                  foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(48),
                   shape: const StadiumBorder(),
                 ),
                 child: Text(
-                  comingSoon ? '준비 중' : (waiting ? '매칭 취소' : '매칭 시작  →'),
+                  comingSoon ? '준비 중' : (waiting ? '매칭 취소' : '매칭 시작'),
                 ),
               ),
             ),
@@ -1379,10 +1331,10 @@ class _QueueCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: featured ? const Color(0xFF171719) : Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: featured ? const Color(0xffeff4ff) : Colors.white,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(
-          color: featured ? const Color(0xFF171719) : const Color(0xFFE1E1E3),
+          color: featured ? const Color(0xffd2dfff) : const Color(0xffe5e9f1),
         ),
       ),
       child: Row(
@@ -1398,7 +1350,7 @@ class _QueueCard extends StatelessWidget {
                   style: TextStyle(
                     color: foreground,
                     fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -1417,7 +1369,9 @@ class _QueueCard extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: featured ? Colors.white : Colors.black,
               foregroundColor: featured ? Colors.black : Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+              ),
             ),
             onPressed: disabled ? null : (waiting ? onCancel : onJoin),
             child: Text(comingSoon ? '준비 중' : (waiting ? '취소' : '매칭')),
@@ -1459,7 +1413,7 @@ class _QueueStat extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           color: color,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
         ),
       ),
     ],
@@ -1537,7 +1491,7 @@ class _TierBadgePainter extends CustomPainter {
         style: TextStyle(
           color: Colors.white,
           fontSize: size.width * .44,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
           shadows: const [Shadow(blurRadius: 5, color: Colors.black54)],
         ),
       ),
@@ -1721,11 +1675,11 @@ class _ArenaReadyPageState extends State<ArenaReadyPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'MATCH FOUND',
+                  '대결 준비',
                   style: TextStyle(
                     color: Colors.white54,
                     letterSpacing: 2,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -1734,7 +1688,7 @@ class _ArenaReadyPageState extends State<ArenaReadyPage> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 30,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 30),
@@ -1748,7 +1702,7 @@ class _ArenaReadyPageState extends State<ArenaReadyPage> {
                         'VS',
                         style: TextStyle(
                           color: Colors.white54,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -1780,7 +1734,7 @@ class _ArenaReadyPageState extends State<ArenaReadyPage> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 64,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 TextButton(
@@ -1820,12 +1774,12 @@ class _ResumeMatchBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: const Color(0xFF171719),
-    borderRadius: BorderRadius.zero,
+    borderRadius: const BorderRadius.all(Radius.circular(12)),
     child: ListTile(
       leading: const Icon(Icons.play_circle_fill, color: Colors.white),
       title: const Text(
         '진행 중인 경기가 있습니다',
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
       ),
       subtitle: const Text(
         '실수로 나간 경기로 돌아갈 수 있습니다.',
@@ -1876,7 +1830,7 @@ class _ArenaRankingPageState extends State<ArenaRankingPage> {
                 return ListTile(
                   leading: Text(
                     '${index + 1}',
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   title: Text(item['user_id']?.toString() ?? ''),
                   subtitle: Text(
@@ -1886,7 +1840,7 @@ class _ArenaRankingPageState extends State<ArenaRankingPage> {
                     _formatArenaRating(
                       (item['rating'] as num? ?? 1500).round(),
                     ),
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 );
               },
@@ -2197,15 +2151,15 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
     return PopScope(
       canPop: true,
       child: Scaffold(
-        backgroundColor: const Color(0xFFf7f7f7),
+        backgroundColor: Colors.white,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFf7f7f7),
+          backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           automaticallyImplyLeading: true,
           title: Text(
             '${(_remaining ~/ 60).toString().padLeft(2, '0')}:${(_remaining % 60).toString().padLeft(2, '0')} · ${math.min(_index + 1, questions.length)}/${questions.length}',
-            style: const TextStyle(fontWeight: FontWeight.w900),
+            style: const TextStyle(fontWeight: FontWeight.w800),
           ),
           actions: [
             if (teamMode && !desktop)
@@ -2233,7 +2187,9 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
+                        ),
                         border: Border.all(color: const Color(0xFFE1E1E3)),
                       ),
                       child: ListView(
@@ -2347,7 +2303,9 @@ class _ArenaMatchPageState extends State<ArenaMatchPage> {
                                 ? 0
                                 : progressCount / questions.length,
                             minHeight: 6,
-                            borderRadius: BorderRadius.zero,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(12),
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -2492,10 +2450,10 @@ class _ArenaResultPageState extends State<ArenaResultPage> {
         0;
     final analysis = result['analysis'] as List? ?? const [];
     return Scaffold(
-      backgroundColor: const Color(0xFFf7f7f7),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text('경기 종료'),
-        backgroundColor: const Color(0xFFf7f7f7),
+        backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
       ),
       body: RefreshIndicator(
@@ -2514,7 +2472,7 @@ class _ArenaResultPageState extends State<ArenaResultPage> {
                     Text(
                       '문항별 결과 분석',
                       style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w900),
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 6),
                     const Text(
@@ -2566,10 +2524,10 @@ class _ArenaResultSummary extends StatelessWidget {
         ? '패배'
         : '무승부';
     final color = record == 'win'
-        ? const Color(0xFF55D98A)
+        ? const Color(0xff1f50ed)
         : record == 'loss'
-        ? const Color(0xFFFF8A8A)
-        : Colors.white70;
+        ? const Color(0xff8c3543)
+        : const Color(0xff586475);
     final delta = (mine['rating_delta'] as num? ?? 0).round();
     final team = (mine['team'] as num? ?? 0).toInt();
     final scores = Map<String, dynamic>.from(
@@ -2584,17 +2542,17 @@ class _ArenaResultSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF171719),
-        borderRadius: BorderRadius.zero,
+        color: const Color(0xffeff4ff),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Column(
         children: [
           Text(
-            result['practice'] == true ? 'BOT MATCH RESULT' : 'MATCH RESULT',
+            result['practice'] == true ? '연습 대결 결과' : '대결 결과',
             style: const TextStyle(
-              color: Colors.white54,
+              color: const Color(0xff586475),
               letterSpacing: 1.8,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 10),
@@ -2603,13 +2561,13 @@ class _ArenaResultSummary extends StatelessWidget {
             style: TextStyle(
               color: color,
               fontSize: 38,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             _arenaFinishReasonLabel(result['finish_reason']?.toString()),
-            style: const TextStyle(color: Colors.white60),
+            style: const TextStyle(color: const Color(0xff586475)),
           ),
           const SizedBox(height: 24),
           Row(
@@ -2621,7 +2579,10 @@ class _ArenaResultSummary extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 30),
-                child: Text('VS', style: TextStyle(color: Colors.white38)),
+                child: Text(
+                  'VS',
+                  style: TextStyle(color: const Color(0xff586475)),
+                ),
               ),
               _ArenaScore(
                 label: result['practice'] == true ? '봇' : '상대',
@@ -2629,23 +2590,23 @@ class _ArenaResultSummary extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(height: 32, color: Colors.white12),
+          const Divider(height: 32, color: const Color(0xffdce3f1)),
           Text(
             '${delta >= 0 ? '+' : ''}$delta 레이팅',
             style: TextStyle(
               color: delta > 0
-                  ? const Color(0xFF7FE1A1)
+                  ? const Color(0xff1f50ed)
                   : delta < 0
-                  ? const Color(0xFFFF9A9A)
-                  : Colors.white70,
+                  ? const Color(0xff8c3543)
+                  : const Color(0xff586475),
               fontSize: 20,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '${(mine['rating_before'] as num? ?? 1500).round()} → ${(mine['rating_after'] as num? ?? 1500).round()}',
-            style: const TextStyle(color: Colors.white54),
+            style: const TextStyle(color: const Color(0xff586475)),
           ),
         ],
       ),
@@ -2686,7 +2647,7 @@ class _ArenaAnalysisCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: const Color(0xFFE1E1E3)),
       ),
       child: Column(
@@ -2697,14 +2658,14 @@ class _ArenaAnalysisCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${item['position'] ?? '-'}번',
-                  style: const TextStyle(fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
               Text(
                 status,
                 style: TextStyle(
                   color: statusColor,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
@@ -2792,7 +2753,7 @@ class _ArenaWaitingForResult extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: const Color(0xFFF0F7FF),
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: const Row(
       children: [
@@ -2844,21 +2805,25 @@ class _ArenaScoreBoard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF171719),
-        borderRadius: BorderRadius.zero,
+        color: const Color(0xffeff4ff),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Column(
         children: [
           if (practice) ...[
             Row(
               children: [
-                const Icon(Icons.sync, size: 16, color: Colors.white70),
+                const Icon(
+                  Icons.sync,
+                  size: 16,
+                  color: const Color(0xff586475),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     '${botTier ?? 'C'} 티어 봇전 · 승리 +$botWinReward 레이팅',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: const Color(0xff151922),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -2867,14 +2832,14 @@ class _ArenaScoreBoard extends StatelessWidget {
                   activity,
                   style: TextStyle(
                     color: botActivity?['correct'] == false
-                        ? const Color(0xFFFF9A9A)
-                        : const Color(0xFF7FE1A1),
+                        ? const Color(0xff8c3543)
+                        : const Color(0xff1f50ed),
                     fontSize: 12,
                   ),
                 ),
               ],
             ),
-            const Divider(height: 24, color: Colors.white12),
+            const Divider(height: 24, color: const Color(0xffdce3f1)),
           ],
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -2885,7 +2850,10 @@ class _ArenaScoreBoard extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 28),
-                child: Text('VS', style: TextStyle(color: Colors.white38)),
+                child: Text(
+                  'VS',
+                  style: TextStyle(color: const Color(0xff586475)),
+                ),
               ),
               _ArenaScore(
                 label: practice ? '연습 봇' : '상대 팀',
@@ -2910,14 +2878,17 @@ class _ArenaScore extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+      Text(
+        label,
+        style: const TextStyle(color: const Color(0xff586475), fontSize: 11),
+      ),
       const SizedBox(height: 4),
       Text(
         '$score',
         style: const TextStyle(
-          color: Colors.white,
+          color: const Color(0xff151922),
           fontSize: 26,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
         ),
       ),
     ],

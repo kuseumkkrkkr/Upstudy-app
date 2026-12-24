@@ -216,7 +216,7 @@ class _SchedulePageState extends State<SchedulePage> {
                       '개인 일정 추가',
                       style: TextStyle(
                         fontSize: 28,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 7),
@@ -355,7 +355,7 @@ class _SchedulePageState extends State<SchedulePage> {
                         '일정 저장',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -610,7 +610,7 @@ class _SchedulePageState extends State<SchedulePage> {
     );
 
     return Scaffold(
-      backgroundColor: StudentDensityTokens.background,
+      backgroundColor: Colors.white,
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
@@ -637,16 +637,27 @@ class _SchedulePageState extends State<SchedulePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          StudentDensityPageHeader(
-                            eyebrow: _monthLabel(_selectedDate),
-                            title: '학습 일정',
-                            description: '오늘의 시간표와 월간 계획을 한 화면에서 전환해 확인합니다.',
-                            action: _ScheduleModeSwitch(
-                              daily: _daily,
-                              onChanged: (value) => setState(() {
-                                _daily = value;
-                              }),
-                            ),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              const Text(
+                                '학습 일정',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xff151922),
+                                  letterSpacing: -.8,
+                                ),
+                              ),
+                              _ScheduleModeSwitch(
+                                daily: _daily,
+                                onChanged: (value) =>
+                                    setState(() => _daily = value),
+                              ),
+                            ],
                           ),
                           SizedBox(height: mobile ? 14 : 20),
                           if (_personalError)
@@ -660,12 +671,22 @@ class _SchedulePageState extends State<SchedulePage> {
                           if (const bool.fromEnvironment(
                             'AIFLOW_D1_CLASSROOM',
                           )) ...[
+                            if (_daily && _error != null)
+                              ListTile(
+                                title: Text(_error!),
+                                trailing: TextButton(
+                                  onPressed: _loadRuntimeSchedule,
+                                  child: const Text('다시 시도'),
+                                ),
+                              ),
                             if (_daily) week else scheduleCard,
                             const SizedBox(height: 12),
-                            if (_readingPersonal)
+                            if (_readingPersonal || _loading)
                               const LinearProgressIndicator(),
-                            summaryCard,
-                            if (_daily)
+                            if (!_loading && !_readingPersonal) summaryCard,
+                            if (_daily &&
+                                _error == null &&
+                                selectedSchedule.isNotEmpty)
                               ExpansionTile(
                                 title: const Text('시간별 일정 보기'),
                                 children: [scheduleCard],
@@ -720,13 +741,13 @@ class _ScheduleModeSwitch extends StatelessWidget {
   /// 작동 원리는 두 동일 너비 버튼 중 활성 보기만 검은 캡슐로 표시하는 것이다.
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: isStudentDensityMobile(context) ? double.infinity : 252,
+    width: MediaQuery.textScalerOf(context).scale(14) > 18 ? 218 : 168,
     child: Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9E9EC),
+        color: const Color(0xfff5f7fb),
         borderRadius: const BorderRadius.all(Radius.circular(8)),
-        border: Border.all(color: const Color(0xFFDADADD)),
+        border: Border.all(color: const Color(0xffe5e9f1)),
       ),
       child: Row(
         children: [
@@ -773,8 +794,8 @@ class _ModeButton extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : Colors.black45,
-            fontWeight: FontWeight.w900,
+            color: selected ? Colors.white : const Color(0xff586475),
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -807,7 +828,8 @@ class _DailyScheduleCard extends StatelessWidget {
       decoration: mobile
           ? BoxDecoration(
               color: Colors.white,
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xffe5e9f1)),
             )
           : _cardDecoration(),
       child: Column(
@@ -820,7 +842,7 @@ class _DailyScheduleCard extends StatelessWidget {
                   bool.fromEnvironment('AIFLOW_D1_CLASSROOM')
                       ? '시간표'
                       : '오늘 시간표',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
                 ),
               ),
               Text(
@@ -1008,7 +1030,7 @@ class _TimelineItem extends StatelessWidget {
                             type,
                             style: const TextStyle(
                               fontSize: 10,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -1021,7 +1043,7 @@ class _TimelineItem extends StatelessWidget {
                                 title,
                                 style: const TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1051,7 +1073,7 @@ class _TimelineItem extends StatelessWidget {
                                 dDay,
                                 style: const TextStyle(
                                   fontSize: 10,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ],
@@ -1111,7 +1133,8 @@ class _TodaySummaryCard extends StatelessWidget {
       decoration: mobile
           ? BoxDecoration(
               color: Colors.white,
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xffe5e9f1)),
             )
           : _cardDecoration(),
       child: Column(
@@ -1124,7 +1147,7 @@ class _TodaySummaryCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1164,7 +1187,7 @@ class _TodaySummaryCard extends StatelessWidget {
                     '${(progress * 100).round()}%',
                     style: const TextStyle(
                       fontSize: 30,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(width: 18),
@@ -1183,8 +1206,8 @@ class _TodaySummaryCard extends StatelessWidget {
                         LinearProgressIndicator(
                           value: progress,
                           minHeight: 6,
-                          color: Colors.black,
-                          backgroundColor: const Color(0xFFE1E1E4),
+                          color: const Color(0xff1f50ed),
+                          backgroundColor: const Color(0xffe5e9f1),
                           borderRadius: const BorderRadius.all(
                             Radius.circular(8),
                           ),
@@ -1231,7 +1254,7 @@ class _TodaySummaryCard extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: const BorderRadius.all(Radius.circular(8)),
                 ),
-                textStyle: const TextStyle(fontWeight: FontWeight.w900),
+                textStyle: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
           ),
@@ -1266,18 +1289,23 @@ class _SummaryTaskItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = data['title']?.toString() ?? '학습 일정';
     final type = data['type']?.toString() ?? '과제';
-    final detail = data['detail']?.toString() ?? '오늘 학습';
+    final time = data['time']?.toString().trim() ?? '';
+    final detail = [
+      if (time.isNotEmpty) time,
+      if (data['personal_task_id'] == null && data['detail'] != null)
+        data['detail'].toString(),
+    ].join(' · ');
     final status = data['status']?.toString() ?? '예정';
     final dDay = _scheduleDday(data);
     final active = status.contains('진행');
-    final foreground = active ? Colors.white : Colors.black;
+    const foreground = Color(0xff151922);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFF1f50ed) : Colors.white,
+        color: active ? const Color(0xffeff4ff) : Colors.white,
         borderRadius: const BorderRadius.all(Radius.circular(8)),
         border: Border.all(
-          color: active ? const Color(0xFF1f50ed) : const Color(0xFFE0E0E2),
+          color: active ? const Color(0xffcfdaff) : const Color(0xffe5e9f1),
         ),
       ),
       child: Row(
@@ -1293,7 +1321,10 @@ class _SummaryTaskItem extends StatelessWidget {
             ),
             child: Text(
               type,
-              style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
             ),
           ),
           const SizedBox(width: 11),
@@ -1303,22 +1334,22 @@ class _SummaryTaskItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: foreground,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  detail,
-                  maxLines: 1,
+                  detail.isEmpty ? status : detail,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: active ? Colors.white60 : Colors.black45,
-                    fontSize: 10,
+                    color: const Color(0xff586475),
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -1328,9 +1359,9 @@ class _SummaryTaskItem extends StatelessWidget {
             Text(
               dDay,
               style: TextStyle(
-                color: active ? Colors.white70 : Colors.black54,
+                color: const Color(0xff586475),
                 fontSize: 11,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
           if (onDelete != null)
@@ -1341,9 +1372,7 @@ class _SummaryTaskItem extends StatelessWidget {
               tooltip: '일정 삭제',
               onPressed: onDelete,
               icon: Icon(Icons.delete_outline_rounded, color: foreground),
-            )
-          else
-            Icon(Icons.chevron_right_rounded, color: foreground, size: 18),
+            ),
         ],
       ),
     );
@@ -1385,7 +1414,7 @@ class _MonthlyScheduleCard extends StatelessWidget {
                   _monthLabel(selectedDate),
                   style: const TextStyle(
                     fontSize: 24,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1452,6 +1481,7 @@ class _CircleAction extends StatelessWidget {
   /// 작동 원리는 40px 원형 테두리 버튼으로 주간 이전·다음 동작을 제공하는 것이다.
   @override
   Widget build(BuildContext context) => IconButton(
+    tooltip: icon == Icons.chevron_left ? '지난달' : '다음 달',
     onPressed: onTap,
     icon: Icon(icon),
     style: IconButton.styleFrom(
@@ -1491,25 +1521,7 @@ class _ScheduleLoadingCard extends StatelessWidget {
 
 /// 필요한 변수는 날짜다.
 /// 작동 원리는 영문 월과 연도를 시안 상단 레이블 형식으로 변환하는 것이다.
-String _monthLabel(DateTime date) {
-  if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
-    return '${date.year}년 ${date.month}월';
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  return '${months[date.month - 1]} ${date.year}';
-}
+String _monthLabel(DateTime date) => '${date.year}년 ${date.month}월';
 
 /// 필요한 변수는 개인 일정 날짜다.
 /// 작동 원리: API 동기화에 사용하는 로컬 시간대의 YYYY-MM-DD 키를 만든다.

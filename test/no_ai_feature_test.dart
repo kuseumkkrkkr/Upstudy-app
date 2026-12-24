@@ -11,10 +11,10 @@ void main() {
     final widget = Builder(builder: appRoutes()[AppRoutes.tools]!);
     await tester.pumpWidget(MaterialApp(home: widget));
     expect(
-      find.byType(aiflowAiEnabled ? ServerChatPage : StudentLearningToolsPage),
+      find.byType(tutorEnabled ? ServerChatPage : StudentLearningToolsPage),
       findsOneWidget,
     );
-    if (!aiflowAiEnabled) {
+    if (!tutorEnabled) {
       expect(find.byType(ServerChatPage), findsNothing);
       expect(find.text('빠른 노트'), findsOneWidget);
     }

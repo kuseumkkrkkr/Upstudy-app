@@ -560,10 +560,90 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     }
   }
 
-  Future<void> _manual() async {
+  Future<void> _draftQuestion() async {
+    var topic = '';
+    var waiting = false;
+    String? message;
+    final draft = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) => AlertDialog(
+          scrollable: true,
+          title: const Text('AI 문항 초안'),
+          content: SizedBox(
+            width: 460,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '주제와 조건만 Modal로 전송해요. 학생 정보는 입력하지 마세요. 생성한 초안은 검토 후 직접 저장해야 해요.',
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  maxLength: 160,
+                  enabled: !waiting,
+                  maxLines: 3,
+                  onChanged: (v) => update(() => topic = v.trim()),
+                  decoration: const InputDecoration(
+                    labelText: '주제와 조건',
+                    hintText: '예) 두 근의 차를 이용하는 이차방정식',
+                  ),
+                ),
+                if (waiting)
+                  const LinearProgressIndicator(semanticsLabel: '문항 초안 작성 중'),
+                if (message != null)
+                  Text(
+                    message!,
+                    style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('닫기'),
+            ),
+            FilledButton(
+              onPressed: waiting || topic.isEmpty
+                  ? null
+                  : () async {
+                      update(() {
+                        waiting = true;
+                        message = null;
+                      });
+                      try {
+                        final data = await ApiClient.instance.classroom(
+                          '/exam-editor/problems/draft',
+                          data: {'topic': topic},
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx, data);
+                      } catch (e) {
+                        if (ctx.mounted)
+                          update(() {
+                            waiting = false;
+                            message = e.toString().contains('429')
+                                ? 'AI 사용 한도에 도달했어요. 문항 작성은 계속할 수 있어요.'
+                                : '초안을 받지 못했어요. 잠시 후 다시 시도하거나 직접 작성해 주세요.';
+                          });
+                      }
+                    },
+              child: Text(waiting ? '작성 중…' : '초안 만들기'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && draft != null) await _manual(draft);
+  }
+
+  Future<void> _manual([Map<String, dynamic>? draft]) async {
     final form = GlobalKey<FormState>();
-    var text = '', answer = -1, latex = false;
-    final options = List.filled(5, '');
+    var text = draft?['text'] as String? ?? '', answer = -1, latex = false;
+    final options = draft == null
+        ? List.filled(5, '')
+        : List<String>.from(draft['options'] as List);
     bool saving = false;
     String? error;
     final question = await showDialog<Map<String, dynamic>>(
@@ -584,7 +664,15 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (draft != null) ...[
+                          const Text('AI 초안 · 검산한 뒤 정답을 직접 선택하세요.'),
+                          ExpansionTile(
+                            title: const Text('제안된 풀이 확인'),
+                            children: [Text(draft['reason'] as String)],
+                          ),
+                        ],
                         TextFormField(
+                          initialValue: text,
                           decoration: const InputDecoration(labelText: '문제'),
                           maxLines: 3,
                           maxLength: 1500,
@@ -614,6 +702,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                               ),
                               Expanded(
                                 child: TextFormField(
+                                  initialValue: options[i],
                                   decoration: InputDecoration(
                                     labelText: '보기 ${i + 1}',
                                     counterText: '',
@@ -1155,6 +1244,12 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
               primary: true,
             ),
 
+          if (modalTextEnabled)
+            TeacherStudioAction(
+              label: 'AI 초안',
+              icon: Icons.auto_awesome_outlined,
+              onTap: _saving || _deploying ? null : _draftQuestion,
+            ),
           TeacherStudioAction(
             label: '문항 작성',
             primary: _state.items.isEmpty,

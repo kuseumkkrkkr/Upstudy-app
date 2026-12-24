@@ -58,7 +58,7 @@ class TeacherStudioTabStrip extends StatelessWidget {
                                   : FontWeight.w500,
                               color: controller.index == index
                                   ? AppColors.primary
-                                  : Colors.black54,
+                                  : const Color(0xff586475),
                             ),
                           ),
                         ),
@@ -69,7 +69,7 @@ class TeacherStudioTabStrip extends StatelessWidget {
                         height: 3,
                         decoration: BoxDecoration(
                           color: AppColors.primary,
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                     ],
@@ -156,7 +156,7 @@ class TeacherStudioShell extends StatelessWidget {
         if (MediaQuery.viewInsetsOf(context).bottom == 0)
           Ios26TopBar(
             brandColor: AppColors.primary,
-            title: desktop ? '교사 작업실' : 'AIFlow  교사',
+            title: desktop ? '교사 작업실' : 'AIFlow 교사',
             onBack: onBack,
             onMenu: endDrawer == null
                 ? null
@@ -243,36 +243,27 @@ class _StudioHero extends StatelessWidget {
   /// 작동 원리: 설명은 짧게 유지하고 기존 기능 콜백을 큰 핵심 버튼으로 승격한다.
   @override
   Widget build(BuildContext context) {
+    final low = MediaQuery.sizeOf(context).height < 480;
     final copy = Row(
       children: [
-        if (!mobile) ...[
-          Container(color: AppColors.primary, width: 4, height: 42),
-          const SizedBox(width: 14),
-        ],
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!mobile)
-                Text(
-                  eyebrow,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 1.5,
-                    color: Colors.black54,
-                  ),
-                ),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: mobile ? 23 : 28,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
-                ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: low ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: low
+                    ? 17
+                    : mobile
+                    ? 22
+                    : 25,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.7,
+                color: AppColors.ink,
               ),
-            ],
+            ),
           ),
         ),
         Tooltip(
@@ -285,14 +276,19 @@ class _StudioHero extends StatelessWidget {
         ),
       ],
     );
+    // Keep the main task visible on phones even when optional tools are enabled.
+    final ordered = [
+      ...actions.where((action) => action.primary),
+      ...actions.where((action) => !action.primary),
+    ];
     final actionBar = LayoutBuilder(
       builder: (context, space) {
         final count =
             (space.maxWidth / (150 * MediaQuery.textScalerOf(context).scale(1)))
                 .floor()
                 .clamp(1, 4);
-        final visible = actions.length <= count
-            ? actions.length
+        final visible = ordered.length <= count
+            ? ordered.length
             : ((space.maxWidth - 52) /
                       (150 * MediaQuery.textScalerOf(context).scale(1)))
                   .floor()
@@ -300,27 +296,27 @@ class _StudioHero extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final action in actions.take(visible))
+            for (final action in ordered.take(visible))
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: _StudioActionButton(action: action),
                 ),
               ),
-            if (actions.length > visible)
+            if (ordered.length > visible)
               PopupMenuButton<int>(
                 tooltip: '작업 더보기',
-                onSelected: (i) => actions[i].onTap?.call(),
+                onSelected: (i) => ordered[i].onTap?.call(),
                 itemBuilder: (_) => [
-                  for (int i = visible; i < actions.length; i++)
+                  for (int i = visible; i < ordered.length; i++)
                     PopupMenuItem(
                       value: i,
-                      enabled: actions[i].onTap != null,
+                      enabled: ordered[i].onTap != null,
                       child: Row(
                         children: [
-                          Icon(actions[i].icon, size: 20),
+                          Icon(ordered[i].icon, size: 20),
                           const SizedBox(width: 12),
-                          Flexible(child: Text(actions[i].label)),
+                          Flexible(child: Text(ordered[i].label)),
                         ],
                       ),
                     ),
@@ -334,18 +330,26 @@ class _StudioHero extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        mobile ? 18 : 30,
-        mobile ? 3 : 14,
-        mobile ? 18 : 30,
-        mobile ? 12 : 18,
+        mobile ? 16 : 24,
+        low
+            ? 0
+            : mobile
+            ? 4
+            : 14,
+        mobile ? 16 : 24,
+        low
+            ? 4
+            : mobile
+            ? 10
+            : 18,
       ),
-      child: mobile
+      child: mobile && !low
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 copy,
                 if (actions.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   actionBar,
                 ],
               ],
@@ -372,10 +376,14 @@ class _StudioActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = Icon(action.icon, size: 18);
-    final text = Text(
-      action.label,
-      overflow: TextOverflow.ellipsis,
-      maxLines: 1,
+    final text = Tooltip(
+      message: action.label,
+      child: Text(
+        action.label,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+      ),
     );
     return action.primary
         ? FilledButton.icon(onPressed: action.onTap, icon: icon, label: text)
@@ -402,6 +410,7 @@ class _StudioSidebar extends StatelessWidget {
       aiflowAiEnabled ? '문항 제작' : '보유 문항',
     ),
     ('/exam-editor', Icons.view_column_outlined, '시험지 편집'),
+    ('/course-builder', Icons.add_task_rounded, '코스 설계'),
     ('/course-list', Icons.grid_view_rounded, '코스 관리'),
     ('/teacher-documents', Icons.folder_outlined, '문서함'),
     ('/groups', Icons.groups_2_outlined, '그룹 관리'),
@@ -424,19 +433,32 @@ class _StudioSidebar extends StatelessWidget {
           children: [
             if (expanded)
               const Expanded(
-                child: Text(
-                  '  ∑  AIFlow',
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.primary,
-                  ),
+                child: Row(
+                  children: [
+                    SizedBox(width: 8),
+                    Icon(Icons.functions_rounded, color: AppColors.primary),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'AIFlow',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             IconButton(
               onPressed: onToggle,
               tooltip: expanded ? '메뉴 접기' : '메뉴 펼치기',
-              icon: Icon(expanded ? Icons.chevron_left : Icons.chevron_right),
+              icon: Icon(
+                expanded
+                    ? Icons.keyboard_double_arrow_left_rounded
+                    : Icons.keyboard_double_arrow_right_rounded,
+              ),
             ),
           ],
         ),

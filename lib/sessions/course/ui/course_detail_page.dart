@@ -11,7 +11,7 @@ import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
 import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 
-/// HTML 시안의 코스 상세 구조와 실제 수강 상태를 결합하는 화면이다.
+/// 등록 상태와 서버에서 불러온 학습 단계를 한 화면에 표시한다.
 class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({super.key, required this.course});
 
@@ -133,7 +133,6 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   /// 필요한 변수는 최신 코스와 화면 폭이다.
-  /// HTML의 제목·행동·4분할 지표·학습 흐름·정보 순서를 데스크톱과 모바일에 그대로 배치한다.
   @override
   Widget build(BuildContext context) {
     final course = _course;
@@ -146,14 +145,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         : '코스 등록';
     return Scaffold(
       key: const ValueKey('course-detail-screen'),
-      backgroundColor: StudentDensityTokens.background,
+      backgroundColor: Colors.white,
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(
           children: [
             Builder(
               builder: (context) => Ios26TopBar(
-                brandColor: StudentDensityTokens.dark,
+                brandColor: const Color(0xff1f50ed),
                 onMenu: () => Scaffold.of(context).openDrawer(),
                 onTitleTap: () => Navigator.of(context).pushNamedAndRemoveUntil(
                   '/student/dashboard',
@@ -166,6 +165,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 ),
               ),
             ),
+            if (Navigator.canPop(context))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('이전 화면'),
+                ),
+              ),
             Expanded(
               child: _loadingCourse
                   ? const Center(child: CircularProgressIndicator())
@@ -199,16 +207,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                     ],
                                   );
                                 }
-                                return IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Expanded(flex: 7, child: flow),
-                                      const SizedBox(width: 14),
-                                      Expanded(flex: 3, child: info),
-                                    ],
-                                  ),
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(flex: 7, child: flow),
+                                    const SizedBox(width: 14),
+                                    Expanded(flex: 3, child: info),
+                                  ],
                                 );
                               },
                             ),
@@ -246,7 +251,9 @@ class _DetailHeading extends StatelessWidget {
   /// 데스크톱은 행동을 제목 우측에, 모바일은 제목 아래 두 개의 전체 폭 버튼으로 표시한다.
   @override
   Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width <= 780;
+    final mobile =
+        MediaQuery.sizeOf(context).width <= 780 ||
+        MediaQuery.textScalerOf(context).scale(16) > 21;
     final description = course.description.trim().isEmpty
         ? '아래에서 학습 순서를 확인하세요.'
         : course.description;
@@ -268,7 +275,7 @@ class _DetailHeading extends StatelessWidget {
         Text(
           course.title,
           style: TextStyle(
-            fontSize: mobile ? 26 : 36,
+            fontSize: mobile ? 23 : 28,
             height: 1.25,
             letterSpacing: -.8,
             fontWeight: FontWeight.w900,
@@ -285,33 +292,26 @@ class _DetailHeading extends StatelessWidget {
         ),
       ],
     );
-    final buttons = mobile
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-              _DetailButton(
-                label: actionLabel,
-                dark: true,
-                busy: enrolling,
-                onPressed: actionEnabled ? onAction : onPreview,
-              ),
-              const SizedBox(height: 8),
-              _DetailButton(label: '미리보기', onPressed: onPreview),
-            ],
-          )
-        : Row(
-            children: [
-              _DetailButton(
-                label: actionLabel,
-                dark: true,
-                busy: enrolling,
-                onPressed: actionEnabled ? onAction : onPreview,
-              ),
-              const SizedBox(width: 10),
-              _DetailButton(label: '미리보기', onPressed: onPreview),
-            ],
-          );
+    final buttons = Flex(
+      direction: mobile ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: mobile
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.center,
+      children: [
+        if (mobile) const SizedBox(height: 16),
+        _DetailButton(
+          label: course.isDemo ? '미리보기' : actionLabel,
+          dark: true,
+          busy: enrolling,
+          onPressed: actionEnabled ? onAction : onPreview,
+        ),
+        if (actionEnabled) ...[
+          SizedBox(width: mobile ? 0 : 10, height: mobile ? 8 : 0),
+          _DetailButton(label: '미리보기', onPressed: onPreview),
+        ],
+      ],
+    );
     if (mobile) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -342,21 +342,22 @@ class _DetailButton extends StatelessWidget {
   final bool busy;
 
   /// 필요한 변수는 버튼 문구·강조 상태·로딩 상태다.
-  /// HTML의 44px 캡슐 행동을 흑백 표면과 1px 테두리로 재현한다.
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 44,
+      height: 50,
       child: FilledButton(
         onPressed: busy ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: dark ? const Color(0xff1f50ed) : Colors.white,
           foregroundColor: dark ? Colors.white : StudentDensityTokens.ink,
-          disabledBackgroundColor: StudentDensityTokens.dark,
+          disabledBackgroundColor: const Color(0xff839ff8),
           side: dark
               ? BorderSide.none
               : const BorderSide(color: StudentDensityTokens.line),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
         child: busy
@@ -412,14 +413,13 @@ class _LearningFlow extends StatelessWidget {
   final Course course;
 
   /// 필요한 변수는 코스 유닛 목록과 화면 폭이다.
-  /// 최대 네 개의 대표 모듈을 HTML의 첫 행 강조 목록으로 표시한다.
   @override
   Widget build(BuildContext context) {
     final mobile = MediaQuery.sizeOf(context).width <= 780;
     final units = course.units;
     return StudentDensitySurface(
-      radius: mobile ? 24 : 28,
-      padding: EdgeInsets.all(mobile ? 20 : 20),
+      radius: 16,
+      padding: EdgeInsets.all(mobile ? 14 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -428,7 +428,7 @@ class _LearningFlow extends StatelessWidget {
               const Expanded(
                 child: Text(
                   '학습 흐름',
-                  style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
                 ),
               ),
               _Pill('${course.units.length}단계'),
@@ -463,38 +463,29 @@ class _UnitRow extends StatelessWidget {
   final int index;
   final bool active;
 
-  /// 필요한 변수는 유닛·순번·강조 여부다.
-  /// 첫 학습만 검은 배경과 재생 아이콘을 사용하고 나머지는 흰 테두리 행으로 표시한다.
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 72),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: active ? StudentDensityTokens.dark : Colors.white,
-        border: active ? null : Border.all(color: StudentDensityTokens.line),
-        borderRadius: BorderRadius.zero,
-      ),
+    final completed = unit.status == CourseUnitStatus.completed;
+    final detail = unit.detail;
+    final pass = detail is Map ? detail['pass_rate'] : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: active ? Colors.white : StudentDensityTokens.surfaceMuted,
-              border: Border.all(color: StudentDensityTokens.line),
-              borderRadius: BorderRadius.zero,
-            ),
-            alignment: Alignment.center,
-            child: active
-                ? const Icon(
-                    Icons.play_arrow_rounded,
-                    size: 30,
-                    color: StudentDensityTokens.ink,
-                  )
-                : const Text(
-                    '·',
-                    style: TextStyle(fontWeight: FontWeight.w900),
+          CircleAvatar(
+            radius: 17,
+            backgroundColor: active
+                ? const Color(0xff1f50ed)
+                : const Color(0xffeff4ff),
+            foregroundColor: active ? Colors.white : const Color(0xff1f50ed),
+            child: completed
+                ? const Icon(Icons.check_rounded, size: 20)
+                : Text(
+                    '${index + 1}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
           ),
           const SizedBox(width: 12),
@@ -503,27 +494,29 @@ class _UnitRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${(index + 1).toString().padLeft(2, '0')} · ${unit.title}',
-                  style: TextStyle(
-                    color: active ? Colors.white : StudentDensityTokens.ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                  unit.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _unitSubtitle(unit),
-                  style: TextStyle(
-                    color: active ? Colors.white60 : StudentDensityTokens.muted,
-                    fontSize: 12,
+                  [
+                    _unitSubtitle(unit),
+                    if (pass != null && unit.type != 'level_test')
+                      '정답률 $pass% 이상',
+                    if (completed) '완료',
+                  ].join(' · '),
+                  style: const TextStyle(
+                    color: Color(0xff586475),
+                    fontSize: 14,
+                    height: 1.45,
                   ),
                 ),
               ],
             ),
-          ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: active ? Colors.white : StudentDensityTokens.ink,
           ),
         ],
       ),
@@ -537,7 +530,6 @@ class _CourseInfo extends StatelessWidget {
   final Course course;
 
   /// 필요한 변수는 코스 태그와 학년·과목 메타다.
-  /// HTML 오른쪽 정보 카드의 설명·태그·runtime 안내를 작은 세로 묶음으로 표시한다.
   @override
   Widget build(BuildContext context) {
     final tags = course.focusTags.isEmpty
@@ -547,14 +539,14 @@ class _CourseInfo extends StatelessWidget {
               .map((tag) => tag.startsWith('#') ? tag : '#$tag')
               .toList();
     return StudentDensitySurface(
-      radius: 28,
+      radius: 16,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             '코스 정보',
-            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -568,7 +560,7 @@ class _CourseInfo extends StatelessWidget {
             decoration: BoxDecoration(
               color: StudentDensityTokens.surfaceMuted,
               border: Border.all(color: StudentDensityTokens.line),
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: const Text(
               '코스에서 학습을 마치면 내 진도에 반영돼요.',
@@ -599,12 +591,12 @@ class _Pill extends StatelessWidget {
       decoration: BoxDecoration(
         color: StudentDensityTokens.surfaceMuted,
         border: Border.all(color: StudentDensityTokens.line),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: 10,
+          fontSize: 13,
           color: StudentDensityTokens.muted,
           fontWeight: FontWeight.w800,
         ),
@@ -614,7 +606,6 @@ class _Pill extends StatelessWidget {
 }
 
 /// 필요한 변수는 코스 유닛의 상세 type과 설정값이다.
-/// 교재·문제·레벨 테스트·시험을 HTML 목록의 짧은 보조 문구로 변환한다.
 String _unitSubtitle(CourseUnit unit) {
   final detail = unit.detail;
   final type = detail is Map
@@ -627,7 +618,10 @@ String _unitSubtitle(CourseUnit unit) {
 
   return switch (type) {
     'textbook_view' => label('교재', 'min_minutes', '분 이상'),
-    'problem_solve' => label('문제 풀이', 'question_count', '문항'),
+    'problem_solve' =>
+      detail is Map && detail['problem_ids'] is List
+          ? '문제 풀이 · ${(detail['problem_ids'] as List).length}문항'
+          : label('문제 풀이', 'question_count', '문항'),
     'level_test' => label('레벨 테스트', 'pass_rate', '% 이상'),
     'exam_solve' => label('시험', 'question_count', '문항'),
     _ => '학습 단계',

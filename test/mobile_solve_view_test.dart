@@ -97,6 +97,7 @@ void main() {
       findsNothing,
     );
     expect(find.text('펜'), findsNothing);
+    expect(find.text('풀이 노트'), findsOneWidget);
 
     await tester.tap(find.text('2'));
     await tester.pump();

@@ -7,13 +7,13 @@ function mountWorkspace(key) {
   const root = $('desk'), pad = $('paper');
   root.classList.add('workplane');
   root.insertAdjacentHTML('beforebegin', `<div id="workspaceTools" role="group" aria-label="풀이 화면">
-    <button type="button" data-pane="both">함께</button>
+    <button type="button" data-pane="both" aria-label="문제와 필기 함께 보기">함께</button>
     <button type="button" data-pane="task">문제만</button>
     <button type="button" data-pane="ink">필기만</button>
     <button type="button" id="swapSides" title="문제와 필기 위치 바꾸기">⇄ 위치 바꾸기</button>
   </div>`);
   root.insertAdjacentHTML('beforeend', `<div id="divider" tabindex="0" role="separator"
-    aria-label="문제 영역 크기" aria-valuemin="28" aria-valuemax="72" aria-controls="problem paper"></div>`);
+    aria-label="문제 영역 크기" title="끌어서 크기 조절 · 두 번 누르면 초기화" aria-valuemin="28" aria-valuemax="72" aria-controls="problem paper"></div>`);
   const grip = $('divider'), buttons = $('workspaceTools').querySelectorAll('[data-pane]');
   const wide = matchMedia('(min-width: 850px), (min-width: 660px) and (max-height: 480px)');
   function arrange() {
@@ -27,6 +27,8 @@ function mountWorkspace(key) {
     grip.setAttribute('aria-valuetext', '문제 ' + share + '%');
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.pane === layoutMode));
     $('swapSides').hidden = layoutMode !== 'both';
+    $('swapSides').textContent = (wide.matches ? '⇄' : '⇅') + ' 위치 바꾸기';
+    $('swapSides').setAttribute('aria-pressed',String(reversed));
   }
   for (const b of buttons) b.onclick = () => { layoutMode = b.dataset.pane; arrange(); };
   $('swapSides').onclick = () => { reversed = !reversed; arrange(); };
@@ -48,7 +50,11 @@ function mountWorkspace(key) {
   grip.ondblclick = () => { splitRatio = null; arrange(); };
   grip.onkeydown = e => {
     const step = {ArrowLeft:-4, ArrowRight:4, ArrowUp:-4, ArrowDown:4}[e.key];
-    if (!step && e.key !== 'Enter') return;
+    if (!step && !['Enter','Home','End'].includes(e.key)) return;
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      return size(e.key === 'Home' ? 28 : 72);
+    }
     e.preventDefault();
     if (!step) grip.ondblclick();
     else size(Number(grip.getAttribute('aria-valuenow')) + (reversed ? -step : step));

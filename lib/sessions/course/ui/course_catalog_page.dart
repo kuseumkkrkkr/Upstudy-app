@@ -10,6 +10,7 @@ import 'package:s11/shared/services/api/course_service.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
+import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 
 enum CourseEntryTarget { learning, detail }
 
@@ -100,6 +101,18 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
     }.values.toList();
   }
 
+  static const _muted = Color(0xff586475);
+  static const _border = Color(0xffe5e9f1);
+  static const _ink = Color(0xff151922);
+
+  void _resetSearch({bool resetFilter = false}) {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      if (resetFilter) _filter = '전체';
+    });
+  }
+
   Widget _catalog(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -109,8 +122,12 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
           children: [
             Builder(
               builder: (ctx) => Ios26TopBar(
-                brandColor: Colors.black,
+                brandColor: _blue,
                 showLevelIndicator: false,
+                items: studentTopNavItems(
+                  ctx,
+                  active: StudentTopDestination.courses,
+                ),
                 onMenu: () => Scaffold.of(ctx).openDrawer(),
                 onTitleTap: () => Navigator.pushNamedAndRemoveUntil(
                   context,
@@ -122,16 +139,43 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 840),
+                  constraints: const BoxConstraints(maxWidth: 880),
                   child: FutureBuilder<List<Course>>(
                     future: _future,
                     builder: (context, snap) {
-                      if (snap.hasError)
+                      if (snap.hasError) {
                         return Center(
-                          child: _MobileCourseLoadErrorRow(onRetry: _load),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.cloud_off_outlined,
+                                size: 32,
+                                color: _muted,
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                '코스를 불러오지 못했어요',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: _load,
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: const Text('다시 시도'),
+                              ),
+                            ],
+                          ),
                         );
+                      }
                       if (!snap.hasData)
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            semanticsLabel: '코스 불러오는 중',
+                          ),
+                        );
                       final courses = snap.data!;
                       final active = courses
                           .where((c) => c.isEnrolled && !c.isCompleted)
@@ -140,247 +184,34 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
                           .where(
                             (c) =>
                                 _matchesFilter(c, null) &&
-                                (_query.isEmpty ||
-                                    _matchesKeyword(c, _query) ||
+                                (_matchesKeyword(c, _query) ||
                                     c.level.contains(_query)),
                           )
                           .toList();
                       return RefreshIndicator(
                         onRefresh: () async {
                           _load();
-                          await _future;
+                          try {
+                            await _future;
+                          } catch (_) {
+                            // The FutureBuilder owns the visible error and retry action.
+                          }
                         },
                         child: ListView.builder(
+                          key: const PageStorageKey('classroom-catalog'),
                           physics: const AlwaysScrollableScrollPhysics(),
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.fromLTRB(18, 14, 18, 36),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
                           itemCount: 1 + visible.length,
                           itemBuilder: (context, i) {
                             if (i == 0)
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Expanded(
-                                        child: Text(
-                                          '코스',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 27,
-                                          ),
-                                        ),
-                                      ),
-                                      if (active.isNotEmpty)
-                                        TextButton.icon(
-                                          onPressed: () =>
-                                              _showMobileCourseAnalysis(active),
-                                          icon: const Icon(Icons.bar_chart),
-                                          label: const Text('진도 보기'),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _searchController,
-                                    onChanged: (v) =>
-                                        setState(() => _query = v.trim()),
-                                    decoration: InputDecoration(
-                                      hintText: '단원, 과목, 난이도 검색',
-                                      prefixIcon: const Icon(Icons.search),
-                                      suffixIcon: _searchController.text.isEmpty
-                                          ? null
-                                          : IconButton(
-                                              tooltip: '검색 지우기',
-                                              icon: const Icon(Icons.clear),
-                                              onPressed: () => setState(() {
-                                                _searchController.clear();
-                                                _query = '';
-                                              }),
-                                            ),
-                                      filled: true,
-                                      fillColor: const Color(0xfff5f6f8),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: [
-                                        for (final name in [
-                                          '전체',
-                                          '수강 중',
-                                          '완료 코스',
-                                          '배정됨',
-                                          '추천',
-                                        ])
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              right: 6,
-                                            ),
-                                            child: ChoiceChip(
-                                              label: Text(name),
-                                              selected: _filter == name,
-                                              showCheckmark: false,
-                                              selectedColor: _blue,
-                                              labelStyle: TextStyle(
-                                                color: _filter == name
-                                                    ? Colors.white
-                                                    : Colors.black,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                              onSelected: (_) => setState(
-                                                () => _filter = name,
-                                              ),
-                                            ),
-                                          ),
-                                        if (courses.any(
-                                          (c) => c.focusTags.isNotEmpty,
-                                        ))
-                                          PopupMenuButton<String>(
-                                            tooltip: '태그로 찾기',
-                                            icon: const Icon(Icons.tune),
-                                            onSelected: (t) => setState(() {
-                                              _query = t;
-                                              _searchController.text = t;
-                                            }),
-                                            itemBuilder: (_) => [
-                                              for (final t
-                                                  in courses
-                                                      .expand(
-                                                        (c) => c.focusTags,
-                                                      )
-                                                      .toSet())
-                                                PopupMenuItem(
-                                                  value: t,
-                                                  child: Text(t),
-                                                ),
-                                            ],
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Text(
-                                    '$_filter · ${visible.length}개',
-                                    style: const TextStyle(
-                                      color: _blue,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  if (visible.isEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 32,
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          const Text('조건에 맞는 코스가 없어요.'),
-                                          TextButton(
-                                            onPressed: () => setState(() {
-                                              _searchController.clear();
-                                              _query = '';
-                                              _filter = '전체';
-                                              _tag = null;
-                                              _subjectName = null;
-                                            }),
-                                            child: const Text('전체 코스 보기'),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                ],
+                              return _catalogTools(
+                                courses,
+                                active,
+                                visible.length,
                               );
-                            final c = visible[i - 1];
-                            final percent = (c.progress.clamp(0, 1) * 100)
-                                .round();
-                            return Container(
-                              decoration: const BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(color: Color(0xffe8e8ec)),
-                                ),
-                              ),
-                              child: InkWell(
-                                onTap: () => _openCourse(c),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              c.title,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 18,
-                                                height: 1.35,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 6),
-                                            Text(
-                                              [
-                                                if (c.isCompleted)
-                                                  '완료'
-                                                else if (c.isEnrolled)
-                                                  '수강 중 $percent%',
-                                                if (c.level.isNotEmpty) c.level,
-                                                if (c.units.isNotEmpty)
-                                                  '${c.units.length}단계',
-                                                if (c.duration.isNotEmpty)
-                                                  c.duration,
-                                              ].join(' · '),
-                                              style: const TextStyle(
-                                                color: Color(0xff50535b),
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            if (c.isEnrolled &&
-                                                !c.isCompleted) ...[
-                                              const SizedBox(height: 10),
-                                              // Progress is already announced in the row label.
-                                              ExcludeSemantics(
-                                                child: LinearProgressIndicator(
-                                                  value: c.progress.clamp(
-                                                    0.0,
-                                                    1.0,
-                                                  ),
-                                                  color: _blue,
-                                                  backgroundColor: const Color(
-                                                    0xffedeff4,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Icon(
-                                        c.isCompleted
-                                            ? Icons.check_circle_outline
-                                            : c.isEnrolled
-                                            ? Icons.play_circle_fill
-                                            : Icons.chevron_right,
-                                        color: c.isEnrolled
-                                            ? _blue
-                                            : Colors.black54,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
+                            return _classroomCourse(visible[i - 1]);
                           },
                         ),
                       );
@@ -390,6 +221,272 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _catalogTools(List<Course> courses, List<Course> active, int count) {
+    final tags =
+        courses
+            .expand((c) => c.focusTags)
+            .where((t) => t.trim().isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (Navigator.canPop(context))
+              IconButton(
+                tooltip: '이전 화면',
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+            const Expanded(
+              child: Text(
+                '코스',
+                style: TextStyle(
+                  color: _ink,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 24,
+                  letterSpacing: -.8,
+                ),
+              ),
+            ),
+            if (active.isNotEmpty)
+              TextButton.icon(
+                onPressed: () => _showMobileCourseAnalysis(active),
+                icon: const Icon(Icons.bar_chart_rounded, size: 20),
+                label: const Text('진도 보기'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _query = v.trim()),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: '단원, 과목, 난이도 검색',
+                  hintStyle: const TextStyle(fontSize: 14, color: _muted),
+                  prefixIcon: const Icon(Icons.search_rounded, color: _muted),
+                  suffixIcon: _searchController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: '검색 지우기',
+                          icon: const Icon(Icons.clear),
+                          onPressed: _resetSearch,
+                        ),
+                  filled: true,
+                  fillColor: const Color(0xfff5f7fb),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+            if (tags.isNotEmpty)
+              PopupMenuButton<String>(
+                tooltip: '태그로 찾기',
+                icon: const Icon(Icons.sell_outlined, color: _blue),
+                onSelected: (t) => setState(() {
+                  _query = t;
+                  _searchController.text = t;
+                }),
+                itemBuilder: (_) => [
+                  for (final t in tags) PopupMenuItem(value: t, child: Text(t)),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 4,
+          children: [
+            for (final name in const ['전체', '수강 중', '완료 코스', '배정됨', '추천'])
+              Semantics(
+                selected: _filter == name,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    backgroundColor: _filter == name
+                        ? const Color(0xffedf2ff)
+                        : Colors.white,
+                    foregroundColor: _filter == name ? _blue : _muted,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onPressed: () => setState(() => _filter = name),
+                  child: Text(name),
+                ),
+              ),
+          ],
+        ),
+        if (count == 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Column(
+              children: [
+                Text(
+                  courses.isEmpty ? '등록된 코스가 없어요.' : '조건에 맞는 코스가 없어요.',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (courses.isNotEmpty)
+                  TextButton(
+                    onPressed: () => _resetSearch(resetFilter: true),
+                    child: const Text('전체 코스 보기'),
+                  )
+                else
+                  TextButton(onPressed: _load, child: const Text('새로고침')),
+              ],
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                '$_filter · $count개',
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _classroomCourse(Course c) {
+    final active = c.isEnrolled && !c.isCompleted;
+    final progress = c.progress.clamp(0.0, 1.0);
+    final heading = c.title.replaceFirst(RegExp(r'^수학 실험실 · '), '');
+    final details = [
+      if (c.isCompleted)
+        '완료'
+      else if (c.status == 'assigned')
+        '배정됨'
+      else if (active)
+        '수강 중',
+      if (c.level.isNotEmpty) c.level,
+      if (c.units.isNotEmpty) '${c.units.length}단계',
+      if (c.duration.isNotEmpty) c.duration,
+    ].join(' · ');
+    return Padding(
+      key: ValueKey('classroom-course-${c.id}'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: active ? const Color(0xffdce6ff) : _border),
+        ),
+        color: active ? const Color(0xfff3f6ff) : Colors.white,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openCourse(c),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            heading,
+                            style: const TextStyle(
+                              color: _ink,
+                              fontSize: 17,
+                              height: 1.38,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -.3,
+                            ),
+                          ),
+                          if (details.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              details,
+                              style: const TextStyle(
+                                color: _muted,
+                                fontSize: 14,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Icon(
+                      c.isCompleted
+                          ? Icons.check_circle_outline_rounded
+                          : active
+                          ? Icons.play_circle_fill_rounded
+                          : Icons.chevron_right_rounded,
+                      semanticLabel: active ? '학습 열기' : '상세 보기',
+                      size: active ? 28 : 22,
+                      color: c.isEnrolled ? _blue : _muted,
+                    ),
+                  ],
+                ),
+                if (active) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ExcludeSemantics(
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            color: _blue,
+                            backgroundColor: const Color(0xffdce5fb),
+                            minHeight: 5,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        '${(progress * 100).round()}%',
+                        style: const TextStyle(
+                          color: _blue,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -430,7 +527,7 @@ class _CourseCatalogPageState extends State<CourseCatalogPage> {
   /// 작동 원리: 추천 기준이 실제로 달라졌을 때만 코스 피드를 다시 요청한다.
   void _handleRatingChange() {
     final next = _currentRecommendOvr();
-    if ((_lastRecommend ?? -1) != next) _load();
+    if (_lastRecommend != next) _load();
   }
 
   /// 필요한 변수는 현재 레이팅 저장소 값이다.
@@ -1625,59 +1722,82 @@ int _averageProgress(List<Course> courses) {
 
 class _MobileCourseAnalysisSheet extends StatelessWidget {
   const _MobileCourseAnalysisSheet({required this.courses});
-
   final List<Course> courses;
 
   @override
   Widget build(BuildContext context) => FractionallySizedBox(
-    heightFactor: .72,
+    heightFactor: .75,
     child: Material(
       key: const ValueKey('course-mobile-analysis-sheet'),
-      color: StudentDensityTokens.surface,
-      shape: const RoundedRectangleBorder(),
+      color: Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: Column(
           children: [
             _MobileCourseSheetHeader(
               title: '코스 진행 분석',
-              onClose: () => Navigator.of(context).pop(),
-            ),
-            Container(
-              padding: const EdgeInsets.all(18),
-              color: StudentDensityTokens.dark,
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      '보유한 코스의 진행 상태를 비교합니다.',
-                      style: TextStyle(color: Colors.white70, fontSize: 10),
-                    ),
-                  ),
-                  Text(
-                    '${_averageProgress(courses)}%',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
+              onClose: () => Navigator.pop(context),
             ),
             Expanded(
               child: courses.isEmpty
-                  ? const Center(
-                      child: Text(
-                        '분석할 진행 중 코스가 없어요',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    )
+                  ? const Center(child: Text('분석할 진행 중 코스가 없어요'))
                   : ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
                       children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xffedf2ff),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            '수강 중 ${courses.length}개 · 평균 진도 ${_averageProgress(courses)}%',
+                            style: const TextStyle(
+                              color: Color(0xff1f50ed),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
                         for (final course in courses)
-                          _MobileCourseAnalysisRow(course: course),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        course.title,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '${(course.progress.clamp(0, 1) * 100).round()}%',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                LinearProgressIndicator(
+                                  value: course.progress.clamp(0.0, 1.0),
+                                  minHeight: 5,
+                                  borderRadius: BorderRadius.circular(4),
+                                  color: const Color(0xff1f50ed),
+                                  backgroundColor: const Color(0xffe5e9f1),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
             ),
@@ -1686,46 +1806,6 @@ class _MobileCourseAnalysisSheet extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _MobileCourseAnalysisRow extends StatelessWidget {
-  const _MobileCourseAnalysisRow({required this.course});
-
-  final Course course;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = course.progress.clamp(0.0, 1.0);
-    return SizedBox(
-      height: 60,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              course.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
-            ),
-          ),
-          SizedBox(
-            width: 96,
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 4,
-              color: StudentDensityTokens.dark,
-              backgroundColor: StudentDensityTokens.surfaceMuted,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            '${(progress * 100).round()}%',
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _AtlasMobileCourseGroup extends StatelessWidget {

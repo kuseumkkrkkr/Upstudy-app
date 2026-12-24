@@ -17,23 +17,20 @@ void main() {
       find.byKey(const ValueKey('mobile-social-messages')),
       findsOneWidget,
     );
+    final top = find.byKey(const ValueKey('mobile-social-topbar'));
+    final tabs = find.byKey(const ValueKey('mobile-social-tabs'));
     expect(
-      tester.getRect(find.byKey(const ValueKey('mobile-social-topbar'))),
-      const Rect.fromLTWH(0, 0, 390, 64),
+      tester.getBottomLeft(top).dy,
+      lessThanOrEqualTo(tester.getTopLeft(tabs).dy),
     );
-    expect(
-      tester.getRect(find.byKey(const ValueKey('mobile-social-tabs'))),
-      const Rect.fromLTWH(0, 64, 390, 52),
-    );
-    expect(
-      tester.getRect(find.byType(MobileStudentBottomAppBar)).top,
-      closeTo(778, 2),
-    );
+    expect(tester.getSize(tabs).height, greaterThanOrEqualTo(44));
+    expect(find.byKey(const ValueKey('student-mobile-menu')), findsOneWidget);
+    expect(find.byType(MobileStudentBottomAppBar), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('mobile-social-tab-1')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('mobile-social-friends')), findsOneWidget);
-    expect(find.byTooltip('친구 찾기'), findsOneWidget);
+    expect(find.text('친구 찾기').hitTestable(), findsOneWidget);
     expect(find.text('친구 추가'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('mobile-friend-requests-open')));

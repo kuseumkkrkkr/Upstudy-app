@@ -72,3 +72,19 @@ li small,.empty{color:var(--muted);font-size:14px}
  #entry{box-shadow:none}
 }
 @media(max-width:360px){.bar,main{width:calc(100% - 24px)}.bar{gap:8px}.bar span{padding-left:8px}.actions{gap:6px}}
+
+/* Preserve readable labels and touch targets on narrow or zoomed screens. */
+#children { min-height: 48px; text-align: left }
+#children:disabled { cursor: wait }
+#children:focus-visible, #credential:focus-visible { border-color: var(--blue) }
+#dashboard .columns section { scroll-margin-top: 12px }
+#dashboard .columns li strong { overflow-wrap: anywhere; min-width: 0 }
+#dashboard .columns li small { font-variant-numeric: tabular-nums }
+#dashboard .columns .empty { padding-block: 16px; line-height: 1.65 }
+#dashboard .privacy { padding-block: 10px; line-height: 1.65 }
+#entry summary { min-height: 46px; color: var(--blue) }
+@media(max-width: 380px) {
+  #dashboard .actions label { flex-basis: 100% }
+  #dashboard .actions { gap: 6px 10px }
+  #hint { margin-bottom: 20px }
+}

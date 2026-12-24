@@ -132,7 +132,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
     await showTeacherAdaptivePanel<void>(
       context: context,
       eyebrow: 'DOCUMENT INSPECTOR',
-      title: _text(document['title'], '교재 상세'),
+      title: '교재 정보',
       description: '수업에 연결하기 전에 문서 정보와 권한 상태를 확인합니다.',
       icon: Icons.description_outlined,
       maxWidth: 620,
@@ -164,7 +164,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         child: ClipRRect(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           child: ColoredBox(color: Colors.white, child: _buildBody()),
         ),
       ),
@@ -172,7 +172,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
   }
 
   /// 필요 변수: 로딩 상태, 폴더 목록, 검색어와 선택 교재.
-  /// 작동 원리: PC는 분류·목록·상세 3열을 유지하고 모바일은 분류를 가로 캡슐로 전환한다.
+  /// 작동 원리: PC는 분류·목록·상세 3열을 유지하고 모바일은 현재 분류와 문서 수를 보여주고 메뉴에서 분류를 바꾼다.
   Widget _buildBody() {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -187,27 +187,72 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
         if (compact) {
           return Column(
             children: [
-              SizedBox(
-                height: 58,
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _folders.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 7),
-                  itemBuilder: (context, index) {
-                    final folder = _folders[index];
-                    final active = folder == _selectedFolder;
-                    return _FolderCapsule(
-                      label: folder,
-                      active: active,
-                      onTap: () => _selectFolder(folder),
-                    );
-                  },
-                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                child: _DocumentSearchField(controller: _searchController),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-                child: _DocumentSearchField(controller: _searchController),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PopupMenuButton<String>(
+                        tooltip: '분류 선택',
+                        initialValue: _selectedFolder,
+                        onSelected: _selectFolder,
+                        itemBuilder: (_) => [
+                          for (final f in _folders)
+                            PopupMenuItem(value: f, child: Text(f)),
+                        ],
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 46),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.folder_outlined,
+                                size: 19,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _selectedFolder,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.expand_more_rounded,
+                                color: AppColors.primary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        '교재 ${_filteredDocuments.length}개',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Expanded(child: _buildDocumentList()),
             ],
@@ -253,9 +298,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                _documents.isEmpty ? '아직 등록한 교재가 없습니다.' : '조건에 맞는 교재가 없습니다.',
-              ),
+              Text(_documents.isEmpty ? '아직 등록한 교재가 없어요.' : '조건에 맞는 교재가 없어요.'),
               if (_documents.isNotEmpty)
                 TextButton(
                   onPressed: () {
@@ -296,59 +339,30 @@ class _DocumentSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      textInputAction: TextInputAction.search,
       decoration: InputDecoration(
+        suffixIcon: controller.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: '검색 지우기',
+                onPressed: controller.clear,
+                icon: const Icon(Icons.clear_rounded),
+              ),
         hintText: '교재명, 태그, 폴더 검색',
         prefixIcon: const Icon(Icons.search_rounded, color: Colors.black54),
         filled: true,
         fillColor: const Color(0xFFF4F4F6),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           borderSide: const BorderSide(color: Color(0xFFE2E2E6)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: const BorderSide(color: Colors.black, width: 1.5),
-        ),
-      ),
-    );
-  }
-}
-
-/// 필요 변수: 폴더명, 선택 여부, 선택 콜백.
-/// 작동 원리: 좁은 화면에서 고정 레일 대신 가로 스크롤 가능한 캡슐 필터를 제공한다.
-class _FolderCapsule extends StatelessWidget {
-  const _FolderCapsule({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: active ? Colors.black : const Color(0xFFF3F3F5),
-      borderRadius: BorderRadius.zero,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.zero,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: active ? Colors.white : Colors.black,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );
@@ -383,7 +397,7 @@ class _FolderRail extends StatelessWidget {
               '분류',
               style: TextStyle(
                 color: kCourseGreen,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -395,7 +409,7 @@ class _FolderRail extends StatelessWidget {
                 final folder = folders[index];
                 final active = folder == selectedFolder;
                 return InkWell(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   onTap: () => onChanged(folder),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -403,13 +417,11 @@ class _FolderRail extends StatelessWidget {
                       vertical: 11,
                     ),
                     decoration: BoxDecoration(
-                      color: active
-                          ? kCourseGreen.withValues(alpha: 0.10)
-                          : Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      color: active ? AppColors.surfaceMuted : Colors.white,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       border: Border.all(
                         color: active
-                            ? kCourseGreen.withValues(alpha: 0.14)
+                            ? AppColors.border
                             : AppColors.surfaceBorder,
                       ),
                     ),
@@ -431,7 +443,7 @@ class _FolderRail extends StatelessWidget {
                             style: TextStyle(
                               color: kCourseGreen,
                               fontWeight: active
-                                  ? FontWeight.w900
+                                  ? FontWeight.w700
                                   : FontWeight.w600,
                             ),
                           ),
@@ -477,7 +489,7 @@ class _DocumentTile extends StatelessWidget {
     final title = _text(document['title'], '제목 없음');
     final subtitle = _text(document['subtitle'], '설명 없음');
     final category = _text(document['category'], '미분류');
-    final id = _text(document['textbook_id'], _text(document['id'], '-'));
+
     final minutes = _int(
       document['duration_minutes'] ?? document['min_minutes'],
     );
@@ -485,7 +497,7 @@ class _DocumentTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         onTap: onTap,
         child: Ios26FrostedCard(
           radius: 22,
@@ -493,11 +505,11 @@ class _DocumentTile extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: kCourseLightGreen.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 child: const Icon(
                   Icons.auto_stories_rounded,
@@ -514,12 +526,12 @@ class _DocumentTile extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: kCourseGreen,
                               fontSize: 16,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -537,8 +549,8 @@ class _DocumentTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.black.withValues(alpha: 0.58),
-                        fontSize: 12,
+                        color: const Color(0xff586475),
+                        fontSize: 14,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -551,7 +563,6 @@ class _DocumentTile extends StatelessWidget {
                           label: minutes > 0 ? '$minutes분' : '시간 미지정',
                           icon: Icons.timer_outlined,
                         ),
-                        _MiniChip(label: id, icon: Icons.key_rounded),
                       ],
                     ),
                   ],
@@ -579,7 +590,7 @@ class _MiniChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: const Color(0xFFF2F2F4),
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: Row(
@@ -587,10 +598,11 @@ class _MiniChip extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: kCourseGreen),
           const SizedBox(width: 4),
-          Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -662,7 +674,7 @@ class _GuideStep extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -670,7 +682,7 @@ class _GuideStep extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontSize: 12, height: 1.35),
+              style: const TextStyle(fontSize: 14, height: 1.35),
             ),
           ),
         ],
@@ -735,7 +747,7 @@ class _DocumentDetail extends StatelessWidget {
             style: const TextStyle(
               color: kCourseGreen,
               fontSize: 20,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
@@ -757,9 +769,9 @@ class _DocumentDetail extends StatelessWidget {
             label: '최소 시간',
             value: minMinutes > 0 ? '$minMinutes분' : '미지정',
           ),
-          const _DetailRow(label: '저장 방식', value: '권한 참조'),
+
           const SizedBox(height: 14),
-          const Text('태그', style: TextStyle(fontWeight: FontWeight.w900)),
+          const Text('태그', style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -791,7 +803,7 @@ class _PanelHeader extends StatelessWidget {
           style: const TextStyle(
             color: kCourseGreen,
             fontSize: 16,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -816,7 +828,7 @@ class _DetailRow extends StatelessWidget {
               label,
               style: TextStyle(
                 color: Colors.black.withValues(alpha: 0.56),
-                fontSize: 12,
+                fontSize: 14,
               ),
             ),
           ),

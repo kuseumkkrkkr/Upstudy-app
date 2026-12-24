@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:s11/shared/services/math_lab.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:s11/shared/data/models/course.dart';
 import 'package:s11/shared/data/models/course_module_config.dart';
@@ -12,30 +11,20 @@ import 'package:s11/sessions/course/ui/widgets/level_test_widget.dart';
 import 'package:s11/sessions/tryout_solve/legacy_entry/tryout.dart';
 import 'package:s11/sessions/exam_paper/session/exam_paper_page.dart';
 import 'package:s11/sessions/course/ui/course_catalog_page.dart';
-import 'package:s11/sessions/course/ui/course_html_dialogs.dart';
+
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
 import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 import 'teacher_course_textbook_reader_page.dart';
 
-const _green = StudentDensityTokens.ink;
-const _lightGreen = StudentDensityTokens.dark;
-const _bgGrey = StudentDensityTokens.surfaceMuted;
-const _shadow = BoxShadow(
-  blurRadius: 6,
-  color: Color(0x1A000000),
-  offset: Offset(0, 3),
-);
+const _blue = Color(0xff1f50ed);
+const _soft = Color(0xffeff4ff);
+const _muted = Color(0xff586475);
+const _ink = Color(0xff151922);
+const _border = Color(0xffe5e9f1);
 
 int _courseNumber(Course course) => course.id.hashCode & 0xFFFF;
-
-/// 780px 모바일 셸과 넓은 PC 셸 사이에서는 표면 내부만 압축한다.
-/// 상단 PC 네비게이션과 실제 코스·미션 상태는 그대로 유지한다.
-bool _isCourseLearningCompactDesktop(BuildContext context) {
-  final width = MediaQuery.sizeOf(context).width;
-  return width > StudentDensityTokens.mobileBreakpoint && width < 1024;
-}
 
 /// 필요한 변수는 숫자 또는 문자열 형태로 온 서버 값과 기본값이다.
 /// 작동 원리: 비정상 값을 기본값으로 바꾸고 음수 시간을 막아 화면 계산이 안전하게 유지되도록 한다.
@@ -130,18 +119,11 @@ String _courseDisplaySummary(Course course) {
   return '${course.title} 학습 코스';
 }
 
-/// 필요한 변수는 단원 상태가 포함된 코스다.
-/// 작동 원리: 진행 중 단원, 수강 가능한 첫 단원, 첫 단원 순서로 현재 위치를 결정한다.
 int _currentCourseUnitIndex(Course course) {
-  if (course.units.isEmpty) return -1;
-  var index = course.units.indexWhere(
+  if (course.isCompleted) return -1;
+  return course.units.indexWhere(
     (unit) => unit.status == CourseUnitStatus.active,
   );
-  if (index >= 0) return index;
-  index = course.units.indexWhere(
-    (unit) => unit.status != CourseUnitStatus.locked,
-  );
-  return index >= 0 ? index : 0;
 }
 
 /// 필요한 변수는 미션 행동명과 미션 상세 유형이다.
@@ -257,6 +239,7 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
     CourseUnit unit,
     CourseUnitMission mission,
   ) async {
+    if (unit.status == CourseUnitStatus.locked) return;
     final detail = mission.detail;
     if (detail is Map && detail['type'] == 'textbook_view') {
       final bookId = detail['textbook_id']?.toString() ?? '';
@@ -540,7 +523,7 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
     final mobile = isStudentDensityMobile(context);
     return Scaffold(
       key: const ValueKey('course-learning-screen'),
-      backgroundColor: StudentDensityTokens.background,
+      backgroundColor: Colors.white,
       drawer: const AppDrawer(),
       bottomNavigationBar: showMathLab && course.id.startsWith('lab-v1-')
           ? SafeArea(
@@ -559,12 +542,15 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: view == 'course'
-                                ? StudentDensityTokens.dark
+                                ? _blue
                                 : Colors.white,
                             foregroundColor: view == 'course'
                                 ? Colors.white
                                 : StudentDensityTokens.ink,
-                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                           ),
                           onPressed: _loadingCourse
                               ? null
@@ -603,7 +589,7 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
             if (!mobile)
               Builder(
                 builder: (context) => Ios26TopBar(
-                  brandColor: StudentDensityTokens.dark,
+                  brandColor: _blue,
                   onMenu: () => Scaffold.of(context).openDrawer(),
                   onTitleTap: () =>
                       Navigator.of(context).pushNamedAndRemoveUntil(
@@ -620,71 +606,12 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
             Expanded(
               child: _loadingCourse
                   ? const Center(child: CircularProgressIndicator())
-                  : mobile
-                  ? _MobileCourseLearningBody(
+                  : _CourseLearningBody(
                       course: course,
                       expandedUnits: _expandedUnits,
                       onBack: _goBack,
                       onToggleUnit: _toggleUnit,
                       onMissionTap: _handleMissionTap,
-                    )
-                  : SingleChildScrollView(
-                      child: StudentDensityPage(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _LearningHeading(course: course, onBack: _goBack),
-                            const SizedBox(height: 16),
-                            _LearningHero(course: course),
-                            const SizedBox(height: 10),
-                            if (course.isCompleted)
-                              const _FinishedCourse()
-                            else
-                              _CurrentLearning(
-                                course: course,
-                                onMissionTap: _handleMissionTap,
-                              ),
-                            const SizedBox(height: 42),
-                            const StudentDensityEyebrow('COURSE ROUTE'),
-                            const SizedBox(height: 10),
-                            const Text(
-                              '코스 진행 경로',
-                              style: TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            const Text(
-                              '현재 단원은 자동으로 펼쳐집니다. 단원을 눌러 미션을 확인하세요.',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: StudentDensityTokens.muted,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            _RouteLegend(),
-                            const SizedBox(height: 12),
-                            for (
-                              var index = 0;
-                              index < course.units.length;
-                              index++
-                            )
-                              _LearningUnitCard(
-                                unit: course.units[index],
-                                scale: 1,
-                                isExpanded: _expandedUnits.contains(index),
-                                onToggle: () => _toggleUnit(index),
-                                onMissionTap: (mission) => _handleMissionTap(
-                                  course.units[index],
-                                  mission,
-                                ),
-                              ),
-                            const SizedBox(height: 40),
-                          ],
-                        ),
-                      ),
                     ),
             ),
           ],
@@ -694,8 +621,8 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
   }
 }
 
-class _MobileCourseLearningBody extends StatelessWidget {
-  const _MobileCourseLearningBody({
+class _CourseLearningBody extends StatelessWidget {
+  const _CourseLearningBody({
     required this.course,
     required this.expandedUnits,
     required this.onBack,
@@ -709,114 +636,127 @@ class _MobileCourseLearningBody extends StatelessWidget {
   final ValueChanged<int> onToggleUnit;
   final Future<void> Function(CourseUnit, CourseUnitMission) onMissionTap;
 
-  /// 필요한 변수는 최신 코스, 펼친 단원, 이동·미션 콜백이다.
-  /// 작동 원리: 모바일에서는 브랜드 앱바를 제거하고 실제 코스 데이터로 만든 개요,
-  /// 현재 학습, 학습 기록, 단일 경로 목록을 한 손 스크롤 순서로 배치한다.
   @override
   Widget build(BuildContext context) {
-    final currentIndex = _currentCourseUnitIndex(course);
-    final currentUnit = currentIndex < 0 ? null : course.units[currentIndex];
-    final currentMission = currentUnit == null || currentUnit.missions.isEmpty
-        ? null
-        : currentUnit.missions.first;
-
-    return SingleChildScrollView(
-      key: const ValueKey('course-learning-mobile'),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _MobileLearningNavigation(onBack: onBack),
-          const SizedBox(height: 10),
-          _MobileCourseOverview(course: course),
-          const SizedBox(height: 14),
-          if (course.isCompleted)
-            const _FinishedCourse()
-          else
-            _MobileCurrentLearningCard(
-              course: course,
-              unit: currentUnit,
-              mission: currentMission,
-              unitIndex: currentIndex,
-              onStart: currentUnit == null || currentMission == null
-                  ? null
-                  : () => onMissionTap(currentUnit, currentMission),
-            ),
-          if (!showMathLab || _courseElapsedSeconds(course) > 0) ...[
-            const SizedBox(height: 14),
-            _MobileCourseStats(course: course),
-          ],
-          const SizedBox(height: 20),
+    final index = _currentCourseUnitIndex(course);
+    final current = index >= 0 ? course.units[index] : null;
+    final mission = current?.missions.firstOrNull;
+    final mobile = isStudentDensityMobile(context);
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _MobileCourseOverview(course: course),
+        const SizedBox(height: 16),
+        if (course.isCompleted)
+          const _FinishedCourse()
+        else if (current != null && mission != null)
+          _MobileCurrentLearningCard(
+            course: course,
+            unit: current,
+            mission: mission,
+            unitIndex: index,
+            onStart: () => onMissionTap(current, mission),
+          )
+        else if (course.units.isNotEmpty)
           const Text(
-            '학습 순서',
-            style: TextStyle(
-              fontSize: 27,
-              height: 1.12,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -1,
-            ),
+            '진행할 수 있는 단계가 없어요. 완료한 단계는 아래에서 다시 볼 수 있어요.',
+            style: TextStyle(color: _muted, height: 1.5),
           ),
-          const SizedBox(height: 7),
-          const Text(
-            '완료한 단계와 다음 학습을 한눈에 확인하세요.',
-            style: TextStyle(
-              color: StudentDensityTokens.muted,
-              fontSize: 14,
-              height: 1.4,
-            ),
+        if (!showMathLab || _courseElapsedSeconds(course) > 0)
+          _MobileCourseStats(course: course),
+      ],
+    );
+    final path = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '학습 순서',
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            color: _ink,
+            letterSpacing: -.5,
           ),
-          const SizedBox(height: 16),
-          Container(
-            key: const ValueKey('course-learning-mobile-route'),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.zero,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 24,
-                  offset: const Offset(0, 9),
-                ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: course.units.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(22),
-                    child: Text(
-                      '등록된 학습 단계가 없습니다.',
-                      style: TextStyle(
-                        color: StudentDensityTokens.muted,
-                        fontSize: 14,
+        ),
+        const SizedBox(height: 12),
+        Material(
+          key: const ValueKey('course-learning-mobile-route'),
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            side: const BorderSide(color: _border),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: course.units.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Text('등록된 학습 단계가 없습니다.'),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < course.units.length; i++) ...[
+                      if (i > 0)
+                        const Divider(height: 1, indent: 64, color: _border),
+                      _MobileCourseUnitTile(
+                        index: i,
+                        unit: course.units[i],
+                        expanded: expandedUnits.contains(i),
+                        onToggle: () => onToggleUnit(i),
+                        onMissionTap: (m) => onMissionTap(course.units[i], m),
                       ),
-                    ),
-                  )
-                : Column(
-                    children: [
-                      for (
-                        var index = 0;
-                        index < course.units.length;
-                        index++
-                      ) ...[
-                        _MobileCourseUnitTile(
-                          index: index,
-                          unit: course.units[index],
-                          expanded: expandedUnits.contains(index),
-                          onToggle: () => onToggleUnit(index),
-                          onMissionTap: (mission) =>
-                              onMissionTap(course.units[index], mission),
-                        ),
-                        if (index != course.units.length - 1)
-                          const Divider(
-                            height: 1,
-                            indent: 72,
-                            color: StudentDensityTokens.line,
-                          ),
-                      ],
                     ],
-                  ),
-          ),
-        ],
+                  ],
+                ),
+        ),
+      ],
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1120),
+        child: Column(
+          children: [
+            _MobileLearningNavigation(onBack: onBack),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final wide =
+                      box.maxWidth >= 920 &&
+                      MediaQuery.textScalerOf(ctx).scale(16) < 22;
+                  return SingleChildScrollView(
+                    key: ValueKey(
+                      mobile
+                          ? 'course-learning-mobile'
+                          : 'course-learning-desktop',
+                    ),
+                    padding: EdgeInsets.fromLTRB(
+                      wide ? 24 : 16,
+                      14,
+                      wide ? 24 : 16,
+                      36,
+                    ),
+                    child: wide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 5, child: summary),
+                              const SizedBox(width: 36),
+                              Expanded(flex: 6, child: path),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              summary,
+                              const SizedBox(height: 22),
+                              path,
+                            ],
+                          ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -827,49 +767,29 @@ class _MobileLearningNavigation extends StatelessWidget {
 
   final VoidCallback onBack;
 
-  /// 필요한 변수는 코스 목록 복귀 콜백이다.
-  /// 작동 원리: 모바일 상세 화면에 필요한 뒤로가기와 목록 행동만 48px 터치 영역으로
-  /// 남겨 큰 브랜드 앱바와 중복 목록 버튼을 대체한다.
   @override
-  Widget build(BuildContext context) {
-    Widget action({
-      required IconData icon,
-      required String label,
-      required VoidCallback onTap,
-    }) {
-      return Semantics(
-        button: true,
-        label: label,
-        child: Material(
-          color: Colors.white,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 24)),
-          ),
+  Widget build(BuildContext context) => Row(
+    children: [
+      const SizedBox(width: 4),
+      IconButton(
+        tooltip: '이전 화면',
+        onPressed: onBack,
+        icon: const Icon(Icons.arrow_back_rounded),
+      ),
+      const Expanded(
+        child: Text(
+          '코스 학습',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
-      );
-    }
-
-    return Row(
-      children: [
-        action(icon: Icons.arrow_back_rounded, label: '이전 화면', onTap: onBack),
-        const SizedBox(width: 13),
-        const Expanded(
-          child: Text(
-            '코스 학습',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
-            ),
-          ),
-        ),
-        action(icon: Icons.grid_view_rounded, label: '코스 목록', onTap: onBack),
-      ],
-    );
-  }
+      ),
+      IconButton(
+        tooltip: '전체 메뉴',
+        onPressed: () => Scaffold.of(context).openDrawer(),
+        icon: const Icon(Icons.menu_rounded),
+      ),
+      const SizedBox(width: 6),
+    ],
+  );
 }
 
 class _MobileCourseOverview extends StatelessWidget {
@@ -883,7 +803,7 @@ class _MobileCourseOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labels = _courseContextLabels(course, limit: 3);
-    final progress = course.progress.clamp(0.0, 1.0);
+    final progress = course.isCompleted ? 1.0 : course.progress.clamp(0.0, 1.0);
     final percent = (progress * 100).round();
     final completed = course.units
         .where((unit) => unit.status == CourseUnitStatus.completed)
@@ -891,18 +811,6 @@ class _MobileCourseOverview extends StatelessWidget {
 
     return Container(
       key: const ValueKey('course-learning-mobile-overview'),
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 24,
-            offset: const Offset(0, 9),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -910,17 +818,21 @@ class _MobileCourseOverview extends StatelessWidget {
             Wrap(
               spacing: 7,
               runSpacing: 7,
-              children: [for (final label in labels) _LearningPill(label)],
+              children: [
+                for (final label in labels) _LearningPill(label),
+                if (course.targetOvr > 0)
+                  _LearningPill('목표 OVR ${course.targetOvr}'),
+              ],
             ),
-            const SizedBox(height: 17),
+            const SizedBox(height: 12),
           ],
           Text(
             course.title.replaceFirst(RegExp(r'^수학 실험실 · '), ''),
             style: const TextStyle(
-              fontSize: 27,
+              fontSize: 23,
               height: 1.25,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -1.3,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.7,
             ),
           ),
           const SizedBox(height: 11),
@@ -940,7 +852,7 @@ class _MobileCourseOverview extends StatelessWidget {
                 '$percent%',
                 style: const TextStyle(
                   fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.8,
                 ),
               ),
@@ -957,12 +869,12 @@ class _MobileCourseOverview extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
               backgroundColor: StudentDensityTokens.surfaceMuted,
-              color: StudentDensityTokens.dark,
+              color: _blue,
             ),
           ),
         ],
@@ -976,6 +888,7 @@ class _FinishedCourse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Material(
+    borderRadius: BorderRadius.all(Radius.circular(14)),
     color: Color(0xffedf3ff),
     child: Padding(
       padding: EdgeInsets.all(18),
@@ -1010,97 +923,136 @@ class _MobileCurrentLearningCard extends StatelessWidget {
   final int unitIndex;
   final VoidCallback? onStart;
 
-  /// 필요한 변수는 현재 단원·첫 미션·실행 콜백이다.
-  /// 작동 원리: 현재 해야 할 학습 하나만 어두운 고대비 카드에 표시하고 미션 유형에
-  /// 맞는 서버 행동명을 사용해 교재·문제·시험을 같은 문구로 부르지 않는다.
   @override
   Widget build(BuildContext context) {
-    final detail = mission?.detail;
-    final type = detail is Map ? detail['type']?.toString() ?? '' : '';
-    final topic = _currentLearningTopic(course, unit);
     final title = unit?.title.trim().isNotEmpty == true
         ? unit!.title.trim()
         : course.title;
-    final missionTitle = mission?.title.trim() ?? '';
-
+    final subtitle = mission?.title.trim() ?? '';
+    final topic = _currentLearningTopic(course, unit);
+    final caption = {
+      if (topic != course.title) topic,
+      subtitle,
+    }.where((v) => v.isNotEmpty && v != title).join(' · ');
     return Container(
       key: const ValueKey('course-learning-mobile-current'),
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
       decoration: BoxDecoration(
-        color: StudentDensityTokens.dark,
-        borderRadius: BorderRadius.zero,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.16),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: _soft,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            unitIndex < 0
-                ? '다음 학습'
-                : '현재 학습 ${unitIndex + 1}/${course.units.length}',
-            style: const TextStyle(
-              color: Colors.white60,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '현재 학습 ${unitIndex + 1}/${course.units.length}',
+                style: const TextStyle(
+                  color: _blue,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              TextButton(
+                onPressed: () => _showRequirements(context),
+                child: const Text('완료 조건 확인'),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
           Text(
             title,
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 25,
-              height: 1.15,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.8,
+              fontSize: 20,
+              height: 1.35,
+              color: _ink,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -.5,
             ),
           ),
-          const SizedBox(height: 9),
-          Text(
-            missionTitle.isEmpty
-                ? topic
-                : '$topic · $missionTitle${type.isEmpty ? '' : ' · ${_moduleTypeLabel(type)}'}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              height: 1.45,
+          if (caption.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              caption,
+              style: const TextStyle(color: _muted, fontSize: 14, height: 1.45),
             ),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: onStart,
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(_missionActionLabel(mission)),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(54),
-                backgroundColor: Colors.white,
-                foregroundColor: StudentDensityTokens.ink,
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          ],
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: onStart,
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(
+              _missionActionLabel(mission),
+              textAlign: TextAlign.center,
+            ),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+              backgroundColor: _blue,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.center,
-            child: TextButton(
-              onPressed: () => showCoursePolicyDialog(context),
-              style: TextButton.styleFrom(foregroundColor: Colors.white70),
-              child: const Text('완료 조건 확인'),
+        ],
+      ),
+    );
+  }
+
+  void _showRequirements(BuildContext context) {
+    final data = <dynamic, dynamic>{
+      if (unit?.detail is Map) ...(unit!.detail as Map),
+      if (mission?.detail is Map) ...(mission!.detail as Map),
+    };
+    final passRate = num.tryParse('${data['pass_rate']}');
+    final minutes = num.tryParse('${data['min_minutes']}');
+    final count = data['problem_ids'] is List
+        ? (data['problem_ids'] as List).length
+        : data['question_count'];
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: const Text('학습 완료 조건'),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              unit!.title,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
+            const SizedBox(height: 12),
+            if (data['type'] == 'textbook_view')
+              Text(
+                minutes != null &&
+                        minutes > 0 &&
+                        data['enforce_min_minutes'] == true
+                    ? '지정된 교재를 ${minutes}분 이상 읽고 학습을 완료하세요.'
+                    : '지정된 교재를 읽고 학습을 완료하세요.',
+              )
+            else if (passRate != null && passRate > 0)
+              Text(
+                '${count != null && count != 0 ? '전체 $count문항 중 ' : ''}정답률 $passRate% 이상이면 이 단계를 통과해요.',
+              )
+            else
+              const Text('현재 단계를 열어 안내에 따라 학습을 마치세요.'),
+            const SizedBox(height: 10),
+            const Text(
+              '완료 후 코스로 돌아오면 진도가 갱신돼요.',
+              style: TextStyle(color: _muted),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('확인'),
           ),
         ],
       ),
@@ -1125,7 +1077,7 @@ class _MobileCourseStats extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Row(
         children: [
@@ -1161,7 +1113,7 @@ class _MobileCourseStat extends StatelessWidget {
         label,
         style: const TextStyle(
           color: StudentDensityTokens.muted,
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -1170,7 +1122,7 @@ class _MobileCourseStat extends StatelessWidget {
         value,
         style: const TextStyle(
           fontSize: 19,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.5,
         ),
       ),
@@ -1200,6 +1152,20 @@ class _MobileCourseUnitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = _statusFor(unit.status);
     final canExpand = unit.missions.isNotEmpty;
+    final detail = unit.detail;
+    final type = detail is Map ? detail['type'] : unit.type;
+    final subtitle = detail is Map && type == 'textbook_view'
+        ? _textbookRangeLabel(detail)
+        : _moduleTypeLabel(unit.type);
+    final tags = detail is Map && detail['hash_tags'] is List
+        ? (detail['hash_tags'] as List).join(', ')
+        : '';
+    final duration = detail is Map && type == 'exam_solve'
+        ? _runtimeSeconds(
+            detail['exam_duration'],
+            fallback: unit.estimatedMinutes,
+          )
+        : unit.estimatedMinutes;
     final locked = unit.status == CourseUnitStatus.locked;
     return Column(
       children: [
@@ -1216,8 +1182,8 @@ class _MobileCourseUnitTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: locked
                         ? StudentDensityTokens.surfaceMuted
-                        : StudentDensityTokens.dark,
-                    borderRadius: BorderRadius.zero,
+                        : status.badgeColor,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: locked
                       ? const Icon(
@@ -1229,7 +1195,7 @@ class _MobileCourseUnitTile extends StatelessWidget {
                           '${index + 1}',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                 ),
@@ -1246,15 +1212,20 @@ class _MobileCourseUnitTile extends StatelessWidget {
                               : StudentDensityTokens.ink,
                           fontSize: 15,
                           height: 1.25,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${_moduleTypeLabel(unit.type)} · ${status.label}${unit.estimatedMinutes > 0 ? ' · ${unit.estimatedMinutes}분' : ''}',
+                        [
+                          subtitle,
+                          status.label,
+                          if (duration > 0) '$duration분',
+                          if (tags.isNotEmpty) tags,
+                        ].join(' · '),
                         style: const TextStyle(
                           color: StudentDensityTokens.muted,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -1288,6 +1259,24 @@ class _MobileCourseUnitTile extends StatelessWidget {
       ],
     );
   }
+
+  String _textbookRangeLabel(Map detail) {
+    final from = _positivePage(detail['page_from']);
+    final to = _positivePage(detail['page_to']);
+    if (from != null && to != null) {
+      if (from == to) return '교재 열람 ${from.toString()}P';
+      return '교재 열람 ${from.toString()}~${to.toString()}P';
+    }
+    if (from != null) return '교재 열람 ${from.toString()}P부터';
+    if (to != null) return '교재 열람 ${to.toString()}P까지';
+    return '교재 열람';
+  }
+
+  int? _positivePage(dynamic value) {
+    final parsed = value is num ? value.toInt() : int.tryParse('$value');
+    if (parsed == null || parsed <= 0) return null;
+    return parsed;
+  }
 }
 
 class _MobileMissionRow extends StatelessWidget {
@@ -1311,10 +1300,10 @@ class _MobileMissionRow extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Material(
         color: StudentDensityTokens.surfaceMuted,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: InkWell(
           onTap: locked ? null : onTap,
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
             child: Row(
@@ -1336,7 +1325,7 @@ class _MobileMissionRow extends StatelessWidget {
                           _moduleTypeLabel(type),
                           style: const TextStyle(
                             color: StudentDensityTokens.muted,
-                            fontSize: 11,
+                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -1344,14 +1333,14 @@ class _MobileMissionRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  locked ? '잠김' : _missionActionLabel(mission),
-                  style: TextStyle(
-                    color: locked
-                        ? StudentDensityTokens.muted
-                        : StudentDensityTokens.ink,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
+                Flexible(
+                  child: Text(
+                    locked ? '잠김' : _missionActionLabel(mission),
+                    style: TextStyle(
+                      color: locked ? StudentDensityTokens.muted : _blue,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 3),
@@ -1363,247 +1352,6 @@ class _MobileMissionRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _LearningHero extends StatelessWidget {
-  const _LearningHero({required this.course});
-
-  final Course course;
-
-  /// 필요한 변수는 코스 설명·태그·전체 진행률과 화면 폭이다.
-  /// 데스크톱은 1fr/300px, 모바일은 본문/118px 비율로 HTML 진행 히어로를 구성한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final compactDesktop = _isCourseLearningCompactDesktop(context);
-    final tags = _courseContextLabels(course);
-    return ClipRRect(
-      borderRadius: BorderRadius.zero,
-      child: Container(
-        height: mobile ? 130 : (compactDesktop ? 300 : 252),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x10000000),
-              blurRadius: 28,
-              offset: Offset(0, 14),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.all(
-                  mobile ? 17 : (compactDesktop ? 24 : 30),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final tag in tags.take(
-                          mobile ? 2 : (compactDesktop ? 3 : 4),
-                        ))
-                          _LearningPill(tag),
-                      ],
-                    ),
-                    SizedBox(height: mobile ? 9 : (compactDesktop ? 12 : 16)),
-                    Text(
-                      _courseDisplaySummary(course),
-                      maxLines: mobile ? 3 : (compactDesktop ? 3 : 4),
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: mobile ? 22 : (compactDesktop ? 34 : 40),
-                        height: .98,
-                        letterSpacing: -1.5,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    if (!mobile) ...[
-                      SizedBox(height: compactDesktop ? 18 : 28),
-                      const Text(
-                        '교재, 문제, 레벨 테스트와 시험을 정해진 학습 순서로 이어갑니다.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: StudentDensityTokens.muted,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(
-              width: mobile ? 118 : (compactDesktop ? 240 : 300),
-              child: _LearningProgress(course: course, mobile: mobile),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LearningHeading extends StatelessWidget {
-  const _LearningHeading({required this.course, required this.onBack});
-
-  final Course course;
-  final VoidCallback onBack;
-
-  /// 필요한 변수는 코스 제목과 목록 복귀 콜백이다.
-  /// HTML 페이지 헤더에서 모바일 버튼은 아래 전체 폭, 데스크톱 버튼은 우측에 배치한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final copy = StudentDensityPageHeader(
-      eyebrow: 'ACTIVE COURSE',
-      title: course.title,
-      description: '현재 학습 위치에서 이어가고, 단원별 미션과 잠금 조건을 원래 흐름대로 확인하세요.',
-    );
-    final button = OutlinedButton(
-      onPressed: onBack,
-      style: OutlinedButton.styleFrom(
-        minimumSize: Size(mobile ? double.infinity : 88, 44),
-        foregroundColor: StudentDensityTokens.ink,
-        side: const BorderSide(color: StudentDensityTokens.line),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      ),
-      child: const Text('코스 목록', style: TextStyle(fontWeight: FontWeight.w800)),
-    );
-    if (mobile) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [copy, const SizedBox(height: 16), button],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: copy),
-        button,
-      ],
-    );
-  }
-}
-
-class _LearningProgress extends StatelessWidget {
-  const _LearningProgress({required this.course, required this.mobile});
-
-  final Course course;
-  final bool mobile;
-
-  /// 필요한 변수는 전체 진행률·유닛 상태·모바일 여부다.
-  /// 진행률 숫자와 막대를 표시하고 PC에서만 완료 미션·현재 단원·OVR 지표를 추가한다.
-  @override
-  Widget build(BuildContext context) {
-    final percent = (course.progress * 100).round();
-    final completed = course.units
-        .where((unit) => unit.status == CourseUnitStatus.completed)
-        .length;
-    final active = course.units.indexWhere(
-      (unit) => unit.status == CourseUnitStatus.active,
-    );
-    return Container(
-      padding: EdgeInsets.all(mobile ? 15 : 24),
-      color: StudentDensityTokens.surfaceMuted,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (!mobile) const StudentDensityEyebrow('COURSE PROGRESS'),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '$percent',
-                  style: TextStyle(
-                    fontSize: mobile ? 40 : 58,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -3,
-                  ),
-                ),
-                TextSpan(
-                  text: '%',
-                  style: TextStyle(
-                    fontSize: mobile ? 18 : 22,
-                    color: StudentDensityTokens.muted,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ClipRRect(
-            borderRadius: BorderRadius.zero,
-            child: LinearProgressIndicator(
-              value: course.progress,
-              minHeight: 7,
-              backgroundColor: StudentDensityTokens.line,
-              color: StudentDensityTokens.dark,
-            ),
-          ),
-          if (!mobile) ...[
-            const SizedBox(height: 24),
-            const Divider(height: 1),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _ProgressMeta(
-                    '$completed / ${course.units.length}',
-                    '완료 미션',
-                  ),
-                ),
-                Expanded(
-                  child: _ProgressMeta(
-                    '${(active < 0 ? 0 : active + 1).toString().padLeft(2, '0')} / ${course.units.length.toString().padLeft(2, '0')}',
-                    '현재 단원',
-                  ),
-                ),
-                Expanded(
-                  child: _ProgressMeta(
-                    course.targetOvr > 0 ? '${course.targetOvr}' : '미설정',
-                    '목표 OVR',
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ProgressMeta extends StatelessWidget {
-  const _ProgressMeta(this.value, this.label);
-
-  final String value;
-  final String label;
-
-  /// 필요한 변수는 진행 지표 값과 이름이다.
-  /// PC 히어로 하단의 세 가지 소형 지표를 동일한 열로 표시한다.
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        value,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-      ),
-      const SizedBox(height: 5),
-      Text(
-        label,
-        style: const TextStyle(fontSize: 8, color: StudentDensityTokens.muted),
-      ),
-    ],
-  );
 }
 
 class _LearningPill extends StatelessWidget {
@@ -1618,585 +1366,13 @@ class _LearningPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
     decoration: BoxDecoration(
       color: StudentDensityTokens.surfaceMuted,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
     child: Text(
       label,
-      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800),
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
     ),
   );
-}
-
-class _CurrentLearning extends StatelessWidget {
-  const _CurrentLearning({required this.course, required this.onMissionTap});
-
-  final Course course;
-  final Future<void> Function(CourseUnit, CourseUnitMission) onMissionTap;
-
-  /// 필요한 변수는 활성 유닛·첫 미션·미션 이동 콜백이다.
-  /// 현재 학습의 제목·행동과 학습 시간을 PC 가로, 모바일 세로 카드로 재배치한다.
-  @override
-  Widget build(BuildContext context) {
-    final mobile = isStudentDensityMobile(context);
-    final compactDesktop = _isCourseLearningCompactDesktop(context);
-    final currentIndex = _currentCourseUnitIndex(course);
-    final index = currentIndex < 0 ? 0 : currentIndex;
-    final unit = currentIndex < 0 ? null : course.units[currentIndex];
-    final mission = unit == null || unit.missions.isEmpty
-        ? null
-        : unit.missions.first;
-    final detail = unit?.detail;
-    final rawDescription = detail is Map
-        ? detail['description']?.toString().trim()
-        : null;
-    final description = rawDescription == null || rawDescription.isEmpty
-        ? (course.description.trim().isNotEmpty
-              ? course.description.trim()
-              : '중단한 현재 학습 위치부터 이어서 진행합니다.')
-        : rawDescription;
-    final elapsedSeconds = _courseElapsedSeconds(course);
-    final progress = course.progress.clamp(0.0, 1.0);
-    final missionButton = FilledButton(
-      onPressed: mission == null ? null : () => onMissionTap(unit!, mission),
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xff1f50ed),
-        minimumSize: const Size(108, 44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      ),
-      child: Text(
-        _missionActionLabel(mission),
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ),
-    );
-    final policyButton = OutlinedButton(
-      onPressed: () => showCoursePolicyDialog(context),
-      child: const Text('완료 조건'),
-    );
-    final main = Padding(
-      padding: EdgeInsets.all(mobile ? 18 : 30),
-      child: Row(
-        children: [
-          Container(
-            width: mobile ? 54 : 78,
-            height: mobile ? 54 : 78,
-            decoration: BoxDecoration(
-              color: StudentDensityTokens.dark,
-              borderRadius: BorderRadius.zero,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '현재 학습 · ${(index + 1).toString().padLeft(2, '0')}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 9,
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          const SizedBox(width: 22),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                StudentDensityEyebrow(
-                  'UNIT ${(index + 1).toString().padLeft(2, '0')} · ${_currentLearningTopic(course, unit)}',
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  unit?.title.isNotEmpty == true ? unit!.title : course.title,
-                  style: TextStyle(
-                    fontSize: mobile ? 24 : 34,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1,
-                  ),
-                ),
-                SizedBox(height: mobile ? 12 : 20),
-                Text(
-                  description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: mobile ? 10 : 12,
-                    height: 1.5,
-                    color: StudentDensityTokens.muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (!mobile && !compactDesktop) ...[
-            missionButton,
-            const SizedBox(width: 8),
-            policyButton,
-          ],
-        ],
-      ),
-    );
-    final time = Container(
-      width: mobile || compactDesktop ? double.infinity : 280,
-      padding: EdgeInsets.all(mobile ? 18 : (compactDesktop ? 22 : 26)),
-      color: StudentDensityTokens.surfaceMuted,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '학습 시간',
-            style: TextStyle(
-              fontSize: 10,
-              color: StudentDensityTokens.muted,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 9),
-          Text(
-            _formatCourseElapsedTime(elapsedSeconds),
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 12),
-          LinearProgressIndicator(
-            value: progress,
-            minHeight: 7,
-            color: StudentDensityTokens.dark,
-            backgroundColor: StudentDensityTokens.line,
-          ),
-          const SizedBox(height: 9),
-          const Text(
-            '중단해도 마지막 위치와 시간이 보존됩니다.',
-            style: TextStyle(fontSize: 9, color: StudentDensityTokens.muted),
-          ),
-        ],
-      ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.zero,
-      child: Container(
-        color: Colors.white,
-        child: mobile
-            ? Column(
-                children: [
-                  main,
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        FilledButton(
-                          onPressed: mission == null
-                              ? null
-                              : () => onMissionTap(unit!, mission),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xff1f50ed),
-                            minimumSize: const Size.fromHeight(44),
-                          ),
-                          child: Text(_missionActionLabel(mission)),
-                        ),
-                        const SizedBox(height: 8),
-                        OutlinedButton(
-                          onPressed: () => showCoursePolicyDialog(context),
-                          child: const Text('완료 조건'),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  time,
-                ],
-              )
-            : compactDesktop
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  main,
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(30, 0, 30, 22),
-                    child: Row(
-                      children: [
-                        Expanded(child: missionButton),
-                        const SizedBox(width: 8),
-                        policyButton,
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  time,
-                ],
-              )
-            : SizedBox(
-                height: 190,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: main),
-                    time,
-                  ],
-                ),
-              ),
-      ),
-    );
-  }
-}
-
-class _RouteLegend extends StatelessWidget {
-  /// 필요한 변수는 고정된 완료·진행·잠금 상태다.
-  /// 코스 경로 위에 HTML과 동일한 세 점 범례를 오른쪽 정렬한다.
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerRight,
-    child: Wrap(
-      spacing: 12,
-      children: const [
-        _LegendDot(Color(0xFF8A8A90), '완료'),
-        _LegendDot(StudentDensityTokens.dark, '진행'),
-        _LegendDot(Color(0xFFD4D4D8), '잠금'),
-      ],
-    ),
-  );
-}
-
-class _LegendDot extends StatelessWidget {
-  const _LegendDot(this.color, this.label);
-
-  final Color color;
-  final String label;
-
-  /// 필요한 변수는 상태 색상과 이름이다.
-  /// 8px 원과 짧은 상태 문구를 한 행으로 표시한다.
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      ),
-      const SizedBox(width: 4),
-      Text(
-        label,
-        style: const TextStyle(fontSize: 9, color: StudentDensityTokens.muted),
-      ),
-    ],
-  );
-}
-
-class _LearningUnitCard extends StatelessWidget {
-  const _LearningUnitCard({
-    required this.unit,
-    required this.scale,
-    required this.isExpanded,
-    required this.onToggle,
-    required this.onMissionTap,
-  });
-
-  final CourseUnit unit;
-  final double scale;
-  final bool isExpanded;
-  final VoidCallback onToggle;
-  final ValueChanged<CourseUnitMission> onMissionTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final status = _statusFor(unit.status);
-    final detail = unit.detail;
-    String subtitle = _moduleTypeLabel(unit.type);
-    if (detail is Map) {
-      if (detail['type'] == 'textbook_view') {
-        subtitle = _textbookRangeLabel(detail);
-      } else if (detail['type'] == 'problem_solve') {
-        final tags = (detail['hash_tags'] as List?)?.join(', ') ?? '';
-        subtitle = '문제 풀이 · 태그: $tags';
-      } else if (detail['type'] == 'exam_solve') {
-        final duration = (detail['exam_duration'] as num?)?.toInt();
-        subtitle = duration == null || duration <= 0
-            ? '문제풀이 예상 시간 미제공'
-            : '문제풀이 예상: $duration분';
-      }
-    }
-    final canExpand = unit.missions.isNotEmpty;
-    final arrowIcon = isExpanded
-        ? Icons.keyboard_arrow_up_rounded
-        : Icons.keyboard_arrow_down_rounded;
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 12 * scale),
-      padding: EdgeInsets.all(16 * scale),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
-        boxShadow: const [_shadow],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 38 * scale,
-                height: 38 * scale,
-                decoration: BoxDecoration(
-                  color: status.badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.zero,
-                ),
-                child: Icon(
-                  status.icon,
-                  color: status.badgeColor,
-                  size: 20 * scale,
-                ),
-              ),
-              SizedBox(width: 12 * scale),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            unit.title,
-                            style: GoogleFonts.inter(
-                              fontSize: 16 * scale,
-                              fontWeight: FontWeight.w600,
-                              color: _green,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10 * scale,
-                            vertical: 4 * scale,
-                          ),
-                          decoration: BoxDecoration(
-                            color: status.badgeColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.zero,
-                          ),
-                          child: Text(
-                            status.label,
-                            style: GoogleFonts.inter(
-                              fontSize: 11 * scale,
-                              color: status.badgeColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 6 * scale),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.inter(
-                        fontSize: 13 * scale,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    SizedBox(height: 8 * scale),
-                    Row(
-                      children: [
-                        _MetaPill(
-                          label: _moduleTypeLabel(unit.type),
-                          icon: Icons.category_outlined,
-                          scale: scale,
-                        ),
-                        SizedBox(width: 8 * scale),
-                        if (unit.estimatedMinutes > 0)
-                          _MetaPill(
-                            label: '${unit.estimatedMinutes}분',
-                            icon: Icons.timer_outlined,
-                            scale: scale,
-                          ),
-                      ],
-                    ),
-                    if (unit.progress != null) ...[
-                      SizedBox(height: 10 * scale),
-                      ClipRRect(
-                        borderRadius: BorderRadius.zero,
-                        child: LinearProgressIndicator(
-                          value: unit.progress,
-                          minHeight: 6 * scale,
-                          backgroundColor: const Color(0xFFE2E2E2),
-                          color: _lightGreen,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              SizedBox(width: 8 * scale),
-              IconButton(
-                icon: Icon(arrowIcon, color: canExpand ? _green : Colors.grey),
-                onPressed: canExpand ? onToggle : null,
-              ),
-            ],
-          ),
-          AnimatedCrossFade(
-            duration: const Duration(milliseconds: 220),
-            crossFadeState: isExpanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            firstChild: const SizedBox.shrink(),
-            secondChild: Padding(
-              padding: EdgeInsets.only(top: 16 * scale),
-              child: _MissionList(
-                unit: unit,
-                scale: scale,
-                onMissionTap: onMissionTap,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _textbookRangeLabel(Map detail) {
-    final from = _positivePage(detail['page_from']);
-    final to = _positivePage(detail['page_to']);
-    if (from != null && to != null) {
-      if (from == to) return '교재 열람 ${from.toString()}P';
-      return '교재 열람 ${from.toString()}~${to.toString()}P';
-    }
-    if (from != null) return '교재 열람 ${from.toString()}P부터';
-    if (to != null) return '교재 열람 ${to.toString()}P까지';
-    return '교재 열람';
-  }
-
-  int? _positivePage(dynamic value) {
-    final parsed = value is num ? value.toInt() : int.tryParse('$value');
-    if (parsed == null || parsed <= 0) return null;
-    return parsed;
-  }
-}
-
-class _MissionList extends StatelessWidget {
-  const _MissionList({
-    required this.unit,
-    required this.scale,
-    required this.onMissionTap,
-  });
-
-  final CourseUnit unit;
-  final double scale;
-  final ValueChanged<CourseUnitMission> onMissionTap;
-
-  @override
-  Widget build(BuildContext context) {
-    if (unit.missions.isEmpty) {
-      return Text(
-        '등록된 미션이 없습니다.',
-        style: GoogleFonts.inter(fontSize: 13 * scale, color: Colors.black54),
-      );
-    }
-
-    final isLocked = unit.status == CourseUnitStatus.locked;
-    return Column(
-      children: [
-        for (final mission in unit.missions)
-          Container(
-            margin: EdgeInsets.only(bottom: 10 * scale),
-            padding: EdgeInsets.all(14 * scale),
-            decoration: BoxDecoration(
-              color: _bgGrey,
-              borderRadius: BorderRadius.zero,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        mission.title,
-                        style: GoogleFonts.inter(
-                          fontSize: 14 * scale,
-                          fontWeight: FontWeight.w600,
-                          color: _green,
-                        ),
-                      ),
-                      SizedBox(height: 4 * scale),
-                      Text(
-                        mission.detail is Map
-                            ? _moduleTypeLabel(
-                                mission.detail['type']?.toString() ?? '',
-                              )
-                            : mission.detail.toString(),
-                        style: GoogleFonts.inter(
-                          fontSize: 12 * scale,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 12 * scale),
-                ElevatedButton(
-                  onPressed: isLocked ? null : () => onMissionTap(mission),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _green,
-                    foregroundColor: Colors.white,
-                    minimumSize: Size(110 * scale, 38 * scale),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ),
-                  ),
-                  child: Text(
-                    mission.actionLabel,
-                    style: GoogleFonts.inter(
-                      fontSize: 12 * scale,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({
-    required this.label,
-    required this.icon,
-    required this.scale,
-  });
-
-  final String label;
-  final IconData icon;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 10 * scale,
-        vertical: 6 * scale,
-      ),
-      decoration: BoxDecoration(
-        color: _bgGrey,
-        borderRadius: BorderRadius.zero,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14 * scale, color: Colors.black54),
-          SizedBox(width: 6 * scale),
-          Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 11 * scale,
-              color: Colors.black54,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _StatusData {
@@ -2222,7 +1398,7 @@ _StatusData _statusFor(CourseUnitStatus status) {
     case CourseUnitStatus.active:
       return const _StatusData(
         label: '진행 중',
-        badgeColor: StudentDensityTokens.dark,
+        badgeColor: _blue,
         icon: Icons.play_circle_fill,
       );
     case CourseUnitStatus.locked:

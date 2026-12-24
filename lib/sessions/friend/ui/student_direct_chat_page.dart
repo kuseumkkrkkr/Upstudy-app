@@ -33,6 +33,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
   final _scrollController = ScrollController();
   List<DirectMessage> _messages = const [];
   bool _loading = true;
+  bool _loadFailed = false;
   bool _sending = false;
   bool _polling = false;
   Timer? _pollTimer;
@@ -132,13 +133,18 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
         (message) => !previousIds.contains(message.id),
       );
       setState(() {
+        _loadFailed = false;
         _messages = messages;
         _loading = false;
       });
       if (!silent || hasNew) _scrollToBottom();
     } catch (_) {
       if (!mounted) return;
-      if (!silent) setState(() => _loading = false);
+      if (!silent)
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
     }
   }
 
@@ -188,8 +194,11 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
               text: text,
             );
       if (!mounted) return;
-      _controller.clear();
-      setState(() => _messages = [..._messages, sent]);
+      if (_controller.text.trim() == text) _controller.clear();
+      setState(() {
+        if (!_messages.any((item) => item.id == sent.id))
+          _messages = [..._messages, sent];
+      });
       widget.onMessageSent?.call(sent);
       _scrollToBottom();
     } catch (_) {
@@ -224,7 +233,15 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
     );
     if (confirmed != true) return;
     if (!widget.preview) {
-      await ApiClient.instance.deleteConversation(widget.peerUsername);
+      try {
+        await ApiClient.instance.deleteConversation(widget.peerUsername);
+      } catch (_) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.')),
+          );
+        return;
+      }
     }
     widget.onThreadDeleted?.call();
     if (mounted) Navigator.of(context).maybePop();
@@ -245,7 +262,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
       decoration: BoxDecoration(
         color: message.isMine
             ? const Color(0xFF1F50ED)
-            : const Color(0xFFEDEEF2),
+            : const Color(0xfff0f3f9),
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(18),
           topRight: const Radius.circular(18),
@@ -256,6 +273,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
       child: SelectableText(
         message.text,
         style: TextStyle(
+          fontSize: 15,
           color: message.isMine ? Colors.white : Colors.black87,
           height: 1.4,
           fontWeight: FontWeight.w600,
@@ -268,6 +286,26 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (_loadFailed && _messages.isEmpty) {
+      return Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('대화를 불러오지 못했어요.'),
+              TextButton.icon(
+                onPressed: () {
+                  setState(() => _loading = true);
+                  _loadMessages(forceRefresh: true);
+                },
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('다시 시도'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (_messages.isEmpty) {
       return const Center(
         child: Padding(
@@ -275,7 +313,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
           child: Text(
             '아직 대화가 없어요.\n첫 메시지를 보내보세요.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black45, height: 1.5),
+            style: TextStyle(color: const Color(0xff586475), height: 1.5),
           ),
         ),
       );
@@ -284,7 +322,48 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
       itemCount: _messages.length,
-      itemBuilder: (_, index) => _bubble(_messages[index]),
+      itemBuilder: (_, index) {
+        final entry = _messages[index];
+        final time = entry.createdAt.toLocal();
+        final newDay =
+            index == 0 ||
+            !DateUtils.isSameDay(
+              time,
+              _messages[index - 1].createdAt.toLocal(),
+            );
+        final label =
+            '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+        return Column(
+          crossAxisAlignment: entry.isMine
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
+          children: [
+            if (newDay)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    '${time.year}년 ${time.month}월 ${time.day}일',
+                    style: const TextStyle(
+                      color: Color(0xff586475),
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+            _bubble(entry),
+            if (index == _messages.length - 1 ||
+                _messages[index + 1].isMine != entry.isMine ||
+                _messages[index + 1].createdAt.millisecondsSinceEpoch ~/
+                        60000 !=
+                    entry.createdAt.millisecondsSinceEpoch ~/ 60000)
+              Text(
+                label,
+                style: const TextStyle(fontSize: 12, color: Color(0xff586475)),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -310,7 +389,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
               decoration: InputDecoration(
                 hintText: '메시지 입력',
                 filled: true,
-                fillColor: const Color(0xFFf7f7f7),
+                fillColor: const Color(0xfff5f7fb),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 15,
                   vertical: 12,
@@ -350,11 +429,11 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
 
   Widget _buildMobileChat() => Scaffold(
     key: const ValueKey('mobile-direct-chat'),
-    backgroundColor: StudentDensityTokens.background,
+    backgroundColor: Colors.white,
     appBar: AppBar(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      titleSpacing: 0,
+      titleSpacing: Navigator.canPop(context) ? 0 : 16,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -364,19 +443,23 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
           ),
-          Text(
-            widget.peerStatus,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, color: Colors.black45),
-          ),
+          if (widget.peerStatus.isNotEmpty && widget.peerStatus != '상태 정보 없음')
+            Text(
+              widget.peerStatus,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                color: const Color(0xff586475),
+              ),
+            ),
         ],
       ),
       actions: [
         IconButton(
           onPressed: _deleteThread,
           tooltip: '대화 삭제',
-          icon: const Icon(Icons.more_horiz_rounded),
+          icon: const Icon(Icons.delete_outline_rounded),
         ),
       ],
     ),
@@ -392,7 +475,7 @@ class _StudentDirectChatPageState extends State<StudentDirectChatPage> {
   Widget build(BuildContext context) {
     if (isStudentDensityMobile(context)) return _buildMobileChat();
     return Scaffold(
-      backgroundColor: StudentDensityTokens.background,
+      backgroundColor: const Color(0xfff5f7fb),
       drawer: const AppDrawer(),
       body: SafeArea(
         child: Column(

@@ -6,6 +6,7 @@ import 'package:s11/features/level_test/level_test_home_page.dart';
 import 'package:s11/features/student_schedule/schedule_page.dart';
 import 'package:s11/features/wrong_answer/wrong_answer_list_page.dart';
 import 'package:s11/sessions/friend/friend.dart';
+import 'package:s11/sessions/friend/ui/student_direct_chat_page.dart';
 import 'package:s11/sessions/learning_tools/ui/pages/server_chat_page.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
 
@@ -72,7 +73,7 @@ void main() {
       const GroupListPage(initialGroups: <Object>[]),
     );
     expect(find.byKey(const ValueKey('group-mobile-actions')), findsOneWidget);
-    expect(find.text('그룹 찾기 · 코드 참가'), findsOneWidget);
+    expect(find.text('코드로 참여'), findsOneWidget);
   });
 
   testWidgets('AI 학습 튜터는 모바일 햄버거 셸을 사용한다', (tester) async {
@@ -103,4 +104,67 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final width in [320.0, 820.0, 1280.0]) {
+    testWidgets('소셜 경로와 일정은 폭 $width 에서 긴 이름·대결 조건을 그린다', (tester) async {
+      tester.view.physicalSize = Size(width, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final page in <Widget>[
+        const SoWidget(preview: true),
+        const FriendScreen(preview: true, initialTab: 1),
+        const GroupListPage(initialGroups: []),
+        const StudentDirectChatPage(
+          peerUsername: '길게 표시되는 친구 이름도 문제 없이 출력 가능해야 합니다',
+          preview: true,
+        ),
+        SchedulePage(
+          initialDate: DateTime(2026, 7, 15),
+          initialSchedule: const [
+            {
+              'date': '2026-07-15',
+              'title': '2학기 중간고사 대비 수학 기출문제 복습하기',
+              'time': '15:00',
+              'type': '숙제',
+              'status': '진행 중',
+            },
+          ],
+        ),
+        const ArenaPage(
+          initialSummary: {
+            'profile': {'rating': 1500, 'tier': 'E'},
+            'queues': [
+              {
+                'queue_type': 'duel_exam',
+                'question_count': 7,
+                'duration_minutes': 15,
+                'coming_soon': false,
+              },
+              {'queue_type': 'team_exam', 'coming_soon': true},
+            ],
+          },
+        ),
+      ]) {
+        await tester.pumpWidget(MaterialApp(home: page));
+        await tester.pump();
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: page.runtimeType.toString(),
+        );
+        if (page is SchedulePage) {
+          await tester.tap(find.text('월간'));
+          await tester.pump();
+          expect(find.text('2026년 7월'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+        if (page is ArenaPage) {
+          expect(find.text('1v1 문제풀이'), findsOneWidget);
+          if (width < 1000) expect(find.text('7문항 · 15분'), findsOneWidget);
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  }
 }

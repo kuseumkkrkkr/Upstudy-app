@@ -49,8 +49,8 @@ class _SignupPageState extends State<SignupPage> {
     _schoolController.text = 'AIFlow 중학교';
     _idController.text = 'student01';
     _emailController.text = 'student@example.com';
-    _pwController.text = 'password123';
-    _pwConfirmController.text = 'password123';
+    _pwController.text = 'StudentSample42';
+    _pwConfirmController.text = 'StudentSample42';
   }
 
   @override
@@ -169,7 +169,7 @@ class _SignupPageState extends State<SignupPage> {
     // 작동 원리: 인증 전용 스크롤 캔버스만 구성해 사용자·알림 상단바와
     // 인증이 필요한 데이터 접근을 분리하고, 좁은 화면은 한 열로 안전하게 흐르게 한다.
     return Scaffold(
-      backgroundColor: const Color(0xFFf7f7f7),
+      backgroundColor: const Color(0xFFF5F7FB),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => ClipRect(
@@ -218,7 +218,7 @@ class _SignupPageState extends State<SignupPage> {
           SizedBox(width: 10),
           Text(
             'AIFlow',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
         ],
       );
@@ -226,21 +226,21 @@ class _SignupPageState extends State<SignupPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'CREATE ACCOUNT',
+            '학생 회원가입',
             style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 1.6,
+              fontSize: 14,
+              letterSpacing: -.2,
               color: Colors.black54,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          SizedBox(height: 26),
+          SizedBox(height: 6),
           Text(
-            '나에게 맞는 학습을\n설정해 볼까요?',
+            '학습 정보를 설정해요',
             style: TextStyle(
-              fontSize: 36,
-              height: .98,
-              fontWeight: FontWeight.w900,
+              fontSize: 24,
+              height: 1.32,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
@@ -318,7 +318,7 @@ class _SignupPageState extends State<SignupPage> {
   /// 작동 원리는 시안의 STEP 01 설명·필수 요약·과정 폼을 한 카드에 구성하는 것이다.
   Widget _buildProfileStage() => _stageCard(
     key: const ValueKey('signup-profile'),
-    eyebrow: 'STEP 01 · PROFILE',
+    eyebrow: '1단계 · 학생 정보',
     title: '먼저 학생 정보를\n알려주세요.',
     description: '과정과 학년은 커리큘럼 추천의 기준이 되며 프로필에서 언제든 수정할 수 있습니다.',
     summary: const ['필수  이름 · 과정 · 학년 · 학교', '선택  고등 과정의 과목'],
@@ -409,7 +409,7 @@ class _SignupPageState extends State<SignupPage> {
           const SizedBox(height: 6),
           const Text(
             '학교명을 입력하면 자동완성 결과를 확인합니다.',
-            style: TextStyle(fontSize: 11, color: Colors.black45),
+            style: TextStyle(fontSize: 13, color: Colors.black45),
           ),
           const SizedBox(height: 18),
           _primaryButton('계정 정보 입력하기 →', () => _requestStage(1)),
@@ -422,7 +422,7 @@ class _SignupPageState extends State<SignupPage> {
   /// 작동 원리는 STEP 02 규칙·아이디·비밀번호·선택 이메일 입력을 별도 패널로 제공하는 것이다.
   Widget _buildAccountStage() => _stageCard(
     key: const ValueKey('signup-account'),
-    eyebrow: 'STEP 02 · ACCOUNT',
+    eyebrow: '2단계 · 로그인 정보',
     title: '사용할 계정을\n만들어 주세요.',
     description: '각 단계가 확인되어야 다음 입력이 열립니다.',
     summary: const ['아이디  영문·숫자 4–16자', '비밀번호  영문+숫자 12–20자', '이메일  선택 입력'],
@@ -450,9 +450,9 @@ class _SignupPageState extends State<SignupPage> {
   /// 작동 원리는 STEP 03에서 최종 값을 요약하고 실제 가입 API 버튼을 연결하는 것이다.
   Widget _buildConfirmStage() => _stageCard(
     key: const ValueKey('signup-confirm'),
-    eyebrow: 'STEP 03 · CONFIRM',
+    eyebrow: '3단계 · 입력 확인',
     title: '이 정보로\n시작할게요.',
-    description: '가입 완료 후 JWT가 저장되고 학생 홈으로 이동합니다.',
+    description: '가입을 마치면 학생 홈으로 이동해요.',
     children: [
       _confirmRow('학생', _nameController.text),
       _confirmRow('학습 과정', '$_track ${_gradeController.text} · $_subject'),
@@ -490,7 +490,7 @@ class _SignupPageState extends State<SignupPage> {
     Widget buildCopy({required bool compact}) => Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: compact ? const Color(0xFFeef2ff) : const Color(0xFF1f50ed),
+        color: const Color(0xFFeef2ff),
         borderRadius: const BorderRadius.all(Radius.circular(10)),
       ),
       child: Column(
@@ -499,28 +499,28 @@ class _SignupPageState extends State<SignupPage> {
           Text(
             eyebrow,
             style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 1.5,
-              color: compact ? Colors.black54 : Colors.white,
-              fontWeight: FontWeight.w900,
+              fontSize: 14,
+              letterSpacing: -.2,
+              color: const Color(0xFF1F50ED),
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 10),
           Text(
             title,
             style: TextStyle(
-              color: compact ? Colors.black : Colors.white,
-              fontSize: 28,
-              height: 1.02,
-              fontWeight: FontWeight.w900,
+              color: const Color(0xFF151922),
+              fontSize: 22,
+              height: 1.32,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 10),
           Text(
             description,
             style: TextStyle(
-              fontSize: 12,
-              color: compact ? Colors.black45 : Colors.white,
+              fontSize: 14,
+              color: const Color(0xFF505E74),
               height: 1.45,
             ),
           ),
@@ -541,7 +541,7 @@ class _SignupPageState extends State<SignupPage> {
                       child: Text(
                         item,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -627,7 +627,7 @@ class _SignupPageState extends State<SignupPage> {
       return const Text(
         '사용 가능한 형식입니다.',
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 13,
           color: Color(0xFF227A43),
           fontWeight: FontWeight.w700,
         ),
@@ -648,7 +648,7 @@ class _SignupPageState extends State<SignupPage> {
           width: 86,
           child: Text(
             label,
-            style: const TextStyle(fontSize: 11, color: Colors.black45),
+            style: const TextStyle(fontSize: 13, color: Colors.black45),
           ),
         ),
         Expanded(
@@ -695,22 +695,9 @@ class _SignupPageState extends State<SignupPage> {
 class _SignupLogo extends StatelessWidget {
   const _SignupLogo();
 
-  /// 필요한 변수는 없으며 A 초성을 검은 로고 표면에 배치한다.
-  /// 작동 원리는 상단 브랜드와 스텝 색상을 같은 흑백 토큰으로 맞추는 것이다.
   @override
-  Widget build(BuildContext context) => Container(
-    width: 34,
-    height: 34,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: const Color(0xFF1f50ed),
-      borderRadius: const BorderRadius.all(Radius.circular(10)),
-    ),
-    child: const Text(
-      'A',
-      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      const Icon(Icons.functions_rounded, size: 26, color: Color(0xff1f50ed));
 }
 
 class _SignupSteps extends StatelessWidget {
@@ -748,12 +735,12 @@ class _SignupSteps extends StatelessWidget {
                 child: Text(
                   '${item.$2}  ${item.$3}',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     color: stage == item.$1
                         ? const Color(0xff1f50ed)
                         : Colors.black54,
                     fontWeight: stage == item.$1
-                        ? FontWeight.w900
+                        ? FontWeight.w800
                         : FontWeight.w500,
                   ),
                 ),

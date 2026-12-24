@@ -22,6 +22,7 @@ import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
 import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
 import 'package:s11/sessions/friend/ui/student_direct_chat_page.dart';
+import 'package:s11/sessions/friend/ui/study_together_header.dart';
 import 'package:s11/sessions/friend/shared/social_message_hub.dart';
 
 part 'shared/friend_theme.dart';

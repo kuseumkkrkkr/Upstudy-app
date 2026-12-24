@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
@@ -141,8 +139,8 @@ class _TeacherAdaptivePanel<T> extends StatelessWidget {
                 ? constraints.maxHeight * 0.94
                 : constraints.maxHeight;
             final radius = mobile
-                ? const BorderRadius.vertical(top: Radius.zero)
-                : const BorderRadius.horizontal(left: Radius.circular(34));
+                ? const BorderRadius.vertical(top: Radius.circular(20))
+                : const BorderRadius.horizontal(left: Radius.circular(18));
 
             return Align(
               alignment: mobile
@@ -150,48 +148,45 @@ class _TeacherAdaptivePanel<T> extends StatelessWidget {
                   : Alignment.centerRight,
               child: ClipRRect(
                 borderRadius: radius,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: Container(
-                    width: width,
-                    height: height,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF7F7F8).withValues(alpha: 0.97),
-                      borderRadius: radius,
-                      border: Border.all(color: Colors.white),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x30000000),
-                          blurRadius: 42,
-                          offset: Offset(-12, 14),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _PanelHeader(
-                          eyebrow: eyebrow,
-                          title: title,
-                          description: description,
-                          icon: icon,
-                          compact: mobile,
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              mobile ? 18 : 24,
-                              8,
-                              mobile ? 18 : 24,
-                              16,
-                            ),
-                            child: bodyBuilder(context),
+                child: Container(
+                  width: width,
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: radius,
+                    border: Border.all(color: Colors.white),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x30000000),
+                        blurRadius: 42,
+                        offset: Offset(-12, 14),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _PanelHeader(
+                        eyebrow: eyebrow,
+                        title: title,
+                        description: description,
+                        icon: icon,
+                        compact: mobile,
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            mobile ? 18 : 24,
+                            8,
+                            mobile ? 18 : 24,
+                            16,
                           ),
+                          child: bodyBuilder(context),
                         ),
-                        if (actionsBuilder case final builder?)
-                          _PanelFooter(actions: builder(context)),
-                      ],
-                    ),
+                      ),
+                      if (actionsBuilder case final builder?)
+                        _PanelFooter(actions: builder(context)),
+                    ],
                   ),
                 ),
               ),
@@ -229,8 +224,8 @@ class _PanelHeader extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.zero,
+              color: const Color(0xff1f50ed),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             child: Icon(icon, color: Colors.white, size: 22),
           ),
@@ -240,21 +235,11 @@ class _PanelHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  eyebrow,
-                  style: const TextStyle(
-                    color: Colors.black45,
-                    fontSize: 10,
-                    letterSpacing: 1.25,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
                   title,
                   style: TextStyle(
-                    fontSize: compact ? 24 : 28,
+                    fontSize: compact ? 20 : 23,
                     height: 1.08,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 7),
@@ -324,11 +309,11 @@ class TeacherPanelAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: primary ? Colors.black : const Color(0xFFF0F0F2),
-      borderRadius: BorderRadius.zero,
+      color: primary ? const Color(0xff1f50ed) : const Color(0xffeff4ff),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
@@ -344,7 +329,7 @@ class TeacherPanelAction extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: primary ? Colors.white : Colors.black,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -373,7 +358,7 @@ class _DecisionSummary extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(color: const Color(0xFFE3E3E7)),
       ),
       child: Column(
@@ -388,7 +373,7 @@ class _DecisionSummary extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 destructive ? '실행 전 확인할 내용' : '변경되는 내용',
-                style: const TextStyle(fontWeight: FontWeight.w900),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -404,7 +389,7 @@ class _DecisionSummary extends StatelessWidget {
                     height: 6,
                     margin: const EdgeInsets.only(top: 7),
                     decoration: const BoxDecoration(
-                      color: Colors.black,
+                      color: const Color(0xff1f50ed),
                       shape: BoxShape.circle,
                     ),
                   ),

@@ -2062,7 +2062,7 @@ class ApiClient {
         await (data == null
                 ? _client.get(uri, headers: headers)
                 : _client.post(uri, headers: headers, body: jsonEncode(data)))
-            .timeout(const Duration(seconds: 20));
+            .timeout(Duration(seconds: path == '/exam-editor/problems/draft' ? 190 : 20));
     if (r.statusCode != 200) throw StateError('classroom ${r.statusCode}');
     return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
   }

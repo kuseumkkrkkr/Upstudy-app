@@ -189,7 +189,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(FilledButton, '시험지 공유'));
     await tester.pumpAndSettle();
-    expect(find.text('SHARE EXAM'), findsOneWidget);
+    expect(find.text('시험지 공유'), findsWidgets);
     expect(find.text('선택 항목 공유'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -230,7 +230,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('student-mobile-menu')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(Drawer), findsOneWidget);
-    expect(find.text('STUDY GROUP'), findsOneWidget);
+    expect(find.text('중2 수학 챌린지'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

@@ -22,6 +22,24 @@ Widget _solveFixture() {
 }
 
 void main() {
+  testWidgets('320px에서도 객관식 노트와 제출이 각각 한 번 표시되고 필기 도구를 사용할 수 있다', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 690);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(_solveFixture());
+    await tester.pump();
+    expect(find.text('풀이 노트').hitTestable(), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mobile-solve-note-launcher')));
+    await tester.pump();
+    for (final label in ['펜', '지우개', '색상', '되돌리기', '지우기', '제출']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('문제 풀이는 780px까지 모바일 셸을 유지한다', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -49,6 +67,8 @@ void main() {
       find.byKey(const ValueKey('mobile-solve-problem-card')),
       findsNothing,
     );
-    expect(find.text('PROBLEM SESSION'), findsOneWidget);
+    expect(find.text('문제 풀이'), findsOneWidget);
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(find.text('SAVED'), findsNothing);
   });
 }

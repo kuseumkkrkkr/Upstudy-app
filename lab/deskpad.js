@@ -58,7 +58,11 @@ function attachDeskPad(root, key, saveBook = () => {}) {
   const buttons = Object.fromEntries(Array.from(root.querySelectorAll('[data-pad]'), b => [b.dataset.pad, b]))
   note.value = page.note
   note.oninput = () => { page.note = note.value; markMemo(); saveBook(book) }
-  const markMemo = () => buttons.memo.classList.toggle('hasNote', !!page.note.trim())
+  const markMemo = () => {
+    const hasNote = !!page.note.trim()
+    buttons.memo.classList.toggle('hasNote', hasNote)
+    buttons.memo.setAttribute('aria-label', hasNote ? '메모 · 작성됨' : '메모')
+  }
   const paper = find('.dp-more select')
   paper.value = book.paper
   paper.onchange = () => { canvas.dataset.paper = book.paper = paper.value }
@@ -89,6 +93,7 @@ function attachDeskPad(root, key, saveBook = () => {}) {
     buttons.redo.disabled = !page.redo.length || !!drawing
     buttons.pen.style.setProperty('--ink',book.color)
     buttons.pen.title = '펜 · '+buttons[book.color].textContent+' '+book.width+'px'
+    buttons.pen.setAttribute('aria-description',buttons.pen.title)
     find('.dp-pages span').textContent = (book.index+1)+' / '+book.pages.length
     buttons.prev.disabled = book.index === 0
     buttons.next.disabled = book.index === book.pages.length - 1
@@ -217,7 +222,7 @@ function attachDeskPad(root, key, saveBook = () => {}) {
   }
   canvas.onpointerdown = e => {
     if (book.stylus && e.pointerType !== 'pen') {
-      if (e.pointerType==='mouse') announce('더보기에서 스타일러스 전용을 해제하세요')
+      announce('더보기에서 스타일러스 전용을 해제하세요')
       return
     }
     if (drawing || !e.isPrimary || (e.button!==0 && !(e.pointerType==='pen' && e.button===5))) return

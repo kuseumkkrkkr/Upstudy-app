@@ -68,7 +68,7 @@ void main() {
     await tester.tap(find.text('처음 오셨나요? 회원가입'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CREATE ACCOUNT'), findsOneWidget);
+    expect(find.text('학생 회원가입'), findsOneWidget);
   });
 
   testWidgets('넓은 가로 랜딩은 새 계정 만들기로 정식 가입 화면을 연다', (tester) async {
@@ -80,7 +80,7 @@ void main() {
     await tester.tap(find.text('새 계정 만들기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CREATE ACCOUNT'), findsOneWidget);
+    expect(find.text('학생 회원가입'), findsOneWidget);
   });
 
   testWidgets('로그인 데스크톱 시안 이미지', (tester) async {

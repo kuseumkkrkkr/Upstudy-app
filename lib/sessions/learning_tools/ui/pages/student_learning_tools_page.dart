@@ -23,7 +23,9 @@ Future<void> showStudentToolModal(BuildContext context, Widget page) {
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: mobile ? size.width : 940,
@@ -85,7 +87,7 @@ class StudentLearningToolsPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const StudentDensityPageHeader(
-                        eyebrow: 'LEARNING TOOLS',
+                        eyebrow: '',
                         title: '학습 도구',
                       ),
                       const SizedBox(height: 18),
@@ -133,7 +135,7 @@ class StudentLearningToolsPage extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 12),
-                      if (aiflowAiEnabled)
+                      if (tutorEnabled)
                         _TutorShortcut(
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
@@ -248,7 +250,7 @@ class _TutorShortcut extends StatelessWidget {
               Text('AI 학습 튜터', style: TextStyle(fontWeight: FontWeight.w900)),
               SizedBox(height: 3),
               Text(
-                '기존 질문·개념 설명 대화를 이어갑니다.',
+                '막힌 개념이나 풀이 힌트를 물어보세요.',
                 style: TextStyle(
                   fontSize: 14,
                   color: StudentDensityTokens.muted,

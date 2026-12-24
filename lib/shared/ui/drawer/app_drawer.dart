@@ -545,7 +545,7 @@ const _mobileLearningEntries = <_MobileMoreEntry>[
     icon: Icons.lock_outline,
     action: _MobileMoreAction.studyMode,
   ),
-  if (aiflowAiEnabled)
+  if (tutorEnabled)
     _MobileMoreEntry(
       label: 'AI 튜터',
       icon: Icons.auto_awesome_outlined,
@@ -1097,10 +1097,16 @@ const _navigationGroups = <_DrawerNavigationGroup>[
       _DrawerDestination(
         icon: Icons.grid_view_outlined,
         label: '학습 도구',
-        detail: aiflowAiEnabled ? 'AI 튜터에게 질문하기' : '빠른 노트와 집중 타이머',
-        route: aiflowAiEnabled ? '/tools' : '/learning-tools',
-        activeRoutes: ['/tools', '/learning-tools'],
+        detail: '빠른 노트와 집중 타이머',
+        route: '/learning-tools',
       ),
+      if (tutorEnabled)
+        _DrawerDestination(
+          icon: Icons.auto_awesome_outlined,
+          label: 'AI 튜터',
+          detail: '개념 질문과 풀이 힌트',
+          route: '/tools',
+        ),
       _DrawerDestination(
         icon: Icons.account_circle_outlined,
         label: '내 프로필',

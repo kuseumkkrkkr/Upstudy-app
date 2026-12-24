@@ -555,9 +555,22 @@ class _SettingsPageState extends State<SettingsPage> {
       bool value,
       ValueChanged<bool> change,
     ) => SwitchListTile.adaptive(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      subtitle: Text(detail),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      tileColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      activeTrackColor: const Color(0xff1f50ed),
+      title: Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+      ),
+      subtitle: Text(
+        detail,
+        style: const TextStyle(
+          fontSize: 14,
+          height: 1.45,
+          color: Color(0xff586475),
+        ),
+      ),
       value: value,
       onChanged: change,
     );
@@ -599,7 +612,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       group('계정 및 앱 정보'),
                       ListTile(
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        tileColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                         title: const Text('내 프로필'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
@@ -610,7 +630,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       const Divider(),
                       ListTile(
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        tileColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                         title: const Text('오픈소스 라이선스'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _showLicenses,

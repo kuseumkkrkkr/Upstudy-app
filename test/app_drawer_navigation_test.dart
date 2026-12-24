@@ -18,7 +18,8 @@ const _drawerDestinations = <String, String>{
   '친구/소셜': '/social',
   '스터디 그룹': '/groups',
   '마켓플레이스': '/marketplace',
-  '학습 도구': '/tools',
+  '학습 도구': '/learning-tools',
+  'AI 튜터': '/tools',
   '설정': '/settings',
 };
 

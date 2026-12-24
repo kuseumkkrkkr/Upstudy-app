@@ -50,15 +50,15 @@ void main() {
     await tester.tap(find.text('계정 정보 입력하기 →'));
     await tester.pumpAndSettle();
 
-    expect(find.text('STEP 01 · PROFILE'), findsOneWidget);
-    expect(find.text('STEP 02 · ACCOUNT'), findsNothing);
+    expect(find.text('1단계 · 학생 정보'), findsOneWidget);
+    expect(find.text('2단계 · 로그인 정보'), findsNothing);
     expect(find.text('이름을(를) 입력하세요'), findsOneWidget);
     expect(find.text('학년을(를) 입력하세요'), findsOneWidget);
     expect(find.text('학교을(를) 입력하세요'), findsOneWidget);
 
     await tester.tap(find.text('03  최종 확인'));
     await tester.pumpAndSettle();
-    expect(find.text('STEP 01 · PROFILE'), findsOneWidget);
+    expect(find.text('1단계 · 학생 정보'), findsOneWidget);
   });
 
   testWidgets('아이디 형식 안내는 실제 유효한 값에만 표시된다', (tester) async {
@@ -97,7 +97,7 @@ void main() {
 
     await tester.tap(find.text('02  계정 만들기'));
     await tester.pumpAndSettle();
-    expect(find.text('STEP 02 · ACCOUNT'), findsOneWidget);
+    expect(find.text('2단계 · 로그인 정보'), findsOneWidget);
 
     // Exercise both password fields with an input that meets the 12-character minimum.
     final passwords = find.byWidgetPredicate(
@@ -112,6 +112,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('03  최종 확인'));
     await tester.pumpAndSettle();
-    expect(find.text('STEP 03 · CONFIRM'), findsOneWidget);
+    expect(find.text('3단계 · 입력 확인'), findsOneWidget);
   });
 }

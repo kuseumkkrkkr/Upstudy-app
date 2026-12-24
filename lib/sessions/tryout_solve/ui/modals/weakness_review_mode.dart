@@ -405,7 +405,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
       children: [
         _buildProblemRedoBody(scale: scale, gap: gap),
         _buildConceptPanel(scale),
-        if (aiflowAiEnabled) _buildOxQuizPanel(scale),
+        if (tutorEnabled) _buildOxQuizPanel(scale),
       ],
     );
   }
@@ -1324,7 +1324,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
   }
 
   Future<void> _generateOxQuiz() async {
-    if (!aiflowAiEnabled) return;
+    if (!tutorEnabled) return;
     if (_oxSelectedTags.isEmpty) return;
     final perTag = 2 + math.Random().nextInt(2); // 2~3문항 무작위
     setState(() {

@@ -1,3 +1,4 @@
+import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:s11/app/router.dart';
@@ -19,15 +20,18 @@ void main() {
 
     final page = tester.widget<ServerChatPage>(find.byType(ServerChatPage));
     expect(page.standalone, isTrue);
-    expect(find.text('과외봇'), findsOneWidget);
-    expect(find.text('온라인 · 개념 설명과 풀이 힌트'), findsOneWidget);
-    expect(find.text('과외봇에게 질문하기'), findsOneWidget);
-    expect(find.byKey(const ValueKey('tutor-personalized')), findsOneWidget);
+    expect(find.text('AI 튜터'), findsOneWidget);
+    expect(find.text('개념 설명과 풀이 힌트'), findsOneWidget);
+    expect(find.text('수학 질문을 입력하세요'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('tutor-personalized')),
+      modalTextEnabled ? findsNothing : findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('tutor-quick-prompts')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('데스크톱 과외봇도 사이드바 없는 단일 대화 화면을 표시한다', (tester) async {
+  testWidgets('데스크톱 AI 튜터도 사이드바 없는 단일 대화 화면을 표시한다', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -65,7 +69,10 @@ void main() {
     await tester.pump();
 
     expect(
-      find.textContaining('문제 맥락이 연결되었습니다.', findRichText: true),
+      find.textContaining(
+        modalTextEnabled ? '연결된 문제 제목만 Modal에 보내요.' : '문제 맥락이 연결되었습니다.',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
     expect(find.byTooltip('닫기'), findsOneWidget);
