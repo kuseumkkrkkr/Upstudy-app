@@ -630,7 +630,7 @@ function showExam() {
   const q = exam.items[exam.i];
   panel(`<div id="desk"><div id="problem">
     <div class="between">${btn('tab', '← 코스로', '', 3)}<h2>${topic.hard ? (exam.module_id === 'step1' ? '실전 1단계' : '실전 2단계') : exam.module_id === 'step1' ? '기본 확인' : '응용 도전'}</h2>${badge(exam.i + 1 + ' / ' + exam.items.length)}</div>${meter(exam.i, exam.items.length)}
- <p class="question">${esc(q.data.quest_title.blocks[0].content)}</p><div class="choice">${q.data.quest_options.map((x, i) => btn('choose', (i+1)+'　'+esc(x), '', i)).join('')}</div><div id="submitBox"><p class="dim space">제출 전까지 답을 바꿀 수 있어요.</p></div>
+ <p class="question">${esc(q.data.quest_title.blocks[0].content)}</p><div class="choice">${q.data.quest_options.map((x, i) => btn('choose', '<span class="optionNumber">'+(i+1)+'</span> '+esc(x), '', i)).join('')}</div><div id="submitBox"><p class="dim space">제출 전까지 답을 바꿀 수 있어요.</p></div>
     </div><div id="paper"></div></div>`);
   if (typeof mountWorkspace === 'function')
     mountWorkspace([scope, 'exam', exam.course_id, exam.attempt_id, q.header.quest_id].join(':'));
@@ -659,6 +659,7 @@ async function grade() {
     e.results[e.i] = r.raw_correct;
     if (!r.raw_correct) e.weak ??= q.info.hash_tag[0];
     if (e.i + 1 < e.items.length) {
+      $('problem').querySelector('[data-do=tab]').disabled = false;
       $('submitBox').innerHTML =
         `<div class="${r.raw_correct ? 'good' : 'bad'}">${r.raw_correct ? '정답이에요.' : '다시 볼 개념 · ' + esc(q.info.hash_tag[0])}</div><div class="actions">${btn('next', '다음 문항 →', 'primary')}</div>`;
     } else {
@@ -819,6 +820,7 @@ document.addEventListener('click', (e) => {
         });
       $('submitBox').innerHTML =
         '<div class="actions">' + btn('grade', (exam.selected+1)+'번 답 제출', 'primary') + '</div>';
+      $('submitBox').scrollIntoView({block:'nearest'});
       return;
     case 'grade':
       grade();

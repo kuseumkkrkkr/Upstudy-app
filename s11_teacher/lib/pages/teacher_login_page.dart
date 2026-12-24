@@ -197,7 +197,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
-      child: shell,
+      child: AutofillGroup(child: shell),
     );
   }
 

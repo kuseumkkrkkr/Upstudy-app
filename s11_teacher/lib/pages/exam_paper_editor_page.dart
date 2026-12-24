@@ -995,7 +995,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       MaterialPageRoute<_EditorLayoutMode>(
         fullscreenDialog: true,
         builder: (context) => TeacherFullFacePanel(
-          eyebrow: 'EXAM STUDIO',
+          eyebrow: '시험지 편집',
           title: '레이아웃 조절',
           description: '시험지 출력 방식은 문항 데이터나 저장 구조를 변경하지 않습니다.',
           content: ListView(
@@ -1049,7 +1049,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (context) => TeacherFullFacePanel(
-          eyebrow: 'EXAM STUDIO',
+          eyebrow: '시험지 편집',
           title: '문항 통계',
           description: '현재 편집 중인 문항을 로컬 상태에서 집계합니다.',
           content: ListView(
@@ -1134,7 +1134,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     final scale = courseUiScale(context);
     return TeacherStudioShell(
       currentRoute: '/exam-editor',
-      eyebrow: 'EXAM STUDIO',
+      eyebrow: '시험지 편집',
       title: '시험지 제작 스튜디오',
       description: _classroom
           ? '문항을 담아 저장한 뒤 학생에게 배정하고 제출 결과를 확인하세요.'
@@ -1162,6 +1162,11 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
             onTap: _saving || _deploying ? null : _manual,
           ),
           TeacherStudioAction(
+            label: _saving ? '저장 중' : '시험지 저장',
+            icon: Icons.folder_copy_rounded,
+            onTap: _saving || _deploying ? null : _saveToDocumentBox,
+          ),
+          TeacherStudioAction(
             label: '시험지 열기',
             icon: Icons.folder_open_outlined,
             onTap: _saving || _deploying ? null : () => _documents(),
@@ -1178,11 +1183,12 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
             icon: Icons.auto_awesome_rounded,
             onTap: _aiArranging ? null : _aiArrange,
           ),
-        TeacherStudioAction(
-          label: _saving ? '저장 중' : '시험지 저장',
-          icon: Icons.folder_copy_rounded,
-          onTap: _saving || _deploying ? null : _saveToDocumentBox,
-        ),
+        if (!_classroom)
+          TeacherStudioAction(
+            label: _saving ? '저장 중' : '시험지 저장',
+            icon: Icons.folder_copy_rounded,
+            onTap: _saving || _deploying ? null : _saveToDocumentBox,
+          ),
         if (!_classroom)
           TeacherStudioAction(
             label: _deploying ? '준비 중' : 'PDF',
@@ -1750,7 +1756,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
           SizedBox(width: 10 * scale),
           Expanded(
             child: Text(
-              'My Problem Set',
+              '시험지 문항',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1999,7 +2005,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
             ),
             SizedBox(height: 12 * scale),
             Text(
-              '왼쪽에서 문제를 담아 시험지를 구성하세요.',
+              '문항을 직접 작성하거나 검색해서 담아 주세요.',
               style: TextStyle(fontSize: 16 * scale, color: Colors.black54),
             ),
           ],
