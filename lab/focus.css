@@ -145,7 +145,7 @@
 
 #deskBar :is([data-desk=review],[data-desk=bookList]) { flex:none;color:var(--blue) }
 #retries { max-width:720px;margin:0 auto;padding:12px 0 }
-#retries h1 { font-size:25px;letter-spacing:-.05em;line-height:1.4;margin:8px 0 16px }
+#retries h1 { font-size:21px;letter-spacing:-.05em;line-height:1.4;margin:8px 0 16px }
 #retries h1 span { color:var(--blue) }
 #retries .primary { width:100%;min-height:50px;border-radius:8px;font-size:16px }
 #retries section { margin-top:26px }
@@ -159,3 +159,15 @@
 #retries section button span { color:#555;font-size:14px }
 #retries section button:hover { background:#f7f7f7 }
 #retries section button b { font-size:16px;overflow-wrap:anywhere }
+
+#retries .reviewLead {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#retries .reviewLead h1 {margin:0}
+#retries .primary {width:auto;min-height:46px;border:0;border-radius:11px;font-size:15px;padding:10px 17px}
+#retries .reviewEmpty {text-align:center;padding:clamp(32px,10vh,100px) 0 16px}
+#retries .reviewEmpty h1 {margin:18px 0 8px;font-size:clamp(18px,4.8vw,22px);word-break:keep-all}
+#retries .reviewEmpty p {color:#586475;line-height:1.65;font-size:15px;margin:0 0 22px}
+#retries section {margin-top:18px;padding:16px;border-radius:15px;border:1px solid #e5e9f1}
+#retries section h2 {font-size:18px;margin-bottom:10px}
+#retries section button {border:0;border-radius:0;border-top:1px solid #e5e9f1;padding-block:14px}
+#retries section button span:last-child {color:var(--blue);font-weight:650}
+#retries section button b {font-size:15px}

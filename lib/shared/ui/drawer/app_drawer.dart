@@ -4,6 +4,7 @@ import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal
 import 'package:s11/sessions/textbook/ui/pages/book_page.dart';
 import 'package:s11/shared/config/ai_features.dart';
 import 'package:flutter/material.dart';
+import 'package:s11/shared/theme/app_colors.dart';
 
 import 'package:s11/sessions/learning_tools/ui/pages/notepad_page.dart';
 import 'package:s11/sessions/learning_tools/ui/pages/timer_page.dart';
@@ -223,7 +224,7 @@ class _MobileBottomDestination extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 9),
           decoration: BoxDecoration(
             color: active ? const Color(0xFF101012) : Colors.transparent,
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -261,11 +262,16 @@ class _MobileMoreOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final navHeight = 68 + MediaQuery.paddingOf(context).bottom;
+    final available =
+        MediaQuery.sizeOf(context).height -
+        navHeight -
+        MediaQuery.paddingOf(context).top;
     return Stack(
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          bottom: 68,
+          bottom: navHeight,
           child: GestureDetector(
             key: const ValueKey('mobile-more-scrim'),
             behavior: HitTestBehavior.opaque,
@@ -276,8 +282,8 @@ class _MobileMoreOverlay extends StatelessWidget {
         Positioned(
           left: 0,
           right: 0,
-          bottom: 68,
-          height: 320,
+          bottom: navHeight,
+          height: available.clamp(0.0, 320.0).toDouble(),
           child: _MobileMoreSheet(onEntrySelected: onEntrySelected),
         ),
       ],
@@ -307,6 +313,8 @@ class _MobileMoreSheetState extends State<_MobileMoreSheet> {
   Widget build(BuildContext context) {
     return Material(
       key: const ValueKey('mobile-more-sheet'),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+      clipBehavior: Clip.antiAlias,
       color: Colors.white,
       child: Column(
         children: [
@@ -379,10 +387,14 @@ class _MobileMoreSheetState extends State<_MobileMoreSheet> {
                 key: const ValueKey('mobile-more-menu-list'),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 physics: const BouncingScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 1,
-                  mainAxisSpacing: 1,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount:
+                      (MediaQuery.sizeOf(context).width /
+                              (181 * MediaQuery.textScalerOf(context).scale(1)))
+                          .floor()
+                          .clamp(1, 4),
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
                   mainAxisExtent: 56,
                 ),
                 itemCount: _entries.length,
@@ -445,8 +457,11 @@ class _MobileMoreDestination extends StatelessWidget {
       key: ValueKey('mobile-more-${entry.keyPart}'),
       onTap: onTap,
       child: Container(
-        color: const Color(0xFFf7f7f7),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
           children: [
             SizedBox(
@@ -646,14 +661,16 @@ class _AppDrawerState extends State<AppDrawer> {
     }
     final active = ModalRoute.of(context)?.settings.name;
     final nav = Navigator.of(context);
+    // A drawer may unmount as soon as it closes. Open the library from its page.
+    final page = Scaffold.maybeOf(context)?.context ?? context;
     if (widget.onHome == null) nav.pop();
     if (showMathLab) {
       switch (route) {
         case 'library:books':
-          showBookLibraryModal(context: nav.context);
+          showBookLibraryModal(context: page);
           return;
         case 'library:practice':
-          showOwnedMarketplaceModal(context: nav.context, kind: 'problem_set');
+          showOwnedMarketplaceModal(context: page, kind: 'problem_set');
           return;
         case 'library:work':
           nav.push(MaterialPageRoute(builder: (_) => const AssignedWork()));
@@ -663,250 +680,325 @@ class _AppDrawerState extends State<AppDrawer> {
     if (active != route) nav.pushNamed(route);
   }
 
+  static String _normalize(String text) =>
+      text.replaceAll(RegExp(r'\s+'), '').toLowerCase();
+
+  void _clear() {
+    _filter.clear();
+    setState(() => _query = '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final tab = widget.onHome != null;
-    const royal = Color(0xff1f50ed);
-    final activeRoute = tab ? null : ModalRoute.of(context)?.settings.name;
+    final active = tab ? null : ModalRoute.of(context)?.settings.name;
     final groups = [
-      if (showMathLab) ...[
+      for (final group in _navigationGroups)
         _DrawerNavigationGroup(
-          label: '내 학습',
+          label: group.label,
           items: [
-            _navigationGroups[1].items.first,
-            const _DrawerDestination(
-              icon: Icons.auto_stories_outlined,
-              label: '교재',
-              route: 'library:books',
-            ),
-            const _DrawerDestination(
-              icon: Icons.edit_note_outlined,
-              label: '문제집',
-              route: 'library:practice',
-            ),
-            const _DrawerDestination(
-              icon: Icons.assignment_outlined,
-              label: '배정된 과제',
-              route: 'library:work',
-            ),
-            ..._navigationGroups[1].items.skip(2),
+            for (final item in group.items)
+              if (_normalize(
+                '${group.label} ${item.label} ${item.detail}',
+              ).contains(_query))
+                item,
           ],
         ),
-        _DrawerNavigationGroup(
-          label: '학습 관리',
-          items: [
-            ..._navigationGroups[0].items.reversed,
-            _navigationGroups[1].items[1],
-            ..._navigationGroups[4].items,
-            const _DrawerDestination(
-              icon: Icons.account_circle_outlined,
-              label: '내 프로필',
-              route: '/profile',
-            ),
-          ],
-        ),
-      ] else
-        _DrawerNavigationGroup(
-          label: '공부하기',
-          items: [..._navigationGroups[1].items, ..._navigationGroups[0].items],
-        ),
-      _DrawerNavigationGroup(
-        label: '함께 공부하기',
-        items: [..._navigationGroups[3].items, ..._navigationGroups[2].items],
-      ),
-      if (!showMathLab) _navigationGroups[4],
-    ];
-    final visible = groups
-        .map(
-          (g) => _DrawerNavigationGroup(
-            label: g.label,
-            items: g.items
-                .where(
-                  (i) => ('${g.label} ${i.label}')
-                      .replaceAll(' ', '')
-                      .contains(_query),
-                )
-                .toList(),
-          ),
-        )
-        .where((g) => g.items.isNotEmpty);
+    ].where((g) => g.items.isNotEmpty).toList();
+    final count = groups.fold(0, (sum, g) => sum + g.items.length);
     final panel = Material(
       color: Colors.white,
       child: SafeArea(
         top: !tab,
         bottom: !tab,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final inset = bounds.maxWidth >= 900
+                ? 32.0
+                : bounds.maxWidth >= 560
+                ? 24.0
+                : 16.0;
+            final width = bounds.maxWidth - inset * 2;
+            final scale = MediaQuery.textScalerOf(context).scale(17) / 17;
+            final horizontal = width >= 600 * scale;
+            final parallel = width >= 900 * scale && groups.length > 1;
+            final title = Row(
               children: [
-                Row(
-                  children: [
-                    const Expanded(
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: const Text(
+                      '전체 메뉴',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.7,
+                        color: Color(0xff111318),
+                      ),
+                    ),
+                  ),
+                ),
+                if (!tab)
+                  IconButton(
+                    tooltip: '닫기',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+              ],
+            );
+            final border = OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.border),
+            );
+            final search = TextField(
+              controller: _filter,
+              textInputAction: TextInputAction.search,
+              onChanged: (text) => setState(() => _query = _normalize(text)),
+              onSubmitted: (_) {
+                if (count == 1) _open(groups.single.items.single.route);
+              },
+              decoration: InputDecoration(
+                hintText: '메뉴 찾기',
+                isDense: true,
+                filled: true,
+                fillColor: AppColors.background,
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: Color(0xff535f73),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 15,
+                  horizontal: 12,
+                ),
+                border: border,
+                enabledBorder: border,
+                focusedBorder: border.copyWith(
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
+                ),
+                suffixIcon: _filter.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: '검색 지우기',
+                        onPressed: _clear,
+                        icon: const Icon(Icons.close),
+                      ),
+              ),
+            );
+            return ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(inset, tab ? 22 : 8, inset, 26),
+              children: [
+                if (horizontal)
+                  Row(
+                    children: [
+                      Expanded(child: title),
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 430),
+                          child: search,
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  title,
+                  const SizedBox(height: 12),
+                  search,
+                ],
+                if (_query.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Semantics(
+                      liveRegion: true,
                       child: Text(
-                        '전체 메뉴',
-                        style: TextStyle(
-                          fontSize: 25,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -1,
+                        count == 0 ? '일치하는 메뉴가 없어요.' : '검색 결과 $count개',
+                        style: const TextStyle(
+                          color: Color(0xff4A5568),
+                          fontSize: 15,
                         ),
                       ),
                     ),
-                    if (!tab)
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: '닫기',
-                        onPressed: () => Navigator.pop(context),
+                  ),
+                if (count == 0)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _clear,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('전체 메뉴 보기'),
+                    ),
+                  ),
+                if (parallel)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (index, group) in groups.indexed) ...[
+                        if (index > 0) const SizedBox(width: 18),
+                        Expanded(child: _section(group, active, stacked: true)),
+                      ],
+                    ],
+                  )
+                else
+                  for (final group in groups)
+                    _section(group, active, stacked: false),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    if (tab) return panel;
+    return Drawer(
+      width: MediaQuery.sizeOf(context).width.clamp(0.0, 480.0).toDouble(),
+      shape: const RoundedRectangleBorder(),
+      child: panel,
+    );
+  }
+
+  Widget _section(
+    _DrawerNavigationGroup group,
+    String? active, {
+    required bool stacked,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 22, 0, 10),
+          child: Semantics(
+            header: true,
+            child: Text(
+              group.label,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, space) {
+            final scale = MediaQuery.textScalerOf(context).scale(17) / 17;
+            final columns = stacked
+                ? 1
+                : space.maxWidth >= 560 * scale
+                ? (space.maxWidth / (266 * scale)).floor().clamp(1, 4)
+                : ((space.maxWidth + 10) / (176 * scale)).floor().clamp(1, 2);
+            final width = (space.maxWidth - (columns - 1) * 10) / columns;
+            final roomy = width >= 245 * scale;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final item in group.items)
+                  SizedBox(
+                    width: width,
+                    child: _entry(item, active, roomy: roomy),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _entry(
+    _DrawerDestination item,
+    String? active, {
+    required bool roomy,
+  }) {
+    final selected =
+        active != null &&
+        (item.route == active || item.activeRoutes.contains(active));
+    final subtitle = Text(
+      item.detail,
+      style: const TextStyle(
+        color: Color(0xff545F72),
+        height: 1.35,
+        fontSize: 14,
+      ),
+    );
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? AppColors.tint : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _open(item.route),
+          child: Container(
+            constraints: BoxConstraints(minHeight: roomy ? 78 : 56),
+            padding: EdgeInsets.symmetric(
+              horizontal: roomy ? 14 : 10,
+              vertical: roomy ? 12 : 9,
+            ),
+            child: Row(
+              children: [
+                Icon(item.icon, size: 22, color: AppColors.primary),
+                SizedBox(width: roomy ? 12 : 8),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -.45,
+                          color: selected
+                              ? AppColors.primary
+                              : const Color(0xff111318),
+                        ),
                       ),
-                  ],
+                      if (roomy) ...[
+                        const SizedBox(height: 3),
+                        if (item.route == '/profile')
+                          FutureBuilder<String?>(
+                            future: _name,
+                            builder: (_, name) =>
+                                name.data?.trim().isNotEmpty == true
+                                ? Text(
+                                    name.data!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: subtitle.style,
+                                  )
+                                : subtitle,
+                          )
+                        else
+                          subtitle,
+                      ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _filter,
-                  onChanged: (text) =>
-                      setState(() => _query = text.replaceAll(' ', '')),
-                  decoration: InputDecoration(
-                    hintText: '메뉴 찾기',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide.none,
-                    ),
-                    isDense: true,
-                    filled: true,
-                    fillColor: const Color(0xfff7f7f7),
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: '검색 지우기',
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() {
-                              _filter.clear();
-                              _query = '';
-                            }),
-                          ),
-                  ),
-                ),
-                if (visible.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Text('일치하는 메뉴가 없어요.'),
-                  ),
-                for (final g in visible) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 22, bottom: 10),
-                    child: Text(
-                      g.label,
-                      style: const TextStyle(
-                        color: royal,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      final scale =
-                          MediaQuery.textScalerOf(context).scale(14) / 14;
-                      final cols = (c.maxWidth / (94 * scale)).floor().clamp(
-                        1,
-                        6,
-                      );
-                      return Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final i in g.items)
-                            SizedBox(
-                              width: (c.maxWidth - (cols - 1) * 6) / cols,
-                              child: Semantics(
-                                button: true,
-                                selected: i.activeRoutes.contains(activeRoute),
-                                child: Material(
-                                  color: i.activeRoutes.contains(activeRoute)
-                                      ? royal
-                                      : const Color(0xfff6f7f9),
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(10),
-                                    onTap: () => _open(i.route),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 11,
-                                        horizontal: 2,
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          Icon(
-                                            i.icon,
-                                            size: 23,
-                                            color:
-                                                i.activeRoutes.contains(
-                                                  activeRoute,
-                                                )
-                                                ? Colors.white
-                                                : Colors.black,
-                                          ),
-                                          const SizedBox(height: 5),
-                                          Text(
-                                            i.label,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color:
-                                                  i.activeRoutes.contains(
-                                                    activeRoute,
-                                                  )
-                                                  ? Colors.white
-                                                  : Colors.black,
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.w600,
-                                              letterSpacing: -.45,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
-                if (!showMathLab && _query.isEmpty)
-                  FutureBuilder<String?>(
-                    future: _name,
-                    builder: (context, name) => ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.account_circle_outlined),
-                      title: Text(
-                        name.data ?? '학생',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: const Text('내 프로필  ↗'),
-                      onTap: () => _open('/profile'),
-                    ),
+                if (roomy)
+                  Icon(
+                    selected
+                        ? Icons.check_rounded
+                        : Icons.chevron_right_rounded,
+                    color: selected
+                        ? AppColors.primary
+                        : const Color(0xff677387),
+                    size: 19,
                   ),
               ],
             ),
           ),
         ),
       ),
-    );
-    if (tab) return panel;
-    return Drawer(
-      width: MediaQuery.sizeOf(context).width.clamp(0, 510).toDouble(),
-      shape: const RoundedRectangleBorder(),
-      child: panel,
     );
   }
 }
@@ -923,110 +1015,133 @@ class _DrawerDestination {
     required this.icon,
     required this.label,
     required this.route,
+    this.detail = '',
     this.activeRoutes = const <String>[],
   });
 
   final IconData icon;
   final String label;
   final String route;
+  final String detail;
   final List<String> activeRoutes;
 }
 
 const _navigationGroups = <_DrawerNavigationGroup>[
   _DrawerNavigationGroup(
-    label: '오늘',
-    items: [
-      _DrawerDestination(
-        icon: Icons.home_outlined,
-        label: '홈',
-        route: '/student/dashboard',
-        activeRoutes: ['/student/dashboard', '/app'],
-      ),
-      _DrawerDestination(
-        icon: Icons.calendar_today_outlined,
-        label: '일정',
-        route: '/schedule',
-        activeRoutes: ['/schedule'],
-      ),
-    ],
-  ),
-  _DrawerNavigationGroup(
-    label: '학습',
+    label: '내 학습',
     items: [
       _DrawerDestination(
         icon: Icons.route_outlined,
         label: '코스',
+        detail: '단원별 수강과 진도 확인',
         route: '/courses',
-        activeRoutes: ['/courses', '/course_runtime'],
+        activeRoutes: ['/course_runtime'],
       ),
-      _DrawerDestination(
-        icon: Icons.menu_book_outlined,
-        label: '자료실',
-        route: '/bookbag',
-        activeRoutes: ['/bookbag'],
-      ),
+      if (showMathLab) ...[
+        _DrawerDestination(
+          icon: Icons.auto_stories_outlined,
+          label: '교재',
+          detail: '보유한 교재 펼쳐 보기',
+          route: 'library:books',
+        ),
+        _DrawerDestination(
+          icon: Icons.edit_note_outlined,
+          label: '문제집',
+          detail: '보유한 문제 세트 풀기',
+          route: 'library:practice',
+        ),
+        _DrawerDestination(
+          icon: Icons.assignment_outlined,
+          label: '배정된 과제',
+          detail: '선생님이 보낸 과제 확인',
+          route: 'library:work',
+        ),
+      ],
       _DrawerDestination(
         icon: Icons.replay_rounded,
         label: '오답 노트',
+        detail: '틀린 문제 다시 풀기',
         route: '/wrong_answers',
-        activeRoutes: ['/wrong_answers', '/wrong_answer_solve'],
+        activeRoutes: ['/wrong_answer_solve'],
       ),
       _DrawerDestination(
         icon: Icons.speed_outlined,
         label: '레벨 테스트',
+        detail: '현재 실력 진단하기',
         route: '/level_test',
-        activeRoutes: ['/level_test'],
       ),
     ],
   ),
   _DrawerNavigationGroup(
-    label: '경쟁',
+    label: '학습 관리',
     items: [
       _DrawerDestination(
-        icon: Icons.emoji_events_outlined,
-        label: '대결',
-        route: '/arena',
-        activeRoutes: ['/arena'],
-      ),
-    ],
-  ),
-  _DrawerNavigationGroup(
-    label: '커뮤니티',
-    items: [
-      _DrawerDestination(
-        icon: Icons.people_outline_rounded,
-        label: '친구/소셜',
-        route: '/social',
-        activeRoutes: ['/social'],
+        icon: Icons.home_outlined,
+        label: '홈',
+        detail: '오늘의 학습으로 돌아가기',
+        route: '/student/dashboard',
+        activeRoutes: ['/app'],
       ),
       _DrawerDestination(
-        icon: Icons.groups_outlined,
-        label: '스터디 그룹',
-        route: '/groups',
-        activeRoutes: ['/groups', '/group'],
+        icon: Icons.calendar_today_outlined,
+        label: '일정',
+        detail: '달력에서 할 일 확인',
+        route: '/schedule',
       ),
       _DrawerDestination(
-        icon: Icons.storefront_outlined,
-        label: '마켓플레이스',
-        route: '/marketplace',
-        activeRoutes: ['/marketplace'],
+        icon: Icons.menu_book_outlined,
+        label: '자료실',
+        detail: '학습 자료 찾아보기',
+        route: '/bookbag',
       ),
-    ],
-  ),
-  _DrawerNavigationGroup(
-    label: '도구·설정',
-    items: [
       _DrawerDestination(
         icon: Icons.grid_view_outlined,
         label: '학습 도구',
+        detail: aiflowAiEnabled ? 'AI 튜터에게 질문하기' : '빠른 노트와 집중 타이머',
         route: aiflowAiEnabled ? '/tools' : '/learning-tools',
         activeRoutes: ['/tools', '/learning-tools'],
       ),
       _DrawerDestination(
+        icon: Icons.account_circle_outlined,
+        label: '내 프로필',
+        detail: '내 계정 정보 확인',
+        route: '/profile',
+      ),
+      _DrawerDestination(
         icon: Icons.settings_outlined,
         label: '설정',
+        detail: '앱 사용 환경 관리',
         route: '/settings',
-        activeRoutes: ['/settings'],
+      ),
+    ],
+  ),
+  _DrawerNavigationGroup(
+    label: '함께 공부하기',
+    items: [
+      _DrawerDestination(
+        icon: Icons.people_outline_rounded,
+        label: '친구/소셜',
+        detail: '친구 찾기와 채팅',
+        route: '/social',
+      ),
+      _DrawerDestination(
+        icon: Icons.groups_outlined,
+        label: '스터디 그룹',
+        detail: '그룹에 참여하고 소식 확인',
+        route: '/groups',
+        activeRoutes: ['/group'],
+      ),
+      _DrawerDestination(
+        icon: Icons.emoji_events_outlined,
+        label: '대결',
+        detail: '다른 학생과 실력 겨루기',
+        route: '/arena',
+      ),
+      _DrawerDestination(
+        icon: Icons.storefront_outlined,
+        label: '마켓플레이스',
+        detail: '새 학습 자료 둘러보기',
+        route: '/marketplace',
       ),
     ],
   ),

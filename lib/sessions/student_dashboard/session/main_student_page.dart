@@ -9,6 +9,7 @@ import 'package:s11/sessions/textbook/ui/pages/book_page.dart'
 import 'package:s11/sessions/student_dashboard/ui/modals/owned_marketplace_modal.dart';
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -43,6 +44,8 @@ import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/course_service.dart';
 import 'package:s11/sessions/course/session/course_learning_page.dart';
 
+part 'study_tabs.dart';
+
 const _green = Color(0xFF1f50ed);
 const _lightGreen = Color(0xFF4169eb);
 const _grey = Color(0xFFC9C9C9);
@@ -71,12 +74,6 @@ const int _ratingEstimateMinSolved = 50;
 const double _ratingDeltaPercentMax = 0.5;
 const double _homeFooterDesktopHeight = 384;
 const double _homeFooterSixWeekHeight = 438;
-
-/// 필요한 변수는 현재 모바일 viewport의 공용 바깥 여백이다.
-/// 작동 원리: 홈의 인사·학습·현황 섹션에 14px 안쪽 여백을 더해 같은 수직축을 만든다.
-double _mobileHomeContentInset(BuildContext context) {
-  return studentDensityHorizontalPadding(context) + 14;
-}
 
 double _ratingDisplay(double rating) {
   return (math.max(rating, _ratingFloor) - _ratingFloor)
@@ -462,27 +459,17 @@ class _MainStudentPageState extends State<MainStudentPage> {
         selected: active,
         button: true,
         child: Material(
-          color: active && !mobile ? AppColors.tint : Colors.white,
-          borderRadius: BorderRadius.circular(mobile ? 0 : 8),
+          color: active ? AppColors.tint : Colors.white,
+          borderRadius: BorderRadius.circular(11),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: open,
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               padding: EdgeInsets.symmetric(
-                vertical: compact ? 8 : 12,
+                vertical: compact ? 6 : 12,
                 horizontal: compact ? 2 : 12,
               ),
-              decoration: mobile
-                  ? BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          width: 2,
-                          color: active ? royal : nb.rule,
-                        ),
-                      ),
-                    )
-                  : null,
               child: Flex(
                 direction: compact ? Axis.vertical : Axis.horizontal,
                 mainAxisSize: MainAxisSize.min,
@@ -513,7 +500,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
         destination('코스', Icons.route_outlined, _handleCourseTap),
         destination('교재', Icons.menu_book_outlined, textbooks),
         destination('문제집', Icons.edit_outlined, workbooks),
-        destination('오답 노트', Icons.replay_outlined, mistakes),
+        if (_tab != 2 && _tab != 1)
+          destination('오답 노트', Icons.replay_outlined, mistakes),
       ],
     ];
     final page = _CourseLoader(
@@ -575,73 +563,51 @@ class _MainStudentPageState extends State<MainStudentPage> {
             ),
           ),
         );
-        final library = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const nb.IndexRule('내 서재'),
-            const SizedBox(height: 8),
-            _ShelfEntry(
-              '코스',
-              '단원별 학습과 평가',
-              Icons.route_outlined,
-              _handleCourseTap,
-              royal,
+        final library = _StudyGroup([
+          _StudyLink(
+            Icons.route_outlined,
+            '코스',
+            _handleCourseTap,
+            hint: '단원별 학습과 평가',
+          ),
+          if (showMathLab) ...[
+            _StudyLink(
+              Icons.auto_stories_outlined,
+              '교재',
+              textbooks,
+              hint: '개념 탐구와 선수 진단',
             ),
-            if (showMathLab) ...[
-              _ShelfEntry(
-                '교재',
-                '선수 지식 진단과 개념 탐구',
-                Icons.auto_stories_outlined,
-                textbooks,
-                royal,
-              ),
-              _ShelfEntry(
-                '문제집',
-                '단원별 연습과 수능 심화',
-                Icons.edit_note_outlined,
-                workbooks,
-                royal,
-              ),
-              _ShelfEntry(
-                '오답 노트',
-                '틀린 문제 다시 풀기',
-                Icons.replay_outlined,
-                mistakes,
-                royal,
-              ),
-            ],
-            const SizedBox(height: 20),
-            if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
-              nb.Chapter(
-                '배정된 과제',
-                '선생님이 보낸 과제 확인',
-                Icons.assignment_outlined,
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AssignedWork()),
-                ),
-              ),
+            _StudyLink(
+              Icons.edit_note_outlined,
+              '문제집',
+              workbooks,
+              hint: '단원 연습부터 수능 심화까지',
+            ),
+            _StudyLink(Icons.assignment_outlined, '배정된 과제', assignments),
+            _StudyLink(Icons.history_edu_outlined, '오답 노트', mistakes),
           ],
-        );
+        ]);
         final agenda = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            nb.IndexRule('오늘 할 일', end: '${tasks.length}건'),
+            const Text('오늘 할 일', style: _rowStyle),
             const SizedBox(height: 10),
-            if (tasks.isEmpty)
-              nb.Chapter(
-                '일정 보기',
-                '오늘 등록된 일정이 없어요.',
-                Icons.calendar_month_outlined,
-                () => Navigator.pushNamed(context, AppRoutes.schedule),
-              ),
-            for (final task in tasks.take(3))
-              nb.Chapter(
-                task.title,
-                task.caption,
-                task.icon,
-                () => _openTodayTask(task),
-              ),
+            _StudyGroup([
+              if (tasks.isEmpty)
+                _StudyLink(
+                  Icons.calendar_month_outlined,
+                  '일정 보기',
+                  () => Navigator.pushNamed(context, AppRoutes.schedule),
+                  hint: '오늘 등록된 일정이 없어요.',
+                ),
+              for (final task in tasks.take(3))
+                _StudyLink(
+                  task.icon,
+                  task.title,
+                  () => _openTodayTask(task),
+                  hint: task.caption,
+                ),
+            ]),
             if (tasks.isNotEmpty)
               TextButton(
                 onPressed: () => showTodayTasksModal(
@@ -652,7 +618,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                 child: const Text('전체 일정 보기'),
               ),
             const SizedBox(height: 22),
-            const nb.IndexRule('복습'),
+            const Text('복습', style: _rowStyle),
+            const SizedBox(height: 10),
             _DailyQuestProgressCard(courseId: course?.id),
           ],
         );
@@ -660,7 +627,9 @@ class _MainStudentPageState extends State<MainStudentPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Material(
-              color: royal,
+              color: AppColors.tint,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: course == null
                     ? _handleCourseTap
@@ -683,7 +652,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
                             ? '첫 코스 선택'
                             : '이어서 학습  /  ${(course.progress.clamp(0, 1) * 100).round()}%',
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: AppColors.primary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -695,22 +664,25 @@ class _MainStudentPageState extends State<MainStudentPage> {
                             child: Text(
                               course?.title ?? '어떤 단원을 공부할까요?',
                               style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 23,
+                                color: _textInk,
+                                fontSize: 21,
                                 letterSpacing: -.9,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                          const Icon(Icons.arrow_forward, color: Colors.white),
+                          const Icon(
+                            Icons.arrow_forward,
+                            color: AppColors.primary,
+                          ),
                         ],
                       ),
                       if (course != null) ...[
                         const SizedBox(height: 22),
                         LinearProgressIndicator(
                           value: course.progress.clamp(0, 1).toDouble(),
-                          color: Colors.white,
-                          backgroundColor: Colors.white24,
+                          color: AppColors.primary,
+                          backgroundColor: AppColors.border,
                         ),
                       ],
                     ],
@@ -718,27 +690,30 @@ class _MainStudentPageState extends State<MainStudentPage> {
                 ),
               ),
             ),
-            nb.Chapter(
-              '학습하기',
-              '학습 방식 선택',
-              Icons.play_circle_outline,
-              () => showStudyModeModal(context: context),
-            ),
-            nb.Chapter(
-              '학습 자료 찾기',
-              '교재 · 문제집 · 코스',
-              Icons.auto_stories_outlined,
-              () => setState(() => _tab = 1),
-            ),
-            ValueListenableBuilder<SocialNotificationSnapshot>(
-              valueListenable: SocialNotificationStore.notifier,
-              builder: (context, v, _) => nb.Chapter(
-                '알림',
-                _formatSocialNotice(v),
-                Icons.notifications_none,
-                () => showStudentNotifications(context),
+            const SizedBox(height: 12),
+            _StudyGroup([
+              _StudyLink(
+                Icons.play_circle_outline,
+                '학습하기',
+                () => showStudyModeModal(context: context),
+                hint: '학습 방식 선택',
               ),
-            ),
+              _StudyLink(
+                Icons.auto_stories_outlined,
+                '학습 자료 찾기',
+                () => _select(1),
+                hint: '교재 · 문제집 · 코스',
+              ),
+              ValueListenableBuilder<SocialNotificationSnapshot>(
+                valueListenable: SocialNotificationStore.notifier,
+                builder: (context, v, _) => _StudyLink(
+                  Icons.notifications_none,
+                  '알림',
+                  () => showStudentNotifications(context),
+                  hint: _formatSocialNotice(v),
+                ),
+              ),
+            ]),
           ],
         );
         return SingleChildScrollView(
@@ -753,13 +728,7 @@ class _MainStudentPageState extends State<MainStudentPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_tab == 0)
-                    nb.IndexRule(
-                      label,
-                      end:
-                          (_displayName?.characters.take(10).toString() ??
-                          'AIFlow'),
-                    ),
+                  if (_tab == 0) Text(label, style: _detailStyle),
                   Row(
                     children: [
                       Expanded(
@@ -767,14 +736,10 @@ class _MainStudentPageState extends State<MainStudentPage> {
                           (showMathLab
                               ? ['일정과 코스', '학습', '내 노트']
                               : ['오늘의 학습', '내 서재', '학습 기록'])[_tab],
-                          style: TextStyle(
-                            fontSize: mobile ? 29 : 40,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1.6,
-                          ),
+                          style: _titleStyle,
                         ),
                       ),
-                      if (!showMathLab || _tab != 2)
+                      if (!showMathLab || _tab == 0)
                         OutlinedButton.icon(
                           onPressed: write,
                           icon: const Icon(Icons.edit_outlined, size: 18),
@@ -783,41 +748,34 @@ class _MainStudentPageState extends State<MainStudentPage> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  if (_tab == 0) nb.Spread(index: current, page: agenda),
+                  if (_tab == 0) _StudyColumns(current, agenda),
                   if (_tab == 1)
-                    nb.Spread(
-                      index: library,
-                      page: Column(
+                    _StudyColumns(
+                      library,
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const nb.IndexRule('학습 도구'),
-                          const SizedBox(height: 18),
-                          tools,
+                          const Text('학습 도구', style: _rowStyle),
+                          const SizedBox(height: 10),
+                          if (showMathLab)
+                            _StudyGroup([
+                              _StudyLink(
+                                Icons.draw_outlined,
+                                '노트패드',
+                                tools.onNotepad,
+                              ),
+                              _StudyLink(
+                                Icons.show_chart_rounded,
+                                '그래프',
+                                tools.onGraph,
+                              ),
+                            ])
+                          else
+                            tools,
                         ],
                       ),
                     ),
-                  if (_tab == 2 && showMathLab) ...[
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: royal,
-                        minimumSize: const Size(0, 52),
-                      ),
-                      onPressed: write,
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('노트패드 열기'),
-                    ),
-                    const SizedBox(height: 12),
-                    nb.Chapter(
-                      '오답 노트',
-                      '다시 풀 문제 확인하기',
-                      Icons.replay_outlined,
-                      () =>
-                          Navigator.pushNamed(context, AppRoutes.wrongAnswers),
-                    ),
-                    const SizedBox(height: 24),
-                    const nb.IndexRule('학습 기록'),
-                  ],
-                  if (_tab == 2) const _BottomSection(),
+                  if (_tab == 2) _BottomSection(write: write),
                 ],
               ),
             ),
@@ -868,7 +826,20 @@ class _MainStudentPageState extends State<MainStudentPage> {
               ),
             ),
             if (mobile)
-              Row(children: [for (final t in tabs) Expanded(child: t)]),
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: _hairline)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [for (final t in tabs) Expanded(child: t)],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -926,72 +897,6 @@ class _CourseLoaderState extends State<_CourseLoader> {
     if (_loading) return widget.builder(null);
     return widget.builder(_course);
   }
-}
-
-class _ShelfEntry extends StatelessWidget {
-  const _ShelfEntry(
-    this.title,
-    this.subtitle,
-    this.icon,
-    this.open,
-    this.color,
-  );
-  final String title, subtitle;
-  final IconData icon;
-  final VoidCallback open;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    child: InkWell(
-      onTap: open,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xffe5e5e5))),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppColors.tint,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: color, size: 24),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -.5,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xff555555),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, size: 21),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _Header extends StatelessWidget {
@@ -1613,7 +1518,6 @@ class _HomeStatusCard extends StatelessWidget {
     required this.meta,
     required this.onTap,
     this.showBadge = false,
-    this.hideMeta = false,
   });
 
   final String label;
@@ -1621,7 +1525,6 @@ class _HomeStatusCard extends StatelessWidget {
   final String meta;
   final VoidCallback? onTap;
   final bool showBadge;
-  final bool hideMeta;
 
   /// 필요한 변수는 상태 라벨·핵심 수치·보조 설명과 탭 콜백이다.
   /// 작동 원리: HTML의 132px 홈 상태 버튼을 큰 수치 중심의 흰 카드로 재현한다.
@@ -1630,11 +1533,7 @@ class _HomeStatusCard extends StatelessWidget {
     final mobile = isStudentDensityMobile(context);
     return SizedBox(
       width: double.infinity,
-      height: hideMeta
-          ? 126
-          : mobile
-          ? 118
-          : 132,
+      height: mobile ? 118 : 132,
       child: Stack(
         fit: StackFit.expand,
         clipBehavior: Clip.none,
@@ -1653,39 +1552,30 @@ class _HomeStatusCard extends StatelessWidget {
                     label,
                     style: TextStyle(
                       color: StudentDensityTokens.muted,
-                      fontSize: hideMeta
-                          ? 15
-                          : mobile
-                          ? 10
-                          : 12,
-                      fontWeight: hideMeta ? FontWeight.w800 : FontWeight.w400,
+                      fontSize: mobile ? 10 : 12,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   Text(
                     value,
                     style: TextStyle(
                       color: StudentDensityTokens.ink,
-                      fontSize: hideMeta
-                          ? 38
-                          : mobile
-                          ? 28
-                          : 42,
+                      fontSize: mobile ? 28 : 42,
                       height: 1,
                       fontWeight: FontWeight.w900,
                       letterSpacing: mobile ? -1.7 : -2.5,
                     ),
                   ),
-                  if (!hideMeta)
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: StudentDensityTokens.ink,
-                        fontSize: mobile ? 9 : 12,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: StudentDensityTokens.ink,
+                      fontSize: mobile ? 9 : 12,
+                      fontWeight: FontWeight.w800,
                     ),
+                  ),
                 ],
               ),
             ),
@@ -1817,6 +1707,33 @@ class _DailyQuestProgressCardState extends State<_DailyQuestProgressCard> {
                   : '오늘 진행 · 자세히 보기'
             : '활성 코스가 없습니다.';
 
+        if (showMathLab) {
+          if (widget.courseId == null || widget.courseId!.isEmpty) {
+            return const Text(
+              '코스를 시작하면 일일 테스트를 확인할 수 있어요.',
+              style: _detailStyle,
+            );
+          }
+          if (loading) return const LinearProgressIndicator();
+          if (loadFailed)
+            return TextButton.icon(
+              onPressed: () => setState(() => _future = _load()),
+              icon: const Icon(Icons.refresh),
+              label: const Text('일일 테스트 다시 불러오기'),
+            );
+          return _StudyGroup([
+            _StudyLink(
+              Icons.fact_check_outlined,
+              '일일 테스트',
+              _openDailyQuestModal,
+              hint: total == 0
+                  ? '오늘 배정된 테스트가 없어요'
+                  : claimable
+                  ? '완료한 테스트의 보상을 확인하세요'
+                  : '$total개 중 $completed개 완료',
+            ),
+          ]);
+        }
         return _HomeStatusCard(
           label: '일일 테스트',
           value: loadFailed ? '오류' : '$completed / $total',
@@ -1830,7 +1747,8 @@ class _DailyQuestProgressCardState extends State<_DailyQuestProgressCard> {
 }
 
 class _BottomSection extends StatelessWidget {
-  const _BottomSection();
+  const _BottomSection({required this.write});
+  final VoidCallback write;
 
   /// 필요 변수는 레이팅 산정 가능 여부와 현재 화면 문맥이다.
   /// 작동 원리는 레이팅이 준비되면 상세 보고서를, 준비 전이면 레벨 테스트를 연다.
@@ -1850,12 +1768,10 @@ class _BottomSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = isStudentDensityMobile(context);
-    // 필요한 변수는 모바일 여부다.
-    // 작동 원리: 모바일은 달력·대결 같은 중복 진입점을 제외하고 레이팅·업적·공지
-    // 상태만 부드러운 단일 그룹으로 요약하며, PC 정보 홈은 기존 구성을 유지한다.
-    if (mobile) {
-      return _MobileHomeInsights(
-        onRatingTap: (isEligible) => _handleRatingTap(context, isEligible),
+    if (showMathLab || mobile) {
+      return _StudentNotes(
+        write: write,
+        ratingTap: (eligible) => _handleRatingTap(context, eligible),
       );
     }
     final horizontalPadding = studentDensityHorizontalPadding(context);
@@ -2043,262 +1959,6 @@ class _BottomSection extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 필요한 변수는 활동·레이팅·계정 상태와 레이팅 상세 이동 함수다.
-/// 작동 원리: 모바일 홈에 필요한 상태 정보만 한 개의 무테 Material 그룹으로 묶고,
-/// 달력·대결·빠른 도구처럼 `더보기`와 겹치는 기능은 만들지 않는다.
-class _MobileHomeInsights extends StatelessWidget {
-  const _MobileHomeInsights({required this.onRatingTap});
-
-  final ValueChanged<bool> onRatingTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      key: const ValueKey('student-home-mobile-insights'),
-      padding: const EdgeInsets.only(bottom: 20),
-      child: ValueListenableBuilder<ActivitySnapshot>(
-        valueListenable: ActivityStore.notifier,
-        builder: (context, activity, _) {
-          return ValueListenableBuilder<RatingSnapshot>(
-            valueListenable: RatingStore.notifier,
-            builder: (context, rating, __) {
-              final isEligible = rating.placementCompleted;
-              return ValueListenableBuilder<AccountSummary?>(
-                valueListenable: ActivityStore.accountSummaryNotifier,
-                builder: (context, account, ___) {
-                  final badges = ActivityBadgeCatalog.evaluate(
-                    activity,
-                    accountLevel: account?.level ?? 0,
-                  );
-                  final earned = badges.where((item) => item.isEarned).length;
-                  final next = ActivityBadgeCatalog.nextBadges(
-                    activity,
-                    accountLevel: account?.level ?? 0,
-                    limit: 1,
-                  );
-                  final recent = ActivityStore.recentDays(activity, 7);
-                  final days = recent.where((d) => d.score > 0).length;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Material(
-                        color: nb.ink,
-                        child: InkWell(
-                          onTap: () => showActivityHistoryDetail(context),
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        '최근 7일 중 $days일 학습',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 19,
-                                        ),
-                                      ),
-                                    ),
-                                    const Icon(
-                                      Icons.calendar_month_outlined,
-                                      color: Colors.white,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20),
-                                Row(
-                                  children: [
-                                    for (final d in recent)
-                                      Expanded(
-                                        child: Semantics(
-                                          label:
-                                              '${d.dateKey} ${d.score > 0 ? "학습함" : "기록 없음"}',
-                                          excludeSemantics: true,
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 2,
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                Container(
-                                                  height: 34,
-                                                  color: d.score > 0
-                                                      ? Colors.white
-                                                      : Colors.white12,
-                                                  alignment: Alignment.center,
-                                                  child: d.score > 0
-                                                      ? const Icon(
-                                                          Icons.check,
-                                                          size: 16,
-                                                        )
-                                                      : const Text(
-                                                          '–',
-                                                          style: TextStyle(
-                                                            color:
-                                                                Colors.white54,
-                                                          ),
-                                                        ),
-                                                ),
-                                                const SizedBox(height: 6),
-                                                Text(
-                                                  '${DateTime.parse(d.dateKey).day}일',
-                                                  style: const TextStyle(
-                                                    color: Colors.white70,
-                                                    fontSize: 11,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      nb.Chapter(
-                        '오답 노트',
-                        '틀린 문제 다시 풀기',
-                        Icons.history_edu_outlined,
-                        () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.wrongAnswers,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const nb.IndexRule('학습 현황'),
-                      const SizedBox(height: 12),
-                      Material(
-                        key: const ValueKey(
-                          'student-home-mobile-insights-group',
-                        ),
-                        color: Colors.white,
-                        elevation: 3,
-                        shadowColor: Colors.black.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.zero,
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            _MobileInsightRow(
-                              icon: Icons.insights_rounded,
-                              label: '레이팅',
-                              value: rating.isLoaded && isEligible
-                                  ? 'OVR ${_formatRatingOvr(rating.ovr)}'
-                                  : '레벨테스트 필요',
-                              darkIcon: true,
-                              onTap: () => onRatingTap(isEligible),
-                            ),
-                            _MobileInsightRow(
-                              icon: Icons.emoji_events_outlined,
-                              label: '업적',
-                              value: next.isEmpty
-                                  ? '$earned개 달성'
-                                  : '$earned개 · ${next.first.badge.title}',
-                              onTap: () => showActivityBadgeDialog(
-                                context: context,
-                                snapshot: activity,
-                                accountLevel: account?.level ?? 0,
-                              ),
-                            ),
-                            _MobileInsightRow(
-                              icon: Icons.notifications_none_rounded,
-                              label: '공지',
-                              value: '새 소식 확인',
-                              onTap: () => showStudentNotifications(context),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// 필요한 변수는 상태 아이콘·이름·짧은 값과 이동 콜백이다.
-/// 작동 원리: 선으로 구획하지 않고 72px 행의 여백과 잉크 반응만 사용해 단단한 카드
-/// 묶음 대신 하나의 부드러운 모바일 설정 그룹처럼 동작한다.
-class _MobileInsightRow extends StatelessWidget {
-  const _MobileInsightRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.darkIcon = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-  final bool darkIcon;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: darkIcon
-                  ? StudentDensityTokens.dark
-                  : StudentDensityTokens.surfaceMuted,
-              borderRadius: BorderRadius.zero,
-            ),
-            child: Icon(
-              icon,
-              size: 22,
-              color: darkIcon ? Colors.white : StudentDensityTokens.ink,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-            ),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: StudentDensityTokens.muted,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: StudentDensityTokens.muted,
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _HomeRatingCard extends StatelessWidget {

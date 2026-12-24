@@ -93,18 +93,33 @@ function createStudyDesk() {
   function reviewList() {
     const items=missed();
     $('deskBar').innerHTML='';
+    if (session && !learner) {
+      $('page').innerHTML='<div id="retries"><div class="reviewEmpty" role="alert"><h1>오답을 불러오지 못했어요</h1><p>로그인 상태와 연결을 확인해 주세요.</p>'+button('reload','다시 시도','class="primary"')+'</div></div>';
+      return;
+    }
+    if (!items.length) {
+      $('page').innerHTML=`<div id="retries"><div class="reviewEmpty">
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none">
+          <rect width="64" height="64" rx="21" fill="#edf2ff"/>
+          <path d="M25 15H17v34h30V15h-8M25 15v5h14v-5zM24 33l6 6 11-12" stroke="#1f50ed" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <h1>지금은 다시 풀 문제가 없어요.</h1>
+        <p>문제집에서 틀린 문제는 여기에 모여요.<br>다시 맞히면 목록에서 사라져요.</p>
+        ${button('pick','연습할 단원 찾기','class="primary" aria-haspopup="dialog"')}
+      </div></div>${unitDialog()}`;
+      return;
+    }
     const blocks=[];
     for (const {t,n,i} of items) {
-      const q=manuscript(t.key,3)[i];
-      if (blocks.at(-1)?.unit!==t) blocks.push({unit:t, rows:[]});
-      blocks.at(-1).rows.push(button('review-'+n+'-'+i,
-        '<span>0'+(i+1)+'</span><b>'+esc(q.title || skills[q.skill].label)+'</b><span>다시 풀기 ›</span>'));
+      if (blocks.at(-1)?.unit!==t) blocks.push({unit:t, questions:manuscript(t.key,3), rows:[]});
+      const group=blocks.at(-1), q=group.questions[i];
+      group.rows.push(button('review-'+n+'-'+i,
+        '<span>'+(i+1)+'번</span><b>'+esc(q.title || skills[q.skill].label)+'</b><span>다시 풀기 ›</span>'));
     }
-    $('page').innerHTML='<div id="retries"><h1>다시 풀 문제 <span>'+items.length+'</span></h1>'+
-      (items.length ? button('retryNext','첫 오답부터 풀기 →','class="primary"')+
-        blocks.map(({unit,rows})=>'<section><h2>'+esc(unit.name)+'</h2><small>'+esc(unit.subject)+'</small>'+rows.join('')+'</section>').join('')
-       : '<p>지금은 다시 풀 문제가 없어요.</p>'+button('pick','연습할 단원 찾기','class="primary"'))+
-       '</div>'+unitDialog();
+    $('page').innerHTML='<div id="retries"><div class="reviewLead"><h1>다시 풀 문제 <span>'+items.length+'개</span></h1>'+
+      button('retryNext',items.length===1?'한 문제 다시 풀기':'첫 오답부터 풀기 →','class="primary"')+'</div>'+
+      blocks.map(({unit,rows})=>'<section><small>'+esc(unit.subject)+'</small><h2>'+esc(unit.name)+'</h2>'+rows.join('')+'</section>').join('')+
+      '</div>'+unitDialog();
   }
   function openPaper(i) {
     bookList=false;
@@ -116,6 +131,7 @@ function createStudyDesk() {
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-desk]')?.dataset.desk;
     if (!a || !ready) return;
+    if (a === 'reload') return location.reload();
     if (a === 'review') listing=true;
     if (a === 'retryNext') openReview(missed()[0]);
     if (a.startsWith('review-')) {

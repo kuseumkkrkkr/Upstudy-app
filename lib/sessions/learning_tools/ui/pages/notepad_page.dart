@@ -1,15 +1,13 @@
 import 'dart:async';
+import 'note_tab.dart' if (dart.library.js_interop) 'note_tab_web.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:s11/shared/services/storage/local_db.dart';
+import 'package:s11/shared/theme/app_colors.dart';
 import 'package:s11/shared/ui/student_density/student_density.dart';
-
-//=============================================================================
-// 노트패드 (삼성노트 스타일) - 우측 사이드바 툴바
-//=============================================================================
 
 class NotepadPage extends StatefulWidget {
   const NotepadPage({super.key, this.persistenceEnabled = true});
@@ -21,8 +19,7 @@ class NotepadPage extends StatefulWidget {
   State<NotepadPage> createState() => _NotepadPageState();
 }
 
-class _NotepadPageState extends State<NotepadPage>
-    with TickerProviderStateMixin {
+class _NotepadPageState extends State<NotepadPage> {
   static const _storageKey = 'notepad_strokes_v2';
   static const _textStorageKey = 'notepad_text_v1';
   static const _baseHeight = 1400.0;
@@ -63,68 +60,31 @@ class _NotepadPageState extends State<NotepadPage>
   double _penWidth = 3;
   bool _isHighlighter = false; // 형광펜 모드
 
-  // 팝업 패널 상태
-  bool _showColorPanel = false;
-  bool _showWidthPanel = false;
-  bool _showEraserPanel = false;
+  int? _drawingPointer;
 
-  bool get _canPersist => widget.persistenceEnabled && !kIsWeb;
+  String? _tabKey;
+  bool _saveFailed = false;
+  bool get _canPersist =>
+      widget.persistenceEnabled && (!kIsWeb || _tabKey != null);
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
+    if (kIsWeb && widget.persistenceEnabled) _tabKey = noteTabKey();
     unawaited(_loadStrokes());
   }
 
   @override
   void dispose() {
+    if (_saveTimer?.isActive ?? false) {
+      unawaited(_persistStrokes());
+    }
     _scrollController.dispose();
     _textController.dispose();
     _paintVersion.dispose();
     _saveTimer?.cancel();
     super.dispose();
-  }
-
-  void _closeAllPanels() {
-    setState(() {
-      _showColorPanel = false;
-      _showWidthPanel = false;
-      _showEraserPanel = false;
-    });
-  }
-
-  void _toggleColorPanel() {
-    setState(() {
-      _showColorPanel = !_showColorPanel;
-      _showWidthPanel = false;
-      _showEraserPanel = false;
-    });
-  }
-
-  void _toggleWidthPanel() {
-    setState(() {
-      _showWidthPanel = !_showWidthPanel;
-      _showColorPanel = false;
-      _showEraserPanel = false;
-    });
-  }
-
-  void _toggleEraserPanel() {
-    setState(() {
-      _showEraserPanel = !_showEraserPanel;
-      _showColorPanel = false;
-      _showWidthPanel = false;
-    });
-  }
-
-  void _toggleHighlighter() {
-    setState(() {
-      _isHighlighter = !_isHighlighter;
-      if (_isHighlighter && _toolMode == _ToolMode.eraser) {
-        _toolMode = _ToolMode.pen;
-      }
-    });
   }
 
   void _handleScroll() {
@@ -143,8 +103,23 @@ class _NotepadPageState extends State<NotepadPage>
 
   Future<void> _loadStrokes() async {
     if (!_canPersist) return;
-    final raw = await LocalDb.instance.getString(_storageKey);
-    final savedText = await LocalDb.instance.getString(_textStorageKey);
+    String? raw, savedText;
+    if (kIsWeb) {
+      try {
+        final data = readNoteTab(_tabKey!);
+        if (data == null) return;
+        final entry = jsonDecode(data) as Map;
+        raw = entry['ink'] as String?;
+        savedText = entry['text'] as String?;
+      } catch (_) {
+        _tabKey = null;
+        return;
+      }
+    } else {
+      raw = await LocalDb.instance.getString(_storageKey);
+      savedText = await LocalDb.instance.getString(_textStorageKey);
+    }
+    if (!mounted) return;
     if (savedText != null) {
       _textController.text = savedText;
     }
@@ -163,6 +138,7 @@ class _NotepadPageState extends State<NotepadPage>
         _strokes
           ..clear()
           ..addAll(loaded..sort((a, b) => a.order.compareTo(b.order)));
+        if (loaded.isNotEmpty) _nextStrokeOrder = loaded.last.order + 1;
         _canvasHeight = _estimateHeight(loaded);
       });
       _paintVersion.value += 1;
@@ -192,8 +168,23 @@ class _NotepadPageState extends State<NotepadPage>
   Future<void> _persistStrokes() async {
     if (!_canPersist) return;
     final payload = jsonEncode(_strokes.map((e) => e.toJson()).toList());
+    final text = _textController.text;
+    if (kIsWeb) {
+      bool failed = false;
+      try {
+        writeNoteTab(_tabKey!, jsonEncode({'ink': payload, 'text': text}));
+      } catch (_) {
+        failed = true;
+      }
+      if (mounted &&
+          _saveFailed != failed &&
+          !(_saveTimer?.isActive ?? false)) {
+        setState(() => _saveFailed = failed);
+      }
+      return;
+    }
     await LocalDb.instance.setString(_storageKey, payload);
-    await LocalDb.instance.setString(_textStorageKey, _textController.text);
+    await LocalDb.instance.setString(_textStorageKey, text);
   }
 
   void _startStroke(Offset position, double pressure) {
@@ -300,11 +291,11 @@ class _NotepadPageState extends State<NotepadPage>
     _scheduleSave();
   }
 
-  /// 필요한 변수는 현재 펜 색상·굵기·줄 표시·형광펜 상태다.
-  /// 작동 원리는 모바일에서 자주 쓰지 않는 세부 설정을 참조 이미지와 같은
-  /// 둥근 바텀시트에 모아 캔버스와 하단 핵심 도구의 공간을 확보하는 것이다.
   Future<void> _showMobileToolsSheet() async {
+    FocusScope.of(context).unfocus();
     await showModalBottomSheet<void>(
+      useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 480),
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -318,165 +309,168 @@ class _NotepadPageState extends State<NotepadPage>
 
             return SafeArea(
               top: false,
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.all(Radius.circular(10)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x26000000),
-                      blurRadius: 36,
-                      offset: Offset(0, -8),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 42,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD6D6D8),
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(10),
-                          ),
-                        ),
+              child: SingleChildScrollView(
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x26000000),
+                        blurRadius: 36,
+                        offset: Offset(0, -8),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      '필기 도구',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      '색상과 굵기, 노트 배경을 한곳에서 설정하세요.',
-                      style: TextStyle(
-                        color: Color(0xFF68686E),
-                        fontSize: 15,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    const Text(
-                      '펜 색상',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        for (final color in _penColors) ...[
-                          _MobileColorChoice(
-                            color: color,
-                            selected: _penColor == color,
-                            onTap: () => updateSheet(() {
-                              _mobileInputMode = _MobileInputMode.pen;
-                              _penColor = color;
-                              _toolMode = _ToolMode.pen;
-                            }),
-                          ),
-                          const SizedBox(width: 12),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 22),
-                    const Text(
-                      '펜 굵기',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        for (final width in _penWidths)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: _MobileWidthChoice(
-                                width: width,
-                                selected: _penWidth == width,
-                                onTap: () =>
-                                    updateSheet(() => _penWidth = width),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    _MobileToolSettingRow(
-                      icon: Icons.brush_rounded,
-                      title: '형광펜',
-                      subtitle: '반투명한 펜으로 중요한 부분을 표시합니다.',
-                      value: _isHighlighter,
-                      onChanged: (value) => updateSheet(() {
-                        _isHighlighter = value;
-                        if (value) {
-                          _mobileInputMode = _MobileInputMode.pen;
-                          _toolMode = _ToolMode.pen;
-                        }
-                      }),
-                    ),
-                    const SizedBox(height: 10),
-                    _MobileToolSettingRow(
-                      icon: Icons.grid_on_rounded,
-                      title: '노트 줄',
-                      subtitle: '필기 간격을 맞추는 가이드 줄을 표시합니다.',
-                      value: _showLines,
-                      onChanged: (value) =>
-                          updateSheet(() => _showLines = value),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: OutlinedButton.icon(
-                        onPressed: _strokes.isEmpty
-                            ? null
-                            : () {
-                                Navigator.of(sheetContext).pop();
-                                Future<void>.delayed(
-                                  const Duration(milliseconds: 220),
-                                  () {
-                                    if (mounted) {
-                                      _clearAll();
-                                    }
-                                  },
-                                );
-                              },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFB42318),
-                          side: const BorderSide(color: Color(0xFFF0C8C4)),
-                          shape: RoundedRectangleBorder(
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 42,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD6D6D8),
                             borderRadius: const BorderRadius.all(
                               Radius.circular(10),
                             ),
                           ),
                         ),
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        label: const Text(
-                          '모든 필기 지우기',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                      ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        '필기 도구',
+                        style: TextStyle(
+                          color: StudentDensityTokens.ink,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        '펜 설정을 바꾸면 다음 획부터 적용돼요.',
+                        style: TextStyle(
+                          color: Color(0xFF68686E),
+                          fontSize: 15,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      const Text(
+                        '펜 색상',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          for (final color in _penColors) ...[
+                            _MobileColorChoice(
+                              color: color,
+                              selected: _penColor == color,
+                              onTap: () => updateSheet(() {
+                                _mobileInputMode = _MobileInputMode.pen;
+                                _penColor = color;
+                                _toolMode = _ToolMode.pen;
+                              }),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      const Text(
+                        '펜 굵기',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          for (final width in _penWidths)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: _MobileWidthChoice(
+                                  width: width,
+                                  selected: _penWidth == width,
+                                  onTap: () =>
+                                      updateSheet(() => _penWidth = width),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _MobileToolSettingRow(
+                        icon: Icons.brush_rounded,
+                        title: '형광펜',
+                        subtitle: '반투명한 펜으로 중요한 부분을 표시합니다.',
+                        value: _isHighlighter,
+                        onChanged: (value) => updateSheet(() {
+                          _isHighlighter = value;
+                          if (value) {
+                            _mobileInputMode = _MobileInputMode.pen;
+                            _toolMode = _ToolMode.pen;
+                          }
+                        }),
+                      ),
+                      const SizedBox(height: 10),
+                      _MobileToolSettingRow(
+                        icon: Icons.grid_on_rounded,
+                        title: '노트 줄',
+                        subtitle: '필기 간격을 맞추는 가이드 줄을 표시합니다.',
+                        value: _showLines,
+                        onChanged: (value) =>
+                            updateSheet(() => _showLines = value),
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: OutlinedButton.icon(
+                          onPressed: _strokes.isEmpty
+                              ? null
+                              : () {
+                                  Navigator.of(sheetContext).pop();
+                                  Future<void>.delayed(
+                                    const Duration(milliseconds: 220),
+                                    () {
+                                      if (mounted) {
+                                        _clearAll();
+                                      }
+                                    },
+                                  );
+                                },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFB42318),
+                            side: const BorderSide(color: Color(0xFFF0C8C4)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(10),
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text(
+                            '모든 필기 지우기',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -495,7 +489,7 @@ class _NotepadPageState extends State<NotepadPage>
           borderRadius: const BorderRadius.all(Radius.circular(10)),
         ),
         title: const Text('모두 지우기'),
-        content: const Text('모든 필기 내용을 삭제하시겠습니까?'),
+        content: const Text('손글씨만 모두 지울까요? 타이핑한 내용은 남아요.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -545,233 +539,182 @@ class _NotepadPageState extends State<NotepadPage>
     return pressure.clamp(0.0, 1.0);
   }
 
+  void _finishPointer(PointerEvent event) {
+    if (_drawingPointer != event.pointer) return;
+    _drawingPointer = null;
+    if (_toolMode == _ToolMode.pen) {
+      _endStroke();
+    } else {
+      _finishEraser();
+    }
+  }
+
+  Widget _paper() {
+    if (_mobileInputMode == _MobileInputMode.typing) {
+      return TextField(
+        key: const ValueKey('notepad-text-editor'),
+        controller: _textController,
+        autofocus: true,
+        expands: true,
+        maxLines: null,
+        minLines: null,
+        keyboardType: TextInputType.multiline,
+        textAlignVertical: TextAlignVertical.top,
+        cursorColor: AppColors.primary,
+        style: const TextStyle(
+          color: StudentDensityTokens.ink,
+          fontSize: 17,
+          height: 1.65,
+        ),
+        onChanged: (_) => _scheduleSave(),
+        decoration: const InputDecoration(
+          hintText: '내용을 입력하세요',
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: EdgeInsets.all(20),
+        ),
+      );
+    }
+    final moving = _mobileInputMode == _MobileInputMode.move;
+    return Scrollbar(
+      controller: _scrollController,
+      thumbVisibility: moving,
+      interactive: moving,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        physics: moving
+            ? const BouncingScrollPhysics()
+            : const NeverScrollableScrollPhysics(),
+        child: IgnorePointer(
+          ignoring: moving,
+          child: Listener(
+            key: const ValueKey('notepad-canvas'),
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (event) {
+              // 펜을 대고 있는 동안 다른 손의 터치가 획에 섞이지 않게 한다.
+              if (_drawingPointer != null || event.buttons != 1) return;
+              _drawingPointer = event.pointer;
+              if (_toolMode == _ToolMode.pen) {
+                _startStroke(event.localPosition, event.pressure);
+              } else {
+                _startEraser(event.localPosition);
+              }
+            },
+            onPointerMove: (event) {
+              if (_drawingPointer != event.pointer) return;
+              if (_toolMode == _ToolMode.pen) {
+                _updateStroke(event.localPosition, event.pressure);
+              } else {
+                _updateEraser(event.localPosition);
+              }
+            },
+            onPointerUp: _finishPointer,
+            onPointerCancel: _finishPointer,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: Size(double.infinity, _canvasHeight),
+                painter: _NotepadPainter(
+                  strokes: _strokes,
+                  current: () => _currentStroke,
+                  toolMode: _toolMode,
+                  eraserRadius: _eraserRadius,
+                  eraserPosition: () => _eraserPosition,
+                  showLines: _showLines,
+                  repaint: _paintVersion,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final isMobile = isStudentDensityMobile(context);
-    // 학습 도구 세션 레퍼런스에 맞춰 캔버스와 툴바를 중립 흑백으로 고정한다.
-    const bgColor = Color(0xFFf7f7f7);
-    const paperColor = Colors.white;
-    const sidebarBg = Colors.white;
-    const sidebarBorder = Color(0xFFdedede);
-
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            _NotepadHeader(
-              mobile: isMobile,
-              canPersist: _canPersist,
-              onClose: () => Navigator.maybePop(context),
-            ),
-            Expanded(
-              child: Stack(
-                children: [
-                  // 메인 캔버스 영역 (전체 화면, 사이드바 공간 제외)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Scrollbar(
-                          controller: _scrollController,
-                          thumbVisibility: true,
-                          child: SingleChildScrollView(
-                            controller: _scrollController,
-                            physics:
-                                isMobile &&
-                                    _mobileInputMode != _MobileInputMode.move
-                                ? const NeverScrollableScrollPhysics()
-                                : const BouncingScrollPhysics(),
-                            child: Container(
-                              margin: EdgeInsets.all(isMobile ? 0 : 16),
-                              decoration: BoxDecoration(
-                                color: paperColor,
-                                borderRadius: BorderRadius.circular(
-                                  isMobile ? 0 : 8,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: isDark
-                                        ? Colors.black.withValues(alpha: 0.3)
-                                        : Colors.black.withValues(alpha: 0.06),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(
-                                  isMobile ? 0 : 8,
-                                ),
-                                child:
-                                    isMobile &&
-                                        _mobileInputMode ==
-                                            _MobileInputMode.typing
-                                    ? SizedBox(
-                                        key: const ValueKey(
-                                          'notepad-text-editor',
-                                        ),
-                                        height: _canvasHeight,
-                                        child: TextField(
-                                          controller: _textController,
-                                          autofocus: true,
-                                          expands: true,
-                                          maxLines: null,
-                                          minLines: null,
-                                          keyboardType: TextInputType.multiline,
-                                          textAlignVertical:
-                                              TextAlignVertical.top,
-                                          onChanged: (_) => _scheduleSave(),
-                                          decoration: const InputDecoration(
-                                            hintText: '내용을 입력하세요',
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.all(24),
-                                          ),
-                                        ),
-                                      )
-                                    : IgnorePointer(
-                                        ignoring:
-                                            isMobile &&
-                                            _mobileInputMode ==
-                                                _MobileInputMode.move,
-                                        child: Listener(
-                                          key: const ValueKey('notepad-canvas'),
-                                          behavior: HitTestBehavior.opaque,
-                                          onPointerDown: (event) {
-                                            _closeAllPanels();
-                                            final pos = event.localPosition;
-                                            if (_toolMode == _ToolMode.pen) {
-                                              _startStroke(pos, event.pressure);
-                                            } else {
-                                              _startEraser(pos);
-                                            }
-                                          },
-                                          onPointerMove: (event) {
-                                            final pos = event.localPosition;
-                                            if (_toolMode == _ToolMode.pen) {
-                                              _updateStroke(
-                                                pos,
-                                                event.pressure,
-                                              );
-                                            } else {
-                                              _updateEraser(pos);
-                                            }
-                                          },
-                                          onPointerUp: (_) {
-                                            if (_toolMode == _ToolMode.pen) {
-                                              _endStroke();
-                                            } else {
-                                              _finishEraser();
-                                            }
-                                          },
-                                          onPointerCancel: (_) {
-                                            if (_toolMode == _ToolMode.pen) {
-                                              _endStroke();
-                                            } else {
-                                              _finishEraser();
-                                            }
-                                          },
-                                          child: SizedBox(
-                                            height: _canvasHeight,
-                                            width: double.infinity,
-                                            child: CustomPaint(
-                                              painter: _NotepadPainter(
-                                                strokes: _strokes,
-                                                current: _currentStroke,
-                                                toolMode: _toolMode,
-                                                eraserRadius: _eraserRadius,
-                                                eraserPosition: _eraserPosition,
-                                                showLines: _showLines,
-                                                isDark: isDark,
-                                                repaint: _paintVersion,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (!isMobile)
-                        // PC 레이아웃은 기존 우측 사이드바를 그대로 유지한다.
-                        _RightSidebar(
-                          sidebarBg: sidebarBg,
-                          sidebarBorder: sidebarBorder,
-                          isDark: isDark,
-                          toolMode: _toolMode,
-                          penColor: _penColor,
-                          penWidth: _penWidth,
-                          showLines: _showLines,
-                          isHighlighter: _isHighlighter,
-                          showColorPanel: _showColorPanel,
-                          showWidthPanel: _showWidthPanel,
-                          showEraserPanel: _showEraserPanel,
-                          canUndo: _undoStack.isNotEmpty,
-                          canClear: _strokes.isNotEmpty,
-                          onToolChanged: (mode) {
-                            setState(() => _toolMode = mode);
-                            _closeAllPanels();
-                          },
-                          onColorTap: _toggleColorPanel,
-                          onWidthTap: _toggleWidthPanel,
-                          onEraserTap: _toggleEraserPanel,
-                          onHighlighterTap: _toggleHighlighter,
-                          onColorChanged: (color) =>
-                              setState(() => _penColor = color),
-                          onWidthChanged: (width) =>
-                              setState(() => _penWidth = width),
-                          onLinesChanged: (value) =>
-                              setState(() => _showLines = value),
-                          onUndo: _undo,
-                          onClear: _clearAll,
-                          onBack: () => Navigator.maybePop(context),
-                        ),
-                    ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final mobile =
+                constraints.maxWidth <= StudentDensityTokens.mobileBreakpoint;
+            final short = constraints.maxHeight < 300;
+            final toolbar = _MobileNotepadToolbar(
+              key: const ValueKey('notepad-mobile-toolbar'),
+              compact: short,
+              onHighlighter: mobile
+                  ? null
+                  : () => setState(() {
+                      _mobileInputMode = _MobileInputMode.pen;
+                      _toolMode = _ToolMode.pen;
+                      _isHighlighter = true;
+                    }),
+              inputMode: _mobileInputMode,
+              toolMode: _toolMode,
+              penColor: _penColor,
+              isHighlighter: _isHighlighter,
+              canUndo: _undoStack.isNotEmpty,
+              onTyping: () =>
+                  setState(() => _mobileInputMode = _MobileInputMode.typing),
+              onMove: () {
+                FocusScope.of(context).unfocus();
+                setState(() => _mobileInputMode = _MobileInputMode.move);
+              },
+              onPen: () => setState(() {
+                _mobileInputMode = _MobileInputMode.pen;
+                _toolMode = _ToolMode.pen;
+                _isHighlighter = false;
+              }),
+              onEraser: () => setState(() {
+                _mobileInputMode = _MobileInputMode.pen;
+                _toolMode = _ToolMode.eraser;
+              }),
+              onUndo: _undo,
+              onTools: _showMobileToolsSheet,
+            );
+            return Column(
+              children: [
+                if (!short || !mobile)
+                  _NotepadHeader(
+                    toolbar: mobile ? null : toolbar,
+                    canPersist: _canPersist,
+                    saveFailed: _saveFailed,
+                    onClose: () => Navigator.maybePop(context),
                   ),
-                ],
-              ),
-            ),
-            if (isMobile)
-              _MobileNotepadToolbar(
-                key: const ValueKey('notepad-mobile-toolbar'),
-                inputMode: _mobileInputMode,
-                toolMode: _toolMode,
-                penColor: _penColor,
-                isHighlighter: _isHighlighter,
-                canUndo: _undoStack.isNotEmpty,
-                onTyping: () =>
-                    setState(() => _mobileInputMode = _MobileInputMode.typing),
-                onMove: () {
-                  FocusScope.of(context).unfocus();
-                  setState(() => _mobileInputMode = _MobileInputMode.move);
-                },
-                onPen: () => setState(() {
-                  _mobileInputMode = _MobileInputMode.pen;
-                  _toolMode = _ToolMode.pen;
-                  _isHighlighter = false;
-                }),
-                onEraser: () => setState(() {
-                  _mobileInputMode = _MobileInputMode.pen;
-                  _toolMode = _ToolMode.eraser;
-                }),
-                onUndo: _undo,
-                onTools: _showMobileToolsSheet,
-              ),
-          ],
+                Expanded(child: _paper()),
+                if (mobile)
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      border: Border(top: BorderSide(color: AppColors.border)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: toolbar),
+                        if (short)
+                          IconButton(
+                            tooltip: '노트 닫기',
+                            onPressed: () => Navigator.maybePop(context),
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// 필요한 변수는 현재 도구·펜 색상·실행 취소 가능 여부와 각 동작 콜백이다.
-/// 작동 원리는 모바일 하단에서 입력·이동·필기 상태와 편집 도구를 명시적으로 분리한다.
 class _MobileNotepadToolbar extends StatelessWidget {
   const _MobileNotepadToolbar({
     super.key,
+    required this.compact,
     required this.inputMode,
     required this.toolMode,
     required this.penColor,
@@ -780,11 +723,13 @@ class _MobileNotepadToolbar extends StatelessWidget {
     required this.onTyping,
     required this.onMove,
     required this.onPen,
+    required this.onHighlighter,
     required this.onEraser,
     required this.onUndo,
     required this.onTools,
   });
 
+  final bool compact;
   final _MobileInputMode inputMode;
   final _ToolMode toolMode;
   final Color penColor;
@@ -793,24 +738,26 @@ class _MobileNotepadToolbar extends StatelessWidget {
   final VoidCallback onTyping;
   final VoidCallback onMove;
   final VoidCallback onPen;
+  final VoidCallback? onHighlighter;
   final VoidCallback onEraser;
   final VoidCallback onUndo;
   final VoidCallback onTools;
 
   @override
   Widget build(BuildContext context) {
+    final marker = isHighlighter && toolMode == _ToolMode.pen;
+    final sharedPen = marker && onHighlighter == null;
     return Material(
       color: Colors.white,
-      elevation: 3,
-      shadowColor: const Color(0x26000000),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: Row(
             children: [
               Expanded(
                 child: _MobileNotepadAction(
+                  compact: compact,
                   tooltip: '타이핑 모드',
                   label: '타이핑',
                   icon: Icons.keyboard_rounded,
@@ -820,6 +767,7 @@ class _MobileNotepadToolbar extends StatelessWidget {
               ),
               Expanded(
                 child: _MobileNotepadAction(
+                  compact: compact,
                   tooltip: '페이지 이동 모드',
                   label: '이동',
                   icon: Icons.pan_tool_alt_outlined,
@@ -829,19 +777,32 @@ class _MobileNotepadToolbar extends StatelessWidget {
               ),
               Expanded(
                 child: _MobileNotepadAction(
+                  compact: compact,
                   tooltip: '펜',
-                  label: '펜',
-                  icon: Icons.edit_rounded,
+                  label: sharedPen ? '형광펜' : '펜',
+                  icon: sharedPen ? Icons.brush_rounded : Icons.edit_rounded,
                   selected:
                       inputMode == _MobileInputMode.pen &&
                       toolMode == _ToolMode.pen &&
-                      !isHighlighter,
+                      (!marker || sharedPen),
                   indicatorColor: penColor,
                   onTap: onPen,
                 ),
               ),
+              if (onHighlighter != null)
+                Expanded(
+                  child: _MobileNotepadAction(
+                    compact: compact,
+                    tooltip: '형광펜',
+                    label: '형광펜',
+                    icon: Icons.brush_rounded,
+                    selected: inputMode == _MobileInputMode.pen && marker,
+                    onTap: onHighlighter,
+                  ),
+                ),
               Expanded(
                 child: _MobileNotepadAction(
+                  compact: compact,
                   tooltip: '지우개',
                   label: '지우개',
                   icon: Icons.auto_fix_high_rounded,
@@ -853,6 +814,7 @@ class _MobileNotepadToolbar extends StatelessWidget {
               ),
               Expanded(
                 child: _MobileNotepadAction(
+                  compact: compact,
                   tooltip: '실행 취소',
                   label: '되돌리기',
                   icon: Icons.undo_rounded,
@@ -862,6 +824,7 @@ class _MobileNotepadToolbar extends StatelessWidget {
               ),
               Expanded(
                 child: _MobileNotepadAction(
+                  compact: compact,
                   tooltip: '필기 도구',
                   label: '도구',
                   icon: Icons.tune_rounded,
@@ -880,6 +843,7 @@ class _MobileNotepadToolbar extends StatelessWidget {
 /// 작동 원리는 48px 이상 터치 영역과 텍스트 레이블을 함께 제공해 아이콘 의미를 분명히 한다.
 class _MobileNotepadAction extends StatelessWidget {
   const _MobileNotepadAction({
+    required this.compact,
     required this.tooltip,
     required this.label,
     required this.icon,
@@ -889,6 +853,7 @@ class _MobileNotepadAction extends StatelessWidget {
     this.indicatorColor,
   });
 
+  final bool compact;
   final String tooltip;
   final String label;
   final IconData icon;
@@ -903,8 +868,8 @@ class _MobileNotepadAction extends StatelessWidget {
     final foreground = !effectiveEnabled
         ? const Color(0xFFB8B8BA)
         : selected
-        ? Colors.white
-        : const Color(0xFF3F3F43);
+        ? AppColors.primary
+        : const Color(0xff42506a);
     return Tooltip(
       message: tooltip,
       child: Semantics(
@@ -917,10 +882,10 @@ class _MobileNotepadAction extends StatelessWidget {
           borderRadius: const BorderRadius.all(Radius.circular(10)),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            constraints: const BoxConstraints(minHeight: 54),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
+            constraints: const BoxConstraints(minHeight: 48),
+            margin: const EdgeInsets.symmetric(horizontal: 1),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF1f50ed) : Colors.transparent,
+              color: selected ? AppColors.tint : Colors.transparent,
               borderRadius: const BorderRadius.all(Radius.circular(10)),
             ),
             child: Column(
@@ -940,24 +905,27 @@ class _MobileNotepadAction extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: indicatorColor,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selected ? Colors.black : Colors.white,
-                            ),
+                            border: Border.all(color: Colors.white),
                           ),
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                if (!compact) ...[
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: foreground,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -1105,7 +1073,11 @@ class _MobileToolSettingRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch(value: value, onChanged: onChanged),
+              Switch(
+                value: value,
+                activeTrackColor: AppColors.primary,
+                onChanged: onChanged,
+              ),
             ],
           ),
         ),
@@ -1114,609 +1086,66 @@ class _MobileToolSettingRow extends StatelessWidget {
   }
 }
 
-/// 노트패드 캔버스 위에 도구 이름과 세션 종료 동작을 고정한다.
-/// 캔버스 위에 안내 문구를 겹치지 않고 저장 여부를 항상 표시한다.
 class _NotepadHeader extends StatelessWidget {
   const _NotepadHeader({
-    required this.mobile,
+    required this.toolbar,
     required this.canPersist,
+    required this.saveFailed,
     required this.onClose,
   });
-  final bool mobile;
-  final bool canPersist;
+
+  final Widget? toolbar;
+  final bool canPersist, saveFailed;
   final VoidCallback onClose;
+
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xffe5e5e8))),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.edit_note_rounded,
-            color: Color(0xff1f50ed),
-            size: 28,
-          ),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  mobile ? '필기 노트' : '노트패드',
+                  toolbar == null ? '필기 노트' : '노트패드',
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
+                    color: StudentDensityTokens.ink,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 22,
+                    height: 1.35,
                   ),
                 ),
                 Text(
-                  canPersist ? '이 기기에 자동 저장' : '닫으면 필기가 사라져요',
+                  saveFailed
+                      ? '저장 공간 부족 · 닫기 전 확인하세요'
+                      : canPersist
+                      ? (kIsWeb ? '이 탭에서만 보관' : '이 기기에 자동 저장')
+                      : '닫으면 필기가 사라져요',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xff55565a),
+                    color: Color(0xff505c71),
                   ),
                 ),
               ],
             ),
           ),
+          if (toolbar != null) Expanded(flex: 2, child: toolbar!),
           IconButton(
             tooltip: '노트 닫기',
             onPressed: onClose,
+            color: StudentDensityTokens.ink,
             icon: const Icon(Icons.close_rounded),
           ),
         ],
       ),
-    ),
-  );
-}
-
-//=============================================================================
-// 우측 사이드바 툴바 (56px 축소)
-//=============================================================================
-
-class _RightSidebar extends StatelessWidget {
-  const _RightSidebar({
-    required this.sidebarBg,
-    required this.sidebarBorder,
-    required this.isDark,
-    required this.toolMode,
-    required this.penColor,
-    required this.penWidth,
-    required this.showLines,
-    required this.isHighlighter,
-    required this.showColorPanel,
-    required this.showWidthPanel,
-    required this.showEraserPanel,
-    required this.canUndo,
-    required this.canClear,
-    required this.onToolChanged,
-    required this.onColorTap,
-    required this.onWidthTap,
-    required this.onEraserTap,
-    required this.onHighlighterTap,
-    required this.onColorChanged,
-    required this.onWidthChanged,
-    required this.onLinesChanged,
-    required this.onUndo,
-    required this.onClear,
-    required this.onBack,
-  });
-
-  final Color sidebarBg;
-  final Color sidebarBorder;
-  final bool isDark;
-  final _ToolMode toolMode;
-  final Color penColor;
-  final double penWidth;
-  final bool showLines;
-  final bool isHighlighter;
-  final bool showColorPanel;
-  final bool showWidthPanel;
-  final bool showEraserPanel;
-  final bool canUndo;
-  final bool canClear;
-  final ValueChanged<_ToolMode> onToolChanged;
-  final VoidCallback onColorTap;
-  final VoidCallback onWidthTap;
-  final VoidCallback onEraserTap;
-  final VoidCallback onHighlighterTap;
-  final ValueChanged<Color> onColorChanged;
-  final ValueChanged<double> onWidthChanged;
-  final ValueChanged<bool> onLinesChanged;
-  final VoidCallback onUndo;
-  final VoidCallback onClear;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final iconColor = isDark ? Colors.white70 : const Color(0xFF8E8E93);
-    final selectedBg = isDark
-        ? const Color(0xFF3A3A3C)
-        : const Color(0xFFeef2ff);
-    final selectedIconColor = const Color(0xFF1f50ed);
-
-    return Container(
-      width: 56,
-      margin: const EdgeInsets.fromLTRB(0, 12, 12, 12),
-      decoration: BoxDecoration(
-        color: sidebarBg,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        border: Border.all(color: sidebarBorder, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.3)
-                : Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          const SizedBox(height: 8),
-          // 나가기 버튼 (최상단)
-          _SidebarButton(
-            icon: Icons.close,
-            tooltip: '나가기',
-            selected: false,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: const Color(0xFFE53935),
-            onTap: onBack,
-          ),
-          const Divider(height: 16, indent: 8, endIndent: 8),
-          // 펜 도구
-          _SidebarButton(
-            icon: Icons.edit,
-            tooltip: '펜',
-            selected:
-                toolMode == _ToolMode.pen &&
-                !showColorPanel &&
-                !showWidthPanel &&
-                !isHighlighter,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: iconColor,
-            onTap: () => onToolChanged(_ToolMode.pen),
-          ),
-          const SizedBox(height: 2),
-          // 형광펜
-          _SidebarButton(
-            icon: Icons.brush,
-            tooltip: '형광펜',
-            selected: isHighlighter,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: iconColor,
-            accentColor: isHighlighter ? Colors.yellow : null,
-            onTap: onHighlighterTap,
-          ),
-          const SizedBox(height: 2),
-          // 색상 선택
-          _SidebarButton(
-            icon: Icons.palette_outlined,
-            tooltip: '색상',
-            selected: showColorPanel,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: iconColor,
-            accentColor: penColor,
-            onTap: onColorTap,
-          ),
-          const SizedBox(height: 2),
-          // 굵기 선택
-          _SidebarButton(
-            icon: Icons.line_weight,
-            tooltip: '굵기',
-            selected: showWidthPanel,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: iconColor,
-            accentSize: penWidth,
-            onTap: onWidthTap,
-          ),
-          const Divider(height: 16, indent: 8, endIndent: 8),
-          // 지우개
-          _SidebarButton(
-            icon: Icons.auto_fix_high,
-            tooltip: '지우개',
-            selected: toolMode == _ToolMode.eraser || showEraserPanel,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: iconColor,
-            onTap: () {
-              if (toolMode == _ToolMode.eraser) {
-                onEraserTap();
-              } else {
-                onToolChanged(_ToolMode.eraser);
-              }
-            },
-          ),
-          const SizedBox(height: 2),
-          // 라인 토글
-          _SidebarButton(
-            icon: showLines ? Icons.grid_on : Icons.grid_off,
-            tooltip: '라인',
-            selected: showLines,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: iconColor,
-            onTap: () => onLinesChanged(!showLines),
-          ),
-          const SizedBox(height: 2),
-          // 실행취소
-          _SidebarButton(
-            icon: Icons.undo,
-            tooltip: '실행 취소',
-            selected: false,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: canUndo ? iconColor : Colors.grey,
-            onTap: canUndo ? onUndo : null,
-          ),
-          const SizedBox(height: 2),
-          // 모두 지우기
-          _SidebarButton(
-            icon: Icons.delete_outline,
-            tooltip: '모두 지우기',
-            selected: false,
-            selectedColor: selectedIconColor,
-            selectedBg: selectedBg,
-            iconColor: canClear ? const Color(0xFFE53935) : Colors.grey,
-            onTap: canClear ? onClear : null,
-          ),
-          const Spacer(),
-          // 패널 영역 (색상/굵기/지우개)
-          if (showColorPanel)
-            _ColorPanel(
-              penColor: penColor,
-              isDark: isDark,
-              onColorChanged: onColorChanged,
-            ),
-          if (showWidthPanel)
-            _WidthPanel(
-              penWidth: penWidth,
-              isDark: isDark,
-              onWidthChanged: onWidthChanged,
-            ),
-          if (showEraserPanel) _EraserPanel(isDark: isDark),
-          const SizedBox(height: 8),
-        ],
-      ),
     );
   }
 }
-
-//=============================================================================
-// 사이드바 버튼 (축소 40px)
-//=============================================================================
-
-class _SidebarButton extends StatelessWidget {
-  const _SidebarButton({
-    required this.icon,
-    required this.tooltip,
-    required this.selected,
-    required this.selectedColor,
-    required this.selectedBg,
-    required this.iconColor,
-    this.accentColor,
-    this.accentSize,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool selected;
-  final Color selectedColor;
-  final Color selectedBg;
-  final Color iconColor;
-  final Color? accentColor;
-  final double? accentSize;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      preferBelow: false,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: selected ? selectedBg : Colors.transparent,
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(icon, size: 20, color: selected ? selectedColor : iconColor),
-              // 색상 인디케이터
-              if (accentColor != null)
-                Positioned(
-                  right: 6,
-                  bottom: 6,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected ? selectedBg : Colors.white,
-                        width: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-              // 굵기 인디케이터
-              if (accentSize != null)
-                Positioned(
-                  right: 6,
-                  bottom: 6,
-                  child: Container(
-                    width: accentSize! * 1.0 + 2,
-                    height: accentSize! * 1.0 + 2,
-                    decoration: BoxDecoration(
-                      color: selected ? selectedColor : iconColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected ? selectedBg : Colors.white,
-                        width: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-//=============================================================================
-// 색상 패널 (3색: 검/파/빨)
-//=============================================================================
-
-class _ColorPanel extends StatelessWidget {
-  const _ColorPanel({
-    required this.penColor,
-    required this.isDark,
-    required this.onColorChanged,
-  });
-
-  final Color penColor;
-  final bool isDark;
-  final ValueChanged<Color> onColorChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.15)
-        : Colors.black.withValues(alpha: 0.08);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF5F5F7),
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final color in _NotepadPageState._penColors) ...[
-            GestureDetector(
-              onTap: () => onColorChanged(color),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: penColor == color ? 28 : 22,
-                height: penColor == color ? 28 : 22,
-                margin: const EdgeInsets.symmetric(vertical: 3),
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: penColor == color
-                        ? (isDark ? Colors.white : const Color(0xFF1f50ed))
-                        : Colors.transparent,
-                    width: 2,
-                  ),
-                  boxShadow: penColor == color
-                      ? [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.4),
-                            blurRadius: 4,
-                            spreadRadius: 1,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: penColor == color
-                    ? Icon(
-                        Icons.check,
-                        size: 12,
-                        color: color.computeLuminance() > 0.5
-                            ? Colors.black
-                            : Colors.white,
-                      )
-                    : null,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-//=============================================================================
-// 굵기 패널
-//=============================================================================
-
-class _WidthPanel extends StatelessWidget {
-  const _WidthPanel({
-    required this.penWidth,
-    required this.isDark,
-    required this.onWidthChanged,
-  });
-
-  final double penWidth;
-  final bool isDark;
-  final ValueChanged<double> onWidthChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.15)
-        : Colors.black.withValues(alpha: 0.08);
-    final chipBg = isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF5F5F7);
-    final selectedColor = const Color(0xFF1f50ed);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: chipBg,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final width in _NotepadPageState._penWidths) ...[
-            GestureDetector(
-              onTap: () => onWidthChanged(width),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: 34,
-                height: 34,
-                margin: const EdgeInsets.symmetric(vertical: 2),
-                decoration: BoxDecoration(
-                  color: penWidth == width
-                      ? (isDark
-                            ? const Color(0xFF4A4A4C)
-                            : const Color(0xFFeef2ff))
-                      : Colors.transparent,
-                  borderRadius: const BorderRadius.all(Radius.circular(10)),
-                  border: Border.all(
-                    color: penWidth == width
-                        ? selectedColor
-                        : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-                child: Center(
-                  child: Container(
-                    width: width * 2.0,
-                    height: width * 2.0,
-                    decoration: BoxDecoration(
-                      color: penWidth == width
-                          ? selectedColor
-                          : (isDark ? Colors.white54 : const Color(0xFF8E8E93)),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-//=============================================================================
-// 지우개 패널
-//=============================================================================
-
-class _EraserPanel extends StatelessWidget {
-  const _EraserPanel({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.15)
-        : Colors.black.withValues(alpha: 0.08);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF5F5F7),
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.auto_fix_high,
-            size: 18,
-            color: isDark ? Colors.white70 : const Color(0xFF8E8E93),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '지우개',
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w500,
-              color: isDark ? Colors.white60 : const Color(0xFF8E8E93),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isDark ? Colors.white30 : Colors.black26,
-                width: 1.5,
-              ),
-            ),
-            child: Center(
-              child: Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white54 : Colors.black45,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${_NotepadPageState._eraserRadius.toInt()}',
-            style: TextStyle(
-              fontSize: 8,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.4)
-                  : const Color(0xFFAAAAAA),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-//=============================================================================
-// 스트로크 & 라인
-//=============================================================================
 
 class _Stroke {
   _Stroke({
@@ -1799,7 +1228,9 @@ class _Stroke {
       order: (json['order'] as num?)?.toInt() ?? 0,
       isHighlighter: (json['isHighlighter'] as bool?) ?? false,
     );
-    stroke.points.addAll(points);
+    for (final point in points) {
+      stroke.addPoint(point.position, point.pressure);
+    }
     return stroke;
   }
 }
@@ -1812,24 +1243,22 @@ class _NotepadPainter extends CustomPainter {
     required this.eraserRadius,
     required this.eraserPosition,
     required this.showLines,
-    required this.isDark,
     super.repaint,
   });
 
   final List<_Stroke> strokes;
-  final _Stroke? current;
+  final _Stroke? Function() current;
   final _ToolMode toolMode;
   final double eraserRadius;
-  final Offset? eraserPosition;
+  final Offset? Function() eraserPosition;
   final bool showLines;
-  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     // 미세 줄무늬 배경
     if (showLines) {
       final linePaint = Paint()
-        ..color = isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE8E8ED)
+        ..color = const Color(0xffe1e7f0)
         ..strokeWidth = 0.8;
       for (
         var y = _NotepadPageState._lineGap;
@@ -1838,40 +1267,26 @@ class _NotepadPainter extends CustomPainter {
       ) {
         canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
       }
-      // 세로 마진 라인
-      final marginPaint = Paint()
-        ..color = const Color(0xFFFF6B6B)
-        ..strokeWidth = 0.6;
-      canvas.drawLine(
-        const Offset(60, 0),
-        Offset(60, size.height),
-        marginPaint,
-      );
     }
 
-    _StrokePainter.drawStrokes(canvas, strokes, currentStroke: current);
+    _StrokePainter.drawStrokes(canvas, strokes, currentStroke: current());
 
     // 지우개 시각화
-    if (toolMode == _ToolMode.eraser && eraserPosition != null) {
+    final center = eraserPosition();
+    if (toolMode == _ToolMode.eraser && center != null) {
       final fill = Paint()
-        ..color = isDark
-            ? Colors.white.withValues(alpha: 0.08)
-            : Colors.black.withValues(alpha: 0.06)
+        ..color = AppColors.primary.withValues(alpha: 0.06)
         ..style = PaintingStyle.fill;
       final border = Paint()
-        ..color = isDark
-            ? Colors.white.withValues(alpha: 0.2)
-            : Colors.black.withValues(alpha: 0.25)
+        ..color = AppColors.primary.withValues(alpha: 0.25)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2;
-      canvas.drawCircle(eraserPosition!, eraserRadius, fill);
-      canvas.drawCircle(eraserPosition!, eraserRadius, border);
+      canvas.drawCircle(center, eraserRadius, fill);
+      canvas.drawCircle(center, eraserRadius, border);
       final centerDot = Paint()
-        ..color = isDark
-            ? Colors.white.withValues(alpha: 0.4)
-            : Colors.black.withValues(alpha: 0.4)
+        ..color = AppColors.primary.withValues(alpha: 0.4)
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(eraserPosition!, 3, centerDot);
+      canvas.drawCircle(center, 3, centerDot);
     }
   }
 
@@ -1881,8 +1296,7 @@ class _NotepadPainter extends CustomPainter {
         oldDelegate.current != current ||
         oldDelegate.showLines != showLines ||
         oldDelegate.toolMode != toolMode ||
-        oldDelegate.eraserPosition != eraserPosition ||
-        oldDelegate.isDark != isDark;
+        oldDelegate.eraserPosition != eraserPosition;
   }
 }
 
@@ -1958,9 +1372,8 @@ class _StrokePainter extends CustomPainter {
       }
     }
 
-    final ordered = List<_Stroke>.from(strokes)
-      ..sort((a, b) => a.order.compareTo(b.order));
-    for (final stroke in ordered) {
+    // 불러오기와 실행 취소 시 이미 정렬된 목록을 매 프레임 그대로 사용한다.
+    for (final stroke in strokes) {
       drawOne(stroke);
     }
     if (currentStroke != null) {

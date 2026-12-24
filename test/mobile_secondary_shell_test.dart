@@ -31,7 +31,8 @@ Future<void> _expectReferenceMobileShell(
 
   await tester.tap(find.byKey(const ValueKey('student-mobile-menu')));
   await tester.pump(const Duration(milliseconds: 300));
-  expect(find.text('오늘'), findsOneWidget);
+  expect(find.byType(AppDrawer), findsOneWidget);
+  expect(find.text('전체 메뉴'), findsOneWidget);
   expect(tester.takeException(), isNull);
 }
 

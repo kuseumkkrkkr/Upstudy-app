@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:s11/app/router.dart';
 import 'package:s11/shared/ui/ios26/ios26_chrome.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
@@ -283,19 +284,22 @@ void main() {
     expect(find.text('학습터 도착'), findsOneWidget);
   });
 
-  testWidgets('복습 화면은 500px에서 히어로와 문제 행동을 세로 배치한다', (tester) async {
+  testWidgets('복습 화면은 500px에서 비로그인 오류를 표시하고 임의 문제를 만들지 않는다', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    SharedPreferences.setMockInitialValues({});
+    await ApiClient.instance.clearToken();
     await tester.pumpWidget(const MaterialApp(home: WrongAnswerListPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('오늘은 6문제만\n다시 보면 돼요.'), findsOneWidget);
-    expect(find.text('두 직선의 교점 구하기'), findsOneWidget);
-    expect(find.text('해설 보기'), findsWidgets);
-    expect(find.text('다시 풀기'), findsWidgets);
+    expect(find.text('복습 계획'), findsOneWidget);
+    expect(find.text('기록을 불러올 수 없어요'), findsOneWidget);
+    expect(find.text('다시 시도'), findsOneWidget);
+    expect(find.text('다시 풀기'), findsNothing);
+    expect(find.textContaining('0문제'), findsNothing);
   });
 
   testWidgets('레벨 테스트는 390px에서 OVR 히어로와 시작 행동을 유지한다', (tester) async {
