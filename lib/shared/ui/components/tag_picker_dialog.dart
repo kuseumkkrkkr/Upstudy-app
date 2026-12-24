@@ -1,21 +1,24 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:s11/shared/data/models/concept_tag.dart';
 import 'package:s11/shared/ui/ios26/ios26_modal.dart';
 
 Future<List<String>?> showTagPickerDialog({
   required BuildContext context,
   List<String> initialTags = const [],
+  int? maxTags,
 }) {
   return showIos26Modal<List<String>>(
     context: context,
     maxWidth: 760,
     maxHeight: 680,
-    child: _TagPickerDialog(initialTags: initialTags),
+    child: _TagPickerDialog(initialTags: initialTags, maxTags: maxTags),
   );
 }
 
 class _TagPickerDialog extends StatefulWidget {
-  const _TagPickerDialog({required this.initialTags});
+  const _TagPickerDialog({required this.initialTags, this.maxTags});
+
+  final int? maxTags;
 
   final List<String> initialTags;
 
@@ -49,7 +52,9 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
           (tag) => ConceptTag(
             name: tag.name,
             displayName: tag.displayName,
-            children: tag.children.isNotEmpty ? _deepCopyTags(tag.children) : [],
+            children: tag.children.isNotEmpty
+                ? _deepCopyTags(tag.children)
+                : [],
             isExpanded: tag.isExpanded,
             isSelected: tag.isSelected,
           ),
@@ -129,8 +134,9 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
     }
     final results = <_TagNode>[];
     for (final tag in source) {
-      final matches =
-          tag.displayName.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matches = tag.displayName.toLowerCase().contains(
+        _searchQuery.toLowerCase(),
+      );
       final children = _filteredNodes(tag.children);
       if (matches || children.isNotEmpty) {
         results.add(_TagNode(tag, children));
@@ -140,7 +146,9 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
   }
 
   List<_TagNode> _buildNodes(List<ConceptTag> source) {
-    return source.map((tag) => _TagNode(tag, _buildNodes(tag.children))).toList();
+    return source
+        .map((tag) => _TagNode(tag, _buildNodes(tag.children)))
+        .toList();
   }
 
   _SelectionState _getSelectionState(ConceptTag tag) {
@@ -171,6 +179,8 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final nodes = _filteredNodes(_tags);
+    final limit = widget.maxTags;
+    final over = limit != null && _selectedTags.length > limit;
     return Ios26ModalShell(
       title: '해시태그 선택',
       child: SizedBox(
@@ -187,14 +197,28 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
                   hintText: '해시태그 검색',
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
-                  fillColor: const Color(0xFFF3F5F3),
+                  fillColor: const Color(0xFFF4F6FA),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
                   ),
                 ),
               ),
             ),
+            if (limit != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  over
+                      ? '최대 $limit개까지 선택할 수 있어요. (${_selectedTags.length}개 선택)'
+                      : '선택한 태그 ${_selectedTags.length} / $limit',
+                  style: TextStyle(
+                    color: over
+                        ? Theme.of(context).colorScheme.error
+                        : const Color(0xFF1F50ED),
+                  ),
+                ),
+              ),
             const SizedBox(height: 2),
             Expanded(
               child: Scrollbar(
@@ -215,16 +239,19 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton(
-                    onPressed: () {
-                      final tags =
-                          _selectedTags.map((tag) => tag.displayName).toList();
-                      Navigator.of(context).pop(tags);
-                    },
+                    onPressed: over
+                        ? null
+                        : () {
+                            final tags = _selectedTags
+                                .map((tag) => tag.displayName)
+                                .toList();
+                            Navigator.of(context).pop(tags);
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1f50ed),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: const Text('선택 완료'),
@@ -266,8 +293,8 @@ class _TagPickerDialogState extends State<_TagPickerDialog> {
                     value: selectionState == _SelectionState.selected
                         ? true
                         : selectionState == _SelectionState.unselected
-                            ? false
-                            : null,
+                        ? false
+                        : null,
                     tristate: true,
                     onChanged: (_) => _toggleTagSelection(tag),
                   ),

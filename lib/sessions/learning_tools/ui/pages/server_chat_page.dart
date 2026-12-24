@@ -798,37 +798,47 @@ class _MessageBubble extends StatelessWidget {
 
   final _ChatMessage message;
 
-  /// 필요한 변수는 메시지 본문과 말풍선 글자색이다.
-  /// 작동 원리: `$$...$$` 구간만 LaTeX 위젯으로 치환하고 나머지는 원문 줄바꿈을 보존한다.
+  // Keep unmatched markers readable and constrain long formulas to the bubble.
   List<InlineSpan> _spans(BuildContext context, Color textColor) {
     final spans = <InlineSpan>[];
-    var rest = message.text;
-    while (rest.contains(r'$$')) {
-      final start = rest.indexOf(r'$$');
-      if (start > 0) spans.add(TextSpan(text: rest.substring(0, start)));
-      final afterStart = rest.substring(start + 2);
-      final end = afterStart.indexOf(r'$$');
-      if (end < 0) {
-        spans.add(TextSpan(text: rest.substring(start)));
-        rest = '';
-        break;
+    final pattern = RegExp(
+      r'\$\$([^$]+)\$\$|\$([^$\n]+)\$|\\\((.+?)\\\)|\\\[(.+?)\\\]|\*\*([^\n]+?)\*\*',
+    );
+    var offset = 0;
+    for (final match in pattern.allMatches(message.text)) {
+      if (offset < match.start) {
+        spans.add(TextSpan(text: message.text.substring(offset, match.start)));
       }
-      final latex = afterStart.substring(0, end).trim();
-      spans.add(
-        WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Math.tex(
-              latex,
-              textStyle: TextStyle(color: textColor, fontSize: 14),
+      final emphasis = match[5];
+      if (emphasis != null) {
+        spans.add(
+          TextSpan(
+            text: emphasis,
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
+        );
+      } else {
+        final latex = (match[1] ?? match[2] ?? match[3] ?? match[4]!).trim();
+        final style = TextStyle(color: textColor, fontSize: 15);
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Math.tex(
+                latex,
+                textStyle: style,
+                onErrorFallback: (_) => Text(latex, style: style),
+              ),
             ),
           ),
-        ),
-      );
-      rest = afterStart.substring(end + 2);
+        );
+      }
+      offset = match.end;
     }
-    if (rest.isNotEmpty) spans.add(TextSpan(text: rest));
+    if (offset < message.text.length) {
+      spans.add(TextSpan(text: message.text.substring(offset)));
+    }
     return spans;
   }
 

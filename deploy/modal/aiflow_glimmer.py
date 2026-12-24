@@ -1,5 +1,6 @@
 """Independent, authenticated AIFlow text inference. No calls to other apps."""
 
+import asyncio
 import os
 import time
 from datetime import datetime, timedelta, timezone
@@ -37,6 +38,31 @@ def validate(data):
     return {"messages": messages, "max_tokens": limit, "temperature": 0.2, "stream": False}
 
 
+def completion(payload):
+    """Render the text-only subset of Glimmer's recipient-based GGUF template."""
+    frames = []
+    for msg in payload["messages"]:
+        role = msg["role"]
+        sender = "assistant to=user" if role == "assistant" else role
+        text = msg["content"].replace("<|", "<\u200b|")
+        if role == "system":
+            text += '\n\n# Valid recipients: "user".'
+        frames.append(f"<|start|>{sender}<|message|>{text}<|eot|>")
+    # Prefill the final recipient. Generic chat defaults to xhigh and can use
+    # the entire short response budget before producing any visible text.
+    frames.append("<|start|>assistant to=user<|message|>")
+    return {"prompt": "".join(frames), "n_predict": payload["max_tokens"],
+            "temperature": payload["temperature"], "stream": False,
+            "stop": ["<|eot|>", "<|eom|>", "<|start|>", "<think>"]}
+
+
+def final_response(result):
+    text = (result.get("content") or "").strip()
+    if not text or any(marker in text for marker in ("<think>", "</think>", "<|", "assistant to=self")):
+        raise ValueError("missing final answer")
+    return {"model": model, "choices": [{"message": {"content": text}}]}
+
+
 def reserve(store, now):
     # No automatic retries or refunds. Failed cold starts also spend compute.
     day = now.astimezone(timezone(timedelta(hours=9))).date().isoformat()
@@ -61,7 +87,8 @@ class Tutor:
         env["LD_LIBRARY_PATH"] = os.path.dirname(binary) + ":" + env.get("LD_LIBRARY_PATH","")
         self.process = subprocess.Popen(
             [binary, "-m", weights, "--host", "127.0.0.1", "--port", "8080",
-             "-ngl", "99", "-c", "4096", "-np", "1", "--jinja"],
+             "-ngl", "99", "-c", "4096", "-np", "1", "--jinja", "--reasoning", "off",
+             "--reasoning-budget", "0", "--chat-template-kwargs", '{"enable_thinking":false}'],
             env=env, cwd=os.path.dirname(binary), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         end = time.monotonic() + 80
@@ -78,11 +105,9 @@ class Tutor:
     def answer(self, payload):
         import requests
 
-        resp = requests.post(self.url + "/v1/chat/completions", json=payload, timeout=72)
+        resp = requests.post(self.url + "/completion", json=completion(payload), timeout=72)
         resp.raise_for_status()
-        result = resp.json()
-        result["model"] = model
-        return result
+        return final_response(resp.json())
 
 
 @app.function(image=gateway, min_containers=0, max_containers=1,
@@ -114,7 +139,7 @@ def create_app():
             payload = validate(json.loads(raw))
         except (ValueError, RecursionError):
             raise HTTPException(400)
-        if not reserve(quota, datetime.now(timezone.utc)):
+        if not await asyncio.to_thread(reserve, quota, datetime.now(timezone.utc)):
             raise HTTPException(429, "Daily limit reached")
         try:
             return await Tutor().answer.remote.aio(payload)

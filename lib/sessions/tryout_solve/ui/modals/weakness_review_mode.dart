@@ -916,9 +916,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
           decoration: InputDecoration(
             hintText: '태그를 검색해 보세요',
             prefixIcon: const Icon(Icons.search),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.zero,
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.zero),
           ),
         ),
         SizedBox(height: 14 * scale),
@@ -1156,7 +1154,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'O, X 퀴즈',
+          'OX 퀴즈',
           style: GoogleFonts.inter(
             fontSize: 18 * scale,
             fontWeight: FontWeight.w700,
@@ -1164,11 +1162,15 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
         ),
         SizedBox(height: 10 * scale),
         Text(
-          '계층형 태그를 선택하면 태그당 2~3문항을 DB에서 무작위로 불러옵니다. 퀴즈를 생성한 뒤 시작 버튼으로 별도 화면에서 풉니다.',
+          modalTextEnabled
+              ? '태그를 2개까지 선택하면 AI가 태그마다 두 문제를 만들어요. 전체 하루 3회 한도에서 1회를 사용해요.'
+              : '계층형 태그를 선택하면 태그당 2~3문항을 DB에서 무작위로 불러옵니다. 퀴즈를 생성한 뒤 시작 버튼으로 별도 화면에서 풉니다.',
           style: TextStyle(fontSize: 12 * scale, color: Colors.grey.shade700),
         ),
         SizedBox(height: 10 * scale),
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 6,
           children: [
             ElevatedButton.icon(
               onPressed: _oxLoading ? null : _openOxTagPicker,
@@ -1178,7 +1180,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
             SizedBox(width: 8 * scale),
             if (_oxSelectedTags.isNotEmpty)
               Text(
-                '${_oxSelectedTags.length}개 선택됨 (최대 20개)',
+                '${_oxSelectedTags.length}개 선택됨 (최대 ${modalTextEnabled ? 2 : 20}개)',
                 style: TextStyle(
                   fontSize: 12 * scale,
                   color: Colors.grey.shade700,
@@ -1201,7 +1203,9 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
             }).toList(),
           ),
         SizedBox(height: 12 * scale),
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 6,
           children: [
             ElevatedButton.icon(
               onPressed: _oxLoading || _oxSelectedTags.isEmpty
@@ -1214,7 +1218,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.auto_awesome),
-              label: const Text('퀴즈 생성 / 불러오기'),
+              label: Text(_oxLoading ? '만드는 중…' : '퀴즈 만들기'),
             ),
             SizedBox(width: 10 * scale),
             if (_lastOxPerTag != null)
@@ -1326,7 +1330,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
   Future<void> _generateOxQuiz() async {
     if (!tutorEnabled) return;
     if (_oxSelectedTags.isEmpty) return;
-    final perTag = 2 + math.Random().nextInt(2); // 2~3문항 무작위
+    final perTag = modalTextEnabled ? 2 : 2 + math.Random().nextInt(2);
     setState(() {
       _oxLoading = true;
       _oxScore = null;
@@ -1372,12 +1376,13 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
     final picked = await showTagPickerDialog(
       context: context,
       initialTags: _oxSelectedTags.toList(),
+      maxTags: modalTextEnabled ? 2 : 20,
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       _oxSelectedTags
         ..clear()
-        ..addAll(picked.take(20));
+        ..addAll(picked);
     });
   }
 
@@ -1654,9 +1659,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 decoration: InputDecoration(
                   hintText: '약점을 입력하거나 질문을 남겨 보세요.',
                   prefixIcon: const Icon(Icons.chat_bubble_outline),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.zero),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
                     borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
@@ -1861,9 +1864,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
                 horizontal: 20 * scale,
                 vertical: 14 * scale,
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
           ),
         ),
@@ -1899,9 +1900,7 @@ class _ReviewActionTile extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.zero,
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.zero),
         padding: EdgeInsets.symmetric(
           horizontal: 6 * scale,
           vertical: 2 * scale,

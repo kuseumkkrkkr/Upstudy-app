@@ -19,7 +19,7 @@ const tasks = {
       const question=plain(b.quest_title,300);
       return question ? '문제: '+question+'\n질문: '+prompt : prompt;
     },
-    system:'한국 중고등학생의 수학 튜터다. 수학 이외 요청은 짧게 거절하고 개인정보를 묻지 않는다. 정답을 대신 제출하지 말고 첫 단계와 이유를 한국어로 간단히 알려준다. 정보가 부족하면 필요한 조건을 질문한다.',
+    system:'한국 중고등학생의 수학 튜터다. 수학 이외 요청은 짧게 거절하고 개인정보를 묻지 않는다. 계산식을 검산하고 수식은 $...$로 감싼다. 정답을 대신 제출하지 말고 첫 단계와 이유를 한국어로 간단히 알려준다. 정보가 부족하면 필요한 조건을 질문한다.',
     parse:text => ({assistant_message:text,model})
   },
   '/exam-editor/problems/draft': {
@@ -36,8 +36,8 @@ const tasks = {
   },
   '/ox_quiz/generate': {
     role:'student',
-    input:b => Array.isArray(b.tags) && b.tags.length>0 && b.tags.length<=6 &&
-      b.tags.every(t=>plain(t,40)) && Number.isInteger(b.per_tag) && b.per_tag>=1 && b.per_tag<=3
+    input:b => Array.isArray(b.tags) && b.tags.length>0 && b.tags.length<=2 && new Set(b.tags).size===b.tags.length &&
+      b.tags.every(t=>plain(t,40)) && Number.isInteger(b.per_tag) && b.per_tag>=1 && b.per_tag<=2
       ? JSON.stringify({tags:b.tags,per_tag:b.per_tag}) : '',
     system:'각 수학 태그의 개념을 확인할 OX 퀴즈를 per_tag개씩 만든다. 태그는 그대로 복사한다. JSON만 출력한다. {"questions":[{"tag":"태그","question":"수학 명제","answer":true}]}',
     parse:(text,b)=>{
@@ -56,6 +56,22 @@ function object(text) {
 }
 export const isModalRoute = path => Object.hasOwn(tasks,path);
 
+// For one monic equation with integer roots the first step is exact.
+// Keep other questions, expressions and solution methods on the tutor path.
+export function factorHint(message) {
+  const normalized = message.replace(/−/g,'-').replace(/²/g,'^2').replace(/\s/g,'');
+  const m = /^(?:이차방정식|방정식)?x\^2([+-]\d{0,4})x([+-]\d{1,4})=0([가-힣?!.]*)$/.exec(normalized);
+  if (!m || !/힌트|첫단계|인수분해/.test(m[3]) || /말고|없이|공식|완전제곱|그래프/.test(m[3])) return null;
+  const b = Number(m[1].length===1 ? m[1]+'1' : m[1]), c = Number(m[2]);
+  const d = Math.sqrt(b*b - 4*c);
+  if (!Number.isInteger(d) || (d-b)%2 || !c) return null;
+  const u = (b+d)/2, v = (b-d)/2;
+  if (u+v!==b || u*v!==c) return null;
+  return {model:'algebra',assistant_message:
+    '인수분해부터 시도해 보세요. $(x+a)(x+b)$를 전개하면 $x^2+(a+b)x+ab$가 돼요.\n\n'+
+    '따라서 **합이 '+b+'이고 곱이 '+c+'인 두 정수**를 찾으면 돼요. 먼저 '+Math.abs(c)+'의 약수 쌍을 적고 부호를 정해 보세요.'};
+}
+
 export async function infer(request,env,user,path,readBody) {
   const task=tasks[path];
   if(request.method!=='POST')return fail(405,'지원하지 않는 요청입니다.');
@@ -69,6 +85,10 @@ export async function infer(request,env,user,path,readBody) {
   // The GPU gateway also atomically reserves the workspace-wide daily limit.
   if (!env.D1_AUTH_LIMITER || !(await env.D1_AUTH_LIMITER.limit({key:'ai:'+user.user_id})).success)
     return fail(429,'잠시 후 다시 시도해 주세요.');
+  if (path==='/serverchat/message' && !data.quest_title) {
+    const hint = factorHint(content);
+    if (hint) return answer(hint);
+  }
   const unavailable=()=>fail(503,'AI 답변을 받지 못했어요. 잠시 후 다시 시도해 주세요.');
   try{
     const result=await fetch(env.MODAL_ENDPOINT+'/v1/chat/completions',{

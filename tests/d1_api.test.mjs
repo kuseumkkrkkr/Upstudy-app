@@ -206,6 +206,9 @@ test('Modal is opt-in, scoped to the signed-in role and never sends credentials 
   assert.equal((await send(paper,s.token)).status,403);
   assert.equal((await send(chat,teacher.token)).status,403);
   assert.equal((await send(chat,s.token,{user_message:'x'.repeat(251)})).status,400);
+  const hint=await (await send(chat,s.token,{user_message:'이차방정식 x²-5x+6=0을 풀 때 첫 단계만 힌트로 설명해 줘.'})).json();
+  assert.match(hint.assistant_message,/합이 -5이고 곱이 6/);
+  assert.equal((await send(quiz,s.token,{tags:['가','나','다'],per_tag:2})).status,400);
   assert.equal(calls.length,0);
   assert.equal((await (await send(chat,s.token)).json()).assistant_message,content);
   const {url,init}=calls[0];
@@ -223,4 +226,10 @@ test('Modal is opt-in, scoped to the signed-in role and never sends credentials 
   status=429;
   assert.equal((await send(chat,s.token)).status,429);
   assert.equal(calls.length,5);
+});
+
+test('factoring hints keep signs and reject unrelated or non-integral questions',async()=>{
+  const {factorHint} = await import('../deploy/cloudflare/d1/api/modal.mjs');
+  assert.match(factorHint('x^2+x-6=0 인수분해').assistant_message,/합이 1이고 곱이 -6/);
+  for(const q of ['2x²-5x+6=0 힌트','x²-x-1=0 힌트','x²+2x+1=0 근의 공식 힌트','x²+2x+1=0 이 맞아?','x²+2x+1=0 또는 x²+2x+3=0 힌트']) assert.equal(factorHint(q),null);
 });
