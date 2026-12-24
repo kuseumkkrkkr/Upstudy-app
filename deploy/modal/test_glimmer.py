@@ -49,8 +49,8 @@ class Tests(unittest.TestCase):
     def test_quota(self):
         store = Store()
         now = datetime(2026, 5, 1, 14, 59, tzinfo=timezone.utc)
-        self.assertEqual([app.reserve(store, now) for _ in range(5)],
-                         [True, True, True, False, False])
+        self.assertEqual([app.reserve(store, now) for _ in range(10)],
+                         [True] * 8 + [False] * 2)
         self.assertTrue(app.reserve(store, now + timedelta(minutes=1)))
 
 
@@ -70,9 +70,9 @@ class Tests(unittest.TestCase):
             data = {"messages": [{"role": "user", "content": "2+2"}]}
             self.assertEqual(client.post(url, json=data).status_code, 200)
             remote.side_effect = RuntimeError("sensitive")
-            for _ in range(2):
+            for _ in range(7):
                 response = client.post(url, json=data)
                 self.assertEqual(response.status_code, 503)
                 self.assertNotIn("sensitive", response.text)
             self.assertEqual(client.post(url, json=data).status_code, 429)
-            self.assertEqual(remote.await_count, 3)
+            self.assertEqual(remote.await_count, 8)

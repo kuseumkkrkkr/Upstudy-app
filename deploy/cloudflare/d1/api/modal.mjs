@@ -1,3 +1,4 @@
+import {reserveAI, finishAI, quotaDenied} from './ai_quota.mjs';
 // Only the D1 service holds the inference credentials. Never forward cookies,
 // session headers, identifiers, history, screenshots, or the student's work.
 const model = 'Muse-Glimmer-1.5-30B-INT4-Q4_K';
@@ -81,7 +82,6 @@ export async function infer(request,env,user,path,readBody) {
   const data=await readBody(request,8192);
   const content=data && task.input(data);
   if(!content)return fail(400,'문제나 질문을 짧게 입력해 주세요.');
-  const quota=()=>fail(429,'오늘의 AI 사용량을 모두 사용했어요. 일반 학습은 계속할 수 있어요.');
   // The GPU gateway also atomically reserves the workspace-wide daily limit.
   if (!env.D1_AUTH_LIMITER || !(await env.D1_AUTH_LIMITER.limit({key:'ai:'+user.user_id})).success)
     return fail(429,'잠시 후 다시 시도해 주세요.');
@@ -90,6 +90,9 @@ export async function infer(request,env,user,path,readBody) {
     if (hint) return answer(hint);
   }
   const unavailable=()=>fail(503,'AI 답변을 받지 못했어요. 잠시 후 다시 시도해 주세요.');
+  const slot=await reserveAI(env,user);
+  if(!slot)return quotaDenied(env,user);
+  let state='failed';
   try{
     const result=await fetch(env.MODAL_ENDPOINT+'/v1/chat/completions',{
       method:'POST',redirect:'manual',signal:AbortSignal.timeout(180000),
@@ -98,11 +101,17 @@ export async function infer(request,env,user,path,readBody) {
         {role:'system',content:task.system},{role:'user',content}
       ]})
     });
-    if(result.status===429)return quota();
+    if(result.status===429){
+      state='full';
+      return fail(429,'오늘 공용 AI 한도가 소진됐어요. 한국 시간 자정에 갱신돼요.');
+    }
     if(!result.ok)return unavailable();
     const payload=await result.json();
     const reply=plain(payload?.choices?.[0]?.message?.content,4096);
     if(!reply || payload.model!==model)return unavailable();
-    return answer(task.parse(reply,data));
+    const parsed=task.parse(reply,data);
+    state='done';
+    return answer(parsed);
   }catch{return unavailable();}
+  finally{await finishAI(env,slot,state);}
 }

@@ -1,3 +1,4 @@
+import aiSchema from './ai.txt';
 import drillSchema from './drills.txt';
 import restoreSchema from './restore.txt';
 import dashboardSchema from './dashboard.txt';
@@ -12,7 +13,7 @@ import papersSchema from "./papers.txt";
 import {fixtureDevice} from './passkey-device.mjs';
 
 export default {async test(_controller,env) {
-  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema,restoreSchema,drillSchema]) {
+  for(const sql of [baseline,catalog,passkeySchema,practiceSchema,papersSchema,parentSchema,classroomSchema,dashboardSchema,restoreSchema,drillSchema,aiSchema]) {
     const statements=sql.replace(/^--[^\n]*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean);
     for(const s of statements) await env.APP_DB.prepare(s).run();
   }

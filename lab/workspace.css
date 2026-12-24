@@ -144,3 +144,6 @@ body .workplane canvas[data-paper=blank]{background-image:none}
 #deskTutor .composer{display:flex;align-items:center;gap:8px;margin:10px 0 0}
 #deskTutor textarea{width:auto;min-width:0;flex:1;resize:none;padding:8px;font:inherit;font-size:16px;border-radius:10px;border:1px solid #bdc8d9}
 #deskTutor button.primary{width:auto;flex:none;background:#204ee4;color:white}
+#deskTutor .adcredit {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#425271}
+#deskTutor .adcredit:empty {display:none}
+#deskTutor .adcredit button {min-height:44px;color:#1749d5;background:#eef3ff;border:0;border-radius:8px;padding:6px 12px;font-weight:700}

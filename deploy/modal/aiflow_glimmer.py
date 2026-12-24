@@ -63,10 +63,13 @@ def final_response(result):
     return {"model": model, "choices": [{"message": {"content": text}}]}
 
 
+DAILY_LIMIT = 8
+
+
 def reserve(store, now):
     # No automatic retries or refunds. Failed cold starts also spend compute.
     day = now.astimezone(timezone(timedelta(hours=9))).date().isoformat()
-    return any(store.put(f"{day}/{i}", True, skip_if_exists=True) for i in range(3))
+    return any(store.put(f"{day}/{i}", True, skip_if_exists=True) for i in range(DAILY_LIMIT))
 
 
 @app.cls(image=image, gpu="L4", min_containers=0, max_containers=1,

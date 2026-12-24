@@ -1518,8 +1518,14 @@ class ApiClient {
     }
     if (name != null && name.trim().isNotEmpty) body['name'] = name.trim();
     if (grade != null && grade.trim().isNotEmpty) body['grade'] = grade.trim();
-    if (track != null && (track.trim().isNotEmpty || const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))) body['track'] = track.trim();
-    if (subject != null && (subject.trim().isNotEmpty || const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))) body['subject'] = subject.trim();
+    if (track != null &&
+        (track.trim().isNotEmpty ||
+            const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')))
+      body['track'] = track.trim();
+    if (subject != null &&
+        (subject.trim().isNotEmpty ||
+            const bool.fromEnvironment('AIFLOW_D1_CLASSROOM')))
+      body['subject'] = subject.trim();
     if (school != null) body['school'] = school.trim();
     if (email != null) body['email'] = email.trim();
     if (password != null && password.isNotEmpty) body['password'] = password;
@@ -3393,10 +3399,14 @@ class ApiClient {
         parser: (d) {
           final result = <StudentScheduleTask>[];
           for (final item in d['items'] as List) {
-            final task = StudentScheduleTask.fromJson(item as Map<String, dynamic>);
+            final task = StudentScheduleTask.fromJson(
+              item as Map<String, dynamic>,
+            );
             final date = DateTime.tryParse(task.date);
-            if (date == null || _dateKey(date) != task.date ||
-                task.taskId.isEmpty || task.title.trim().isEmpty) {
+            if (date == null ||
+                _dateKey(date) != task.date ||
+                task.taskId.isEmpty ||
+                task.title.trim().isEmpty) {
               throw const FormatException('Incomplete schedule');
             }
             result.add(task);
@@ -5619,6 +5629,23 @@ extension ApiClientLegacyCompat on ApiClient {
       cacheTtl: const Duration(hours: 1),
     );
     return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> aiQuota({bool offer = false}) async {
+    Map<String, dynamic> parse(dynamic d) =>
+        Map<String, dynamic>.from(d as Map);
+    final result = offer
+        ? await _post<Map<String, dynamic>>(
+            '/ai/rewards/offer',
+            {},
+            parser: parse,
+          )
+        : await _get<Map<String, dynamic>>(
+            '/ai/quota',
+            parser: parse,
+            forceRefresh: true,
+          );
+    return result.data ?? {};
   }
 
   Future<ServerChatMessage> sendServerChatMessage({

@@ -1,3 +1,4 @@
+import {quotaRoute} from './ai_quota.mjs';
 import { isModalRoute, infer, canInfer } from './modal.mjs';
 import { isResource, resource } from './teacher_resources.mjs';
 import {drills} from './drills.mjs';
@@ -340,6 +341,8 @@ export async function d1Api(request, env) {
     if (path === '/health/live' && method === 'GET') return json({status:'ok'});
     if (typeof env.D1_SESSION_SECRET !== 'string' || bytes(env.D1_SESSION_SECRET).length < 32)
       return fail(503,'세션 설정을 확인해 주세요.');
+    if (path.startsWith('/ai/')) return await quotaRoute(request,env,
+      path==='/ai/rewards/applixir'?null:await currentUser(request,env),path,canInfer(env));
     if (isModalRoute(path)) return await infer(request,env,await currentUser(request,env),path,body);
     if (['/auth/passkey/login/options','/auth/passkey/login/verify',
       '/auth/passkey/enroll/options','/auth/passkey/enroll/verify'].includes(path))

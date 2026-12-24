@@ -14,7 +14,7 @@ function attachTutor(key, question, hint) {
     <details><summary>현재 문제</summary><p></p></details>
     <div role="log" aria-live="polite" aria-label="문제별 대화"></div>
     <div class="tutorInput">
-      <small></small>
+      <small></small><div class="adcredit" aria-live="polite"></div>
       <div class="composer"><textarea rows="2" aria-label="수학 질문" maxlength="250" placeholder="어디에서 막혔나요?" required></textarea>
       <button type="button" class="primary">전송</button></div>
     </div>`;
@@ -41,7 +41,7 @@ function attachTutor(key, question, hint) {
       if(hint) line('첫 힌트 · '+hint,'tip');
       for(const [text,kind] of room.turns) line(text,kind);
       if(room.busy) line('답변을 준비하고 있어요. 닫아도 이 문제에서 다시 볼 수 있어요.','tip');
-      info.textContent='질문과 문제만 Modal로 보내요. 필기는 전송하지 않아요. 하루 3회 공용 한도 · 답은 검산해 주세요.';
+      info.textContent='질문과 문제만 Modal로 보내요. 필기는 전송하지 않아요. 답은 검산해 주세요.';
       field.value=room.draft;
       field.disabled=send.disabled=room.busy;
       send.textContent=room.busy?'대기 중':'전송';
@@ -54,7 +54,34 @@ function attachTutor(key, question, hint) {
     log.scrollTop=log.scrollHeight;
   }
   room.draw=draw;
-  open.onclick=()=>{ dialog.showModal();draw(); };
+  const credit=dialog.querySelector('.adcredit');
+  async function refresh(){
+    if(!allowed())return;
+    try{
+      const q=await api('/ai/quota');
+      if(!dialog.open || !Number.isInteger(q.remaining))return;
+      credit.textContent=q.shared_full?'공용 한도 소진 · 자정 갱신':('오늘 AI '+q.remaining+'회 남음 · 자정 갱신 ');
+      if(q.can_watch || q.pending){
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=q.pending?'시청 내역 확인':'광고 보고 1회 추가';
+        button.onclick=async()=>{
+          button.disabled=true;
+          try{
+            if(q.pending)return;
+            const offer=await api('/ai/rewards/offer',{});
+            if(dialog.open && await window.aiFlowReward(offer.api_key,offer.ticket)){
+              credit.textContent='시청 내역을 확인 중이에요.';
+              await new Promise(resolve=>setTimeout(resolve,1500));
+            }
+          }catch{line('지금은 광고를 열 수 없어요.','warn');}
+          finally{button.disabled=false;await refresh();}
+        };
+        credit.append(button);
+      }
+    }catch{credit.replaceChildren();}
+  }
+  open.onclick=()=>{ dialog.showModal();draw();refresh(); };
   field.oninput=()=>{room.draft=field.value;};
   field.onkeydown=event=>{
     if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();send.click();}
@@ -79,6 +106,7 @@ function attachTutor(key, question, hint) {
       room.busy=false;
       room.turns=room.turns.slice(-20);
       room.draw?.();
+      if(dialog.open)refresh();
     }
   };
   return ()=>{if(room.draw===draw)room.draw=null;dialog.remove();};

@@ -1,3 +1,4 @@
+import 'package:s11/shared/services/ai_reward.dart';
 import 'package:s11/shared/config/ai_features.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -50,6 +51,68 @@ class _ServerChatPageState extends State<ServerChatPage> {
   final List<_ChatMessage> _messages = <_ChatMessage>[];
 
   bool _sending = false;
+  bool _watching = false;
+  Map<String, dynamic>? _quota;
+  int _sequence = 0;
+
+  Future<void> _refreshQuota() async {
+    final n = ++_sequence;
+    try {
+      final value = await ApiClient.instance.aiQuota();
+      if (mounted && n == _sequence) setState(() => _quota = value);
+    } catch (_) {
+      if (mounted && n == _sequence) setState(() => _quota = null);
+    }
+  }
+
+  Future<void> _watch() async {
+    if (_watching || _sending || _quota?['can_watch'] != true) return;
+    setState(() => _watching = true);
+    try {
+      final ticket = await ApiClient.instance.aiQuota(offer: true);
+      if (!mounted) return;
+      final complete = await showAiReward(ticket['api_key'], ticket['ticket']);
+      for (var i = 0; mounted && i < (complete ? 6 : 1); i++) {
+        if (i > 0) await Future<void>.delayed(const Duration(seconds: 2));
+        if (!mounted) return;
+        await _refreshQuota();
+        if ((_quota?['remaining'] ?? 0) > 0) break;
+      }
+      if (mounted && complete && (_quota?['remaining'] ?? 0) == 0) {
+        _showError('시청 내역을 확인 중이에요. 잠시 후 새로고침해 주세요.');
+      }
+    } catch (_) {
+      if (mounted) _showError('광고를 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+      if (mounted) await _refreshQuota();
+    } finally {
+      if (mounted) setState(() => _watching = false);
+    }
+  }
+
+  Widget _quotaBar() {
+    final q = _quota;
+    if (q == null || q['remaining'] == null) return const SizedBox.shrink();
+    final text = q['shared_full'] == true
+        ? '공용 한도 소진 · 자정 갱신'
+        : "오늘 AI ${q['remaining']}회 남음";
+    return Row(
+      children: [
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+        if (q['can_watch'] == true)
+          TextButton(
+            onPressed: _watching || _sending ? null : _watch,
+            child: Text(_watching ? '확인 중' : '광고 보고 1회 추가'),
+          ),
+        IconButton(
+          onPressed: _watching ? null : _refreshQuota,
+          tooltip: 'AI 횟수 새로고침',
+          icon: const Icon(Icons.refresh, size: 18),
+        ),
+      ],
+    );
+  }
+
   DateTime? _blockedUntil;
   Timer? _blockTimer;
 
@@ -69,10 +132,11 @@ class _ServerChatPageState extends State<ServerChatPage> {
   @override
   void initState() {
     super.initState();
+    if (modalTextEnabled) unawaited(_refreshQuota());
     _messages.add(
       _ChatMessage(
         text: modalTextEnabled
-            ? '수학 개념이나 막힌 단계를 물어보세요. 질문과 연결된 문제 제목만 Modal에 보내요. 이름이나 학교는 적지 마세요. AI 답은 직접 검산해 주세요. 하루 3회 한도를 함께 사용해요.'
+            ? '수학 개념이나 막힌 단계를 물어보세요. 질문과 연결된 문제 제목만 Modal에 보내요. 이름이나 학교는 적지 마세요. AI 답은 직접 검산해 주세요. OX 퀴즈와 질문 횟수를 함께 써요. 한국 시간 자정에 갱신돼요.'
             : widget.initialContext == null
             ? '안녕하세요. 오늘 공부할 내용이나 막힌 문제를 알려주세요.'
             : '문제 맥락이 연결되었습니다. 막힌 부분을 편하게 물어보세요.',
@@ -157,6 +221,7 @@ class _ServerChatPageState extends State<ServerChatPage> {
       _scrollToBottom();
     } finally {
       if (mounted) setState(() => _sending = false);
+      if (mounted && modalTextEnabled) unawaited(_refreshQuota());
     }
   }
 
@@ -195,6 +260,8 @@ class _ServerChatPageState extends State<ServerChatPage> {
   /// 작동 원리: 서버 내부 표현을 숨기고 학생이 바로 대응할 수 있는 짧은 한국어 안내로 바꾼다.
   String _friendlyError(Object error) {
     if (modalTextEnabled && error is ApiException && error.statusCode == 429) {
+      if (error.message.contains('공용'))
+        return '오늘 공용 AI 한도가 소진됐어요. 한국 시간 자정에 갱신돼요.';
       return error.message.contains('오늘')
           ? '오늘의 AI 사용량을 모두 사용했어요. 일반 학습은 계속할 수 있어요.'
           : '요청이 많아요. 잠시 후 다시 시도해 주세요.';
@@ -334,6 +401,7 @@ class _ServerChatPageState extends State<ServerChatPage> {
       elevation: showClose && !compact ? 18 : 0,
       shadowColor: Colors.black.withValues(alpha: 0.16),
       child: _ConversationPanel(
+        quotaBar: modalTextEnabled ? _quotaBar() : null,
         compact: compact,
         messages: _messages,
         sending: _sending,
@@ -351,7 +419,9 @@ class _ServerChatPageState extends State<ServerChatPage> {
 }
 
 class _ConversationPanel extends StatelessWidget {
+  final Widget? quotaBar;
   const _ConversationPanel({
+    this.quotaBar,
     required this.compact,
     required this.messages,
     required this.sending,
@@ -413,6 +483,7 @@ class _ConversationPanel extends StatelessWidget {
             ],
           ),
         ),
+        if (quotaBar != null) quotaBar!,
         _ChatComposer(
           controller: controller,
           sending: sending,

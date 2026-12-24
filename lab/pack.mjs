@@ -215,7 +215,7 @@ if (process.argv[2] === 'seed') {
 }
 const html = read('shell.html')
   .replace('/*STYLE*/', () => read('style.css') + '\n' + read('focus.css') + '\n' + read('deskpad.css') + '\n' + read('workspace.css'))
-  .replace('/*SCRIPT*/', () => code + '\n' + read('visual.js') + '\n' + read('deskpad.js') + '\n' + read('tutor.js') + '\n' + read('workspace.js') + '\n' + read('focus.js') + '\n' + read('ui.js'));
+  .replace('/*SCRIPT*/', () => code + '\n' + read('visual.js') + '\n' + read('deskpad.js') + '\n' + read('../web/ai-reward.js') + '\n' + read('tutor.js') + '\n' + read('workspace.js') + '\n' + read('focus.js') + '\n' + read('ui.js'));
 fs.mkdirSync(process.argv[2], { recursive: true });
 fs.writeFileSync(process.argv[2] + '/index.html', html);
 // Only public metadata belongs in the Flutter catalog.

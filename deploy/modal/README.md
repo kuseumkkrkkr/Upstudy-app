@@ -13,7 +13,7 @@ GET /health checks the CPU gateway only. POST /v1/chat/completions accepts
 a messages array of role/content pairs and an optional max_tokens (1–384).
 Streaming, tools and image uploads are disabled.
 
-The gateway reserves up to three inference attempts per Korean calendar day across
+The gateway reserves up to eight inference attempts per Korean calendar day across
 all callers via atomic dictionary inserts. Failed attempts also use a slot.
 This is an application throttle, not a financial limit. Direct authenticated SDK
 calls to the class bypass the gateway. Compute credits and workspace limits are
@@ -44,5 +44,5 @@ is disabled. No schema changes are required.
 Run `node --test tests/d1_api.test.mjs` at the repository root for the
 role, request minimization, disabled-provider and invalid-response tests.
 With the CLI authorized, check the workspace spend limit and remaining
-free credits before a live test. A real test consumes one of three daily
+free credits before a live test. A real test consumes one of eight daily
 inference attempts shared by all clients. Do not auto-retry a cold start.

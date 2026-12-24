@@ -1163,7 +1163,7 @@ class _WeaknessReviewModalState extends State<WeaknessReviewModal> {
         SizedBox(height: 10 * scale),
         Text(
           modalTextEnabled
-              ? '태그를 2개까지 선택하면 AI가 태그마다 두 문제를 만들어요. 전체 하루 3회 한도에서 1회를 사용해요.'
+              ? '태그를 2개까지 선택하면 AI가 태그마다 두 문제를 만들어요. AI 튜터와 같은 한도에서 1회를 사용해요.'
               : '계층형 태그를 선택하면 태그당 2~3문항을 DB에서 무작위로 불러옵니다. 퀴즈를 생성한 뒤 시작 버튼으로 별도 화면에서 풉니다.',
           style: TextStyle(fontSize: 12 * scale, color: Colors.grey.shade700),
         ),

@@ -12,6 +12,7 @@ const password='D1-fixture-only-2026';
 function make(t) {
   const db=new DatabaseSync(':memory:');
   db.exec(schema); db.exec(catalogSchema);
+  db.exec(readFileSync(new URL('../deploy/cloudflare/d1/api/0010_ai_slots.sql',import.meta.url),'utf8'));
   t.after(()=>db.close());
   const env={ D1_STAGE:'preview',D1_SIGNUP:'preview',D1_SESSION_SECRET:'synthetic-only-test-secret-123456789abc',
     D1_AUTH_LIMITER:{limit:async()=>({success:true})},
@@ -225,7 +226,7 @@ test('Modal is opt-in, scoped to the signed-in role and never sends credentials 
   assert.equal((await send(quiz,s.token,{tags:['지수'],per_tag:1})).status,200);
   status=429;
   assert.equal((await send(chat,s.token)).status,429);
-  assert.equal(calls.length,5);
+  assert.equal(calls.length,4);
 });
 
 test('factoring hints keep signs and reject unrelated or non-integral questions',async()=>{

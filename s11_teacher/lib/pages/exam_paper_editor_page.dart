@@ -639,7 +639,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
                   const Text('객관식 5지선다 · 풀이와 정답 검토 후 시험지에 추가'),
                 ] else ...[
                   const Text(
-                    '주제와 조건만 Modal에 보내요. 학생 정보는 제외하세요. 전체 하루 3회 한도를 사용해요.',
+                    '주제와 조건만 Modal에 보내요. 학생 정보는 제외하세요. 교사 계정당 하루 최대 3회예요. 공용 한도이 소진되면 유형별 생성을 이용하세요.',
                   ),
                   const SizedBox(height: 12),
                   TextField(
