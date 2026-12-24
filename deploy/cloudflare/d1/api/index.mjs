@@ -1,3 +1,4 @@
+import { isModalRoute, infer, canInfer } from './modal.mjs';
 import { isResource, resource } from './teacher_resources.mjs';
 import {drills} from './drills.mjs';
 import {restored,restore} from './restore.mjs';
@@ -331,7 +332,7 @@ export async function d1Api(request, env) {
           ('users','course_v2','problem_payload','d1_exam_paper','d1_assignment','d1_guardian_event','d1_manual_item','d1_parent_link','d1_parent_session',
            'd1_course_attempt','d1_course_answer','d1_course_completion','d1_course_enrollment')`).first();
         if(result.n!==13)return fail(503,'스키마를 확인해 주세요.');
-        return json({ready:true,database:'d1',ai:false});
+        return json({ready:true,database:'d1',ai:canInfer(env)});
       }
       return json({status:'preview_only', database:'d1', production_ready:false,
         supported:['auth','user-storage','catalog','admin-read-only']},503);
@@ -339,6 +340,7 @@ export async function d1Api(request, env) {
     if (path === '/health/live' && method === 'GET') return json({status:'ok'});
     if (typeof env.D1_SESSION_SECRET !== 'string' || bytes(env.D1_SESSION_SECRET).length < 32)
       return fail(503,'세션 설정을 확인해 주세요.');
+    if (isModalRoute(path)) return await infer(request,env,await currentUser(request,env),path,body);
     if (['/auth/passkey/login/options','/auth/passkey/login/verify',
       '/auth/passkey/enroll/options','/auth/passkey/enroll/verify'].includes(path))
       return await passkeyApi(request,env,path,{currentUser,body,token,

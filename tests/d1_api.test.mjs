@@ -184,3 +184,42 @@ test('optional drills have atomic student allowances independent of course acces
   db.exec("UPDATE d1_drill_usage SET day='2020-01-01'");
   assert.equal((await (await use()).json()).remaining,2);
 });
+
+test('Modal is opt-in, scoped to the signed-in role and never sends credentials or student records',async t=>{
+  const {call,env}=make(t);
+  const s=await post(call,'/auth/register',student(),201);
+  const teacher=await post(call,'/auth/teacher/register',{email:'draft.teacher@example.org',password,name:'선생님'},201);
+  const data={user_message:'미분이란?',flow:'PRIVATE',include_user_data:true,model:'untrusted',user_id:'someone'};
+  const chat='/serverchat/message', paper='/exam-editor/problems/draft', quiz='/ox_quiz/generate';
+  const send=(path,token,request=data)=>call(path,{method:'POST',token,data:request});
+  assert.equal((await send(chat)).status,401);
+  assert.equal((await send(chat,s.token)).status,503);
+  Object.assign(env,{AIFLOW_MODAL:'enabled',MODAL_KEY:'test-key-123456',MODAL_SECRET:'test-secret-123456',MODAL_ENDPOINT:'https://malicious.invalid'});
+  assert.equal((await send(chat,s.token)).status,503);
+  env.MODAL_ENDPOINT='https://test--aiflow-glimmer-api.modal.run';
+  const calls=[];
+  let content='순간 변화율입니다.',status=200;
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    calls.push({url,init});
+    return Response.json({model:'Muse-Glimmer-1.5-30B-INT4-Q4_K',choices:[{message:{content}}]},{status});
+  });
+  assert.equal((await send(paper,s.token)).status,403);
+  assert.equal((await send(chat,teacher.token)).status,403);
+  assert.equal((await send(chat,s.token,{user_message:'x'.repeat(251)})).status,400);
+  assert.equal(calls.length,0);
+  assert.equal((await (await send(chat,s.token)).json()).assistant_message,content);
+  const {url,init}=calls[0];
+  assert.equal(url,env.MODAL_ENDPOINT+'/v1/chat/completions');
+  assert.equal(init.redirect,'error');
+  assert.equal(init.headers['Modal-Key'],env.MODAL_KEY);
+  assert.ok(!JSON.stringify(init).includes(s.token));
+  assert.doesNotMatch(init.body,/PRIVATE|untrusted|someone|student\.one/);
+  assert.equal((await send(paper,teacher.token,{topic:'지수'})).status,503);
+  content=JSON.stringify({text:'2²은?',answer:2,options:['2','3','4','5','6'],reason:'2×2=4'});
+  assert.equal((await (await send(paper,teacher.token,{topic:'지수'})).json()).answer,2);
+  content=JSON.stringify({questions:[{tag:'지수',question:'2²=4',answer:true}]});
+  assert.equal((await send(quiz,s.token,{tags:['지수'],per_tag:1})).status,200);
+  status=429;
+  assert.equal((await send(chat,s.token)).status,429);
+  assert.equal(calls.length,5);
+});
