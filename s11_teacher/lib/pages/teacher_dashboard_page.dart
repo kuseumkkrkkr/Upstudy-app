@@ -1,3 +1,4 @@
+import '../widgets/dashboard_banner.dart';
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'exam_paper_editor_page.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,7 @@ class TeacherDashboardPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
             sliver: _ActionGrid(scaffoldContext: context),
           ),
+          SliverToBoxAdapter(child: dashboardBanner(context)),
           const SliverToBoxAdapter(child: SizedBox(height: 28)),
         ],
       ),

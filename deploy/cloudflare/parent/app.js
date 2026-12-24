@@ -52,6 +52,7 @@ function renderList(id, items, placeholder, subtitle) {
   }
 }
 function clearDetail() {
+  detail.querySelector('aiflow-display')?.remove();
   detail.hidden = true;
   for (const id of ['updated','done','sent','pending','outstanding','courses','assignments']) byId(id).replaceChildren();
 }
@@ -92,6 +93,11 @@ function render(data) {
     timeZone: 'Asia/Seoul', hour:'2-digit', minute:'2-digit'
   }) + ' 기준 (한국 시간)';
   detail.hidden = false;
+  if (customElements.get('aiflow-display') && !detail.querySelector('aiflow-display')) {
+    const placement = document.createElement('aiflow-display');
+    placement.setAttribute('audience', 'parent');
+    detail.append(placement);
+  }
 }
 async function loadChild(background = false) {
   if (!children.value || !token) return;

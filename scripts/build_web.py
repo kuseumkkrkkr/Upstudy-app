@@ -2,6 +2,8 @@
 
 import argparse
 import hashlib
+import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -65,6 +67,31 @@ def pin_student_scripts(output, role="student"):
     index.write_text(html.replace('src="flutter_bootstrap.js"', f'src="{entry}"'))
 
 
+def package_display(config, output):
+    units = json.loads((config / "display.json").read_text())
+    worker = (config / "worker.mjs").read_text()
+    if not isinstance(units, dict) or any(
+        not re.fullmatch(r"(student|teacher|parent)/(320x50|728x90)", key)
+        for key in units
+    ):
+        raise ValueError("Invalid display placement")
+    (output / "_worker.js").write_text(worker.replace("/*DISPLAY_UNITS*/{}", json.dumps(units)))
+    if not units:
+        return
+    script = (config / "display.js").read_text().replace("/*DISPLAY_SIZES*/[]", json.dumps(list(units)))
+    (output / "display.js").write_text(script)
+    for role, folder in (("student", "lab"), ("teacher", "teacher"), ("parent", "parent")):
+        if not any(key.startswith(role + "/") for key in units):
+            continue
+        index = output / folder / "index.html"
+        html = index.read_text()
+        if role == "parent":
+            html = html.replace("connect-src 'self';", "connect-src 'self'; frame-src 'self';")
+        if "<title>" not in html:
+            raise ValueError(f"Missing {role} display insertion point")
+        index.write_text(html.replace("<title>", '<script src="/display.js"></script><title>', 1))
+
+
 def package_site(*, gateway):
     site = ROOT / "build/pages"
     config = ROOT / "deploy/cloudflare"
@@ -82,7 +109,7 @@ def package_site(*, gateway):
         if gateway:
             shutil.copytree(config / "parent", output / "parent")
             subprocess.run(["node", str(ROOT / "lab/pack.mjs"), str(output / "lab")], check=True)
-            shutil.copyfile(config / "worker.mjs", output / "_worker.js")
+            package_display(config, output)
             shutil.copyfile(config / "_routes.json", output / "_routes.json")
         for file in output.rglob("*"):
             if file.is_file() and file.stat().st_size > 25 * 1024 * 1024:

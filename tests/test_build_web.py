@@ -18,6 +18,8 @@ class WebPackageTest(unittest.TestCase):
                 (web / "canvaskit/runtime.wasm").write_bytes(b"runtime")
                 (web / "canvaskit/runtime.js.symbols").touch()
             config = Path("deploy/cloudflare")
+            (root / "web").mkdir()
+            shutil.copyfile(build_web.ROOT / "web/ai-reward.js", root / "web/ai-reward.js")
             shutil.copytree(build_web.ROOT / "lab", root / "lab")
             shutil.copytree(build_web.ROOT / config, root / config)
             site = root / "build/pages"
@@ -25,6 +27,7 @@ class WebPackageTest(unittest.TestCase):
                 for gateway in (True, False):
                     build_web.package_site(gateway=gateway)
                     self.assertEqual((site / "_worker.js").exists(), gateway)
+                    self.assertFalse((site / "display.js").exists())
                     self.assertEqual((site / "_routes.json").exists(), gateway)
                     self.assertEqual((site / "parent/index.html").exists(), gateway)
                     self.assertEqual((site / "lab/index.html").exists(), gateway)

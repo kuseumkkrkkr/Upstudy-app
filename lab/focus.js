@@ -259,6 +259,12 @@ function createStudyDesk() {
         <div id="drillOffer" aria-live="polite"></div>
       </div>`;
       $('page').insertAdjacentHTML('beforeend',unitDialog());
+      if (learner && learner.username && learner.username.toLowerCase() !== 'admin' &&
+          customElements.get('aiflow-display')) {
+        const placement = document.createElement('aiflow-display');
+        placement.setAttribute('audience', 'student');
+        $('daily').append(placement);
+      }
       drillOffer();
       return true;
     }

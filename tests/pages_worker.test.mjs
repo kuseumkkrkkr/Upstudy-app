@@ -97,3 +97,33 @@ test('D1 stages cannot cross and an unverified production binding stays closed',
   }
   assert.equal((await api.fetch(production,{D1_STAGE:'production',APP_DB:{}})).status,503);
 });
+
+test('Adsterra fails closed for all audiences and never falls through to D1', async () => {
+  const {displayFrame} = await import('../deploy/cloudflare/worker.mjs');
+  const config = {API_MODE:'d1-production',ADSTERRA_STATUS:'approved'};
+  const unit = {iframePermission:true,nonPersonalized:true,educationAllowlist:true,
+    hosts:['https://cdn.example.org'],expires:'2099-01-01',tag:'<img src="https://cdn.example.org/demo.png" width="320" height="50">'};
+  for (const role of ['teacher','student','parent']) {
+    for (const size of ['320x50','728x90']) {
+      const key = role + '/' + size;
+      const path = 'https://math-flow.pages.dev/backend/display/' + key;
+      const req = new Request(path,{headers:{'sec-fetch-dest':'iframe'}});
+      assert.equal((await worker.fetch(req,config)).status,404);
+      const serve = (change={},request=req,env=config) => displayFrame(request,env,{[key]:{...unit,...change}});
+      for (const option of [{iframePermission:false},{nonPersonalized:false},{educationAllowlist:false},
+        {expires:'2000-01-01'},{hosts:['https://math-flow.pages.dev']},{hosts:['*']},{tag:''}])
+        assert.equal(serve(option).status,404);
+      assert.equal(serve({},new Request(path)).status,404);
+      assert.equal(serve({},new Request(path.replace('math-flow','preview.math-flow'),req)).status,404);
+      assert.equal(serve({},req,{API_MODE:'d1-production'}).status,404);
+      assert.equal(serve({},req,{...config,API_MODE:'d1-preview'}).status,404);
+      const ok = serve();
+      assert.equal(ok.status,200);
+      const policy = ok.headers.get('Content-Security-Policy');
+      assert.match(policy,/sandbox allow-scripts;/);
+      assert.doesNotMatch(policy,/allow-same-origin|allow-popups|allow-top-navigation/);
+      assert.equal(ok.headers.get('Referrer-Policy'),'no-referrer');
+      assert.ok((await ok.text()).includes(unit.tag));
+    }
+  }
+});
