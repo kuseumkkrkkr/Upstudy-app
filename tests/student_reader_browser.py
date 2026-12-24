@@ -62,7 +62,7 @@ def exercise(page, url):
     frame.get_by_text('오답 복습 완료').click()
     frame.get_by_text('지금은 다시 풀 문제가 없어요.').wait_for()
     open_view('unit=lab-v1-quad&reader=1&view=workbook&single=1')
-    frame.locator('#ink').wait_for()
+    frame.locator('#paper canvas').wait_for()
     assert frame.locator('form').get_attribute('data-q')=='2'
     action('bookList')
     frame.locator('#item0').wait_for()

@@ -24,10 +24,11 @@ def exercise(page, url):
     assert page.locator("#clue").evaluate(
         "e=>e.getBoundingClientRect().bottom <= document.querySelector('form').getBoundingClientRect().top"
     )
-    page.locator("#paper summary").click()
-    page.fill("#steps", "대입")
+    page.locator("[data-pad=memo]").click()
+    page.fill("#paper textarea", "대입")
+    page.locator("[data-pad=memo]").click()
     page.fill("#response", "4")
-    ink = page.locator("#ink")
+    ink = page.locator("#paper canvas")
     ink.scroll_into_view_if_needed()
     box = ink.bounding_box()
     page.mouse.move(box["x"] + 5, box["y"] + 5)
@@ -36,11 +37,11 @@ def exercise(page, url):
     page.mouse.up()
     tap("view-0")
     tap("back")
-    assert page.input_value("#steps") == "대입"
+    assert page.input_value("#paper textarea") == "대입"
     assert page.input_value("#response") == "4"
     has_ink = 'e => e.getContext("2d").getImageData(0,0,e.width,e.height).data.some(v=>v)'
     assert ink.evaluate(has_ink)
-    page.click("#undo")
+    page.click("[data-pad=undo]")
     assert not ink.evaluate(has_ink)
     page.click("form button")
     assert "다시 풀어" in page.inner_text("#result")
@@ -52,7 +53,7 @@ def exercise(page, url):
     tap("today")
     assert "2번 이어 풀기" in page.inner_text("#daily")
     tap("resume")
-    assert not page.input_value("#steps")
+    assert not page.input_value("#paper textarea")
     tap("view-1")
     tap("back")
     tap("pick")

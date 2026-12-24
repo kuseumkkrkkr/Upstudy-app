@@ -1,7 +1,7 @@
 // Shared by workbook practice and the server-graded course. Never send ink
 // or scratch notes to the grading API.
 let leaveWorkspace = () => {};
-let splitRatio = 46, reversed = false, layoutMode = 'both';
+let splitRatio = null, reversed = false, layoutMode = 'both';
 function mountWorkspace(key) {
   leaveWorkspace();
   const root = $('desk'), pad = $('paper');
@@ -20,10 +20,11 @@ function mountWorkspace(key) {
     root.classList.toggle('reverse', reversed);
     root.classList.toggle('wideDesk', wide.matches);
     root.dataset.mode = layoutMode;
-    root.style.setProperty('--split', splitRatio + '%');
+    const share = splitRatio ?? (wide.matches ? 46 : 55);
+    root.style.setProperty('--split', share + '%');
     grip.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
-    grip.setAttribute('aria-valuenow', String(splitRatio));
-    grip.setAttribute('aria-valuetext', '문제 ' + splitRatio + '%');
+    grip.setAttribute('aria-valuenow', String(share));
+    grip.setAttribute('aria-valuetext', '문제 ' + share + '%');
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.pane === layoutMode));
     $('swapSides').hidden = layoutMode !== 'both';
   }
@@ -44,12 +45,13 @@ function mountWorkspace(key) {
     const n = wide.matches ? (e.clientX - rect.left) / rect.width : (e.clientY - rect.top) / rect.height;
     size(100 * (reversed ? 1 - n : n));
   };
-  grip.ondblclick = () => size(46);
+  grip.ondblclick = () => { splitRatio = null; arrange(); };
   grip.onkeydown = e => {
     const step = {ArrowLeft:-4, ArrowRight:4, ArrowUp:-4, ArrowDown:4}[e.key];
     if (!step && e.key !== 'Enter') return;
     e.preventDefault();
-    size(step ? splitRatio + (reversed ? -step : step) : 46);
+    if (!step) grip.ondblclick();
+    else size(Number(grip.getAttribute('aria-valuenow')) + (reversed ? -step : step));
   };
   wide.addEventListener('change', arrange);
   arrange();

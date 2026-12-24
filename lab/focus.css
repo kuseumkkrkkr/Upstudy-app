@@ -94,29 +94,21 @@
   #paper #ink { max-width:50vh }
 }
 
-/* Keep short answers reachable even when the scratchpad fills the viewport. */
+/* The problem now scrolls independently above the notebook. */
 @media (max-width:800px) {
   .focused main { width:100% }
   #desk form {
-    position:sticky;
-    bottom:0;
-    z-index:2;
-    align-self:end;
     grid-template-columns:minmax(0,1fr) auto;
     margin:0;
     padding:8px 0;
     background:white;
-    box-shadow:0 6px 0 6px white;
   }
-  #clue,#result,#steps,#paper { scroll-margin-bottom:80px }
+  #clue,#result { scroll-margin-block:8px }
   #deskBar { margin-bottom:4px }
   #desk #tools button { font-size:15px }
   #paper small { line-height:1.45 }
   #daily h1 { letter-spacing:-.05em }
   #daily section { padding:16px }
-}
-@media (max-height:340px) {
-  #desk form { position:static }
 }
 
 /* Keep the paper neutral. Blue marks the selected step and primary action. */
