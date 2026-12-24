@@ -331,9 +331,23 @@ class _WrongAnswerListPageState extends State<WrongAnswerListPage>
           _notice(
             Icons.history_rounded,
             '이 기간에 풀이 기록이 없어요',
-            '코스 평가에서 제출한 답과 다시 풀 문제가 여기에 모여요.',
+            '코스 평가를 마치면 여기에 기록돼요.',
             action: _period == _Period.recent
-                ? null
+                ? FilledButton(
+                    onPressed: () async {
+                      await Navigator.of(context).pushNamed('/courses');
+                      if (mounted) await _load();
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(108, 46),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('코스 보기'),
+                  )
                 : TextButton(
                     onPressed: () => _choose(_Period.recent),
                     child: const Text('최근 30일 보기'),

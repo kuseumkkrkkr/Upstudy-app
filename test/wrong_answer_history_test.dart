@@ -64,13 +64,24 @@ void main() {
           });
         }),
       );
-      await tester.pumpWidget(const MaterialApp(home: WrongAnswerListPage()));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: const WrongAnswerListPage(),
+          routes: {'/courses': (_) => const Scaffold(body: Text('코스 목록'))},
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('다시 시도'));
       await tester.pumpAndSettle();
       expect(find.text('이 기간에 풀이 기록이 없어요'), findsOneWidget);
       expect(find.textContaining('0문제'), findsNothing);
       expect(find.textContaining('풀기'), findsNothing);
+      await tester.tap(find.text('코스 보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('코스 목록'), findsOneWidget);
+      Navigator.of(tester.element(find.text('코스 목록'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('2문제 이어 풀기'), findsOneWidget);
       await tester.tap(find.byTooltip('새로고침'));
       await tester.pumpAndSettle();
       expect(find.text('2문제 이어 풀기'), findsOneWidget);
