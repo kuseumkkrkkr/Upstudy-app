@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const tabs = ['탐구 교재', '선수 진단', '문제집', '코스'];
 const guest = location.protocol === 'file:';
-const gallery = document.documentElement.hasAttribute('data-study-preview');
+const gallery = document.documentElement?.hasAttribute('data-study-preview');
 const store = {
   read(k) {
     try {
@@ -277,6 +277,7 @@ function showMemo() {
 }
 let desk = query.get('focus') === '1' ? createStudyDesk() : null;
 function render() {
+  if (typeof leaveWorkspace === 'function') leaveWorkspace();
   if (gallery && tab === 3) {
     if (embedded) window.parent.postMessage({ studyCourse: topic.id }, location.origin);
     else location.assign('/#study/' + encodeURIComponent(topic.id));
@@ -570,10 +571,11 @@ function course() {
       '교재와 진단은 자유롭게 활용하세요. 코스 완료는 두 평가의 서버 채점 결과로만 결정돼요.',
     ) +
     `<div class="grid"><section class="card" id="coursePanel" aria-live="polite">${learner ? '진도를 불러오고 있어요…' : `<h2>학생 계정으로 코스에 참여하세요</h2><p class="space">두 단계를 통과하면 학습 기록에 남아요. 로그인 전에도 교재와 진단, 문제집은 사용할 수 있어요.</p><div class="actions"><a href="${guest ? 'https://math-flow.pages.dev/' : '/'}">학생 로그인 →</a>${btn('tab', '문제집으로', '', 2)}</div>`}</section>
- <aside class="stack"><section class="card insight"><div class="kicker">코스 완료 조건</div><h2>두 단계 모두 통과</h2><p>01　${topic.hard ? '실전 1단계' : '기본 확인'}　·　3문제 중 2개 이상<br>02　${topic.hard ? '실전 2단계' : '응용 도전'}　·　3문제 모두 정답</p><p class="space">첫 선택이 저장돼요. 미통과 단계는 새 회차로 다시 도전할 수 있어요.</p></section><section class="card">${track()}<div class="actions">${btn('tab', '진단으로 돌아가기', '', 1)}</div></section></aside></div>`
+ <aside class="stack"><section class="card insight"><div class="kicker">코스 완료 조건</div><h2>두 단계 모두 통과</h2><p>01　${topic.hard ? '실전 1단계' : '기본 확인'}　·　3문제 중 2개 이상<br>02　${topic.hard ? '실전 2단계' : '응용 도전'}　·　3문제 모두 정답</p><p class="space">제출한 답은 바꿀 수 없어요. 미통과 단계는 새 회차로 다시 도전할 수 있어요.</p></section><section class="card">${track()}<div class="actions">${btn('tab', '진단으로 돌아가기', '', 1)}</div></section></aside></div>`
   );
 }
 const panel = (html) => {
+  if (typeof leaveWorkspace === 'function') leaveWorkspace();
   $('coursePanel').innerHTML = html;
 };
 function failure(e) {
@@ -626,8 +628,12 @@ async function start(module) {
 }
 function showExam() {
   const q = exam.items[exam.i];
-  panel(`<div class="between"><h2>${topic.hard ? (exam.module_id === 'step1' ? '실전 1단계' : '실전 2단계') : exam.module_id === 'step1' ? '기본 확인' : '응용 도전'}</h2>${badge(exam.i + 1 + ' / ' + exam.items.length)}</div>${meter(exam.i, exam.items.length)}
- <p class="question">${esc(q.data.quest_title.blocks[0].content)}</p><div class="choice">${q.data.quest_options.map((x, i) => btn('choose', esc(x), '', i)).join('')}</div><div id="submitBox"><p class="dim space">답을 고른 뒤 제출하세요.</p></div>`);
+  panel(`<div id="desk"><div id="problem">
+    <div class="between">${btn('tab', '← 코스로', '', 3)}<h2>${topic.hard ? (exam.module_id === 'step1' ? '실전 1단계' : '실전 2단계') : exam.module_id === 'step1' ? '기본 확인' : '응용 도전'}</h2>${badge(exam.i + 1 + ' / ' + exam.items.length)}</div>${meter(exam.i, exam.items.length)}
+ <p class="question">${esc(q.data.quest_title.blocks[0].content)}</p><div class="choice">${q.data.quest_options.map((x, i) => btn('choose', (i+1)+'　'+esc(x), '', i)).join('')}</div><div id="submitBox"><p class="dim space">제출 전까지 답을 바꿀 수 있어요.</p></div>
+    </div><div id="paper"></div></div>`);
+  if (typeof mountWorkspace === 'function')
+    mountWorkspace([scope, 'exam', exam.course_id, exam.attempt_id, q.header.quest_id].join(':'));
 }
 async function grade() {
   const e = exam,
@@ -640,7 +646,8 @@ async function grade() {
     attempt_id: e.attempt_id,
   };
   const choice = e.selected;
-  for (const b of $('coursePanel').querySelectorAll('button')) b.disabled = true;
+  for (const b of $('problem').querySelectorAll('button')) b.disabled = true;
+  $('submitBox').textContent = '서버에서 채점하고 있어요…';
   try {
     const r = await api(runtime + 'problem-solve/grade', {
       ...ids,
@@ -648,6 +655,8 @@ async function grade() {
       selected_index: choice,
     });
     if (e.seq !== serial) return;
+    e.results ??= [];
+    e.results[e.i] = r.raw_correct;
     if (!r.raw_correct) e.weak ??= q.info.hash_tag[0];
     if (e.i + 1 < e.items.length) {
       $('submitBox').innerHTML =
@@ -657,6 +666,7 @@ async function grade() {
       if (e.seq !== serial) return;
       const target = pathOf(topic.key).find((k) => skills[k].label === e.weak);
       panel(`<div class="kicker">서버 채점 결과</div><h2>${s.correct_count} / ${s.total_count} 정답 · ${s.passed ? '통과' : '보충 후 재도전'}</h2><p class="space">코스 진도 ${Math.round(s.student_state.overall_progress * 100)}%</p>
+   <ol class="examResults">${e.results.map((ok,i) => '<li>'+(ok ? '정답' : '오답')+' · '+esc(e.items[i].info.hash_tag[0])+'</li>').join('')}</ol>
    ${e.weak ? `<div class="hint">다시 볼 개념 · ${esc(e.weak)}<br>${esc(skills[target]?.hint || '')}</div>` : ''}
    <div class="actions">${target ? btn('review', '약점 진단', '', target) : ''}${btn('tab', s.passed ? '진도 확인' : '다시 도전', 'primary', 3)}</div>`);
     }
@@ -666,17 +676,21 @@ async function grade() {
         `<p class="bad">${esc(err.message)}</p><div class="actions">${btn('grade', '같은 답으로 재시도')}${btn('tab', '코스로 돌아가기', '', 3)}</div>`;
   } finally {
     e.busy = false;
+    if (e.seq === serial && $('submitBox')) {
+      $('submitBox').scrollIntoView({block: 'nearest'});
+      $('submitBox').querySelector('button')?.focus({preventScroll: true});
+    }
   }
 }
 document.addEventListener('input', (e) => {
-  if (!e.target.matches('input[type=range]')) return;
+  if (!e.target.matches('input[type=range][data-index]')) return;
   const i = Number(e.target.dataset.index);
   current().controls[i] = Number(e.target.value);
   $('out' + i).textContent = e.target.value;
   updateGraph();
 });
 document.addEventListener('change', (e) => {
-  if (e.target.type === 'range') save();
+  if (e.target.type === 'range' && e.target.dataset.index !== undefined) save();
 });
 document.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -799,9 +813,12 @@ document.addEventListener('click', (e) => {
       exam.selected = +v;
       document
         .querySelectorAll('.choice button')
-        .forEach((x) => x.classList.toggle('chosen', x === b));
+        .forEach((x) => {
+          x.classList.toggle('chosen', x === b);
+          x.setAttribute('aria-pressed', String(x === b));
+        });
       $('submitBox').innerHTML =
-        '<div class="actions">' + btn('grade', '선택한 답 제출', 'primary') + '</div>';
+        '<div class="actions">' + btn('grade', (exam.selected+1)+'번 답 제출', 'primary') + '</div>';
       return;
     case 'grade':
       grade();

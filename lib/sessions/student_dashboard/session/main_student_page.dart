@@ -1,3 +1,4 @@
+import 'package:s11/shared/theme/app_colors.dart';
 import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11/shared/services/math_lab.dart';
 
@@ -393,8 +394,9 @@ class _MainStudentPageState extends State<MainStudentPage> {
       case _TodayTaskTarget.group:
         final groupId = task.targetId?.trim();
         if (groupId == null || groupId.isEmpty) return;
-        Navigator.of(context)
-            .pushNamed(AppRoutes.groupDetail, arguments: groupId);
+        Navigator.of(
+          context,
+        ).pushNamed(AppRoutes.groupDetail, arguments: groupId);
         return;
       case _TodayTaskTarget.schedule:
         Navigator.of(context).pushNamed(AppRoutes.schedule);
@@ -430,65 +432,89 @@ class _MainStudentPageState extends State<MainStudentPage> {
       (4, '전체', Icons.grid_view_outlined),
     ];
     void write() => showStudentToolModal(context, const NotepadPage());
-    const royal = Color(0xff1f50ed);
-    final tabs = [
-      for (final (i, title, icon) in destinations)
-        Semantics(
-          selected: _tab == i,
-          button: true,
-          child: Material(
-            color: !mobile && _tab == i ? royal : Colors.white,
-            child: InkWell(
-              onTap: () => _select(i),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: mobile ? 9 : 16,
-                  horizontal: mobile ? 1 : 18,
-                ),
-                decoration: BoxDecoration(
-                  border: mobile
-                      ? Border(
-                          top: BorderSide(
-                            width: 2,
-                            color: _tab == i ? royal : nb.rule,
-                          ),
-                        )
-                      : null,
-                ),
-                child: Flex(
-                  direction: mobile ? Axis.vertical : Axis.horizontal,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      icon,
-                      size: 22,
-                      color: _tab == i
-                          ? mobile
-                                ? royal
-                                : Colors.white
-                          : nb.pencil,
-                    ),
-                    SizedBox(width: mobile ? 0 : 12, height: mobile ? 4 : 0),
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: mobile ? 12 : 15,
-                        fontWeight: _tab == i
-                            ? FontWeight.w900
-                            : FontWeight.w500,
-                        color: _tab == i
-                            ? mobile
-                                  ? royal
-                                  : Colors.white
-                            : nb.pencil,
+    const royal = AppColors.primary;
+    final compact = MediaQuery.sizeOf(context).width < 1060;
+    void textbooks() => showBookLibraryModal(context: context);
+    void workbooks() =>
+        showOwnedMarketplaceModal(context: context, kind: 'problem_set');
+    void assignments() => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AssignedWork()),
+    );
+    void mistakes() => Navigator.pushNamed(context, AppRoutes.wrongAnswers);
+    Widget destination(
+      String title,
+      IconData icon,
+      VoidCallback open, {
+      bool active = false,
+    }) {
+      final foreground = active ? royal : nb.pencil;
+      final label = Text(
+        title,
+        textAlign: compact ? TextAlign.center : TextAlign.start,
+        style: TextStyle(
+          fontSize: compact ? 12 : 15,
+          fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+          color: foreground,
+        ),
+      );
+      return Semantics(
+        selected: active,
+        button: true,
+        child: Material(
+          color: active && !mobile ? AppColors.tint : Colors.white,
+          borderRadius: BorderRadius.circular(mobile ? 0 : 8),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: open,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: EdgeInsets.symmetric(
+                vertical: compact ? 8 : 12,
+                horizontal: compact ? 2 : 12,
+              ),
+              decoration: mobile
+                  ? BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          width: 2,
+                          color: active ? royal : nb.rule,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    )
+                  : null,
+              child: Flex(
+                direction: compact ? Axis.vertical : Axis.horizontal,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 22, color: foreground),
+                  SizedBox(width: compact ? 0 : 12, height: compact ? 3 : 0),
+                  if (compact) label else Expanded(child: label),
+                ],
               ),
             ),
           ),
         ),
+      );
+    }
+
+    final tabs = [
+      for (final (i, title, icon) in destinations)
+        destination(title, icon, () => _select(i), active: _tab == i),
+      if (!mobile && showMathLab) ...[
+        const Divider(height: 24),
+        destination(
+          '일정과 코스',
+          Icons.today_outlined,
+          () => _select(0),
+          active: _tab == 0,
+        ),
+        destination('배정된 과제', Icons.assignment_outlined, assignments),
+        destination('코스', Icons.route_outlined, _handleCourseTap),
+        destination('교재', Icons.menu_book_outlined, textbooks),
+        destination('문제집', Icons.edit_outlined, workbooks),
+        destination('오답 노트', Icons.replay_outlined, mistakes),
+      ],
     ];
     final page = _CourseLoader(
       key: _courseLoaderKey,
@@ -505,22 +531,23 @@ class _MainStudentPageState extends State<MainStudentPage> {
                     Expanded(
                       child: KeyedSubtree(key: _todayKey, child: _focus),
                     ),
-                    if (MediaQuery.viewInsetsOf(context).bottom == 0)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    if (mobile && MediaQuery.viewInsetsOf(context).bottom == 0)
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 16,
                         children: [
-                          TextButton(
+                          TextButton.icon(
+                            icon: const Icon(Icons.today_outlined, size: 18),
                             onPressed: () => _select(0),
-                            child: const Text('일정과 코스'),
+                            label: const Text('일정과 코스'),
                           ),
-                          TextButton(
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const AssignedWork(),
-                              ),
+                          TextButton.icon(
+                            icon: const Icon(
+                              Icons.assignment_outlined,
+                              size: 18,
                             ),
-                            child: const Text('배정된 과제'),
+                            onPressed: assignments,
+                            label: const Text('배정된 과제'),
                           ),
                         ],
                       ),
@@ -538,8 +565,9 @@ class _MainStudentPageState extends State<MainStudentPage> {
                 meta: const {'source': 'dashboard_tool'},
               ),
             );
-            Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const JsxGraphPage()));
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const JsxGraphPage()));
           },
           onTutor: () => Navigator.of(context).push(
             MaterialPageRoute(
@@ -552,12 +580,35 @@ class _MainStudentPageState extends State<MainStudentPage> {
           children: [
             const nb.IndexRule('내 서재'),
             const SizedBox(height: 8),
-            _ShelfEntry('코스', '순서대로 학습하고 평가 받기', Icons.route_outlined, _handleCourseTap, Colors.black),
+            _ShelfEntry(
+              '코스',
+              '단원별 학습과 평가',
+              Icons.route_outlined,
+              _handleCourseTap,
+              royal,
+            ),
             if (showMathLab) ...[
-              _ShelfEntry('교재', '개념 읽기와 그래프 실험', Icons.auto_stories_outlined,
-                () => showBookLibraryModal(context: context), royal),
-              _ShelfEntry('문제집', '단원별 연습과 수능 심화', Icons.edit_note_outlined,
-                () => showOwnedMarketplaceModal(context: context, kind: 'problem_set'), const Color(0xff444444)),
+              _ShelfEntry(
+                '교재',
+                '선수 지식 진단과 개념 탐구',
+                Icons.auto_stories_outlined,
+                textbooks,
+                royal,
+              ),
+              _ShelfEntry(
+                '문제집',
+                '단원별 연습과 수능 심화',
+                Icons.edit_note_outlined,
+                workbooks,
+                royal,
+              ),
+              _ShelfEntry(
+                '오답 노트',
+                '틀린 문제 다시 풀기',
+                Icons.replay_outlined,
+                mistakes,
+                royal,
+              ),
             ],
             const SizedBox(height: 20),
             if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
@@ -702,12 +753,13 @@ class _MainStudentPageState extends State<MainStudentPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_tab == 0) nb.IndexRule(
-                    label,
-                    end:
-                        (_displayName?.characters.take(10).toString() ??
-                        'AIFlow'),
-                  ),
+                  if (_tab == 0)
+                    nb.IndexRule(
+                      label,
+                      end:
+                          (_displayName?.characters.take(10).toString() ??
+                          'AIFlow'),
+                    ),
                   Row(
                     children: [
                       Expanded(
@@ -759,7 +811,8 @@ class _MainStudentPageState extends State<MainStudentPage> {
                       '오답 노트',
                       '다시 풀 문제 확인하기',
                       Icons.replay_outlined,
-                      () => Navigator.pushNamed(context, AppRoutes.wrongAnswers),
+                      () =>
+                          Navigator.pushNamed(context, AppRoutes.wrongAnswers),
                     ),
                     const SizedBox(height: 24),
                     const nb.IndexRule('학습 기록'),
@@ -788,11 +841,15 @@ class _MainStudentPageState extends State<MainStudentPage> {
                 children: [
                   if (!mobile)
                     SizedBox(
-                      width: 170,
-                      child: ColoredBox(
-                        color: Colors.white,
+                      width: compact ? 90 : 192,
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            right: BorderSide(color: AppColors.border),
+                          ),
+                        ),
                         child: ListView(
-                          padding: const EdgeInsets.all(10),
+                          padding: EdgeInsets.all(compact ? 6 : 10),
                           children: tabs,
                         ),
                       ),
@@ -800,8 +857,9 @@ class _MainStudentPageState extends State<MainStudentPage> {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) => MediaQuery(
-                        data: MediaQuery.of(context)
-                            .copyWith(size: Size(c.maxWidth, c.maxHeight)),
+                        data: MediaQuery.of(
+                          context,
+                        ).copyWith(size: Size(c.maxWidth, c.maxHeight)),
                         child: page,
                       ),
                     ),
@@ -871,7 +929,13 @@ class _CourseLoaderState extends State<_CourseLoader> {
 }
 
 class _ShelfEntry extends StatelessWidget {
-  const _ShelfEntry(this.title, this.subtitle, this.icon, this.open, this.color);
+  const _ShelfEntry(
+    this.title,
+    this.subtitle,
+    this.icon,
+    this.open,
+    this.color,
+  );
   final String title, subtitle;
   final IconData icon;
   final VoidCallback open;
@@ -884,24 +948,47 @@ class _ShelfEntry extends StatelessWidget {
       onTap: open,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xffe5e5e5)))),
-        child: Row(children: [
-          Container(
-            width: 48, height: 62,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
-            child: Row(children: [
-              const SizedBox(width: 6), const VerticalDivider(width: 1, color: Colors.white38),
-              Expanded(child: Icon(icon, color: Colors.white, size: 22)),
-            ]),
-          ),
-          const SizedBox(width: 16),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.5)),
-            const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(fontSize: 14, color: Color(0xff555555))),
-          ])),
-          const Icon(Icons.chevron_right, size: 21),
-        ]),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: Color(0xffe5e5e5))),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: AppColors.tint,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xff555555),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 21),
+          ],
+        ),
       ),
     ),
   );
@@ -925,7 +1012,11 @@ class _Header extends StatelessWidget {
           TextButton.icon(
             key: const ValueKey('student-brand-home'),
             onPressed: home,
-            icon: const Icon(Icons.functions_rounded, color: Color(0xff1f50ed), size: 25),
+            icon: const Icon(
+              Icons.functions_rounded,
+              color: Color(0xff1f50ed),
+              size: 25,
+            ),
             label: const Text(
               'AIFlow',
               style: TextStyle(
@@ -944,7 +1035,12 @@ class _Header extends StatelessWidget {
           ),
           IconButton(
             tooltip: '알림',
-            icon: const Stack(children:[Icon(Icons.notifications_none, size:23),Positioned(top:0,right:0,child:StudentAlertDot())]),
+            icon: const Stack(
+              children: [
+                Icon(Icons.notifications_none, size: 23),
+                Positioned(top: 0, right: 0, child: StudentAlertDot()),
+              ],
+            ),
             onPressed: () => showStudentNotifications(context),
           ),
           IconButton(
@@ -1743,8 +1839,9 @@ class _BottomSection extends StatelessWidget {
       showRatingDetailModal(context: context);
       return;
     }
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const LevelTestHomePage()));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const LevelTestHomePage()));
   }
 
   /// 필요 변수는 모바일 여부와 공통 학생 화면의 본문 최대 폭·가로 여백이다.

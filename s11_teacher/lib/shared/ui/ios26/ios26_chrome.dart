@@ -60,13 +60,13 @@ class Ios26TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final compact = width < 980;
-    final barHeight = compact ? 64.0 : 72.0;
+    final barHeight = compact ? 54.0 : 60.0;
     final effectiveLeftInset = leftInset ?? (compact ? 18.0 : 24.0);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(compact ? 10 : 16, 10, compact ? 10 : 16, 0),
       child: ClipRRect(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
@@ -77,7 +77,7 @@ class Ios26TopBar extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: AppColors.glassSurface,
-              borderRadius: BorderRadius.zero,
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
               border: Border.all(color: AppColors.surfaceBorder),
               boxShadow: const [
                 BoxShadow(
@@ -95,6 +95,7 @@ class Ios26TopBar extends StatelessWidget {
                       Icons.arrow_back_ios_new_rounded,
                       color: AppColors.primary,
                     ),
+                    tooltip: '뒤로 가기',
                     onPressed: onBack,
                   ),
                   const SizedBox(width: 2),
@@ -105,6 +106,7 @@ class Ios26TopBar extends StatelessWidget {
                       Icons.menu_rounded,
                       color: AppColors.primary,
                     ),
+                    tooltip: '전체 메뉴',
                     onPressed: onMenu,
                   ),
                   const SizedBox(width: 6),
@@ -118,7 +120,7 @@ class Ios26TopBar extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppColors.primary,
+                          color: AppColors.ink,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                         ),
@@ -188,13 +190,13 @@ class _NavChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(10)),
       onTap: item.onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: item.active ? AppColors.primary : AppColors.surfaceMuted,
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           border: Border.all(
             color: item.active ? AppColors.primary : AppColors.surfaceBorder,
           ),
@@ -223,14 +225,14 @@ class _ActionIcon extends StatelessWidget {
     return Tooltip(
       message: item.label,
       child: InkWell(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         onTap: item.onTap,
         child: Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
             border: Border.all(
               color: item.active ? AppColors.primary : AppColors.surfaceBorder,
             ),
@@ -247,7 +249,7 @@ class _ActionIcon extends StatelessWidget {
 }
 
 /// 필요 변수: 자식 위젯, 내부 여백, 모서리 반경.
-/// 작동 원리: 콘텐츠 구조를 변경하지 않고 블러·반투명 표면·얕은 그림자를 감싼다.
+/// 공통 작업 영역 표면.
 class Ios26FrostedCard extends StatelessWidget {
   const Ios26FrostedCard({
     super.key,
@@ -262,27 +264,15 @@ class Ios26FrostedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: AppColors.glassSurface,
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: AppColors.surfaceBorder),
-            boxShadow: const [
-              BoxShadow(
-                blurRadius: 28,
-                color: Color(0x10000000),
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
-          child: child,
-        ),
+    return Container(
+      padding: padding,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(radius.clamp(0, 12).toDouble()),
+        border: Border.all(color: AppColors.border),
       ),
+      child: child,
     );
   }
 }

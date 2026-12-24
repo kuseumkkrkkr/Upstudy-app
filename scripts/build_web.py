@@ -45,7 +45,7 @@ def main():
     package_site(gateway=not args.api)
 
 
-def pin_student_scripts(output):
+def pin_student_scripts(output, role="student"):
     """Keep canonical assets for open tabs, pin new loads to one release."""
     index = output / "index.html"
     bootstrap = output / "flutter_bootstrap.js"
@@ -57,7 +57,7 @@ def pin_student_scripts(output):
     if 'src="flutter_bootstrap.js"' not in html or '"main.dart.js"' not in script:
         raise ValueError("Check Flutter bootstrap layout before publishing")
     version = hashlib.sha256(main.read_bytes()).hexdigest()[:16]
-    bundle = f"student-{version}.js"
+    bundle = f"{role}-{version}.js"
     shutil.copyfile(main, output / bundle)
     script = script.replace('"main.dart.js"', f'"{bundle}"')
     entry = "start-" + hashlib.sha256(script.encode()).hexdigest()[:16] + ".js"
@@ -76,6 +76,7 @@ def package_site(*, gateway):
                 exclude.append("canvaskit")
             shutil.copytree(source / "build/web", target, ignore=shutil.ignore_patterns(*exclude))
         pin_student_scripts(output)
+        pin_student_scripts(output / "teacher", "teacher")
         for file in ("_redirects", "_headers"):
             shutil.copyfile(config / file, output / file)
         if gateway:

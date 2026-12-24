@@ -49,7 +49,12 @@ class LandingPage extends StatelessWidget {
     final mobile = isAuthMobile(context);
     final form = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
-      child: Padding(
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: mobile ? null : Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(16),
+        ),
         padding: EdgeInsets.symmetric(
           horizontal: mobile ? 20 : 28,
           vertical: 22,
@@ -111,6 +116,7 @@ class LandingPage extends StatelessWidget {
       children: [form, footer],
     );
     return Scaffold(
+      backgroundColor: mobile ? Colors.white : AppColors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -128,8 +134,8 @@ class LandingPage extends StatelessWidget {
                           child: Container(
                             height: 520,
                             decoration: BoxDecoration(
-                              color: AppColors.background,
-                              borderRadius: BorderRadius.circular(10),
+                              color: AppColors.tint,
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: CustomPaint(
                               painter: const _Parabola(),

@@ -1,0 +1,76 @@
+body:has(.workplane) {margin:0;background:white;overflow:hidden;--blue:#1f50ed}
+body:has(.workplane) :is(header,footer,#reference,#page>.heading,#page>.grid>.stack){display:none}
+body:has(.workplane) main,
+body:has(.workplane) #reading,
+body:has(.workplane) #page,
+body:has(.workplane) #reading #page>.grid,
+body:has(.workplane) #coursePanel {
+  display:flex;flex-flow:column;flex:1;gap:0;padding:0;margin:0;
+  min-height:0;min-width:0;border:0;background:white;max-width:none;box-shadow:none
+}
+body:has(.workplane) main {height:100vh;height:100dvh;max-width:1720px;margin:auto;width:100%}
+body:has(.workplane) #sync{font-size:12px;line-height:1.5;margin:0;text-align:center}
+body:has(.workplane) #deskBar{padding:0 12px;margin:0;flex-wrap:nowrap;gap:10px}
+body:has(.workplane) #deskBar a{width:auto}
+body:has(.workplane) #deskBar button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
+body:has(.workplane) #deskBar button:first-child:not([data-desk=pick]){flex:none}
+#workspaceTools {display:flex;gap:3px;padding:3px 8px;border-bottom:1px solid #e0e5ee;flex-wrap:wrap}
+#workspaceTools button{min-height:42px;padding:6px clamp(6px,2vw,16px);font-size:14px;border:0;border-radius:8px;background:white}
+#workspaceTools button[aria-pressed=true]{background:#eaf0ff;color:#1746d4;font-weight:750}
+#workspaceTools #swapSides{margin-left:auto;color:#414d64}
+#desk.workplane {
+  display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr);gap:0;
+  grid-template-rows:var(--split) 22px minmax(0,1fr);grid-template-areas:"task" "grip" "pad";padding:0
+}
+#desk.workplane.reverse{grid-template-areas:"pad" "grip" "task";grid-template-rows:minmax(0,1fr) 22px var(--split)}
+#desk.workplane.wideDesk {grid-template-areas:"task grip pad";grid-template-columns:var(--split) 22px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#desk.workplane.wideDesk.reverse{grid-template-areas:"pad grip task";grid-template-columns:minmax(0,1fr) 22px var(--split)}
+#desk.workplane #problem {display:block;grid-area:task;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px clamp(12px,2vw,40px) 22px}
+#desk.workplane #paper{grid-area:pad;align-self:stretch;position:relative;margin:0;border:0;padding:0;min-height:0;min-width:0;display:flex;flex-direction:column}
+#desk.workplane[data-mode=ink],#desk.workplane[data-mode=task]{grid-template: minmax(0,1fr) / minmax(0,1fr);grid-template-areas:"task"}
+#desk.workplane[data-mode=ink]{grid-template-areas:"pad"}
+#desk.workplane[data-mode=ink] #problem,#desk.workplane[data-mode=task] #paper,#desk:not([data-mode=both]) #divider{display:none}
+#desk.workplane[data-mode=task] #problem{width:min(100%,820px);margin:auto;height:100%}
+#divider{grid-area:grip;touch-action:none;background:#f2f5fa;display:grid;place-items:center;cursor:row-resize}
+#divider:after{content:"";width:52px;height:4px;border-radius:4px;background:#98a4b8}
+.wideDesk #divider{cursor:col-resize}
+.wideDesk #divider:after{height:52px;width:4px}
+#divider:is(:hover,:focus-visible):after{background:var(--blue)}
+#desk #prompt{padding:12px 0 0}
+#desk #prompt h1{font-size:clamp(18px,2vw,25px);line-height:1.5;margin:4px 0 10px}
+#desk .sketch summary{font-size:14px;cursor:pointer;color:#1947bf}
+#desk .choice button{border:1px solid #d8deea;padding:12px;min-height:46px;text-align:left;overflow-wrap:anywhere}
+#desk .choice button.chosen{background:#1f50ed;color:white}
+#desk .between h2{font-size:17px;margin:0}
+#desk #submitBox{padding:12px 0;scroll-margin:16px}
+#desk .question {font-size:18px;white-space:pre-line}
+#desk #workspaceTools button,#desk #paper button{padding:4px}
+#desk #paper>.dp-head{display:none}
+#desk #paper>.dp-more{display:block}
+#desk #paper>.dp-sheet{display:block}
+#desk #paper>.dp-tools{gap:2px;justify-content:safe center}
+#desk #paper .dp-tools button{padding:0;flex:0 0 min(13.5%,54px);min-width:36px}
+#desk #paper input[type=checkbox]{width:20px;height:20px}
+#desk #paper input[type=range]{padding:0}
+.workplane .dp-head{display:none}
+body .workplane .dp-tools{display:flex;justify-content:center;align-items:center;margin:0;gap:4px;padding:4px 6px;border-bottom:1px solid #e2e6ee;overflow-x:auto;flex-shrink:0}
+body .workplane .dp-tools button{background:white;min-height:44px;height:44px;min-width:36px;width:min(15%,54px);padding:0;border:0;margin:0;border-radius:9px;color:#3e495b}
+body .workplane .dp-tools button[aria-pressed=true]{color:#184be2;background:#e7eeff}
+.workplane .dp-tools button svg{width:21px;height:21px}
+body .workplane .dp-sheet{flex:1;min-height:0;border:0;border-radius:0}
+body .workplane .dp-sheet canvas{width:100%;height:100%;aspect-ratio:auto;background-size:22px 22px;background-position:center}
+.workplane .dp-more,.workplane .dp-memo{position:absolute;inset:56px 10px auto auto;background:white;border:1px solid #dde2ec;border-radius:12px;box-shadow:0 8px 32px #17244126;padding:14px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 64px);overflow:auto;z-index:3}
+.workplane [hidden]{display:none!important}
+.workplane .dp-pages{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.workplane .dp-pages button,.workplane .dp-more button{padding:6px 10px;min-height:42px;margin:2px}
+.workplane .dp-more label{font-size:14px;display:flex;align-items:center;gap:10px}
+.workplane .dp-more input[type=range]{flex:1;min-width:0}
+.workplane .dp-more [data-pad=clear]{color:#99261d}
+.workplane .dp-memo textarea{min-height:110px}
+.workplane .dp-empty{color:#64718a;pointer-events:none}
+.workplane .dp-colors button[data-pad="#c82f40"]:before{background:#c82f40}
+body .workplane canvas[data-paper=lines]{background-image:linear-gradient(transparent 31px,#dce2ee 31px);background-size:100% 32px}
+body .workplane canvas[data-paper=blank]{background-image:none}
+.workplane [data-pad=redo] svg{transform:scaleX(-1)}
+.dp-feedback{position:absolute;z-index:5;bottom:12px;left:50%;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:92%;font-size:13px;color:white;background:#182338;border-radius:7px;padding:6px 12px}
+.dp-feedback:empty{display:none}

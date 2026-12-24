@@ -1,8 +1,8 @@
-// Scratch work stays in this gallery tab. Every screen has its own notebook.
+// Scratch work stays in this tab. Every question has its own notebook.
 const deskPadPages = new Map()
 const deskPadMounts = new WeakMap()
 
-function attachDeskPad(root, key) {
+function attachDeskPad(root, key, saveBook = () => {}) {
   deskPadMounts.get(root)?.()
   const blank = () => ({ steps: [], redo: [], note: '' })
   if (!deskPadPages.has(key)) {
@@ -19,13 +19,13 @@ function attachDeskPad(root, key) {
   root.innerHTML = `
     <div class="dp-head"><strong>풀이 공간</strong><span>이 탭에서만 유지</span></div>
     <div class="dp-tools" role="group" aria-label="필기 도구">
-      ${tool('pen','펜',icon('notes'))}
-      ${tool('erase','지우개',icon('erase'))}
-      ${tool('undo','되돌리기',icon('undo'))}
-      ${tool('redo','다시 실행',icon('undo'))}
+      ${tool('pen','펜',glyph('M20 12v9H3V4h10M8 16l1-4 10-10 3 3-10 10z'))}
+      ${tool('erase','지우개',glyph('M3 13l11-11 8 8-11 11H9l-6-6zM8 8l8 8M10 21h12'))}
+      ${tool('undo','되돌리기',glyph('M9 4l-6 6 6 6M4 10h10q7 0 7 7v3'))}
+      ${tool('redo','다시 실행',glyph('M9 4l-6 6 6 6M4 10h10q7 0 7 7v3'))}
       ${tool('highlight','형광펜',glyph('M6 12 16 2l6 6-10 10zM7 13l-4 5h8M2 22h19'))}
       ${tool('memo','메모',glyph('M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4'))}
-      ${tool('more','더보기',icon('settings'))}
+      ${tool('more','더보기',glyph('M2 7h5m4 0h11M2 17h11m4 0h5M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'))}
     </div>
     <span class="dp-feedback" role="status" aria-live="polite"></span>
     <div class="dp-more" hidden>
@@ -57,19 +57,21 @@ function attachDeskPad(root, key) {
   const note = find('textarea'), width = find('.dp-width input'), stylus = find('.dp-stylus input')
   const buttons = Object.fromEntries(Array.from(root.querySelectorAll('[data-pad]'), b => [b.dataset.pad, b]))
   note.value = page.note
-  note.oninput = () => { page.note = note.value; markMemo() }
+  note.oninput = () => { page.note = note.value; markMemo(); saveBook(book) }
   const markMemo = () => buttons.memo.classList.toggle('hasNote', !!page.note.trim())
   const paper = find('.dp-more select')
   paper.value = book.paper
   paper.onchange = () => { canvas.dataset.paper = book.paper = paper.value }
   paper.onchange()
+  paper.addEventListener("change", () => saveBook(book))
   stylus.checked = book.stylus
-  stylus.onchange = () => { book.stylus = stylus.checked }
+  stylus.onchange = () => { book.stylus = stylus.checked; saveBook(book) }
   width.oninput = () => {
     book.width = +width.value
     find('.dp-width output').value = width.value
   }
   width.oninput()
+  width.addEventListener("change", () => saveBook(book))
 
   let drawing = null, scale = 1, feedbackTimer
   const feedback = find('.dp-feedback')
@@ -79,6 +81,7 @@ function attachDeskPad(root, key) {
     feedbackTimer = setTimeout(() => { feedback.textContent = '' }, 1600)
   }
   function update(message = '') {
+    if (!drawing) saveBook(book)
     const clear = !page.steps.length || page.steps.at(-1).tool === 'clear'
     find('.dp-empty').hidden = !clear || !!drawing
     markMemo()
@@ -241,7 +244,7 @@ function attachDeskPad(root, key) {
     update()
   }
   canvas.oncontextmenu = e => e.preventDefault()
-  const host = root.closest('dialog')
+  const host = root.closest('dialog, .workplane')
   function dismissPanel(e) {
     if (memo.hidden && more.hidden) return
     e.preventDefault()

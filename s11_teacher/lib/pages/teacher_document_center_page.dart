@@ -30,7 +30,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() => setState(() {}));
+    _searchController.addListener(() => setState(_syncSelection));
     _loadDocuments();
   }
 
@@ -40,7 +40,22 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
     super.dispose();
   }
 
+  void _syncSelection() {
+    final visible = _filteredDocuments;
+    final id = _documentId(_selectedDocument);
+    _selectedDocument =
+        visible.where((item) => _documentId(item) == id).firstOrNull ??
+        visible.firstOrNull;
+  }
+
+  void _selectFolder(String folder) => setState(() {
+    _selectedFolder = folder;
+    _syncSelection();
+  });
+
+  int _request = 0;
   Future<void> _loadDocuments() async {
+    final request = ++_request;
     setState(() {
       _loading = true;
       _error = null;
@@ -49,16 +64,17 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
       final items = await ApiClient.instance.listTeacherDocuments(
         type: 'textbook',
       );
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _documents = items;
-        _selectedDocument = items.isEmpty ? null : items.first;
+        if (!_folders.contains(_selectedFolder)) _selectedFolder = '전체';
+        _syncSelection();
         _loading = false;
       });
-    } catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted || request != _request) return;
       setState(() {
-        _error = e.toString();
+        _error = '교재를 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.';
         _loading = false;
       });
     }
@@ -107,10 +123,12 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
     );
   }
 
-  Future<void> _selectDocument(Map<String, dynamic> document) async {
-    final compact = MediaQuery.of(context).size.width < 980;
+  Future<void> _selectDocument(
+    Map<String, dynamic> document, {
+    required bool inline,
+  }) async {
     setState(() => _selectedDocument = document);
-    if (!compact) return;
+    if (inline) return;
     await showTeacherAdaptivePanel<void>(
       context: context,
       eyebrow: 'DOCUMENT INSPECTOR',
@@ -182,7 +200,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
                     return _FolderCapsule(
                       label: folder,
                       active: active,
-                      onTap: () => setState(() => _selectedFolder = folder),
+                      onTap: () => _selectFolder(folder),
                     );
                   },
                 ),
@@ -202,7 +220,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
               child: _FolderRail(
                 folders: _folders,
                 selectedFolder: _selectedFolder,
-                onChanged: (folder) => setState(() => _selectedFolder = folder),
+                onChanged: (folder) => _selectFolder(folder),
               ),
             ),
             Expanded(
@@ -212,7 +230,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                     child: _DocumentSearchField(controller: _searchController),
                   ),
-                  Expanded(child: _buildDocumentList()),
+                  Expanded(child: _buildDocumentList(inline: wide)),
                 ],
               ),
             ),
@@ -227,10 +245,29 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
     );
   }
 
-  Widget _buildDocumentList() {
+  Widget _buildDocumentList({bool inline = false}) {
     final documents = _filteredDocuments;
     if (documents.isEmpty) {
-      return const Center(child: Text('표시할 교재가 없습니다.'));
+      return Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _documents.isEmpty ? '아직 등록한 교재가 없습니다.' : '조건에 맞는 교재가 없습니다.',
+              ),
+              if (_documents.isNotEmpty)
+                TextButton(
+                  onPressed: () {
+                    _searchController.clear();
+                    _selectFolder('전체');
+                  },
+                  child: const Text('모든 교재 보기'),
+                ),
+            ],
+          ),
+        ),
+      );
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -241,7 +278,7 @@ class _TeacherDocumentCenterPageState extends State<TeacherDocumentCenterPage> {
         return _DocumentTile(
           document: document,
           selected: _documentId(document) == _documentId(_selectedDocument),
-          onTap: () => _selectDocument(document),
+          onTap: () => _selectDocument(document, inline: inline),
         );
       },
     );

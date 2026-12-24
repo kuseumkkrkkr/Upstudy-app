@@ -1,0 +1,83 @@
+// Shared by workbook practice and the server-graded course. Never send ink
+// or scratch notes to the grading API.
+let leaveWorkspace = () => {};
+let splitRatio = 46, reversed = false, layoutMode = 'both';
+function mountWorkspace(key) {
+  leaveWorkspace();
+  const root = $('desk'), pad = $('paper');
+  root.classList.add('workplane');
+  root.insertAdjacentHTML('beforebegin', `<div id="workspaceTools" role="group" aria-label="풀이 화면">
+    <button type="button" data-pane="both">함께</button>
+    <button type="button" data-pane="task">문제만</button>
+    <button type="button" data-pane="ink">필기만</button>
+    <button type="button" id="swapSides" title="문제와 필기 위치 바꾸기">⇄ 위치 바꾸기</button>
+  </div>`);
+  root.insertAdjacentHTML('beforeend', `<div id="divider" tabindex="0" role="separator"
+    aria-label="문제 영역 크기" aria-valuemin="28" aria-valuemax="72" aria-controls="problem paper"></div>`);
+  const grip = $('divider'), buttons = $('workspaceTools').querySelectorAll('[data-pane]');
+  const wide = matchMedia('(min-width: 850px), (min-width: 660px) and (max-height: 480px)');
+  function arrange() {
+    root.classList.toggle('reverse', reversed);
+    root.classList.toggle('wideDesk', wide.matches);
+    root.dataset.mode = layoutMode;
+    root.style.setProperty('--split', splitRatio + '%');
+    grip.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+    grip.setAttribute('aria-valuenow', String(splitRatio));
+    grip.setAttribute('aria-valuetext', '문제 ' + splitRatio + '%');
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.pane === layoutMode));
+    $('swapSides').hidden = layoutMode !== 'both';
+  }
+  for (const b of buttons) b.onclick = () => { layoutMode = b.dataset.pane; arrange(); };
+  $('swapSides').onclick = () => { reversed = !reversed; arrange(); };
+  function size(n) {
+    splitRatio = Math.max(28, Math.min(72, Math.round(n)));
+    arrange();
+  }
+  grip.onpointerdown = e => {
+    if (e.button !== 0) return;
+    grip.setPointerCapture(e.pointerId);
+    grip.focus({preventScroll:true});
+  };
+  grip.onpointermove = e => {
+    if (!grip.hasPointerCapture(e.pointerId)) return;
+    const rect = root.getBoundingClientRect();
+    const n = wide.matches ? (e.clientX - rect.left) / rect.width : (e.clientY - rect.top) / rect.height;
+    size(100 * (reversed ? 1 - n : n));
+  };
+  grip.ondblclick = () => size(46);
+  grip.onkeydown = e => {
+    const step = {ArrowLeft:-4, ArrowRight:4, ArrowUp:-4, ArrowDown:4}[e.key];
+    if (!step && e.key !== 'Enter') return;
+    e.preventDefault();
+    size(step ? splitRatio + (reversed ? -step : step) : 46);
+  };
+  wide.addEventListener('change', arrange);
+  arrange();
+  if (!deskPadPages.has(key)) {
+    try {
+      const old = JSON.parse(sessionStorage.getItem(key)) || {};
+      if (old.pad?.pages?.[old.pad.index]) deskPadPages.set(key, old.pad);
+      else if (old.lines || old.text) {
+        const steps = (old.lines || []).map(line => ({
+          points:line.map(([x,y]) => [x/2,y/2]), right:560, bottom:400,
+          color:'#16181c', tool:'pen', width:2
+        }));
+        deskPadPages.set(key, {pages:[{steps, redo:[], note:old.text || ''}],
+          index:0, color:'#16181c', tool:'pen', width:2, paper:'dots', stylus:false});
+      }
+    } catch {}
+  }
+  const detach = attachDeskPad(pad, key, book => {
+    try {
+      const {answer} = JSON.parse(sessionStorage.getItem(key)) || {};
+      sessionStorage.setItem(key, JSON.stringify({answer, pad:book}));
+    } catch {
+      $('sync').textContent = '필기를 저장하지 못했어요. 창을 새로 열면 사라져요.';
+    }
+  });
+  leaveWorkspace = () => {
+    detach();
+    wide.removeEventListener('change', arrange);
+    leaveWorkspace = () => {};
+  };
+}

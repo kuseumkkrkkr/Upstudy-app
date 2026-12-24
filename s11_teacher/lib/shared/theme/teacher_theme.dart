@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// 필요 변수: 없음. [AppColors]의 흑백 토큰을 사용한다.
-/// 작동 원리: Material 컴포넌트의 기본 색상·모서리·입력·버튼·모달을 한곳에서
-/// 재정의해 각 화면의 API 호출이나 상태 로직을 건드리지 않고 iOS26 시각 체계를 적용한다.
 ThemeData buildTeacherTheme() {
   final colorScheme =
       ColorScheme.fromSeed(
@@ -17,14 +14,14 @@ ThemeData buildTeacherTheme() {
         secondary: AppColors.primaryLight,
         onSecondary: Colors.white,
         surface: AppColors.cardBg,
-        onSurface: AppColors.primary,
+        onSurface: AppColors.ink,
         error: AppColors.error,
         outline: AppColors.border,
         outlineVariant: AppColors.surfaceBorder,
       );
 
   final roundedInputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.zero,
+    borderRadius: BorderRadius.circular(10),
     borderSide: const BorderSide(color: AppColors.surfaceBorder),
   );
 
@@ -41,23 +38,23 @@ ThemeData buildTeacherTheme() {
       scrolledUnderElevation: 0,
       centerTitle: false,
       backgroundColor: Colors.white,
-      foregroundColor: AppColors.primary,
+      foregroundColor: AppColors.ink,
       surfaceTintColor: Colors.transparent,
       shape: Border(bottom: BorderSide(color: AppColors.surfaceBorder)),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white.withValues(alpha: 0.88),
+      color: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(10),
         side: const BorderSide(color: AppColors.surfaceBorder),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.88),
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: roundedInputBorder,
       enabledBorder: roundedInputBorder,
@@ -71,7 +68,7 @@ ThemeData buildTeacherTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 18),
       ),
     ),
@@ -83,7 +80,7 @@ ThemeData buildTeacherTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 18),
       ),
     ),
@@ -93,14 +90,14 @@ ThemeData buildTeacherTheme() {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surfaceMuted,
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 18),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
@@ -122,7 +119,7 @@ ThemeData buildTeacherTheme() {
               : AppColors.primary,
         ),
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
@@ -131,10 +128,10 @@ ThemeData buildTeacherTheme() {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        minimumSize: const Size(42, 42),
+        minimumSize: const Size(44, 44),
         backgroundColor: AppColors.surfaceMuted,
         foregroundColor: AppColors.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
     switchTheme: SwitchThemeData(
@@ -151,7 +148,7 @@ ThemeData buildTeacherTheme() {
       highlightElevation: 0,
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.surfaceMuted,
@@ -163,26 +160,26 @@ ThemeData buildTeacherTheme() {
       shape: const StadiumBorder(),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Colors.white.withValues(alpha: 0.96),
+      backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.zero),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.primary.withValues(alpha: 0.94),
-      indicatorColor: Colors.white.withValues(alpha: 0.16),
+      backgroundColor: Colors.white,
+      indicatorColor: AppColors.surfaceMuted,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           color: states.contains(WidgetState.selected)
-              ? Colors.white
-              : Colors.white70,
+              ? AppColors.primary
+              : AppColors.ink,
           fontSize: 11,
           fontWeight: FontWeight.w600,
         ),
@@ -190,16 +187,16 @@ ThemeData buildTeacherTheme() {
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? Colors.white
-              : Colors.white60,
+              ? AppColors.primary
+              : AppColors.ink,
         ),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: AppColors.primary.withValues(alpha: 0.94),
+      backgroundColor: AppColors.ink,
       contentTextStyle: const TextStyle(color: Colors.white),
       behavior: SnackBarBehavior.floating,
-      shape: const StadiumBorder(),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
   );
 }

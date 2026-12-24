@@ -1,6 +1,4 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11_teacher/shared/config/ai_features.dart';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -59,7 +57,7 @@ class TeacherStudioTabStrip extends StatelessWidget {
                                   ? FontWeight.w800
                                   : FontWeight.w500,
                               color: controller.index == index
-                                  ? Colors.black
+                                  ? AppColors.primary
                                   : Colors.black54,
                             ),
                           ),
@@ -70,7 +68,7 @@ class TeacherStudioTabStrip extends StatelessWidget {
                         width: controller.index == index ? 28 : 0,
                         height: 3,
                         decoration: BoxDecoration(
-                          color: Colors.black,
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.zero,
                         ),
                       ),
@@ -118,7 +116,7 @@ class TeacherStudioShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       endDrawer: endDrawer,
-      backgroundColor: const Color(0xFFFAFAF9),
+      backgroundColor: AppColors.background,
       body: Builder(
         builder: (scaffoldContext) => SafeArea(
           child: LayoutBuilder(
@@ -155,25 +153,30 @@ class TeacherStudioShell extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Ios26TopBar(
-          brandColor: AppColors.primary,
-          title: desktop ? 'AIFlow  /  수업 노트' : 'AIFlow',
-          onBack: onBack,
-          onMenu: desktop
-              ? null
-              : () => Scaffold.of(scaffoldContext).openEndDrawer(),
-          items: topItems,
-          trailingIcons: trailingIcons,
-        ),
-        _StudioHero(
-          eyebrow: eyebrow,
-          title: title,
-          description: description,
-          actions: actions,
-          mobile: mobile,
-        ),
-        Expanded(child: child),
-        if (mobile)
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          Ios26TopBar(
+            brandColor: AppColors.primary,
+            title: desktop ? '교사 작업실' : 'AIFlow  교사',
+            onBack: onBack,
+            onMenu: endDrawer == null
+                ? null
+                : () => Scaffold.of(scaffoldContext).openEndDrawer(),
+            items: topItems,
+            trailingIcons: trailingIcons,
+          ),
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          _StudioHero(
+            eyebrow: eyebrow,
+            title: title,
+            description: description,
+            actions: actions,
+            mobile: mobile,
+          ),
+        // Keep the focused editor mounted when the keyboard hides both bars.
+        Expanded(key: const ValueKey('teacher-workspace'), child: child),
+        if (!desktop &&
+            MediaQuery.viewInsetsOf(context).bottom == 0 &&
+            MediaQuery.sizeOf(context).height > 480)
           _StudioBottomNavigation(
             currentRoute: currentRoute,
             onMenu: () => Scaffold.of(scaffoldContext).openEndDrawer(),
@@ -207,9 +210,7 @@ class _CollapsibleDesktopFrameState extends State<_CollapsibleDesktopFrame> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
+        SizedBox(
           width: _expanded ? 224 : 82,
           child: _StudioSidebar(
             currentRoute: widget.currentRoute,
@@ -245,7 +246,7 @@ class _StudioHero extends StatelessWidget {
     final copy = Row(
       children: [
         if (!mobile) ...[
-          Container(color: nb.ink, width: 4, height: 42),
+          Container(color: AppColors.primary, width: 4, height: 42),
           const SizedBox(width: 14),
         ],
         Expanded(
@@ -258,7 +259,7 @@ class _StudioHero extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 11,
                     letterSpacing: 1.5,
-                    color: nb.pencil,
+                    color: Colors.black54,
                   ),
                 ),
               Text(
@@ -284,16 +285,51 @@ class _StudioHero extends StatelessWidget {
         ),
       ],
     );
-    final actionBar = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var index = 0; index < actions.length; index++) ...[
-            if (index > 0) const SizedBox(width: 8),
-            _StudioActionButton(action: actions[index]),
+    final actionBar = LayoutBuilder(
+      builder: (context, space) {
+        final count =
+            (space.maxWidth / (150 * MediaQuery.textScalerOf(context).scale(1)))
+                .floor()
+                .clamp(1, 4);
+        final visible = actions.length <= count
+            ? actions.length
+            : ((space.maxWidth - 52) /
+                      (150 * MediaQuery.textScalerOf(context).scale(1)))
+                  .floor()
+                  .clamp(1, count);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final action in actions.take(visible))
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: _StudioActionButton(action: action),
+                ),
+              ),
+            if (actions.length > visible)
+              PopupMenuButton<int>(
+                tooltip: '작업 더보기',
+                onSelected: (i) => actions[i].onTap?.call(),
+                itemBuilder: (_) => [
+                  for (int i = visible; i < actions.length; i++)
+                    PopupMenuItem(
+                      value: i,
+                      enabled: actions[i].onTap != null,
+                      child: Row(
+                        children: [
+                          Icon(actions[i].icon, size: 20),
+                          const SizedBox(width: 12),
+                          Flexible(child: Text(actions[i].label)),
+                        ],
+                      ),
+                    ),
+                ],
+                icon: const Icon(Icons.more_horiz_rounded),
+              ),
           ],
-        ],
-      ),
+        );
+      },
     );
 
     return Padding(
@@ -335,38 +371,15 @@ class _StudioActionButton extends StatelessWidget {
   /// 작동 원리: 강조 여부만 시각적으로 구분하며 탭 시 원본 콜백을 호출한다.
   @override
   Widget build(BuildContext context) {
-    final foreground = action.primary ? Colors.white : Colors.black;
-    return Material(
-      color: action.primary ? Colors.black : Colors.white,
-      borderRadius: BorderRadius.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.zero,
-        onTap: action.onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.zero,
-            border: Border.all(color: const Color(0xFFD7D7DB)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(action.icon, size: 17, color: foreground),
-              const SizedBox(width: 7),
-              Text(
-                action.label,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final icon = Icon(action.icon, size: 18);
+    final text = Text(
+      action.label,
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
     );
+    return action.primary
+        ? FilledButton.icon(onPressed: action.onTap, icon: icon, label: text)
+        : OutlinedButton.icon(onPressed: action.onTap, icon: icon, label: text);
   }
 }
 
@@ -397,264 +410,97 @@ class _StudioSidebar extends StatelessWidget {
     ('/teacher-store', Icons.storefront_outlined, '스토어'),
   ];
 
-  /// 필요 변수: 현재 경로.
-  /// 작동 원리: 주요 교사용 경로를 고정 노출하고 기존 named route로 이동한다.
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 14, 0, 14),
-      padding: EdgeInsets.fromLTRB(
-        expanded ? 14 : 10,
-        18,
-        expanded ? 14 : 10,
-        16,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111113),
-        borderRadius: BorderRadius.zero,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x24000000),
-            blurRadius: 36,
-            offset: Offset(0, 18),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              expanded ? 8 : 2,
-              4,
-              expanded ? 2 : 2,
-              22,
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      border: Border(right: BorderSide(color: AppColors.border)),
+    ),
+    child: ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (expanded)
+              const Expanded(
+                child: Text(
+                  '  ∑  AIFlow',
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            IconButton(
+              onPressed: onToggle,
+              tooltip: expanded ? '메뉴 접기' : '메뉴 펼치기',
+              icon: Icon(expanded ? Icons.chevron_left : Icons.chevron_right),
             ),
-            child: expanded
-                ? Row(
-                    children: [
-                      const _BrandMark(),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'AIFlow',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 17,
-                              ),
-                            ),
-                            Text(
-                              'Teacher workspace',
-                              style: TextStyle(
-                                color: Colors.white54,
-                                fontSize: 9,
+          ],
+        ),
+        const Divider(height: 28),
+        for (final (route, icon, label) in _items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 5),
+            child: Tooltip(
+              message: label,
+              child: Material(
+                color: currentRoute == route
+                    ? AppColors.surfaceMuted
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: currentRoute == route
+                      ? null
+                      : () => Navigator.of(context).pushNamed(route),
+                  child: Semantics(
+                    selected: currentRoute == route,
+                    button: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                        horizontal: 12,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 21,
+                            color: currentRoute == route
+                                ? AppColors.primary
+                                : AppColors.ink,
+                          ),
+                          if (expanded) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontWeight: currentRoute == route
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
+                                  color: currentRoute == route
+                                      ? AppColors.primary
+                                      : AppColors.ink,
+                                ),
                               ),
                             ),
                           ],
-                        ),
+                        ],
                       ),
-                      _SidebarToggle(expanded: true, onTap: onToggle),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      const _BrandMark(),
-                      const SizedBox(height: 10),
-                      _SidebarToggle(expanded: false, onTap: onToggle),
-                    ],
+                    ),
                   ),
-          ),
-          if (expanded)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(9, 0, 9, 8),
-              child: Text(
-                '제작 및 관리',
-                style: TextStyle(
-                  color: Colors.white38,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
-          for (final item in _items)
-            _SidebarItem(
-              route: item.$1,
-              icon: item.$2,
-              label: item.$3,
-              selected: currentRoute == item.$1,
-              expanded: expanded,
-            ),
-          const Spacer(),
-          Container(
-            padding: EdgeInsets.all(expanded ? 12 : 7),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: Colors.white12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  radius: expanded ? 17 : 15,
-                  backgroundColor: Colors.white,
-                  child: Icon(
-                    Icons.person_rounded,
-                    size: expanded ? 24 : 21,
-                    color: Colors.black,
-                  ),
-                ),
-                if (expanded) ...[
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      '교사 계정',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.more_horiz_rounded, color: Colors.white54),
-                ],
-              ],
-            ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
-      ),
-      child: const Text(
-        'A',
-        style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
-      ),
-    );
-  }
-}
-
-class _SidebarToggle extends StatelessWidget {
-  const _SidebarToggle({required this.expanded, required this.onTap});
-
-  final bool expanded;
-  final VoidCallback onTap;
-
-  /// 필요 변수: 현재 펼침 상태와 토글 콜백.
-  /// 작동 원리: 사이드바 폭만 전환하며 페이지 내부 상태와 기능에는 관여하지 않는다.
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: expanded ? '사이드바 접기' : '사이드바 펼치기',
-      child: InkWell(
-        borderRadius: BorderRadius.zero,
-        onTap: onTap,
-        child: Container(
-          width: 32,
-          height: 32,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.zero,
-          ),
-          child: Icon(
-            expanded
-                ? Icons.keyboard_double_arrow_left_rounded
-                : Icons.keyboard_double_arrow_right_rounded,
-            size: 17,
-            color: Colors.white70,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SidebarItem extends StatelessWidget {
-  const _SidebarItem({
-    required this.route,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.expanded,
-  });
-
-  final String route;
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final bool expanded;
-
-  /// 필요 변수: 이동 경로와 선택 상태.
-  /// 작동 원리: 선택한 메뉴만 밝은 면으로 표시하고 기존 named route를 호출한다.
-  @override
-  Widget build(BuildContext context) {
-    final item = Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Material(
-        color: selected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.zero,
-        child: InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: selected
-              ? null
-              : () => Navigator.of(context).pushReplacementNamed(route),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: expanded ? 12 : 8,
-              vertical: 11,
-            ),
-            child: Row(
-              mainAxisAlignment: expanded
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 18,
-                  color: selected ? Colors.black : Colors.white60,
-                ),
-                if (expanded) ...[
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        color: selected ? Colors.black : Colors.white60,
-                        fontSize: 12,
-                        fontWeight: selected
-                            ? FontWeight.w900
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    return expanded ? item : Tooltip(message: label, child: item);
-  }
+      ],
+    ),
+  );
 }
 
 class _StudioBottomNavigation extends StatelessWidget {
@@ -662,126 +508,33 @@ class _StudioBottomNavigation extends StatelessWidget {
     required this.currentRoute,
     required this.onMenu,
   });
-
   final String currentRoute;
   final VoidCallback onMenu;
-
-  /// 필요 변수: 현재 경로와 전체 메뉴 콜백.
-  /// 작동 원리: 모바일 핵심 화면은 하단에서 이동하고 나머지는 기존 Drawer로 연다.
+  static const destinations = [
+    ('/dashboard', Icons.home_outlined, '홈'),
+    ('/exam-editor', Icons.edit_note_outlined, '시험지'),
+    ('/teacher-documents', Icons.folder_outlined, '문서함'),
+    ('/groups', Icons.groups_outlined, '그룹'),
+    ('', Icons.menu_rounded, '전체'),
+  ];
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.zero,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            height: 66,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xEE171719),
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: Colors.white12),
-            ),
-            child: Row(
-              children: [
-                _BottomItem(
-                  route: '/dashboard',
-                  label: '홈',
-                  icon: Icons.home_outlined,
-                  selected: currentRoute == '/dashboard',
-                ),
-                _BottomItem(
-                  route: '/problem-editor',
-                  label: '문항',
-                  icon: Icons.diamond_outlined,
-                  selected: currentRoute == '/problem-editor',
-                ),
-                _BottomItem(
-                  route: '/exam-editor',
-                  label: '편집',
-                  icon: Icons.view_column_outlined,
-                  selected: currentRoute == '/exam-editor',
-                ),
-                _BottomItem(
-                  route: '/groups',
-                  label: '그룹',
-                  icon: Icons.groups_2_outlined,
-                  selected: currentRoute == '/groups',
-                ),
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.zero,
-                    onTap: onMenu,
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.more_horiz_rounded, color: Colors.white60),
-                        SizedBox(height: 3),
-                        Text(
-                          '전체',
-                          style: TextStyle(color: Colors.white60, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomItem extends StatelessWidget {
-  const _BottomItem({
-    required this.route,
-    required this.label,
-    required this.icon,
-    required this.selected,
-  });
-
-  final String route;
-  final String label;
-  final IconData icon;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Material(
-          color: selected
-              ? Colors.white.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.zero,
-          child: InkWell(
-            borderRadius: BorderRadius.zero,
-            onTap: selected
-                ? null
-                : () => Navigator.of(context).pushReplacementNamed(route),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 20, color: Colors.white),
-                const SizedBox(height: 3),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: selected ? FontWeight.w900 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final index = destinations.indexWhere((d) => d.$1 == currentRoute);
+    return NavigationBar(
+      height: 64,
+      elevation: 0,
+      selectedIndex: index == -1 ? destinations.length - 1 : index,
+      destinations: [
+        for (final item in destinations)
+          NavigationDestination(icon: Icon(item.$2), label: item.$3),
+      ],
+      onDestinationSelected: (i) {
+        if (destinations[i].$1.isEmpty) {
+          onMenu();
+          return;
+        }
+        if (i != index) Navigator.of(context).pushNamed(destinations[i].$1);
+      },
     );
   }
 }

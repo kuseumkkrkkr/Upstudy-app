@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:s11/shared/theme/app_colors.dart';
 import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/services/api/api_contract.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,17 @@ class _UnitLibraryState extends State<UnitLibrary> {
   void dispose() {
     search.dispose();
     super.dispose();
+  }
+
+  static String normalize(String text) =>
+      text.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+
+  void resetSearch() {
+    search.clear();
+    setState(() {
+      query = '';
+      filter = '전체';
+    });
   }
 
   String? opening;
@@ -66,7 +78,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
   }
 
   Future<List<Map<String, dynamic>>>? history;
-  Future<void> open(Map<String, dynamic> book) async {
+  Future<void> open(Map<String, dynamic> book, {bool diagnose = false}) async {
     if (opening != null) return;
     final String id = book['id'];
     setState(() => opening = id);
@@ -89,7 +101,11 @@ class _UnitLibraryState extends State<UnitLibrary> {
           context,
           id,
           payload['title'],
-          widget.kind == '교재' ? 'explore' : 'workbook',
+          diagnose
+              ? 'diagnosis'
+              : widget.kind == '교재'
+              ? 'explore'
+              : 'workbook',
         );
       }
     } catch (_) {
@@ -120,10 +136,8 @@ class _UnitLibraryState extends State<UnitLibrary> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               child: TextField(
-                key: ValueKey(filter),
                 controller: search,
-                onChanged: (v) =>
-                    setState(() => query = v.trim().toLowerCase()),
+                onChanged: (v) => setState(() => query = normalize(v)),
                 decoration: InputDecoration(
                   suffixIcon: query.isEmpty
                       ? null
@@ -153,7 +167,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      selectedColor: const Color(0xff1f50ed),
+                      selectedColor: AppColors.primary,
                       showCheckmark: false,
                       labelStyle: TextStyle(
                         color: filter == name
@@ -164,9 +178,13 @@ class _UnitLibraryState extends State<UnitLibrary> {
                       label: Text(name),
                       selected: filter == name,
                       onSelected: (_) {
-                        if (filter != name) search.clear();
+                        if (filter == name) return;
+                        FocusScope.of(context).unfocus();
                         setState(() {
-                          if (filter != name) query = "";
+                          if (name == own || filter == own) {
+                            search.clear();
+                            query = '';
+                          }
                           filter = name;
                         });
                       },
@@ -207,17 +225,30 @@ class _UnitLibraryState extends State<UnitLibrary> {
                         return (personal ||
                                 filter == '전체' ||
                                 filter == group) &&
-                            "$subject ${book['topic']}".toLowerCase().contains(
-                              query,
-                            );
+                            normalize(
+                              "$subject ${book['topic']}",
+                            ).contains(query);
                       }).toList();
-                      if (books.isEmpty && query.isNotEmpty)
-                        return const Center(
-                          child: Text('일치하는 단원이 없어요. 다른 검색어를 입력해 보세요.'),
-                        );
-                      if (personal && books.isEmpty) {
-                        return const Center(
-                          child: Text('문제를 풀면 이곳에서 이어갈 수 있어요.'),
+                      if (books.isEmpty) {
+                        return Center(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  personal && query.isEmpty
+                                      ? '문제를 풀면 이곳에서 이어갈 수 있어요.'
+                                      : '일치하는 단원이 없어요. 다른 검색어를 입력해 보세요.',
+                                  textAlign: TextAlign.center,
+                                ),
+                                TextButton(
+                                  onPressed: resetSearch,
+                                  child: Text('전체 ${widget.kind} 보기'),
+                                ),
+                              ],
+                            ),
+                          ),
                         );
                       }
                       return ListView.separated(
@@ -244,7 +275,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                             children: [
                               if (first)
                                 Container(
-                                  color: const Color(0xfff6f6f6),
+                                  color: AppColors.background,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 10,
@@ -271,7 +302,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                     width: 36,
                                     height: 46,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xfff6f6f6),
+                                      color: AppColors.tint,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Icon(
@@ -280,7 +311,7 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                         '문제집' => Icons.edit_note_outlined,
                                         _ => Icons.route_outlined,
                                       },
-                                      color: const Color(0xff222222),
+                                      color: AppColors.primary,
                                       size: 21,
                                     ),
                                   ),
@@ -306,11 +337,29 @@ class _UnitLibraryState extends State<UnitLibrary> {
                                             strokeWidth: 2,
                                           ),
                                         )
+                                      : widget.kind == '교재'
+                                      ? Tooltip(
+                                          message: "${item['topic']} 선수 지식 진단",
+                                          child: TextButton(
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  AppColors.primary,
+                                              backgroundColor: AppColors.tint,
+                                            ),
+                                            onPressed: opening == null
+                                                ? () =>
+                                                      open(item, diagnose: true)
+                                                : null,
+                                            child: const Text('진단'),
+                                          ),
+                                        )
                                       : const Icon(
                                           Icons.chevron_right,
                                           color: Color(0xff444444),
                                         ),
-                                  onTap: () => open(item),
+                                  onTap: opening == null
+                                      ? () => open(item)
+                                      : null,
                                 ),
                               ),
                             ],

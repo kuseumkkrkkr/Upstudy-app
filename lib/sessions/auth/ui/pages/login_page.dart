@@ -58,7 +58,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_loading || !_formKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
       _errorText = null;
@@ -83,7 +83,11 @@ class _LoginPageState extends State<LoginPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorText = '아이디와 비밀번호를 다시 확인해 주세요.';
+        _errorText =
+            error is ApiException &&
+                const {400, 401, 422}.contains(error.statusCode)
+            ? '아이디와 비밀번호를 다시 확인해 주세요.'
+            : studentFacingApiError(error, fallback: '로그인을 완료하지 못했어요.');
       });
     } finally {
       if (mounted) {
@@ -140,12 +144,17 @@ class _LoginPageState extends State<LoginPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_errorText != null) ...[
-          Text(
-            _errorText!,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.w700,
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _errorText!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -153,6 +162,10 @@ class _LoginPageState extends State<LoginPage> {
         SizedBox(height: isAuthMobile(context) ? 16 : 28),
         TextFormField(
           controller: _idController,
+          readOnly: _loading,
+          autofillHints: const [AutofillHints.username],
+          autocorrect: false,
+          enableSuggestions: false,
           textInputAction: TextInputAction.next,
           decoration: _authInputDecoration('아이디 또는 이메일'),
           validator: (value) =>
@@ -161,6 +174,10 @@ class _LoginPageState extends State<LoginPage> {
         SizedBox(height: isAuthMobile(context) ? 12 : 16),
         TextFormField(
           controller: _pwController,
+          readOnly: _loading,
+          autofillHints: const [AutofillHints.password],
+          autocorrect: false,
+          enableSuggestions: false,
           onFieldSubmitted: (_) {
             if (!_loading) _submit();
           },
@@ -199,35 +216,39 @@ class _LoginPageState extends State<LoginPage> {
         ),
         SizedBox(height: isAuthMobile(context) ? 12 : 18),
         if (!showMathLab &&
-            (const String.fromEnvironment('KAKAO_JAVASCRIPT_APP_KEY').isNotEmpty ||
-             const String.fromEnvironment('KAKAO_NATIVE_APP_KEY').isNotEmpty))
+            (const String.fromEnvironment(
+                  'KAKAO_JAVASCRIPT_APP_KEY',
+                ).isNotEmpty ||
+                const String.fromEnvironment(
+                  'KAKAO_NATIVE_APP_KEY',
+                ).isNotEmpty))
           ElevatedButton.icon(
-          onPressed: _loading ? null : _loginWithKakao,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.background,
-            foregroundColor: Colors.black,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            elevation: 0,
-            minimumSize: const Size(double.infinity, 50),
-            shape: RoundedRectangleBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
+            onPressed: _loading ? null : _loginWithKakao,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.background,
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              elevation: 0,
+              minimumSize: const Size(double.infinity, 50),
+              shape: RoundedRectangleBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(10)),
+              ),
             ),
+            icon: _loading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.black,
+                    ),
+                  )
+                : const Icon(Icons.chat_bubble_outline),
+            label: Text(_loading ? '' : '카카오로 계속하기'),
           ),
-          icon: _loading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.black,
-                  ),
-                )
-              : const Icon(Icons.chat_bubble_outline),
-          label: Text(_loading ? '' : '카카오로 계속하기'),
-        ),
         if (showMathLab)
           OutlinedButton.icon(
-            onPressed: () => openMathLab(),
+            onPressed: _loading ? null : () => openMathLab(),
             icon: const Icon(Icons.auto_graph_rounded),
             label: const Text('로그인 없이 수학 실험실 체험하기'),
           ),
@@ -265,7 +286,9 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final form = Form(key: _formKey, child: _buildFormContents(context));
+    final form = AutofillGroup(
+      child: Form(key: _formKey, child: _buildFormContents(context)),
+    );
     if (widget.embedded)
       return Material(color: Colors.transparent, child: form);
     final content = Material(
@@ -313,10 +336,26 @@ class StudentSignInTitle extends StatelessWidget {
             ),
           ),
           Spacer(),
-          Text('학생용', style: TextStyle(fontSize: 14, color: AuthDesignTokens.muted, fontWeight: FontWeight.w600)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.tint,
+              borderRadius: BorderRadius.all(Radius.circular(6)),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Text(
+                '학생용',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
-      SizedBox(height: 34),
+      SizedBox(height: 24),
       Text(
         '학생 로그인',
         style: TextStyle(

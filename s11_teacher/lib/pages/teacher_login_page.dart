@@ -1,4 +1,3 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
@@ -21,7 +20,6 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   String? _errorMessage;
 
   static const Color _primary = AppColors.primary;
-  static const Color _pageBackground = Color(0xFFF0F0F2);
   static const Color _mutedText = Color(0xFF71717A);
 
   @override
@@ -115,7 +113,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   }) {
     OutlineInputBorder outline(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           borderSide: BorderSide(color: color, width: width),
         );
     return InputDecoration(
@@ -137,7 +135,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffefefed),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -195,7 +193,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -214,7 +212,7 @@ class _TeacherLoginPageState extends State<TeacherLoginPage> {
           Text(
             '교사 로그인',
             style: theme.textTheme.headlineSmall?.copyWith(
-              color: _primary,
+              color: AppColors.ink,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -360,10 +358,60 @@ class _BrandPanel extends StatelessWidget {
   const _BrandPanel({required this.compact});
   final bool compact;
   @override
-  Widget build(BuildContext context) => nb.NotebookCover(
-    compact: compact,
-    title: '수업 준비부터\n학습 기록까지',
-    role: '교사 노트',
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.all(compact ? 22 : 32),
+    color: compact ? Colors.white : AppColors.surfaceMuted,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            Text(
+              '∑',
+              style: TextStyle(
+                fontSize: 27,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
+            Text(
+              '  AIFlow',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                color: AppColors.ink,
+              ),
+            ),
+            Text(
+              '   교사',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryLight,
+              ),
+            ),
+          ],
+        ),
+        if (!compact) ...[
+          const SizedBox(height: 28),
+          const Text(
+            '수업 준비부터\n학습 기록까지',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 30,
+              height: 1.35,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            '시험지를 만들고 학생별 제출 현황을 확인하세요.',
+            style: TextStyle(height: 1.55),
+          ),
+        ],
+      ],
+    ),
   );
 }
 
@@ -378,7 +426,7 @@ class _ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         border: Border.all(color: Colors.red.shade200),
       ),
       child: Row(
@@ -420,15 +468,17 @@ class _LoginAction extends StatelessWidget {
     return Opacity(
       opacity: onTap == null ? 0.48 : 1,
       child: Material(
-        color: const Color(0xFF111113),
-        borderRadius: BorderRadius.zero,
+        color: AppColors.primary,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.zero,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           child: Container(
             height: 56,
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(borderRadius: BorderRadius.zero),
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
+            ),
             child:
                 child ??
                 Row(

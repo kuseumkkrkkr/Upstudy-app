@@ -22,43 +22,6 @@ function createStudyDesk() {
     try { sessionStorage.setItem(key(), JSON.stringify({...read(), ...fields})); }
     catch { $('sync').textContent = '이 탭에 풀이를 저장하지 못했어요.'; }
   }
-  function paper() {
-    const canvas = $('ink'), text = $('steps'), saved = read();
-    text.value = saved.text || '';
-    text.oninput = () => update({text: text.value});
-    const lines = saved.lines || [], ctx = canvas.getContext('2d');
-    function paint() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.lineWidth = 4;
-      ctx.lineJoin = ctx.lineCap = 'round';
-      for (const line of lines) {
-        ctx.beginPath();
-        for (const [x,y] of line) ctx.lineTo(x,y);
-        ctx.stroke();
-      }
-    }
-    paint();
-    let pen = null;
-    function point(e) {
-      const r = canvas.getBoundingClientRect();
-      lines.at(-1).push([(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]);
-      paint();
-    }
-    canvas.onpointerdown = e => {
-      if (pen !== null || e.button !== 0) return;
-      pen = e.pointerId;
-      canvas.setPointerCapture(pen);
-      lines.push([]);
-      point(e);
-    };
-    canvas.onpointermove = e => { if (pen === e.pointerId) point(e); };
-    canvas.onlostpointercapture = e => {
-      if (pen !== e.pointerId) return;
-      pen = null;
-      update({lines});
-    };
-    $('undo').onclick = () => { lines.pop(); paint(); update({lines}); };
-  }
   function unitDialog() {
     return `<dialog id="unitList" aria-label="단원 변경">
         <div><b>단원 변경</b>${button('close','닫기')}</div>
@@ -296,7 +259,7 @@ function createStudyDesk() {
         <div id="prompt">
           <div class="skillLabel">${esc(q.level || (index<3?'기본':'응용'))}　·　${esc(label)}</div>
           <h1>${esc(q.text)}</h1>
-          ${topic.key==='quad' && index===0 ? parabola() : ''}
+          ${topic.key==='quad' && index===0 ? '<details class="sketch"><summary>좌표 그래프</summary>'+parabola()+'</details>' : '' }
         </div>
         <div id="tools">${!correct && clue ? button('hint','힌트','aria-expanded="'+hint+'"'):''}
           ${button('view-0','개념 보기')}${button('view-1','선수 진단')}</div>
@@ -310,14 +273,9 @@ function createStudyDesk() {
           <button class="primary">${record?'다시 확인':'정답 확인'}</button></form>`}
         <div id="links">${button('view-2','문제집 전체')}${button('view-3','코스 · 평가')}</div>
       </div>
-      <div id="paper">
-        <div><b>풀이 노트</b><button id="undo">↶ 한 획 지우기</button></div>
-        <canvas id="ink" width="1120" height="800" aria-label="손이나 펜으로 쓰는 연습장"></canvas>
-        <details><summary>글로 메모하기</summary><textarea id="steps" rows="3" maxlength="2000" aria-label="풀이 메모" placeholder="계산 과정이나 헷갈린 부분을 적어 보세요."></textarea></details>
-        <small>이 문제의 필기와 메모는 이 탭을 닫을 때까지 남아요.</small>
-      </div>
+      <div id="paper"></div>
       ${unitDialog()}</div>`;
-    paper();
+    if (typeof mountWorkspace === 'function') mountWorkspace(key());
     if (!correct) {
       const input = $('response');
       input.value = read().answer || '';

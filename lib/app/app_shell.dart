@@ -22,20 +22,13 @@ class AppShell {
     double elevation = 0,
   }) {
     return AppBar(
-      backgroundColor: AppColors.primary,
       elevation: elevation,
-      centerTitle: true,
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      automaticallyImplyLeading: showBackButton,
       leading: showBackButton && Navigator.of(context).canPop()
           ? IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.white),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: const BackButtonIcon(),
               onPressed: () => Navigator.of(context).pop(),
             )
           : null,

@@ -44,7 +44,7 @@ class TeacherAppDrawer extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                   child: Ios26FrostedCard(
                     radius: 28,
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(12),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -52,8 +52,10 @@ class TeacherAppDrawer extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: kCourseGreen.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.zero,
+                            color: AppColors.surfaceMuted,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(10),
+                            ),
                           ),
                           child: const Icon(
                             Icons.person_rounded,
@@ -68,15 +70,17 @@ class TeacherAppDrawer extends StatelessWidget {
                               const Text(
                                 '교사용 메뉴',
                                 style: TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                   color: kCourseGreen,
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                isLoading || profile == null
+                                isLoading
                                     ? '프로필을 불러오는 중입니다.'
+                                    : profile == null
+                                    ? '프로필을 불러오지 못했습니다.'
                                     : '${profile.username} · ${profile.name}',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -104,19 +108,57 @@ class TeacherAppDrawer extends StatelessWidget {
                       children: [
                         _TeacherDrawerNavAction(
                           icon: Icons.dashboard_customize_outlined,
-                          title: '대시보드',
+                          title: '내 수업',
                           subtitle: '교사용 홈으로 이동합니다.',
                           selected: currentRoute == '/dashboard',
                           onTap: () {
                             Navigator.pop(context);
                             if (currentRoute == '/dashboard') return;
-                            Navigator.of(context).pushNamedAndRemoveUntil(
-                              '/dashboard',
-                              (route) => false,
-                            );
+                            Navigator.of(context).pushNamed('/dashboard');
                           },
                         ),
                         const SizedBox(height: 10),
+                        for (final (route, icon, label, hint) in const [
+                          (
+                            '/exam-editor',
+                            Icons.edit_note_outlined,
+                            '시험지 편집',
+                            '문항 선택과 시험지 저장',
+                          ),
+                          (
+                            '/teacher-documents',
+                            Icons.folder_open_outlined,
+                            '문서함',
+                            '보유 교재 검색과 상세 정보',
+                          ),
+                          (
+                            '/course-builder',
+                            Icons.add_task_outlined,
+                            '코스 설계',
+                            '교재 연결과 이수 조건 설정',
+                          ),
+                          (
+                            '/teacher-operations',
+                            Icons.calendar_today_outlined,
+                            '운영 관리',
+                            '일정과 회계 기록',
+                          ),
+                        ]) ...[
+                          _TeacherDrawerNavAction(
+                            icon: icon,
+                            title: label,
+                            subtitle: hint,
+                            selected: currentRoute == route,
+                            onTap: () {
+                              final navigator = Navigator.of(context);
+                              navigator.pop();
+                              if (currentRoute != route) {
+                                navigator.pushNamed(route);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         _TeacherDrawerNavAction(
                           icon: Icons.groups_rounded,
                           title: '그룹스터디',
@@ -133,7 +175,7 @@ class TeacherAppDrawer extends StatelessWidget {
                         const SizedBox(height: 10),
                         _TeacherDrawerNavAction(
                           icon: Icons.menu_book_outlined,
-                          title: '교재',
+                          title: '코스 관리',
                           subtitle: '교재 목록과 코스 자료를 관리합니다.',
                           selected: currentRoute == CourseListPage.routeName,
                           onTap: () {
@@ -225,14 +267,15 @@ class TeacherAppDrawer extends StatelessWidget {
                           title: '로그아웃',
                           subtitle: '현재 계정에서 안전하게 로그아웃합니다.',
                           onTap: () async {
-                            Navigator.pop(context);
+                            final navigator = Navigator.of(context);
+                            navigator.pop();
                             if (onConfirmLogout != null) {
                               await onConfirmLogout!.call();
                               return;
                             }
                             await ApiClient.instance.clearToken();
-                            if (!context.mounted) return;
-                            Navigator.of(context).pushNamedAndRemoveUntil(
+                            if (!navigator.mounted) return;
+                            navigator.pushNamedAndRemoveUntil(
                               '/login',
                               (route) => false,
                             );
@@ -270,22 +313,18 @@ class _TeacherDrawerNavAction extends StatelessWidget {
   /// 작동 원리: 선택 상태에 맞춰 색상과 테두리를 정하고 하나의 탐색 카드를 그린다.
   @override
   Widget build(BuildContext context) {
-    final bgColor = selected
-        ? kCourseGreen.withValues(alpha: 0.12)
-        : Colors.white;
-    final borderColor = selected
-        ? kCourseGreen.withValues(alpha: 0.22)
-        : AppColors.surfaceBorder;
+    final bgColor = selected ? AppColors.surfaceMuted : Colors.white;
+    final borderColor = selected ? AppColors.primary : AppColors.surfaceBorder;
     return Material(
       color: bgColor,
-      borderRadius: BorderRadius.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(10)),
       child: InkWell(
-        borderRadius: BorderRadius.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.zero,
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
             border: Border.all(color: borderColor),
           ),
           child: Row(
@@ -294,8 +333,8 @@ class _TeacherDrawerNavAction extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: kCourseGreen.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.zero,
+                  color: AppColors.surfaceMuted,
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Icon(icon, color: kCourseGreen),
               ),

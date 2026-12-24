@@ -6,23 +6,62 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>AIFlow 학부모</title>
-<link rel="stylesheet" href="/parent/styles.css">
+<link rel="stylesheet" href="/parent/family.css">
 <script src="/parent/app.js" defer></script>
 </head>
-<body><header><a href="/">AIFlow</a><span>학부모 노트</span><button id="logout" hidden>나가기</button></header>
-<main><div class="cover"><div class="folio">FAMILY  /  01</div><h1>자녀 학습 현황</h1><p>어디까지 공부했는지, 어떤 과제가 남았는지 확인하세요.</p></div><div class="entry">
-<form id="access"><label for="credential">학부모 접속 코드</label>
-<p id="hint">발급받은 코드로 연결된 자녀의 학습 현황을 확인할 수 있습니다.</p>
-<div class="input"><input id="credential" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="48" placeholder="접속 코드 입력" required aria-describedby="hint"><button>확인</button></div>
-</form>
-<p id="notice" role="status"></p>
-</div><section id="dashboard" hidden>
-<label for="children">자녀 선택</label><select id="children"></select>
-<div id="detail" hidden>
-<dl class="counts">
-<div><dt>완료한 학습</dt><dd id="done"></dd></div>
-<div><dt>제출한 과제</dt><dd id="sent"></dd></div>
-<div><dt>미제출 과제</dt><dd id="pending"></dd></div>
-</dl><div class="columns"><section><h2>남은 과제</h2><ul id="outstanding"></ul><h2>제출한 과제</h2><ul id="assignments"></ul></section><section><h2>코스 진행</h2><ul id="courses"></ul></section></div></div>
-</section></main></body>
+<body>
+<header>
+  <div class="bar">
+    <a href="/" aria-label="AIFlow 학생 홈"><svg width="25" height="28" viewBox="0 0 25 28" aria-hidden="true"><path fill="none" d="M22 3H4L14 14 4 25H22" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/></svg>AIFlow</a>
+    <span>학부모</span>
+    <button id="logout" hidden>나가기</button>
+  </div>
+</header>
+<main>
+  <section id="entry" aria-labelledby="title">
+    <svg class="book" viewBox="0 0 88 68" width="88" height="68" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 16h69v43H8z" stroke="#1c4bdb" stroke-width="3" fill="#204ddc"/>
+      <path d="M43 20Q27 12 12 14v40q16-2 31 4 13-6 30-4V14q-17-1-30 6Z" stroke="#182442" stroke-width="2" fill="white"/>
+      <path d="M43 20v38M20 25l14 2m-14 6 14 2m-14 6 8 1" stroke="#acbde7" stroke-width="2"/>
+      <path d="M51 41q6-23 14-10" stroke="#2452e8" stroke-width="2.5"/>
+      <circle cx="69" cy="16" r="13" fill="#2052e3"/><path d="m63 16 4 4 8-9" stroke="white" stroke-width="3"/>
+    </svg>
+    <h1 id="title">자녀 학습 현황</h1>
+    <p id="hint">자녀의 남은 과제와 코스 진도를 확인하세요.</p>
+    <form id="access">
+      <label for="credential">학부모 접속 코드</label>
+      <input id="credential" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="발급받은 코드 붙여넣기" required aria-describedby="hint notice">
+      <button type="submit" class="primary">학습 현황 확인</button>
+    </form>
+    <details>
+      <summary>접속 코드가 없어요</summary>
+      <p>학원이나 학교의 관리자에게 발급을 요청하세요. 보호자 확인 후 받은 코드는 발급 시점부터 최대 1시간 동안 유효해요.</p>
+      <p>다시 발급받으면 이전 코드는 사용할 수 없어요.</p>
+    </details>
+  </section>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <section id="dashboard" hidden aria-labelledby="report">
+    <div class="headline">
+      <div><h1 id="report" tabindex="-1">자녀 학습 현황</h1><p id="updated"></p></div>
+      <div class="actions">
+        <label for="children">자녀 선택</label><select id="children"></select>
+        <button id="refresh"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8a7.2 7.2 0 1 0-.4 5M17 3v5h-5"/></svg>새로고침</button>
+      </div>
+    </div>
+    <div id="detail" hidden>
+      <dl class="counts">
+        <div><dt>남은 과제</dt><dd id="pending"></dd></div>
+        <div><dt>제출한 과제</dt><dd id="sent"></dd></div>
+        <div><dt>완료한 학습</dt><dd id="done"></dd></div>
+      </dl>
+      <div class="columns">
+        <section class="tasks"><h2>남은 과제</h2><ul id="outstanding"></ul></section>
+        <section class="progress"><h2>코스 진행</h2><ul id="courses"></ul></section>
+        <section class="submitted"><h2>제출한 과제</h2><ul id="assignments"></ul></section>
+      </div>
+      <p class="privacy">화면에 표시된 기록 기준이에요. 공용 기기에서는 확인 후 나가기를 눌러 주세요.</p>
+    </div>
+  </section>
+</main>
+</body>
 </html>

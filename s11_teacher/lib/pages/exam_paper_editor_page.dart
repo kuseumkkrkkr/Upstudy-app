@@ -12,7 +12,6 @@ import '../models/exam_editor_layout.dart';
 import '../models/exam_editor_models.dart';
 import '../services/api_client.dart';
 import '../shared/theme/app_colors.dart';
-import '../shared/ui/ios26/ios26_chrome.dart';
 import '../shared/ui/ios26/teacher_full_face_panel.dart';
 import '../shared/ui/ios26/teacher_studio_shell.dart';
 import '../widgets/content_blocks_view.dart';
@@ -109,6 +108,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
 
   @override
   void dispose() {
+    _editingTitle.dispose();
     _searchCtrl.dispose();
     _titleCtrl
       ..removeListener(_syncTitle)
@@ -118,6 +118,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     super.dispose();
   }
 
+  final _editingTitle = FocusNode();
   void _syncTitle() {
     final next = _titleCtrl.text.trim();
     final safeTitle = next.isEmpty ? '시험지' : next;
@@ -563,99 +564,125 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     final form = GlobalKey<FormState>();
     var text = '', answer = -1, latex = false;
     final options = List.filled(5, '');
-    final ok = await showDialog<bool>(
+    bool saving = false;
+    String? error;
+    final question = await showDialog<Map<String, dynamic>>(
+      barrierDismissible: false,
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, update) => AlertDialog(
-          title: const Text('객관식 문항 작성'),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: Form(
-                key: form,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextFormField(
-                      decoration: const InputDecoration(labelText: '문제'),
-                      maxLines: 3,
-                      maxLength: 1500,
-                      onChanged: (v) => text = v.trim(),
-                      validator: (_) => text.isEmpty ? '문제를 입력하세요.' : null,
-                    ),
-                    SwitchListTile(
-                      title: const Text('문제 본문을 LaTeX로 표시'),
-                      value: latex,
-                      onChanged: (v) => update(() => latex = v),
-                    ),
-                    const Text('서로 다른 보기 5개를 입력하고 왼쪽에서 정답을 선택하세요.'),
-                    for (int i = 0; i < 5; i++)
-                      Row(
-                        children: [
-                          IconButton(
-                            tooltip: '${i + 1}번을 정답으로',
-                            onPressed: () => update(() => answer = i),
-                            icon: Icon(
-                              answer == i
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_off,
-                            ),
-                          ),
-                          Expanded(
-                            child: TextFormField(
-                              decoration: InputDecoration(
-                                labelText: '보기 ${i + 1}',
-                                counterText: '',
+        builder: (ctx, update) => PopScope(
+          canPop: !saving,
+          child: AlertDialog(
+            title: const Text('객관식 문항 작성'),
+            content: AbsorbPointer(
+              absorbing: saving,
+              child: SizedBox(
+                width: 520,
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: form,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextFormField(
+                          decoration: const InputDecoration(labelText: '문제'),
+                          maxLines: 3,
+                          maxLength: 1500,
+                          onChanged: (v) => text = v.trim(),
+                          validator: (_) => text.isEmpty ? '문제를 입력하세요.' : null,
+                        ),
+                        SwitchListTile(
+                          title: const Text('문제 본문을 LaTeX로 표시'),
+                          value: latex,
+                          onChanged: (v) => update(() => latex = v),
+                        ),
+                        const Text('서로 다른 보기 5개를 입력하고 왼쪽에서 정답을 선택하세요.'),
+                        for (int i = 0; i < 5; i++)
+                          Row(
+                            children: [
+                              IconButton(
+                                tooltip: '${i + 1}번을 정답으로',
+                                onPressed: () => update(() => answer = i),
+                                icon: Icon(
+                                  answer == i
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_off,
+                                  color: answer == i
+                                      ? Theme.of(ctx).colorScheme.primary
+                                      : null,
+                                ),
                               ),
-                              maxLength: 200,
-                              onChanged: (v) => options[i] = v.trim(),
-                              validator: (_) =>
-                                  options[i].isEmpty ||
-                                      options.indexOf(options[i]) != i
-                                  ? '서로 다른 보기를 입력하세요.'
-                                  : null,
-                            ),
+                              Expanded(
+                                child: TextFormField(
+                                  decoration: InputDecoration(
+                                    labelText: '보기 ${i + 1}',
+                                    counterText: '',
+                                  ),
+                                  maxLength: 200,
+                                  onChanged: (v) => options[i] = v.trim(),
+                                  validator: (_) =>
+                                      options[i].isEmpty ||
+                                          options.indexOf(options[i]) != i
+                                      ? '서로 다른 보기를 입력하세요.'
+                                      : null,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
+            actions: [
+              if (error != null)
+                Text(
+                  error!,
+                  style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                ),
+              TextButton(
+                onPressed: saving ? null : () => Navigator.pop(ctx),
+                child: const Text('취소'),
+              ),
+              FilledButton(
+                onPressed: answer < 0 || saving
+                    ? null
+                    : () async {
+                        if (!form.currentState!.validate()) return;
+                        update(() {
+                          saving = true;
+                          error = null;
+                        });
+                        try {
+                          final saved = await ApiClient.instance.classroom(
+                            '/exam-editor/problems/manual',
+                            data: {
+                              'text': text,
+                              'options': options,
+                              'answer': answer,
+                              'latex': latex,
+                            },
+                          );
+                          if (ctx.mounted) Navigator.pop(ctx, saved);
+                        } catch (_) {
+                          if (ctx.mounted) {
+                            update(() {
+                              saving = false;
+                              error =
+                                  '저장에 실패했습니다. 입력 내용과 연결 상태를 확인한 후 다시 시도하세요.';
+                            });
+                          }
+                        }
+                      },
+                child: Text(saving ? '저장 중…' : '저장하고 담기'),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('취소'),
-            ),
-            FilledButton(
-              onPressed: answer < 0
-                  ? null
-                  : () {
-                      if (form.currentState!.validate())
-                        Navigator.pop(ctx, true);
-                    },
-              child: const Text('저장하고 담기'),
-            ),
-          ],
         ),
       ),
     );
-    if (ok != true || !mounted) return;
-    try {
-      final q = await ApiClient.instance.classroom(
-        '/exam-editor/problems/manual',
-        data: {
-          'text': text,
-          'options': options,
-          'answer': answer,
-          'latex': latex,
-        },
-      );
-      if (mounted) _addItemFromSearch(q);
-    } catch (_) {
-      _message('문항을 저장할 수 없습니다. 입력과 연결 상태를 확인하세요.');
-    }
+    if (question != null && mounted) _addItemFromSearch(question);
   }
 
   Future<void> _assign() async {
@@ -665,24 +692,33 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       return;
     }
     var username = '';
+    final form = GlobalKey<FormState>();
     final student = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('저장하고 과제 배정'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${_state.title} · ${_state.items.length}문항'),
-            const SizedBox(height: 12),
-            TextField(
-              autofocus: true,
-              decoration: const InputDecoration(labelText: '학생 아이디'),
-              onChanged: (v) => username = v.trim(),
-            ),
-            const SizedBox(height: 12),
-            const Text('지정한 학생만 풀 수 있습니다. 배정한 뒤 편집해도 이미 보낸 시험지는 바뀌지 않습니다.'),
-          ],
+        scrollable: true,
+        content: Form(
+          key: form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${_state.title} · ${_state.items.length}문항'),
+              const SizedBox(height: 12),
+              TextFormField(
+                autocorrect: false,
+                enableSuggestions: false,
+                validator: (_) =>
+                    username.isEmpty ? '배정할 학생 아이디를 입력하세요.' : null,
+                autofocus: true,
+                decoration: const InputDecoration(labelText: '학생 아이디'),
+                onChanged: (v) => username = v.trim(),
+              ),
+              const SizedBox(height: 12),
+              const Text('지정한 학생만 풀 수 있습니다. 배정한 뒤 편집해도 이미 보낸 시험지는 바뀌지 않습니다.'),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -690,7 +726,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
             child: const Text('취소'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(ctx, username),
+            onPressed: () {
+              if (form.currentState!.validate()) Navigator.pop(ctx, username);
+            },
             child: const Text('이 학생에게 배정'),
           ),
         ],
@@ -706,7 +744,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
         '/exam-editor/papers/$_paperId/deploy',
         data: {'username': student, 'expected_updated_at': _paperUpdatedAt},
       );
-      _message('과제를 배정했습니다. 제출 현황에서 확인하세요.');
+      if (mounted) _message('$student 학생에게 과제를 배정했습니다. 제출 현황에서 확인하세요.');
     } catch (_) {
       _message('배정하지 못했습니다. 학생 아이디와 중복 문항을 확인하세요.');
     } finally {
@@ -749,13 +787,11 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       _paperUpdatedAt = saved['updated_at']?.toString();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('시험지를 교사 문서함 저장 대상으로 보관했습니다.')),
+        const SnackBar(content: Text('시험지를 저장했습니다. 시험지 열기에서 다시 확인하세요.')),
       );
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('문서함 저장 실패: $e')));
+      _message('시험지를 저장하지 못했습니다. 연결 상태와 다른 창에서의 변경 사항을 확인하세요.');
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -1109,28 +1145,26 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       onBack: Navigator.of(context).canPop()
           ? () => Navigator.of(context).pop()
           : null,
-      topItems: const [
-        Ios26NavItem(label: '검색'),
-        Ios26NavItem(label: '편집', active: true),
-        Ios26NavItem(label: '미리보기'),
-      ],
       actions: [
         if (_classroom) ...[
+          if (_state.items.isNotEmpty)
+            TeacherStudioAction(
+              label: _deploying ? '배정 중' : '과제 배정',
+              icon: Icons.send_outlined,
+              onTap: _saving || _deploying ? null : _assign,
+              primary: true,
+            ),
+
           TeacherStudioAction(
             label: '문항 작성',
+            primary: _state.items.isEmpty,
             icon: Icons.add_circle_outline,
-            onTap: _manual,
+            onTap: _saving || _deploying ? null : _manual,
           ),
           TeacherStudioAction(
             label: '시험지 열기',
             icon: Icons.folder_open_outlined,
             onTap: _saving || _deploying ? null : () => _documents(),
-          ),
-          TeacherStudioAction(
-            label: '과제 배정',
-            icon: Icons.send_outlined,
-            onTap: _saving || _deploying ? null : _assign,
-            primary: true,
           ),
           TeacherStudioAction(
             label: '제출 현황',
@@ -1145,9 +1179,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
             onTap: _aiArranging ? null : _aiArrange,
           ),
         TeacherStudioAction(
-          label: _saving ? '저장 중' : '문서함 저장',
+          label: _saving ? '저장 중' : '시험지 저장',
           icon: Icons.folder_copy_rounded,
-          onTap: _saving ? null : _saveToDocumentBox,
+          onTap: _saving || _deploying ? null : _saveToDocumentBox,
         ),
         if (!_classroom)
           TeacherStudioAction(
@@ -1159,7 +1193,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
       ],
       child: Column(
         children: [
-          _buildTopBar(scale),
+          if (MediaQuery.viewInsetsOf(context).bottom == 0 ||
+              _editingTitle.hasFocus)
+            _buildTopBar(scale),
           Expanded(child: _buildResponsiveEditor(scale)),
         ],
       ),
@@ -1261,6 +1297,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
     final fontPt = (14 * _state.fontScale).toStringAsFixed(1);
     final titleField = TextField(
       controller: _titleCtrl,
+      focusNode: _editingTitle,
       decoration: const InputDecoration(
         border: InputBorder.none,
         hintText: '시험지 제목',
@@ -1300,10 +1337,9 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
         12 * scale,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.zero,
-        border: Border.all(color: Colors.white),
-        boxShadow: const [kCourseShadow],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [

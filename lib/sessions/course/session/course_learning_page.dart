@@ -547,17 +547,52 @@ class _CourseLearningPageState extends State<CourseLearningPage> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xff1f50ed),
-                    minimumSize: const Size(0, 48),
-                  ),
-                  icon: const Icon(Icons.auto_stories_outlined),
-                  label: const Text('교재 · 문제집 · 코스 평가 열기'),
-                  onPressed: () async {
-                    await readUnit(context, course.id, course.title, 'course');
-                    if (mounted) await _loadCourseDetail(showLoading: false);
-                  },
+                child: Row(
+                  children: [
+                    for (final (view, label, icon) in const [
+                      ('explore', '교재', Icons.auto_stories_outlined),
+                      ('diagnosis', '진단', Icons.hub_outlined),
+                      ('workbook', '문제집', Icons.edit_note_outlined),
+                      ('course', '평가', Icons.task_alt_rounded),
+                    ])
+                      Expanded(
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: view == 'course'
+                                ? StudentDensityTokens.dark
+                                : Colors.white,
+                            foregroundColor: view == 'course'
+                                ? Colors.white
+                                : StudentDensityTokens.ink,
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                          ),
+                          onPressed: _loadingCourse
+                              ? null
+                              : () async {
+                                  await readUnit(
+                                    context,
+                                    course.id,
+                                    course.title,
+                                    view,
+                                  );
+                                  if (mounted)
+                                    await _loadCourseDetail(showLoading: false);
+                                },
+                          child: Flex(
+                            direction: mobile ? Axis.vertical : Axis.horizontal,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(icon, size: 19),
+                              SizedBox(
+                                height: mobile ? 3 : 0,
+                                width: mobile ? 0 : 8,
+                              ),
+                              Text(label, textAlign: TextAlign.center),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             )

@@ -2,6 +2,7 @@ import 'package:aiflow_auth/aiflow_auth.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'api_contract.dart';
+import 'api_client.dart' show ApiException;
 
 class AuthService {
   AuthService({http.Client? client}) : _client = client ?? http.Client();
@@ -47,13 +48,22 @@ class AuthService {
     required String password,
   }) async {
     final uri = _resolve(_loginPath);
-    final response = await _client.post(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': username, ...await loginFields(username, password, studentLogin: true)}),
-    );
+    final Map<String, String> fields;
+    try {
+      fields = await loginFields(username, password, studentLogin: true);
+    } on FormatException {
+      // Keep local credential validation separate from transport failures.
+      throw ApiException(statusCode: 400, message: '아이디와 비밀번호를 다시 확인해 주세요.');
+    }
+    final response = await _client
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'username': username, ...fields}),
+        )
+        .timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw Exception('로그인 실패 (status ${response.statusCode})');
+      throw ApiException(statusCode: response.statusCode, message: '');
     }
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
     final token = (payload['token'] ?? payload['access_token']) as String?;

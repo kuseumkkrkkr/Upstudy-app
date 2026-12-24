@@ -1,13 +1,11 @@
-import 'package:aiflow_notebook/notebook.dart' as nb;
 import 'package:s11_teacher/shared/config/ai_features.dart';
 import 'exam_paper_editor_page.dart';
 import 'package:flutter/material.dart';
 
 import '../services/api_client.dart';
 import '../shared/theme/app_colors.dart';
-import '../shared/ui/ios26/ios26_chrome.dart';
+import '../widgets/teacher_app_drawer.dart';
 import '../shared/ui/ios26/teacher_studio_shell.dart';
-import '../widgets/design_tokens.dart';
 import 'course_builder_page.dart';
 import 'course_list_page.dart';
 import 'exam_paper_builder_page.dart';
@@ -29,16 +27,19 @@ class TeacherDashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return TeacherStudioShell(
       currentRoute: '/dashboard',
-      eyebrow: 'INDEX   /   01',
-      title: '수업 노트',
+      eyebrow: '선생님 홈',
+      title: '내 수업',
       description: '단계를 선택하거나 필요한 작업을 검색하세요.',
-      endDrawer: _IosDashboardDrawer(onLogout: () => _logout(context)),
+      endDrawer: TeacherAppDrawer(
+        currentRoute: '/dashboard',
+        onConfirmLogout: () => _logout(context),
+      ),
       actions: [
         TeacherStudioAction(
-          label: '코스 생성',
+          label: '시험지 만들기',
           icon: Icons.add_task_rounded,
           primary: true,
-          onTap: () => _open(context, const CourseBuilderPage()),
+          onTap: () => _open(context, const ExamPaperEditorPage()),
         ),
         TeacherStudioAction(
           label: '문서함',
@@ -48,6 +49,13 @@ class TeacherDashboardPage extends StatelessWidget {
       ],
       child: CustomScrollView(
         slivers: [
+          if (const bool.fromEnvironment('AIFLOW_D1_CLASSROOM'))
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: _SubmissionOverview(),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
             sliver: _ActionGrid(scaffoldContext: context),
@@ -206,240 +214,202 @@ class _PlannerState extends State<_Planner> {
               .expand((p) => p.actions)
               .where((a) => a.title.contains(q) || a.detail.contains(q))
               .toList();
-    return nb.Spread(
-      index: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: '작업 찾기',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: q.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: '검색 지우기',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(search.clear),
-                    ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, b) {
-              final vertical = MediaQuery.sizeOf(context).width >= 1100;
-              final buttons = [
-                for (final p in phases)
-                  Semantics(
-                    selected: q.isEmpty && phase == p,
-                    child: Material(
-                      color: q.isEmpty && phase == p ? nb.ink : Colors.white,
-                      child: InkWell(
-                        onTap: () => setState(() {
-                          search.clear();
-                          selected = phases.indexOf(p);
-                          FocusScope.of(context).unfocus();
-                        }),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 15,
-                          ),
-                          child: Text(
-                            p.title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: q.isEmpty && phase == p
-                                  ? Colors.white
-                                  : nb.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: search,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: '수업 도구 검색',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: q.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: '검색 지우기',
+                    onPressed: () => setState(search.clear),
+                    icon: const Icon(Icons.close),
                   ),
-              ];
-              return vertical
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: buttons,
-                    )
-                  : Row(
-                      children: [
-                        for (final btn in buttons) Expanded(child: btn),
-                      ],
-                    );
-            },
           ),
-        ],
-      ),
-      page: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          nb.IndexRule(
-            q.isEmpty ? 'STEP  ${phase.index}' : '검색 결과',
-            end: '${items.length}개 작업',
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Text(
-              q.isEmpty
-                  ? phase.description
-                  : items.isEmpty
-                  ? '다른 단어로 검색해 보세요.'
-                  : '“$q” 관련 작업',
-              style: const TextStyle(
-                fontSize: 21,
-                letterSpacing: -.7,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          for (final a in items) nb.Chapter(a.title, a.detail, a.icon, a.onTap),
-        ],
-      ),
-    );
-  }
-}
-
-class _IosDashboardDrawer extends StatelessWidget {
-  const _IosDashboardDrawer({required this.onLogout});
-
-  final VoidCallback onLogout;
-
-  @override
-  Widget build(BuildContext context) {
-    return Drawer(
-      backgroundColor: Colors.white,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
+        ),
+        const SizedBox(height: 12),
+        if (q.isEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              Ios26FrostedCard(
-                radius: 24,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.zero,
-                      ),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: kCourseGreen,
-                      ),
+              for (final (i, p) in phases.indexed)
+                ChoiceChip(
+                  showCheckmark: false,
+                  label: Text(
+                    p.title,
+                    style: TextStyle(
+                      color: i == selected ? Colors.white : AppColors.ink,
+                      fontWeight: FontWeight.w700,
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '교사용 메뉴',
-                            style: TextStyle(
-                              color: kCourseGreen,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          SizedBox(height: 3),
-                          Text('수업 운영 도구'),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: Ios26FrostedCard(
-                  radius: 24,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: ListView(
-                    children: [
-                      _DrawerAction(
-                        icon: Icons.home_rounded,
-                        title: '홈',
-                        onTap: () => Navigator.pop(context),
-                      ),
-                      _DrawerAction(
-                        icon: Icons.add_task_rounded,
-                        title: '코스 생성',
-                        onTap: () => _push(context, const CourseBuilderPage()),
-                      ),
-                      _DrawerAction(
-                        icon: Icons.folder_open_rounded,
-                        title: '문서함',
-                        onTap: () =>
-                            _push(context, const TeacherDocumentCenterPage()),
-                      ),
-                      _DrawerAction(
-                        icon: Icons.menu_book_rounded,
-                        title: '코스 관리',
-                        onTap: () => _push(context, const CourseListPage()),
-                      ),
-                      _DrawerAction(
-                        icon: Icons.edit_note_rounded,
-                        title: aiflowAiEnabled ? '문항 제작' : '보유 문항',
-                        onTap: () => _push(context, const ProblemEditorPage()),
-                      ),
-                      _DrawerAction(
-                        icon: Icons.groups_rounded,
-                        title: '그룹 관리',
-                        onTap: () => Navigator.of(
-                          context,
-                        ).pushNamed(GroupListPage.routeName),
-                      ),
-                      _DrawerAction(
-                        icon: Icons.logout_rounded,
-                        title: '로그아웃',
-                        onTap: onLogout,
-                      ),
-                    ],
                   ),
+                  selected: i == selected,
+                  onSelected: (_) => setState(() => selected = i),
                 ),
-              ),
             ],
           ),
+          const SizedBox(height: 10),
+          Text(
+            phase.description,
+            style: const TextStyle(color: Color(0xFF505F73)),
+          ),
+        ] else
+          Text(
+            items.isEmpty
+                ? '일치하는 도구가 없습니다. 다른 검색어를 입력하세요.'
+                : '검색 결과 ${items.length}개',
+          ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, space) {
+            final columns = space.maxWidth >= 940
+                ? 3
+                : space.maxWidth >= 610
+                ? 2
+                : 1;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final a in items)
+                  SizedBox(
+                    width: (space.maxWidth - 12 * (columns - 1)) / columns,
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        onTap: a.onTap,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        leading: Icon(a.icon, color: AppColors.primary),
+                        title: Text(
+                          a.title,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(a.detail),
+                        trailing: const Icon(Icons.chevron_right, size: 20),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
-      ),
+      ],
     );
-  }
-
-  void _push(BuildContext context, Widget page) {
-    Navigator.pop(context);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 }
 
-class _DrawerAction extends StatelessWidget {
-  const _DrawerAction({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
+class _SubmissionOverview extends StatefulWidget {
+  const _SubmissionOverview();
   @override
-  Widget build(BuildContext context) {
+  State<_SubmissionOverview> createState() => _SubmissionOverviewState();
+}
+
+class _SubmissionOverviewState extends State<_SubmissionOverview> {
+  late Future<Map<String, dynamic>> load = ApiClient.instance.classroom(
+    '/assignments',
+  );
+  @override
+  Widget build(BuildContext context) => Card(
+    child: FutureBuilder<Map<String, dynamic>>(
+      future: load,
+      builder: (context, snapshot) {
+        final waiting = snapshot.connectionState != ConnectionState.done;
+        final items = (snapshot.data?['items'] as List? ?? [])
+            .whereType<Map>()
+            .toList();
+        final submitted = items.where((r) => r['submitted_at'] != null).length;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(18, 6, 14, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      '최근 과제 제출 현황',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '제출 현황 새로고침',
+                    icon: const Icon(Icons.refresh),
+                    onPressed: waiting
+                        ? null
+                        : () => setState(
+                            () => load = ApiClient.instance.classroom(
+                              '/assignments',
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+              if (waiting)
+                const LinearProgressIndicator()
+              else if (snapshot.hasError)
+                const Text('제출 현황을 불러오지 못했습니다. 새로고침을 눌러 주세요.')
+              else if (items.isEmpty)
+                const Text('시험지를 학생에게 배정하면 제출 현황이 여기에 표시됩니다.')
+              else ...[
+                Text(
+                  '제출 $submitted건   ·   미제출 ${items.length - submitted}건',
+                  style: const TextStyle(
+                    color: AppColors.primaryLight,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                LinearProgressIndicator(
+                  value: submitted / items.length,
+                  backgroundColor: AppColors.surfaceMuted,
+                ),
+                const SizedBox(height: 8),
+                for (final row in items.take(3)) _assignment(row),
+                if (items.length > 3)
+                  TextButton(
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      useSafeArea: true,
+                      builder: (context) => ListView.builder(
+                        itemCount: items.length,
+                        itemBuilder: (_, i) => _assignment(items[i]),
+                      ),
+                    ),
+                    child: Text('최근 ${items.length}건 보기'),
+                  ),
+              ],
+            ],
+          ),
+        );
+      },
+    ),
+  );
+  Widget _assignment(Map row) {
+    final done = row['submitted_at'] != null;
+    final state = done
+        ? '제출 완료 · ${row['correct']} / ${row['total']} 정답'
+        : row['started_at'] == null
+        ? '미시작'
+        : '풀이 중';
     return ListTile(
-      leading: Icon(icon, color: kCourseGreen),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: kCourseGreen,
-          fontWeight: FontWeight.w800,
-        ),
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        done ? Icons.task_alt : Icons.schedule,
+        color: done ? AppColors.primary : Colors.black54,
       ),
-      onTap: onTap,
+      title: Text('${row['title']}'),
+      subtitle: Text('${row['username']} · $state'),
     );
   }
 }

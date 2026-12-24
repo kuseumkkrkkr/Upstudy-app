@@ -33,6 +33,22 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="loading" role="status" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:16px system-ui;color:#485365;background:#fafbfe">
+    <strong style="font-size:26px;color:#111827"><span style="color:#1f50ed">∑</span> AIFlow</strong>
+    <p>수업 공간을 열고 있어요…</p>
+    <button hidden style="min-height:46px;border:0;border-radius:10px;color:white;background:#1f50ed;font:inherit" onclick="location.reload()">다시 불러오기</button>
+  </div>
+  <script>
+    const loadingPanel = document.getElementById('loading');
+    const slowStart = setTimeout(() => {
+      loadingPanel.querySelector('p').textContent = '연결이 지연되고 있어요.';
+      loadingPanel.querySelector('button').hidden = false;
+    }, 22000);
+    window.addEventListener('flutter-first-frame', () => {
+      clearTimeout(slowStart);
+      loadingPanel.remove();
+    }, {once: true});
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

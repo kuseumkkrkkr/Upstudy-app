@@ -101,7 +101,7 @@ check_interactive.py는 각 활성 화면 등록 여부와 홈에서 이어 풀�
 
 기본값은 자동이며 주소의 `?device=pc`, `?device=landscape`, `?device=tablet`, `?device=mobile`로 전환할 수 있다. 화면 지정은 뒤에 `#read`처럼 붙인다.
 지도 상단에서 기기를 선택하면 카드와 PDF 링크가 함께 변경된다. 개별 시안의 선택 상자에서는 기존 입력과 필기를 유지한 채 기기를 바꾼다.
-deskpad.js는 화면별 필기와 메모를 탭 메모리에만 보관한다. deskwork.js는 교사와 학부모의 보조 정보를 구성한다.
+공용 lab/deskpad.js는 화면별 필기와 메모를 탭 메모리에만 보관한다. deskwork.js는 교사와 학부모의 보조 정보를 구성한다.
 
 ```sh
 python3 docs/student-map/app_map.py /tmp/appmap-public
