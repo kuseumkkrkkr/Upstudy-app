@@ -42,6 +42,7 @@ class _CourseTextbookAnnotationCanvasState
   Color _color = Colors.black;
   Timer? _saveTimer;
   Size _canvasSize = Size.zero;
+  int? _writingPointer;
   int _revision = 0;
   int _persistedRevision = 0;
   // A quick switch to the next problem and back must see the last stroke.
@@ -224,10 +225,59 @@ class _CourseTextbookAnnotationCanvasState
           child: LayoutBuilder(
             builder: (context, constraints) {
               _canvasSize = constraints.biggest;
+              const key = ValueKey('course-textbook-annotation-canvas');
+              final ink = CustomPaint(
+                painter: _AnnotationPainter(
+                  strokes: _strokes,
+                  activeStroke: _activeStroke,
+                  revision: _revision,
+                ),
+              );
+              // A dedicated sheet has no scroll gesture to arbitrate. Capture
+              // even a short minus sign without waiting for drag recognition.
+              if (widget.startWithPen && drawing) {
+                return Listener(
+                  key: key,
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (event) {
+                    if (_writingPointer != null || event.buttons != 1) return;
+                    _writingPointer = event.pointer;
+                    _onPanStart(
+                      DragStartDetails(localPosition: event.localPosition),
+                    );
+                  },
+                  onPointerMove: (event) {
+                    if (_writingPointer != event.pointer) return;
+                    _onPanUpdate(
+                      DragUpdateDetails(
+                        globalPosition: event.position,
+                        localPosition: event.localPosition,
+                      ),
+                    );
+                  },
+                  onPointerUp: (event) {
+                    if (_writingPointer != event.pointer) return;
+                    _writingPointer = null;
+                    _onPanUpdate(
+                      DragUpdateDetails(
+                        globalPosition: event.position,
+                        localPosition: event.localPosition,
+                      ),
+                    );
+                    _onPanEnd(DragEndDetails());
+                  },
+                  onPointerCancel: (event) {
+                    if (_writingPointer != event.pointer) return;
+                    _writingPointer = null;
+                    _onPanCancel();
+                  },
+                  child: ink,
+                );
+              }
               return IgnorePointer(
                 ignoring: !drawing,
                 child: GestureDetector(
-                  key: const ValueKey('course-textbook-annotation-canvas'),
+                  key: key,
                   behavior: HitTestBehavior.translucent,
                   onTapUp: (event) {
                     _onPanStart(
@@ -239,12 +289,7 @@ class _CourseTextbookAnnotationCanvasState
                   onPanUpdate: _onPanUpdate,
                   onPanEnd: _onPanEnd,
                   onPanCancel: _onPanCancel,
-                  child: CustomPaint(
-                    painter: _AnnotationPainter(
-                      strokes: _strokes,
-                      activeStroke: _activeStroke,
-                    ),
-                  ),
+                  child: ink,
                 ),
               );
             },
@@ -436,7 +481,12 @@ class _NormalizedStroke {
 }
 
 class _AnnotationPainter extends CustomPainter {
-  const _AnnotationPainter({required this.strokes, required this.activeStroke});
+  const _AnnotationPainter({
+    required this.strokes,
+    required this.activeStroke,
+    required this.revision,
+  });
+  final int revision;
 
   final List<_NormalizedStroke> strokes;
   final _NormalizedStroke? activeStroke;
@@ -475,7 +525,8 @@ class _AnnotationPainter extends CustomPainter {
   // 필요 변수: 이전/현재 획 참조. 작동 원리: 입력 중이거나 획 목록이 달라진 경우에만 다시 그린다.
   @override
   bool shouldRepaint(covariant _AnnotationPainter oldDelegate) {
-    return activeStroke != null ||
+    return revision != oldDelegate.revision ||
+        activeStroke != null ||
         oldDelegate.activeStroke != activeStroke ||
         oldDelegate.strokes.length != strokes.length ||
         !identical(oldDelegate.strokes, strokes);

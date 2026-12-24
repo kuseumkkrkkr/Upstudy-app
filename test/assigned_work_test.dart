@@ -85,6 +85,24 @@ void main() {
       paintSheet,
       paints..rect(rect: Offset.zero & size, color: Colors.white),
     );
+    // Two short strokes must make an equals sign, even below touch slop.
+    final center = tester.getCenter(paper);
+    for (final offset in [0.0, 7.0]) {
+      final finger = await tester.startGesture(center + Offset(0, offset));
+      await finger.moveBy(const Offset(10, 0));
+      await finger.up();
+    }
+    await tester.pump();
+    final overlay = find.descendant(
+      of: paper,
+      matching: find.byType(CustomPaint),
+    );
+    void paintInk(Canvas canvas) =>
+        tester.widget<CustomPaint>(overlay).painter!.paint(canvas, size);
+    expect(paintInk, paintsExactlyCountTimes(#drawLine, 2));
+    await tester.tap(find.byTooltip('실행 취소'));
+    await tester.pump();
+    expect(paintInk, paintsExactlyCountTimes(#drawLine, 1));
     await tester.dragFrom(tester.getCenter(paper), const Offset(40, 22));
     await tester.pump();
     expect(
