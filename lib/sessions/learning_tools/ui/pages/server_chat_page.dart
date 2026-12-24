@@ -72,7 +72,7 @@ class _ServerChatPageState extends State<ServerChatPage> {
     _messages.add(
       _ChatMessage(
         text: modalTextEnabled
-            ? '수학 개념이나 막힌 단계를 물어보세요. 질문과 연결된 문제 제목만 Modal에 보내요. 이름이나 학교는 적지 마세요. AI 답은 직접 검산해 주세요.'
+            ? '수학 개념이나 막힌 단계를 물어보세요. 질문과 연결된 문제 제목만 Modal에 보내요. 이름이나 학교는 적지 마세요. AI 답은 직접 검산해 주세요. 하루 3회 한도를 함께 사용해요.'
             : widget.initialContext == null
             ? '안녕하세요. 오늘 공부할 내용이나 막힌 문제를 알려주세요.'
             : '문제 맥락이 연결되었습니다. 막힌 부분을 편하게 물어보세요.',

@@ -19,7 +19,7 @@ cp "$API/0006_classroom.sql" "$TMP/classroom.txt"
 cp "$API/0005_exam_papers.sql" "$TMP/papers.txt"
 mkdir -p "$TMP/app/"{api,catalog}
 python3 "$ROOT/scripts/build_d1_curriculum_tags.py" | cmp - "$API/curriculum_tags.mjs"
-cp "$API/"{worker,index,teacher_resources,curriculum_tags,passkeys,courses,course_practice,parent,classroom,exam_papers,dashboard,ratings,timetable,restore,duel,academy,drills}.mjs "$TMP/app/api/"
+cp "$API/"{worker,index,modal,teacher_resources,curriculum_tags,passkeys,courses,course_practice,parent,classroom,exam_papers,dashboard,ratings,timetable,restore,duel,academy,drills}.mjs "$TMP/app/api/"
 cp "$ROOT/deploy/cloudflare/d1/catalog/repository.mjs" "$TMP/app/catalog/"
 ln -s "$API/node_modules" "$TMP/node_modules"
 (cd "$TMP" && "$ESBUILD" worker-test.mjs --bundle --format=esm --platform=neutral --main-fields=module,main --target=es2022 --external:node:* --loader:.txt=text --outfile=bundle.mjs && "$WORKERD" test wrangler.json --experimental --data-dir "$TMP/state")

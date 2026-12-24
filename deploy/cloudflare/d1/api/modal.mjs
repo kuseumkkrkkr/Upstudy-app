@@ -1,14 +1,14 @@
 // Only the D1 service holds the inference credentials. Never forward cookies,
 // session headers, identifiers, history, screenshots, or the student's work.
 const model = 'Muse-Glimmer-1.5-30B-INT4-Q4_K';
-const origin = /^https:\/\/[a-z0-9-]+--aiflow-glimmer-api\.modal\.run$/;
+const origin = 'https://cw20208021-aiflow--aiflow-glimmer-api.us-east.modal.run';
 const answer = (data, status=200) => Response.json(data, {status,headers:{
   'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'
 }});
 const fail = (status,detail) => answer({detail},status);
 const plain = (value,n) => typeof value==='string' && value.trim().length<=n ? value.trim() : '';
 export const canInfer = env => !!(env.AIFLOW_MODAL === 'enabled' &&
-  origin.test(env.MODAL_ENDPOINT) && env.MODAL_KEY?.length>=12 && env.MODAL_SECRET?.length>=12);
+  env.MODAL_ENDPOINT === origin && env.MODAL_KEY?.length>=12 && env.MODAL_SECRET?.length>=12);
 
 const tasks = {
   '/serverchat/message': {
@@ -72,7 +72,7 @@ export async function infer(request,env,user,path,readBody) {
   const unavailable=()=>fail(503,'AI 답변을 받지 못했어요. 잠시 후 다시 시도해 주세요.');
   try{
     const result=await fetch(env.MODAL_ENDPOINT+'/v1/chat/completions',{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(180000),
+      method:'POST',redirect:'manual',signal:AbortSignal.timeout(180000),
       headers:{'Content-Type':'application/json','Modal-Key':env.MODAL_KEY,'Modal-Secret':env.MODAL_SECRET},
       body:JSON.stringify({model,max_tokens:384,messages:[
         {role:'system',content:task.system},{role:'user',content}

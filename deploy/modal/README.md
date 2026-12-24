@@ -4,8 +4,10 @@ Separate Modal app for text requests. It never invokes or deploys the Orbit app.
 The immutable Python 3.11 image must already contain llama-server and
 /weights/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf. Verify the image ID before use.
 Set AIFLOW_IMAGE_ID in the deployment shell and run
-`modal deploy aiflow_glimmer.py` from this directory with Modal 1.7.1.
+`modal deploy -e aiflow aiflow_glimmer.py` from this directory with Modal 1.7.1.
 
+Keep the aiflow environment dedicated to this app. Scope separate preview and
+production proxy tokens exclusively to aiflow. Leave main unchanged.
 Use server-side Modal-Key and Modal-Secret proxy headers. Never embed them in Flutter.
 GET /health checks the CPU gateway only. POST /v1/chat/completions accepts
 a messages array of role/content pairs and an optional max_tokens (1–384).

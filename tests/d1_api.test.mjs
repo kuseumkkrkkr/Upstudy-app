@@ -196,7 +196,7 @@ test('Modal is opt-in, scoped to the signed-in role and never sends credentials 
   assert.equal((await send(chat,s.token)).status,503);
   Object.assign(env,{AIFLOW_MODAL:'enabled',MODAL_KEY:'test-key-123456',MODAL_SECRET:'test-secret-123456',MODAL_ENDPOINT:'https://malicious.invalid'});
   assert.equal((await send(chat,s.token)).status,503);
-  env.MODAL_ENDPOINT='https://test--aiflow-glimmer-api.modal.run';
+  env.MODAL_ENDPOINT='https://cw20208021-aiflow--aiflow-glimmer-api.us-east.modal.run';
   const calls=[];
   let content='순간 변화율입니다.',status=200;
   t.mock.method(globalThis,'fetch',async(url,init)=>{
@@ -210,7 +210,8 @@ test('Modal is opt-in, scoped to the signed-in role and never sends credentials 
   assert.equal((await (await send(chat,s.token)).json()).assistant_message,content);
   const {url,init}=calls[0];
   assert.equal(url,env.MODAL_ENDPOINT+'/v1/chat/completions');
-  assert.equal(init.redirect,'error');
+  assert.equal(init.redirect,'manual');
+  assert.doesNotThrow(()=>new Request(url,init));
   assert.equal(init.headers['Modal-Key'],env.MODAL_KEY);
   assert.ok(!JSON.stringify(init).includes(s.token));
   assert.doesNotMatch(init.body,/PRIVATE|untrusted|someone|student\.one/);

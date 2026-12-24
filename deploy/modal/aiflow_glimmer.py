@@ -53,14 +53,16 @@ class Tutor:
         import requests
 
         from pathlib import Path
-        binary = shutil.which("llama-server") or next((str(p) for base in ("/opt", "/usr/local", "/llama.cpp", "/root") for p in Path(base).rglob("llama-server") if p.is_file() and os.access(p, os.X_OK)), None)
+        binary = shutil.which("llama-server") or shutil.which("/app/llama-server") or next((str(p) for base in ("/opt", "/usr/local", "/llama.cpp", "/root") for p in Path(base).rglob("llama-server") if p.is_file() and os.access(p, os.X_OK)), None)
         if not binary:
             raise RuntimeError("llama-server missing")
         self.url = "http://127.0.0.1:8080"
+        env = dict(os.environ)
+        env["LD_LIBRARY_PATH"] = os.path.dirname(binary) + ":" + env.get("LD_LIBRARY_PATH","")
         self.process = subprocess.Popen(
             [binary, "-m", weights, "--host", "127.0.0.1", "--port", "8080",
              "-ngl", "99", "-c", "4096", "-np", "1", "--jinja"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=env, cwd=os.path.dirname(binary), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         end = time.monotonic() + 80
         while time.monotonic() < end and self.process.poll() is None:

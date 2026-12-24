@@ -577,7 +577,7 @@ class _ExamPaperEditorPageState extends State<ExamPaperEditorPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '주제와 조건만 Modal로 전송해요. 학생 정보는 입력하지 마세요. 생성한 초안은 검토 후 직접 저장해야 해요.',
+                  '주제와 조건만 Modal로 전송해요. 학생 정보는 입력하지 마세요. 초안은 검토 후 직접 저장하세요. AI 한도는 전체 하루 3회예요.',
                 ),
                 const SizedBox(height: 16),
                 TextField(

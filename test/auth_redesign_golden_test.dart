@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:s11/sessions/auth/ui/pages/login_page.dart';
@@ -19,7 +20,7 @@ Future<void> _pumpAuthPage(
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
+      theme: ThemeData(useMaterial3: true, fontFamily: 'Noto Sans KR'),
       home: RepaintBoundary(key: const Key('auth-golden'), child: page),
     ),
   );
@@ -27,6 +28,14 @@ Future<void> _pumpAuthPage(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    final text = FontLoader('Noto Sans KR')
+      ..addFont(rootBundle.load('assets/fonts/NotoSansKR-VF.ttf'));
+    final icons = FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await Future.wait([text.load(), icons.load()]);
+  });
   testWidgets('실제 초기 랜딩 데스크톱 시안 이미지', (tester) async {
     await _pumpAuthPage(
       tester,
