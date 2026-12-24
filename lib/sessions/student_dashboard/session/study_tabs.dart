@@ -112,8 +112,7 @@ class _StudyLink extends StatelessWidget {
             ),
             if (value != null) ...[
               const SizedBox(width: 8),
-              Flexible(
-                fit: FlexFit.loose,
+              Expanded(
                 child: Text(
                   value!,
                   textAlign: TextAlign.end,
@@ -244,7 +243,7 @@ class _NotebookLinksState extends State<_NotebookLinks> {
                   : snapshot.connectionState != ConnectionState.done
                   ? '오답을 확인하고 있어요'
                   : count == 0
-                  ? '문제집 오답이 없어요 · 풀이 기록 보기'
+                  ? '오답 없음 · 풀이 기록 보기'
                   : '문제집에서 다시 풀 문제 $count개',
             );
           },

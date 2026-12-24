@@ -22,6 +22,7 @@ void main() {
     expect(find.text('함수 1'), findsOneWidget);
     expect(find.text('이차함수와 직선'), findsNothing);
     expect(find.text('예제 불러오기'), findsOneWidget);
+    expect(find.text('새 그래프'), findsOneWidget);
     expect(find.text('그래프 탐색기'), findsOneWidget);
     expect(find.text('좌표평면'), findsNothing);
   });
@@ -67,6 +68,8 @@ void main() {
       findsAtLeastNWidgets(1),
     );
     expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
+    expect(find.byTooltip('예제 불러오기'), findsOneWidget);
+    expect(find.byTooltip('새 그래프'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

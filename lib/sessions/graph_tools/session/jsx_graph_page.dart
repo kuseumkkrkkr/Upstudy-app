@@ -11,10 +11,13 @@ import 'package:s11/shared/business/repositories/activity_store.dart';
 import 'package:s11/shared/services/api/api_client.dart';
 import 'package:s11/shared/theme/app_colors.dart';
 import 'package:s11/shared/ui/drawer/app_drawer.dart';
+import 'package:s11/shared/ui/student_density/student_top_navigation.dart';
+import 'package:s11/shared/ui/ios26/ios26_chrome.dart'
+    show showStudentQuickSearch, showStudentNotifications;
 
 const _kGreen = Color(0xFF1f50ed);
-const _kBorder = Color(0xFFE1E1E4);
-const _kMuted = Color(0xFF77777D);
+const _kBorder = Color(0xFFE5E9F1);
+const _kMuted = Color(0xFF586475);
 const _kSurface = Colors.white;
 const _kSurfaceTint = Color(0xFFF5F5F7);
 const _kPalette = <Color>[
@@ -421,7 +424,6 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
           child: Column(
             children: [
               _buildHeader(),
-              _buildToolStrip(),
               const SizedBox(height: 12),
               Expanded(
                 child: Padding(
@@ -429,7 +431,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final compact = constraints.maxWidth < 1120;
-                      final mobileLayout = constraints.maxWidth < 720;
+                      final mobileLayout = constraints.maxWidth < 840;
                       final graphPanel = _buildGraphPanel(isLinux: isLinux);
                       final editorPanel = _buildEditorPanel(
                         compactMobile: mobileLayout,
@@ -440,7 +442,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                           children: [
                             SizedBox(
                               height: (constraints.maxHeight * .40)
-                                  .clamp(250.0, 330.0)
+                                  .clamp(0.0, 330.0)
                                   .toDouble(),
                               child: graphPanel,
                             ),
@@ -487,9 +489,12 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
   /// 작동 원리는 뒤로가기·전체 메뉴·작업 버튼을 공용 앱바 한 줄에 배치해
   /// 그래프 전용 제목 바가 본문 공간을 차지하지 않게 하는 것이다.
   Widget _buildHeader() {
+    final width = MediaQuery.sizeOf(context).width;
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final wide = width >= 1000 * scale && width >= 960;
     return Container(
-      height: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: _kBorder)),
@@ -499,111 +504,83 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
           IconButton(
             tooltip: '뒤로가기',
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+            icon: const Icon(Icons.arrow_back_rounded),
           ),
-          const VerticalDivider(width: 18, indent: 16, endIndent: 16),
-          const Text(
-            '그래프 탐색기',
-            style: TextStyle(
-              color: _kGreen,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+          Expanded(
+            flex: wide ? 0 : 1,
+            child: Text(
+              width < 360 * scale ? '그래프' : '그래프 탐색기',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
-          const Spacer(),
-          IconButton(
-            tooltip: '전체 메뉴',
-            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-            icon: const Icon(Icons.menu_rounded, size: 20),
-          ),
-          IconButton(
-            tooltip: '예제 불러오기',
-            onPressed: _showInfoDialog,
-            icon: const Icon(Icons.search_rounded, size: 21),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildToolStrip() {
-    // Widget tests can supply a logical surface narrower than MediaQuery's
-    // default view; 900 keeps the mobile tool strip safely icon-only.
-    final compact = MediaQuery.sizeOf(context).width < 900;
-    if (compact) {
-      return Container(
-        height: 58,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: _kBorder)),
-        ),
-        child: Row(
-          children: [
-            const Spacer(),
+          if (wide) ...[
+            const SizedBox(width: 18),
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final item in studentTopNavItems(
+                      context,
+                      active: StudentTopDestination.learning,
+                    ))
+                      TextButton(
+                        key: ValueKey('student-top-nav-${item.label}'),
+                        onPressed:
+                            item.onTap ??
+                            () => Navigator.of(
+                              context,
+                            ).pushNamed('/student/dashboard'),
+                        child: Text(
+                          item.label,
+                          style: const TextStyle(color: Color(0xff263247)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _resetToBlankGraph,
+              icon: const Icon(Icons.stacked_line_chart_rounded),
+              label: const Text('새 그래프'),
+            ),
+            TextButton.icon(
+              onPressed: _showInfoDialog,
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('예제 불러오기'),
+            ),
+          ] else ...[
             IconButton(
               tooltip: '새 그래프',
               onPressed: _resetToBlankGraph,
-              icon: const Icon(Icons.stacked_line_chart_rounded, size: 20),
+              icon: const Icon(Icons.stacked_line_chart_rounded),
             ),
             IconButton(
               tooltip: '예제 불러오기',
               onPressed: _showInfoDialog,
-              icon: const Icon(Icons.menu_book_outlined, size: 20),
+              icon: const Icon(Icons.menu_book_outlined),
             ),
           ],
-        ),
-      );
-    }
-    return Container(
-      height: 58,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: _kBorder)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: _resetToBlankGraph,
-              icon: const Icon(
-                Icons.square_rounded,
-                size: 12,
-                color: Color(0xFF2F6DF6),
-              ),
-              label: const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('새 그래프'),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _kGreen,
-                alignment: Alignment.centerLeft,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
-                side: const BorderSide(color: _kBorder),
-              ),
+          if (width >= 600) ...[
+            IconButton(
+              tooltip: '검색',
+              onPressed: () => showStudentQuickSearch(context),
+              icon: const Icon(Icons.search_rounded),
             ),
-          ),
-          const SizedBox(width: 18),
-          TextButton.icon(
-            onPressed: _resetToBlankGraph,
-            icon: const Icon(Icons.stacked_line_chart_rounded, size: 17),
-            label: const Text('새 그래프'),
-          ),
-          const SizedBox(width: 8),
-          OutlinedButton.icon(
-            onPressed: _showInfoDialog,
-            icon: const Icon(Icons.menu_book_outlined, size: 17),
-            label: const Text('예제 불러오기'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _kGreen,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
-              side: const BorderSide(color: _kBorder),
+            IconButton(
+              tooltip: '알림',
+              onPressed: () => showStudentNotifications(context),
+              icon: const Icon(Icons.notifications_none_rounded),
             ),
+          ],
+          IconButton(
+            key: const ValueKey('student-mobile-menu'),
+            tooltip: '전체 메뉴',
+            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+            icon: const Icon(Icons.menu_rounded),
           ),
         ],
       ),
@@ -657,7 +634,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          compactMobile ? '함수식을 입력한 뒤 그래프에 반영하세요.' : '함수식을 입력한 뒤 그래프에 반영하세요.',
+          '함수식을 입력한 뒤 그래프에 반영하세요.',
           style: const TextStyle(color: _kMuted, fontSize: 12.5, height: 1.45),
         ),
         if (_hasActiveExampleContext) ...[
@@ -722,6 +699,10 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
           itemBuilder: (context, index) =>
               _buildDraftTile(_drafts[index], compact: compactMobile),
         ),
+        if (compactMobile && MediaQuery.sizeOf(context).width >= 600) ...[
+          const SizedBox(height: 10),
+          _buildTouchKeypad(),
+        ],
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -793,7 +774,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                     vertical: 14,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 icon: const Icon(Icons.stacked_line_chart_rounded),
@@ -825,7 +806,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(52),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 icon: _sampling
@@ -911,9 +892,7 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
                 backgroundColor: _kGreen,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               icon: _sampling
                   ? const SizedBox.square(
@@ -939,14 +918,6 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
   }
 
   Widget _buildMobileAdvancedEditor() {
-    _GraphItemDraft? draft;
-    for (final item in _drafts) {
-      if (item.localId == _activeMobileDraftId) {
-        draft = item;
-        break;
-      }
-    }
-    draft ??= _drafts.isEmpty ? null : _drafts.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -966,25 +937,39 @@ class _JsxGraphPageState extends State<JsxGraphPage> {
           ),
         ),
         const SizedBox(height: 12),
-        if (draft != null)
-          _CalculatorKeypad(
-            mobile: true,
-            onInsert: (token) {
-              if (token == _CalculatorKeypad.clearToken) {
-                draft!.clearExpression();
-              } else if (token == _CalculatorKeypad.backspaceToken) {
-                draft!.deletePreviousCharacter();
-              } else {
-                draft!.insertToken(token);
-              }
-              setState(() {
-                draft!.errorText = null;
-                _sampledItems.clear();
-                _editorMessage = null;
-              });
-            },
-          ),
+        _buildTouchKeypad(),
       ],
+    );
+  }
+
+  Widget _buildTouchKeypad() {
+    _GraphItemDraft? draft;
+    for (final item in _drafts) {
+      if (item.localId == _activeMobileDraftId) {
+        draft = item;
+        break;
+      }
+    }
+    draft ??= _drafts.isEmpty ? null : _drafts.first;
+    if (draft == null) return const SizedBox.shrink();
+    return TextFieldTapRegion(
+      child: _CalculatorKeypad(
+        mobile: true,
+        onInsert: (token) {
+          if (token == _CalculatorKeypad.clearToken) {
+            draft!.clearExpression();
+          } else if (token == _CalculatorKeypad.backspaceToken) {
+            draft!.deletePreviousCharacter();
+          } else {
+            draft!.insertToken(token);
+          }
+          setState(() {
+            draft!.errorText = null;
+            _sampledItems.clear();
+            _editorMessage = null;
+          });
+        },
+      ),
     );
   }
 
@@ -1978,7 +1963,7 @@ class _SurfaceCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: _kSurface,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _kBorder),
       ),
       child: Padding(padding: padding, child: child),
@@ -2276,11 +2261,11 @@ class _CalculatorKeypad extends StatelessWidget {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: _mobileKeys.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 8 : 4,
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
-          childAspectRatio: 1.55,
+          mainAxisExtent: 48,
         ),
         itemBuilder: (context, index) {
           final key = _mobileKeys[index];
@@ -2316,12 +2301,12 @@ class _CalculatorKeyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => onInsert(calculatorKey.value),
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(10),
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: _kBorder),
         ),
         child: Text(
