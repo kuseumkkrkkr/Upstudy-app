@@ -12,6 +12,6 @@
 ## 운영 설정
 
 1. 서면 승인과 검토 후 `display.json`에 승인된 위치만 등록한다. 키는 `student/320x50`처럼 역할과 크기를 조합한다. 역할은 student(오늘의 학습), teacher(내 수업), parent(자녀 학습 현황), 크기는 320x50 또는 728x90이다.
-2. 각 값에 원본 공개 배너 코드 `tag`, 검수된 외부 HTTPS 출처 목록 `hosts`, 재검토 시각 `expires`(UTC ISO 8601)를 입력한다. `iframePermission`, `nonPersonalized`, `educationAllowlist`는 각각 확인된 경우에만 true로 설정한다. Worker는 조건을 모두 충족할 때만 태그를 반환한다. 광고 계정 비밀번호, API 토큰, 정산 정보는 사용하지 않는다.
+2. 각 값에 원본 공개 배너 코드 `tag`, 검수된 외부 HTTPS 출처 목록 `hosts`, 재검토 시각 `expires`(UTC ISO 8601)를 입력한다. `iframePermission`(격리 허가), `nonPersonalized`(비개인화), `educationAllowlist`(교육 소재 한정), `minorSafe`(청소년 적합성), `noBehavioralTracking`(행동 추적 없음)은 해당 광고 단위에 대해 실제로 확인한 경우에만 true로 설정한다. 세 역할 모두 동일한 기준을 사용하며 어느 한 항목이라도 미확인이면 코드와 태그를 배포에서 제외한다. GPC 또는 DNT 신호가 있는 경우 배너를 표시하지 않는다. Worker는 조건을 모두 충족할 때만 태그를 반환한다. 광고 계정 비밀번호, API 토큰, 정산 정보는 사용하지 않는다.
 3. `python3 tests/display_browser.py`와 `node --test tests/pages_worker.test.mjs`로 로컬 검증한다. 격리된 실제 공급사 테스트 환경에서 차단 정책과 광고 없음 처리까지 확인한 후 운영 Pages 환경의 `ADSTERRA_STATUS`를 approved로 지정하고 검토한 빌드를 배포한다. Cloudflare 프리뷰에서는 태그를 제공하지 않는다.
 4. 중단 시 상태 변수를 제거하고 배포하거나 빈 설정으로 다시 배포한다. 이미 열린 화면은 닫거나 새로고침할 때까지 남을 수 있다. 운영 중에는 일일 한도 차감이나 보상 지급이 없어야 한다.

@@ -102,17 +102,24 @@ test('Adsterra fails closed for all audiences and never falls through to D1', as
   const {displayFrame} = await import('../deploy/cloudflare/worker.mjs');
   const config = {API_MODE:'d1-production',ADSTERRA_STATUS:'approved'};
   const unit = {iframePermission:true,nonPersonalized:true,educationAllowlist:true,
+    minorSafe:true,noBehavioralTracking:true,
     hosts:['https://cdn.example.org'],expires:'2099-01-01',tag:'<img src="https://cdn.example.org/demo.png" width="320" height="50">'};
   for (const role of ['teacher','student','parent']) {
     for (const size of ['320x50','728x90']) {
       const key = role + '/' + size;
       const path = 'https://math-flow.pages.dev/backend/display/' + key;
-      const req = new Request(path,{headers:{'sec-fetch-dest':'iframe'}});
+      const req = new Request(path,{headers:{'sec-fetch-dest':'iframe','sec-fetch-site':'same-origin'}});
       assert.equal((await worker.fetch(req,config)).status,404);
       const serve = (change={},request=req,env=config) => displayFrame(request,env,{[key]:{...unit,...change}});
       for (const option of [{iframePermission:false},{nonPersonalized:false},{educationAllowlist:false},
+        {minorSafe:false},{minorSafe:undefined},{noBehavioralTracking:'true'},{noBehavioralTracking:false},
+        {hosts:[['https://example.org']]},{hosts:['https://*.example.org']},
         {expires:'2000-01-01'},{hosts:['https://math-flow.pages.dev']},{hosts:['*']},{tag:''}])
         assert.equal(serve(option).status,404);
+      for (const headers of [{'sec-fetch-site':'cross-site'},{'sec-gpc':'1'},{dnt:'1'}]) {
+        const restricted = new Request(path, {headers:{...Object.fromEntries(req.headers),...headers}});
+        assert.equal(serve({},restricted).status,404);
+      }
       assert.equal(serve({},new Request(path)).status,404);
       assert.equal(serve({},new Request(path.replace('math-flow','preview.math-flow'),req)).status,404);
       assert.equal(serve({},req,{API_MODE:'d1-production'}).status,404);

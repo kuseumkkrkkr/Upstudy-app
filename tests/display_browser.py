@@ -30,6 +30,7 @@ def verify():
                 width, height = size.split('x')
                 units[role + '/' + size] = dict(
                     iframePermission=True, nonPersonalized=True, educationAllowlist=True,
+                    minorSafe=True, noBehavioralTracking=True,
                     expires='2099-01-01', hosts=[assets],
                     tag=f'<img width="{width}" height="{height}" src="{assets}/test.svg">')
         (config / 'display.json').write_text(json.dumps(units))
@@ -40,7 +41,7 @@ def verify():
           const results={};
           for (const key of JSON.parse(process.argv[1])) {
             const u = '/backend/display/' + key;
-            const req=new Request('https://math-flow.pages.dev'+u,{headers:{'sec-fetch-dest':'iframe'}});
+            const req=new Request('https://math-flow.pages.dev'+u,{headers:{'sec-fetch-dest':'iframe','sec-fetch-site':'same-origin'}});
             const resp=await w.fetch(req,{API_MODE:'d1-production',ADSTERRA_STATUS:'approved'});
             results[u]={headers:Object.fromEntries(resp.headers),body:await resp.text(),status:resp.status};
           }
@@ -49,6 +50,7 @@ def verify():
         responses = json.loads(response)
         browser = pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
         page = browser.new_page()
+        page.context.add_cookies([dict(name="marker",value="isolated",url=assets)])
         unexpected = []
         loaded = []
 
@@ -56,6 +58,7 @@ def verify():
             url = r.request.url
             if url == assets + '/test.svg':
                 assert 'referer' not in r.request.headers
+                assert 'cookie' not in r.request.all_headers()
                 return r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg"/>')
             path = url.removeprefix(origin)
             if path in responses:
@@ -76,10 +79,17 @@ def verify():
                 page.wait_for_selector(f'[data-size="{size}"] iframe',timeout=5000)
                 assert loaded[-1]=='/backend/display/'+role+'/'+size
                 assert page.locator('iframe').count()==1
+                assert page.locator('iframe').get_attribute('credentialless') == ''
                 assert page.evaluate("document.querySelector('iframe').contentDocument===null")
             page.set_viewport_size(dict(width=310,height=600))
             page.wait_for_selector('iframe',state='detached',timeout=3000)
             slot.evaluate('el=>el.remove()')
+        page.set_viewport_size(dict(width=900,height=740))
+        page.add_init_script("Object.defineProperty(navigator, 'globalPrivacyControl', {value: true});")
+        for folder in roles.values():
+            page.goto(origin + '/' + folder + '/index.html')
+            assert not page.evaluate("!!customElements.get('aiflow-display')")
+            assert page.locator('iframe').count()==0
         assert not unexpected and len(loaded)==6, (unexpected,loaded)
         browser.close()
         print('PASS isolated display, no referrer, one responsive unit per role, narrow screens hidden')

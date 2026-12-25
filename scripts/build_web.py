@@ -75,6 +75,11 @@ def package_display(config, output):
         for key in units
     ):
         raise ValueError("Invalid display placement")
+    # Keep unreviewed placement IDs and tags out of both bundles.
+    checks = ("iframePermission", "nonPersonalized", "educationAllowlist",
+              "minorSafe", "noBehavioralTracking")
+    units = {key: value for key, value in units.items()
+             if isinstance(value, dict) and all(value.get(k) is True for k in checks)}
     (output / "_worker.js").write_text(worker.replace("/*DISPLAY_UNITS*/{}", json.dumps(units)))
     if not units:
         return

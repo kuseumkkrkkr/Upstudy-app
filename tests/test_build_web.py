@@ -39,6 +39,18 @@ class WebPackageTest(unittest.TestCase):
                     self.assertIn("/teacher/canvaskit/* /canvaskit/:splat 200",
                                   (site / "_redirects").read_text())
 
+    def test_unreviewed_tags_are_not_distributed(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'worker.mjs').write_text('const units=/*DISPLAY_UNITS*/{};')
+            (root / 'display.json').write_text(
+                '{"teacher/320x50":{"tag":"excluded","iframePermission":true,'
+                '"educationAllowlist":true,"nonPersonalized":true,"minorSafe":"true",'
+                '"noBehavioralTracking":true}}')
+            build_web.package_display(root, root)
+            self.assertNotIn('excluded', (root / '_worker.js').read_text())
+            self.assertFalse((root / 'display.js').exists())
+
     def test_student_script_pair_is_versioned_together(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

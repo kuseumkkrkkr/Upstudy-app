@@ -2,6 +2,7 @@
 (() => {
   const placements = /*DISPLAY_SIZES*/[];
   if (!placements.length || location.origin !== 'https://math-flow.pages.dev') return;
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
   window.aiFlowDisplayEnabled = placements.some(name => name.startsWith('teacher/'));
   customElements.define('aiflow-display', class extends HTMLElement {
     connectedCallback() {
@@ -46,6 +47,8 @@
       frame.title = '광고 · Adsterra';
       frame.setAttribute('sandbox','allow-scripts');
       frame.referrerPolicy = 'no-referrer';
+      // Browsers supporting credentialless use an ephemeral storage context.
+      frame.setAttribute('credentialless','');
       [frame.width,frame.height] = size.split('x');
       frame.style.cssText = 'display:block;border:0;margin:auto';
       const container = document.createElement('div');

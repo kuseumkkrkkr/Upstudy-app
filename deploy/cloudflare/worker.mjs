@@ -40,20 +40,29 @@ async function storage(request, bucket, origin, key) {
 // This manifest is built from reviewed public display tags only. It contains no
 // account credentials. Never forward a display request to D1 or the old API.
 const displayUnits = /*DISPLAY_UNITS*/{};
+// This checks the operator's record of the publisher's restrictions. A tag cannot
+// tell us which creative the network will serve. No blanket site approval.
+function approvedSource(source) {
+  if (typeof source !== 'string' || !/^https:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(source)) return false;
+  return !source.endsWith('.pages.dev') && source !== 'https://pages.dev';
+}
 export function displayFrame(request, env, units = displayUnits) {
   const url = new URL(request.url);
   const off = () => new Response(null, {status: 404, headers: {'Cache-Control':'no-store'}});
   if (env.API_MODE !== 'd1-production' || env.ADSTERRA_STATUS !== 'approved' ||
       url.origin !== 'https://math-flow.pages.dev' || request.method !== 'GET' ||
-      request.headers.get('sec-fetch-dest') !== 'iframe' || url.search) return off();
+      request.headers.get('sec-fetch-dest') !== 'iframe' ||
+      request.headers.get('sec-fetch-site') !== 'same-origin' ||
+      request.headers.get('sec-gpc') === '1' || request.headers.get('dnt') === '1' ||
+      url.search) return off();
   const key = url.pathname.slice('/backend/display/'.length);
   if (!/^(student|teacher|parent)\/(320x50|728x90)$/.test(key)) return off();
   const unit = units[key];
   if (!unit || unit.iframePermission !== true || unit.nonPersonalized !== true ||
-      unit.educationAllowlist !== true || !(Date.parse(unit.expires) > Date.now()) ||
-      !Array.isArray(unit.hosts) || !unit.hosts.length ||
-      !unit.hosts.every(h => /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/.test(h) &&
-        !new URL(h).hostname.endsWith('pages.dev')) ||
+      unit.minorSafe !== true || unit.noBehavioralTracking !== true ||
+      unit.educationAllowlist !== true || typeof unit.expires !== 'string' ||
+      !(Date.parse(unit.expires) > Date.now()) ||
+      !Array.isArray(unit.hosts) || !unit.hosts.length || !unit.hosts.every(approvedSource) ||
       typeof unit.tag !== 'string' || !unit.tag.trim()) return off();
   const sources = unit.hosts.join(' ');
   const policy = [
@@ -74,7 +83,7 @@ export function displayFrame(request, env, units = displayUnits) {
     'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'private, no-store',
     'Content-Security-Policy':policy, 'Referrer-Policy':'no-referrer',
     'X-Content-Type-Options':'nosniff', 'X-Robots-Tag':'noindex',
-    'Permissions-Policy':'camera=(),microphone=(),geolocation=(),payment=()'
+    'Permissions-Policy':'camera=(),microphone=(),geolocation=(),payment=(),browsing-topics=(),attribution-reporting=(),join-ad-interest-group=(),run-ad-auction=()'
   }});
 }
 
